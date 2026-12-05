@@ -24,6 +24,8 @@ L’application est `nexus-v1.2.html`. Les fichiers de langue sont `fr.json` et 
 
 ![Animation de NEXUS 1.2 en fonctionnement](Video%20Project%201.gif)
 
+![Animation de NEXUS 1.2 en fonctionnement](NEXUS.png)
+
 SHA-256 de `nexus-v1.2.html` : `2750fb6608fb654499619a8f735f093d9b74f68cd407046e84383f80c1c2c4d0`.
 
 ## Licence
