@@ -1,0 +1,10 @@
+recette-nr : 45 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette050 : 19 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette060 : 21 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette070-v11 : 21 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette071 : 16 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette080 : 18 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette090 : 18 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette100-v12 : 12 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette110-v12 : 17 PASS, 0 FAIL, 3 non exécuté, 0 échec script
+DONE

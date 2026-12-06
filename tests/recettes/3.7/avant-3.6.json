@@ -1,0 +1,8 @@
+{
+ "a.pdf": "extraction non disponible dans le navigateur pour « .pdf » (PDF, DOCX… exigent une bibliothèque non incluse) : convertir en texte",
+ "b.png": "extraction non disponible dans le navigateur pour « .png » (PDF, DOCX… exigent une bibliothèque non incluse) : convertir en texte",
+ "outils_panneau": false,
+ "flux_source": [],
+ "rag_ocr": "extraction PDF / OCR : non implémenté"
+}
+errs []

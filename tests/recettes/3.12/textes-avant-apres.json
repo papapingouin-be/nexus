@@ -1,0 +1,39 @@
+{
+ "avant_carte_gpu": "◆ GPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WebGPU | MiniLM-L6 v2 · FP32 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM | TOKENIZER | OBS | 10 IDs | [CLS]101 | a1037 | relay8846 | is2003 | an2019 | electrically29103 | operated3498 | switch6942 | .1012 | [SEP]102 | 2 spéciaux OBS | → | ENCODEUR ×6W | ILL | Q | K | chaque token voit tous les autres (10 × 10) · 1 seul passage · pas de cache K/V | → | SORTIE PAR TOKEN | OBS | [1 × 10 × 384] | sortie last_hidden_state OBS · 10 tok × 32 dim affichés · passage 3 112,4 ms | → | POOLING | OBS | Σ / 10 positions (masque = 1) · |v| = 5,1128 OBS | → | NORMALISATION L2 | OBS | v / 5,1128 → |v| = 1 OBS | → | VECTEUR | 384 dim | float32 · 1,54 Ko | écart bibliothèque 3.0e-8 OBS",
+ "apres_gpu": {
+  "entete": "Adaptateur WebGPU : google · swiftshader · adaptateur logiciel : le CPU imite un GPU, les temps ne représentent pas un vrai GPU",
+  "etapes": [
+   "① CPU | découpage en tokens + tenseurs int64 | 2,3 ms | 10 IDs",
+   "② CPU → GPU | envoi des tenseurs + lancement du calcul | 120 ms | 240 o (IDs, masque, types)",
+   "③ GPU | 6 couches de l'encodeur (attention + MLP) | non mesuré seul | compris dans ② et ④",
+   "④ GPU → CPU | attente de fin du calcul + copie du résultat | 3 453 ms | [1×10×384] float32 · 15,36 Ko",
+   "⑤ CPU | pooling + normalisation L2 | 0,6 ms | 384 dim"
+  ],
+  "repartition": "Répartition (texte 1) : ① 2,3 ms (0,1 %) · ② 120,3 ms (3,4 %) · ④ 3 452,8 ms (96,6 %) · ⑤ 0,6 ms (0 %) · total 3 576 ms OBS",
+  "par_texte": "Par texte, ① · ② · ④ · ⑤ : n°1 2,3 · 120,3 · 3 452,8 · 0,6 ms ; n°2 0,3 · 25,3 · 1 184,7 · 0,4 ms ; n°3 0,1 · 36,5 · 1 052 · 0,3 ms · le 1er passage inclut la première exécution sur le GPU",
+  "barre": [
+   "cpu 0.6%",
+   "up 3.36%",
+   "down 96.55%",
+   "cpu2 0.6%"
+  ],
+  "mesures_worker": {
+   "ms": {
+    "tok": 2.2999999999883585,
+    "fwd": 120.29999999998836,
+    "dl": 3452.8000000000466,
+    "pool": 0.5999999999767169
+   },
+   "octets": {
+    "up": 240,
+    "down": 15360
+   },
+   "sortie": "gpu-buffer"
+  }
+ },
+ "apres_carte_gpu": "◆ GPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WebGPU | MiniLM-L6 v2 · FP32 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM | Adaptateur WebGPU : google · swiftshader · adaptateur logiciel : le CPU imite un GPU, les temps ne représentent pas un vrai GPU | ① CPU | découpage en tokens + tenseurs int64 | 2,3 ms | 10 IDs | → | ② CPU → GPU | envoi des tenseurs + lancement du calcul | 120 ms | 240 o (IDs, masque, types) | → | ③ GPU | 6 couches de l'encodeur (attention + MLP) | non mesuré seul | compris dans ② et ④ | → | ④ GPU → CPU | attente de fin du calcul + copie du résultat | 3 453 ms | [1×10×384] float32 · 15,36 Ko | → | ⑤ CPU | pooling + normalisation L2 | 0,6 ms | 384 dim | Répartition (texte 1) : ① 2,3 ms (0,1 %) · ② 120,3 ms (3,4 %) · ④ 3 452,8 ms (96,6 %) · ⑤ 0,6 ms (0 %) · total 3 576 ms OBS | Par texte, ① · ② · ④ · ⑤ : n°1 2,3 · 120,3 · 3 452,8 · 0,6 ms ; n°2 0,3 · 25,3 · 1 184,7 · 0,4 ms ; n°3 0,1 · 36,5 · 1 052 · 0,3 ms · le 1er passage inclut la première exécution sur le GPU | TOKENIZER | OBS | 10 IDs | [CLS]101 | a1037 | relay8846 | is2003 | an2019 | electrically29103 | operated3498 | switch6942 | .1012 | [SEP]102 | 2 spéciaux OBS | → | ENCODEUR ×6W | ILL | Q | K | chaque token voit tous les autres (10 × 10) · 1 seul passage · pas de cache K/V | → | SORTIE PAR TOKEN | OBS | [1 × 10 × 384] | sortie last_hidden_state OBS · 10 tok × 32 dim affichés · passage 120,3 ms | → | POOLING | OBS | Σ / 10 positions (masque = 1) · |v| = 5,1128 OBS | → | NORMALISATION L2 | OBS | v / 5,1128 → |v| = 1 OBS | → | VECTEUR | 384 dim | float32 · 1,54 Ko | écart bibliothèque 3.0e-8 OBS",
+ "en_GB_gpu": "WebGPU adapter: google · swiftshader · software adapter: the CPU imitates a GPU, the times do not represent a real GPU | ① CPU | tokenization + int64 tensors | 2,4 ms | 10 IDs | → | ② CPU → GPU | tensor upload + compute launch | 192 ms | 240 B (IDs, mask, types) | → | ③ GPU | 6 encoder layers (attention + MLP) | not measured alone | included in ② and ④ | → | ④ GPU → CPU | wait for compute end + result copy | 3 204 ms | [1×10×384] float32 · 15,36 kB | → | ⑤ CPU | pooling + L2 normalisation | 0,6 ms | 384 dim | Split (text 1): ① 2,4 ms (0,1 %) · ② 192,1 ms (5,7 %) · ④ 3 203,6 ms (94,3 %) · ⑤ 0,6 ms (0 %) · total 3 398,7 ms OBS | Per text, ① · ② · ④ · ⑤: no. 1 2,4 · 192,1 · 3 203,6 · 0,6 ms ; no. 2 0,2 · 29,7 · 1 184,7 · 0,4 ms ; no. 3 0,3 · 28,2 · 1 110,2 · 0,3 ms · the 1st pass includes the first run on the GPU",
+ "avant_carte_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread | MiniLM-L6 v2 · FP32 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM | TOKENIZER | OBS | 10 IDs | [CLS]101 | a1037 | relay8846 | is2003 | an2019 | electrically29103 | operated3498 | switch6942 | .1012 | [SEP]102 | 2 spéciaux OBS | → | ENCODEUR ×6W | ILL | Q | K | chaque token voit tous les autres (10 × 10) · 1 seul passage · pas de cache K/V | → | SORTIE PAR TOKEN | OBS | [1 × 10 × 384] | sortie last_hidden_state OBS · 10 tok × 32 dim affichés · passage 183,9 ms | → | POOLING | OBS | Σ / 10 positions (masque = 1) · |v| = 5,1128 OBS | → | NORMALISATION L2 | OBS | v / 5,1128 → |v| = 1 OBS | → | VECTEUR | 384 dim | float32 · 1,54 Ko | écart bibliothèque 3.0e-8 OBS",
+ "apres_carte_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread | MiniLM-L6 v2 · FP32 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM | TOKENIZER | OBS | 10 IDs | [CLS]101 | a1037 | relay8846 | is2003 | an2019 | electrically29103 | operated3498 | switch6942 | .1012 | [SEP]102 | 2 spéciaux OBS | → | ENCODEUR ×6W | ILL | Q | K | chaque token voit tous les autres (10 × 10) · 1 seul passage · pas de cache K/V | → | SORTIE PAR TOKEN | OBS | [1 × 10 × 384] | sortie last_hidden_state OBS · 10 tok × 32 dim affichés · passage 179,7 ms | → | POOLING | OBS | Σ / 10 positions (masque = 1) · |v| = 5,1128 OBS | → | NORMALISATION L2 | OBS | v / 5,1128 → |v| = 1 OBS | → | VECTEUR | 384 dim | float32 · 1,54 Ko | écart bibliothèque 3.0e-8 OBS",
+ "ecart_gpu_cpu": 1.3597309589385986e-7
+}

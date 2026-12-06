@@ -1,0 +1,36 @@
+PASS AVANT-3.9 cas de Lo : PDF encodé vers « Similarité » → index vide, RAG indisponible · {"vecteurs_page":3,"docs_index":0,"rag":"index vide (vue Index)","ragState":"état : désactivé (index non prêt)","ragDocs":"documents : — (ajouter dans Index)","ragChunks":"passages : —","ragVec":"vecteurs : — (encodeur MiniLM à charger)","ragDB":"base vectorielle : IndexedDB, origine de la page","ragEnc":"encodeur : — (MiniLM, à charger dans Embedding)","ragQuery":"requête : — (après une question)","ragFound":"passages retrouvés : —","ragBudget":"budget de tokens : —","ragExp":"export / import J
+PASS AVANT-3.9 aucune erreur JavaScript · []
+PASS E-01 sans encodeur : « Indexer pour le RAG » et « Depuis Documents » grisés, raison affichée · {"e0":{"btn":"⇢ Indexer pour le RAG","dis":true,"warn":"Indexer : aucun encodeur chargé (vue Embedding)"},"x0":{"t":"＋ Depuis Documents (1)","dis":true}}
+PASS A-01 destinations : Similarité (allumée) et « Index · RAG (IndexedDB) » choisissable · ["● Similarité (cette page) [allumé]","Index · RAG (IndexedDB)","Base vectorielle externe : non implémenté [grisé]"]
+PASS A-02 destination Similarité : comportement inchangé (vecteurs dans la page, index vide) 
+PASS A-03 Index · RAG allumé, bouton « ▶ Encoder et indexer » · {"d1":["Similarité (cette page)","● Index · RAG (IndexedDB) [allumé]","Base vectorielle externe : non implémenté [grisé]"],"run":"▶ Encoder et indexer"}
+PASS A-04 « Encoder et indexer » : le PDF entier est dans l'index (IndexedDB) · {"docs":["texte.pdf"],"chunks":1,"persist":true}
+PASS A-05 ligne d'état : « texte.pdf indexé : N passage(s) → disponible pour le RAG (Inférence) » · texte.pdf indexé : 1 passage(s) → disponible pour le RAG (Inférence)
+PASS A-06 aucun chevauchement (Embedding) · []
+PASS A-07 RAG : plus bloqué ; la recherche (vrai MiniLM) compare la question aux passages du PDF · {"blocker":null,"classement":["texte.pdf #0 · cos 0.672 · candidat"]}
+PASS B-01 Documents : texte.pdf porte « ◆ indexé », bouton « ◆ Indexé pour le RAG » grisé · {"row":"● texte prêt ◆ indexé","btn":"◆ Indexé pour le RAG","dis":true}
+PASS B-02 « ⇢ Indexer pour le RAG » : notes.txt indexé, badge et compte rendu · {"b2":{"btn":"⇢ Indexer pour le RAG","dis":false},"b3":{"row":"● texte prêt ◆ indexé","note":"notes.txt indexé : 1 passage(s) → disponible pour le RAG (Inférence)","docs":["texte.pdf","notes.txt"]}}
+PASS B-03 aucun chevauchement (Documents) · []
+PASS B-04 même document réindexé : refusé comme doublon, signalé « déjà dans l'index » · {"n2":"notes.txt déjà dans l'index (même contenu) : 1 passage(s) → disponible pour le RAG (Inférence)","src":["Texte saisi","● notes.txt ◆ [allumé]","▤ texte.pdf ◆","＋ Documents…"]}
+PASS C-01 Index : « ＋ Depuis Documents (2) » indexe les 2 documents prêts non indexés, puis se grise · {"c0":{"t":"＋ Depuis Documents (2)","dis":false,"title":"Indexer : page.html, data.json"},"c1":{"t":"＋ Depuis Documents","dis":true,"docs":["texte.pdf","notes.txt","page.html","data.json"],"hint":"2 document(s) indexé(s). "}}
+PASS D-01 Inférence : « Index RAG : 4 document(s) · texte.pdf, notes.txt, page.html, data.json » · Index RAG : 4 document(s) · texte.pdf, notes.txt, page.html, data.json
+PASS D-02 Inférence : encodeur réellement chargé affiché · encodeur : MiniLM-L6 v2 chargé
+PASS D-03 bouton RAG actif (index prêt) 
+PASS D-04 aucun chevauchement (carte INDEX · RAG) · []
+PASS D-08 recherche RAG sur 4 documents (vrai MiniLM) : « Que faut-il ouvrir avant l'arrosage ? » → page.html en tête · ["page.html #0 · cos 0.617 · candidat","notes.txt #0 · cos 0.436 · candidat","texte.pdf #0 · cos 0.372 · candidat","data.json #0 · cos 0.087 · hors top-k"]
+PASS D-05 après rechargement : l'index (IndexedDB) garde les 4 documents · Index RAG : 4 document(s) · texte.pdf, notes.txt, page.html, data.json
+PASS D-06 aucune requête réseau · []
+PASS D-07 aucune erreur JavaScript · []
+PASS tel-390 F-01 aucun chevauchement (Documents) · []
+PASS tel-390 F-02 boutons ≥ 44 px · []
+PASS tel-390 F-04 aucun chevauchement (Embedding, destination Index) · []
+PASS tel-390 F-06 aucun chevauchement (INDEX · RAG) · []
+PASS tel-390 F-08 aucune erreur JavaScript · []
+PASS en-GB F-01 aucun chevauchement (Documents) · []
+PASS en-GB F-03 Documents en anglais · notes.txt / ⇢ Use in Embedding / ◆ Indexed for RAG / Its 2 first passage(s) fill “Texts to encode”. / notes.txt indexed: 1 passage(s) → available for RAG (Inference) / Embedding: SOURCE column of the “Chain” card. A ready document appears there; the others are greyed with their state. / Documents stay in the page: they are lost on reload.
+PASS en-GB F-04 aucun chevauchement (Embedding, destination Index) · []
+PASS en-GB F-05 destination et bouton en anglais · {"dst":"Similarity (this page) / ● Index · RAG (IndexedDB) / External vector database: not implemented","run":"▶ Encode and index"}
+PASS en-GB F-06 aucun chevauchement (INDEX · RAG) · []
+PASS en-GB F-07 Inférence en anglais · {"ragState":"state: disabled","ragDocs":"RAG index: 1 document(s) · notes.txt","ragChunks":"passages:  1  (measured)","ragVec":"vectors:  1  × encoder dimension (measured)","ragDB":"vector store: IndexedDB, page origin","ragEnc":"encoder: MiniLM-L6 v2 loaded","ragQuery":"query: — (after a question)","ragFound":"passages retrieved: —","ragBudget":"token budget: —","ragExp":"JSON export / import: available in Index","ragFiles":"local files (HDD/SSD/USB): not implemented","ragExt":"external vector 
+PASS en-GB F-08 aucune erreur JavaScript · []
+35/35 PASS

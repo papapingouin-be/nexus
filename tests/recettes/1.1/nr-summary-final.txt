@@ -1,0 +1,9 @@
+Non-régression sur nexus-v1.1.html (SHA-256 0e4964d9c96a7df3001ae30f4cbd43ede57ded734f608af80722b70a21eae05a)
+recette-nr (0.33)          : 45 PASS, 0 FAIL
+recette050 (0.50)          : 19 PASS, 0 FAIL
+recette060 (0.60)          : 20 PASS, 1 FAIL au 1er passage (IDX-08, course dans le script : texte d'import lu avant la fin) ; 21 PASS, 0 FAIL au rejeu (r060-rerun.log)
+recette070 (0.70)          : 20 PASS, 1 FAIL au 1er passage (RAG-NAV : le script exige « 0.70 » dans le titre) ; 21 PASS, 0 FAIL avec la vérification de version corrigée (recette070-v11.js, r070-v11.log)
+recette071 (0.71)          : 16 PASS, 0 FAIL
+recette080 (0.80)          : 18 PASS, 0 FAIL
+recette090 (0.90)          : 18 PASS, 0 FAIL
+recette100 (1.0, adaptée)  : 12 PASS, 0 FAIL (recette100-v11.js : 9 parcours, 11 versions, 12 limites)

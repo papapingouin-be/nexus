@@ -1,0 +1,80 @@
+{
+ "format": "nexus-circuit",
+ "version": 1,
+ "id": "rag",
+ "name": "RAG",
+ "description": "Question encodée, passages retrouvés dans l'index, recopiés dans le prompt.",
+ "nodes": [
+  {
+   "id": "q",
+   "type": "entree",
+   "params": {}
+  },
+  {
+   "id": "enc",
+   "type": "encodeur",
+   "params": {}
+  },
+  {
+   "id": "ret",
+   "type": "recherche",
+   "params": {
+    "k": 3,
+    "seuil": 0.2
+   }
+  },
+  {
+   "id": "p",
+   "type": "prompt",
+   "params": {
+    "budget": 400,
+    "consigne": null,
+    "outils": false
+   }
+  },
+  {
+   "id": "llm",
+   "type": "llm",
+   "params": {
+    "max": 128,
+    "sample": false
+   }
+  },
+  {
+   "id": "out",
+   "type": "sortie",
+   "params": {}
+  }
+ ],
+ "links": [
+  [
+   "q.question",
+   "enc.texte"
+  ],
+  [
+   "enc.vecteur",
+   "ret.vecteur"
+  ],
+  [
+   "q.question",
+   "p.question"
+  ],
+  [
+   "ret.passages",
+   "p.passages"
+  ],
+  [
+   "p.prompt",
+   "llm.prompt"
+  ],
+  [
+   "llm.reponse",
+   "out.reponse"
+  ]
+ ],
+ "limits": {
+  "maxSteps": 12,
+  "maxLLM": 1,
+  "maxTokens": 512
+ }
+}

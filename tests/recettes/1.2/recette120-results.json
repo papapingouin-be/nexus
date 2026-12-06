@@ -1,0 +1,62 @@
+[
+ {
+  "id": "L-01 (français identique à la 1.1)",
+  "status": "PASS",
+  "proof": "6 vues au repos + 5 fenêtres comparées texte à texte (version et sélecteur retirés) : 0 différence inattendue ; différence attendue : openAbout(limits) (ligne « Langues » ajoutée aux limites) ; langue au démarrage fr, <html lang=\"fr\">, sélecteur 🌐 FR · Français / 🌐 EN-GB · English (UK) / ⇡ … ; erreurs 0"
+ },
+ {
+  "id": "L-02 (fichiers de langue complets)",
+  "status": "PASS",
+  "proof": "fr.json et en-GB.json identiques aux langues intégrées au HTML : oui ; clés fr 2209, en-GB 2209 ; manquantes 0, inconnues 0, vides 0, repère {} perdu 0 ; contrôle I18N.check : fr 0 erreur, en-GB 0 erreur"
+ },
+ {
+  "id": "L-03 (choix, persistance)",
+  "status": "PASS",
+  "proof": "bascule en 40 ms (mesuré côté test) ; <html lang=\"en-GB\">, nexus.lang = en-GB ; bouton « ▶ Generate », invite «  » ; après rechargement : langue en-GB, sélecteur en-GB"
+ },
+ {
+  "id": "L-03b (choix depuis ⚙ et repère 🌐)",
+  "status": "PASS",
+  "proof": "⚙ → « Language / Langue » : fr puis en-GB appliqués aussitôt ; barre du bas « 🌐 EN-GB · English (UK) » à x=140, y=749 (1366×768)"
+ },
+ {
+  "id": "L-04 (parcours complet en anglais)",
+  "status": "PASS",
+  "proof": "6 vues au repos ; LLM (pack de test) chargé, génération, 15 inspecteurs, 4 étages, 4 onglets ⓘ ; MiniLM réel chargé, calcul, 3 inspecteurs ; index de 3 documents, recherche, journal ; génération avec RAG, sources, comparaison ; appel d'outil ; circuit exécuté, nœuds, relecture ; 17 fiches d'exercices, 3 exécutés ; textes visibles encore en français hors zones de données : 0 ; textes non reconnus par le traducteur (I18N.missing, hors morceaux de 1-2 caractères = tokens et hors consigne saisie par le test, laissée en français comme prévu : 2) : 0 ; textes examinés : 34819"
+ },
+ {
+  "id": "L-05 (données et exports non traduits)",
+  "status": "PASS",
+  "proof": "même consigne, même graine 4242 en fr puis en en-GB : IDs de la consigne 112/112 identiques oui, 24 IDs produits identiques oui, texte identique oui ; export du journal d'outils en fr puis, juste après la bascule, en en-GB : 40 chaînes et clés ; différences hors horodatages : 0 ; chaînes propres à l'export anglais (hors horodatages et nombres) : 0 ; chaînes de l'interface anglaise dans l'export : 0"
+ },
+ {
+  "id": "L-06 (retour au français)",
+  "status": "PASS",
+  "proof": "après le parcours anglais : nexus.lang effacé, <html lang=\"fr\"> ; mots anglais repérés dans les vues : aucun ; page passée par l'anglais puis revenue au français comparée à une page neuve, 6 vues : 0 différence"
+ },
+ {
+  "id": "L-07 (import d'un fichier de langue)",
+  "status": "PASS",
+  "proof": "clé manquante + clé inconnue → « Fichier de langue refusé : 1 clé(s) manquante(s) : ui.1_charger_un_modele ; 1 clé(s) inconnue(s) : ui.inconnue. » ; JSON coupé → « Fichier de langue refusé : JSON illisible (Expected double-quoted property name in JSON at » ; autre format → « Fichier de langue refusé : format « nexus-lang » attendu. » ; fichier valide « eo » → eo, « Language imported: Esperanto (essai) (eo, 2209 keys). », conservé après rechargement : eo (fr, en-GB, eo, *) ; lignes de ⓘ › Données : nexus.lang, nexus.langpack ; oubli → fr, options fr, en-GB, *"
+ },
+ {
+  "id": "L-08 (surcoût en anglais, observé)",
+  "status": "OBSERVÉ",
+  "proof": "débit de décodage médian sur 3 runs de 64 tokens (pack de test, CPU) : fr 107.5 tok/s, en-GB 108.5 tok/s (écart 1.0 %) — mesure indicative, non contractuelle"
+ },
+ {
+  "id": "L-UI (mise en page en anglais)",
+  "status": "PASS",
+  "proof": "6 vues × 1366, 1700 et 900 px : aucun débordement, aucun bouton tronqué ; captures shots120/128-en-*.png"
+ },
+ {
+  "id": "OFF-01 (hors ligne)",
+  "status": "PASS",
+  "proof": "requêtes non locales pendant toute la recette : 0"
+ },
+ {
+  "id": "ERR (erreurs console)",
+  "status": "PASS",
+  "proof": "0 erreur"
+ }
+]

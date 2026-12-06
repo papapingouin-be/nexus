@@ -1,0 +1,146 @@
+{
+ "avant_onglets": [
+  "Inférence",
+  "Embedding",
+  "Index",
+  "Outils",
+  "Circuits",
+  "Exercices",
+  "Téléchargement"
+ ],
+ "avant_source_embedding": [
+  "● Texte saisi [allumé]",
+  "Fichiers texte · JSON (vue Index)",
+  "PDF",
+  "Images · OCR",
+  "DOCX : non implémenté [grisé]"
+ ],
+ "apres_onglets": [
+  "Inférence",
+  "Documents",
+  "Embedding",
+  "Index",
+  "Outils",
+  "Circuits",
+  "Exercices",
+  "Téléchargement"
+ ],
+ "apres_sources_sans_outil": [
+  "Texte collé · saisie au clavier [actif]",
+  "Fichiers texte · .txt .md .csv .tsv .log .xml [actif]",
+  "JSON · .json [actif]",
+  "HTML · .html .htm · DOMParser [actif]",
+  "PDF · outil PDF non chargé [grisé→outils]",
+  "PDF scanné · outil PDF + OCR non chargé [grisé→outils]",
+  "Images · OCR · outil OCR non chargé [grisé→outils]",
+  "DOCX · non implémenté [non implémenté]"
+ ],
+ "apres_source_embedding_vide": [
+  "● Texte saisi [allumé]",
+  "Documents : aucun texte prêt"
+ ],
+ "apres_sources_outils_actifs": [
+  "Texte collé · saisie au clavier [actif]",
+  "Fichiers texte · .txt .md .csv .tsv .log .xml [actif]",
+  "JSON · .json [actif]",
+  "HTML · .html .htm · DOMParser [actif]",
+  "PDF · .pdf · pdf.js [actif]",
+  "PDF scanné · .pdf · pdf.js + OCR [actif]",
+  "Images · OCR · .png .jpg .webp .bmp [actif]",
+  "DOCX · non implémenté [non implémenté]"
+ ],
+ "apres_etats_apres_interruption": [
+  "consigne.txt : ● texte prêt",
+  "notes.txt : ● texte prêt",
+  "vide.txt : ○ en attente",
+  "data.json : ○ en attente",
+  "page.html : ○ en attente"
+ ],
+ "apres_etats_pendant_traitement": [
+  "consigne.txt : ● texte prêt",
+  "notes.txt : ● texte prêt",
+  "vide.txt : ✗ erreur",
+  "data.json : ● texte prêt",
+  "page.html : ● texte prêt",
+  "scan.pdf : ◌ en cours"
+ ],
+ "apres_documents_traites": [
+  {
+   "n": "consigne.txt",
+   "st": "ready",
+   "how": "texte collé",
+   "err": null,
+   "txt": "Fermer la serre à 19 h.\n\nVérifier le niveau de la cuve chaque lundi."
+  },
+  {
+   "n": "notes.txt",
+   "st": "ready",
+   "how": "texte UTF-8 (File.text)",
+   "err": null,
+   "txt": "Le relais R17 coupe le chauffage de la serre quand la température dépasse 28 °C.\n\nLa pompe"
+  },
+  {
+   "n": "vide.txt",
+   "st": "err",
+   "err": "aucun texte trouvé",
+   "txt": ""
+  },
+  {
+   "n": "data.json",
+   "st": "ready",
+   "how": "texte UTF-8 (File.text)",
+   "err": null,
+   "txt": "{\"serre\":\"Lumen\",\"capteurs\":[{\"id\":\"T1\",\"type\":\"température\"},{\"id\":\"H1\",\"type\":\"humidité\""
+  },
+  {
+   "n": "page.html",
+   "st": "ready",
+   "how": "HTML → texte (DOMParser, scripts et styles retirés)",
+   "err": null,
+   "txt": "Guide serreOuvrir la vanne V3 avant l arrosage."
+  },
+  {
+   "n": "scan.pdf",
+   "st": "ready",
+   "how": "PDF · pdf.js 4.10.38 · 1 page(s) · 1 par OCR",
+   "err": null,
+   "txt": "The relay R17 switches off the heater\nat 22 degrees in Station Borealis."
+  },
+  {
+   "n": "texte.pdf",
+   "st": "ready",
+   "how": "PDF · pdf.js 4.10.38 · 2 page(s)",
+   "err": null,
+   "txt": "Station Borealis : le relais R17 coupe le chauffage a 22 degres.\nPage 1 du guide de test N"
+  },
+  {
+   "n": "scan.png",
+   "st": "ready",
+   "how": "OCR · Tesseract.js 5.1.1 · eng+fra · confiance 95 %",
+   "err": null,
+   "txt": "The relay R17 switches off the heater\nat 22 degrees in Station Borealis."
+  }
+ ],
+ "apres_legende": "○ en attente 0◌ en cours 0● texte prêt 7✗ erreur 1",
+ "apres_traitement_texte_pdf": [
+  "done | PDF · 1,95 Ko | texte.pdf",
+  "done | pdf.js | PDF · pdf.js 4.10.38 · 2 page(s)",
+  "done | 152 car. | 4 ligne(s)",
+  "done | ● prêt | 3 passage(s) · sélectionnable dans Embedding · 22 ms"
+ ],
+ "apres_source_embedding_avec_documents": [
+  "Texte saisi",
+  "▤ page.html",
+  "▤ scan.pdf",
+  "● texte.pdf [allumé]",
+  "▤ scan.png",
+  "+ 4 autre(s) : onglet Documents",
+  "＋ Documents…"
+ ],
+ "apres_note_embedding": "texte.pdf sélectionné (onglet Documents) : 3 passage(s) sur 3 copiés dans « Textes à encoder »",
+ "en_GB_documents": "⇲ SOURCES · what can become text / 5 active out of 8 / ✎ / Pasted text / typed in / ¶ / Text files / .txt .md .csv .tsv .log .xml / { } / JSON / .json / </> / HTML / .html .htm · DOMParser / ▤ / PDF / .pdf · pdf.js / ▧ / Scanned PDF / tool OCR not loaded / ◩ / Images · OCR / tool OCR not loaded / W / DOCX / not implemented / ▤ DOCUMENTS · processing state / 3 document(s) · 2 ready / ○ waiting 0 / ◌ in progress 0 / ● text ready 2 / ✗ error 1 / ● text ready / notes.txt / ✕ / UTF-8 text (File.text) · 129 characters / ✗ error / vide.txt / ↻ / ✕ / no text found / ● text ready / texte.pdf / ✕ / PDF · pdf.js 4.10.38 · 2 page(s) · 152 characters / ▦ PROCESSING · file → tool → text → ready / idle / 1 · FILE / OBS / PDF · 1,95 kB / texte.pdf / → / 2 · TOOL / pdf.js / PDF · pdf.js 4.10.38 · 2 page(s) / → / 3 · TEXT / OBS / 152 char. / 4 line(s) / → / 4 · READY / ● ready / 3 passage(s) · selectable in Embedding · 86 ms / ¶ EXTRACTED TEXT / 152 characters / Station Borealis : le relais R17 coupe le chauffage a 22 degres. / Page 1 du guide de test NEXUS. / Page 2 : la serre Lumen est arrosee chaque matin a 6 h. / ⇢ USE / 2 selectable in Embedding / texte.pdf / ⇢ Use in Embedding / Its 3 first passage(s) fill “Texts to encode”. / Embedding: SOURCE column of the “Chain” card. A ready document appears there; the others are greyed with their state. / Documents stay in the page: they are lost on reload. / ▶ Process / ■ Interrupt / 1 document(s) in error: see the reason in the list / Clear the list",
+ "en_GB_embedding": {
+  "src": "Typed text / ▤ notes.txt / vide.txt ✗ error / ● texte.pdf / ＋ Documents…",
+  "note": "texte.pdf selected (Documents tab): 3 passage(s) out of 3 copied into “Texts to encode”"
+ }
+}

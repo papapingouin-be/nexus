@@ -1,0 +1,67 @@
+PASS bureau-1366 B-01 barre visible en bas de la colonne (ouverture) · {"barTop":838,"barBot":878,"vBot":838,"ih":900}
+PASS bureau-1366 C-01 aucun chevauchement (ouverture) 
+PASS bureau-1366 C-02 aucun chevauchement (fin de colonne) 
+PASS bureau-1366 B-02 barre sous txt in / txt out en fin de colonne · {"ioBot":818.8125,"barTop":838}
+PASS bureau-1366 P-01 préférences : réglages regroupés dans le cadre · {"w":150,"inside":true,"n":7}
+PASS bureau-1366 P-02 préférences plus étroites (≤ 150 px, 205 en 3.3) · largeur 150
+PASS bureau-1366 M-01 SmolLM2 et Runtime 3.8.1 dans Préférences, plus dans Stockage ni RAM · {"inPrefs":true,"inStorage":false,"storageTxt":false,"ramTxt":false,"inside":true,"noOverflow":true,"before":"▸ SmolLM2 135M · Q4 / absent / Runtime 3.8.1 / 0/3","ram":"▸ SmolLM2 135M · Q4 / EN RAM / Runtime 3.8.1 / 0/3"}
+PASS bureau-1366 R-01 RAG désactivé à l'ouverture (même si activé avant) · {"on":false,"k":4,"btn":"○ RAG"}
+PASS bureau-1366 X-01 overlay caché sans échange 
+PASS bureau-1366 X-02 overlay affiche les échanges, au-dessus de la barre sans la couvrir · {"hidden":false,"n":5,"txt":"ÉCHANGES EN COURS\nhors session\n42 · sélection → ID choisi\nLecture locale · config.json · 1 Ko\nconfig.json · stockage → RAM\nIndex · Index rechargé depuis IndexedDB : 0 document(s), 0 pass
+PASS bureau-1366 X-03 overlay disparaît 4 s après le dernier échange 
+PASS bureau-1366 R-02 RAG incomplet : génération lancée sans documents, avertissement sur une ligne · {"ret":"true","sent":["run"],"hint":"RAG ignoré : aucun encodeur chargé (vue Embedding). Génération sans documents.","cls":"warn one","oneLine":true,"ws":"nowrap","hh":13}
+PASS bureau-1366 E-01 aucune erreur JavaScript 
+PASS bureau-1700 B-01 barre visible en bas de la colonne (ouverture) · {"barTop":938,"barBot":978,"vBot":938,"ih":1000}
+PASS bureau-1700 C-01 aucun chevauchement (ouverture) 
+PASS bureau-1700 C-02 aucun chevauchement (fin de colonne) 
+PASS bureau-1700 B-02 barre sous txt in / txt out en fin de colonne · {"ioBot":918.546875,"barTop":938}
+PASS bureau-1700 P-01 préférences : réglages regroupés dans le cadre · {"w":150,"inside":true,"n":7}
+PASS bureau-1700 P-02 préférences plus étroites (≤ 150 px, 205 en 3.3) · largeur 150
+PASS bureau-1700 M-01 SmolLM2 et Runtime 3.8.1 dans Préférences, plus dans Stockage ni RAM · {"inPrefs":true,"inStorage":false,"storageTxt":false,"ramTxt":false,"inside":true,"noOverflow":true,"before":"▸ SmolLM2 135M · Q4 / absent / Runtime 3.8.1 / 0/3","ram":"▸ SmolLM2 135M · Q4 / EN RAM / Runtime 3.8.1 / 0/3"}
+PASS bureau-1700 R-01 RAG désactivé à l'ouverture (même si activé avant) · {"on":false,"k":4,"btn":"○ RAG"}
+PASS bureau-1700 X-01 overlay caché sans échange 
+PASS bureau-1700 X-02 overlay affiche les échanges, au-dessus de la barre sans la couvrir · {"hidden":false,"n":5,"txt":"ÉCHANGES EN COURS\nhors session\n42 · sélection → ID choisi\nLecture locale · config.json · 1 Ko\nconfig.json · stockage → RAM\nIndex · Index rechargé depuis IndexedDB : 0 document(s), 0 pass
+PASS bureau-1700 X-03 overlay disparaît 4 s après le dernier échange 
+PASS bureau-1700 R-02 RAG incomplet : génération lancée sans documents, avertissement sur une ligne · {"ret":"true","sent":["run"],"hint":"RAG ignoré : aucun encodeur chargé (vue Embedding). Génération sans documents.","cls":"warn one","oneLine":true,"ws":"nowrap","hh":13}
+PASS bureau-1700 E-01 aucune erreur JavaScript 
+PASS bureau-900 B-01 barre visible en bas de la colonne (ouverture) · {"barTop":706,"barBot":778,"vBot":706,"ih":800}
+PASS bureau-900 C-01 aucun chevauchement (ouverture) 
+PASS bureau-900 C-02 aucun chevauchement (fin de colonne) 
+PASS bureau-900 B-02 barre sous txt in / txt out en fin de colonne · {"ioBot":686.765625,"barTop":706}
+PASS bureau-900 P-01 préférences : réglages regroupés dans le cadre · {"w":150,"inside":true,"n":7}
+PASS bureau-900 P-02 préférences plus étroites (≤ 150 px, 205 en 3.3) · largeur 150
+PASS bureau-900 M-01 SmolLM2 et Runtime 3.8.1 dans Préférences, plus dans Stockage ni RAM · {"inPrefs":true,"inStorage":false,"storageTxt":false,"ramTxt":false,"inside":true,"noOverflow":true,"before":"▸ SmolLM2 135M · Q4 / absent / Runtime 3.8.1 / 0/3","ram":"▸ SmolLM2 135M · Q4 / EN RAM / Runtime 3.8.1 / 0/3"}
+PASS bureau-900 R-01 RAG désactivé à l'ouverture (même si activé avant) · {"on":false,"k":4,"btn":"○ RAG"}
+PASS bureau-900 X-01 overlay caché sans échange 
+PASS bureau-900 X-02 overlay affiche les échanges, au-dessus de la barre sans la couvrir · {"hidden":false,"n":5,"txt":"ÉCHANGES EN COURS\nhors session\n42 · sélection → ID choisi\nLecture locale · config.json · 1 Ko\nconfig.json · stockage → RAM\nIndex · Index rechargé depuis IndexedDB : 0 document(s), 0 pass
+PASS bureau-900 X-03 overlay disparaît 4 s après le dernier échange 
+PASS bureau-900 R-02 RAG incomplet : génération lancée sans documents, avertissement sur une ligne · {"ret":"true","sent":["run"],"hint":"RAG ignoré : aucun encodeur chargé (vue Embedding). Génération sans documents.","cls":"warn one","oneLine":true,"ws":"nowrap","hh":13}
+PASS bureau-900 E-01 aucune erreur JavaScript 
+PASS tel-390 B-01 barre visible en bas de la colonne (ouverture) · {"barTop":3625.859375,"barBot":3716.234375,"vBot":844,"ih":844}
+PASS tel-390 C-01 aucun chevauchement (ouverture) 
+PASS tel-390 C-02 aucun chevauchement (fin de colonne) 
+PASS tel-390 B-02 barre sous txt in / txt out en fin de colonne · {"ioBot":600.859375,"barTop":616.859375}
+PASS tel-390 P-01 préférences : réglages regroupés dans le cadre · {"w":374,"inside":true,"n":7}
+PASS tel-390 M-01 SmolLM2 et Runtime 3.8.1 dans Préférences, plus dans Stockage ni RAM · {"inPrefs":true,"inStorage":false,"storageTxt":false,"ramTxt":false,"inside":true,"noOverflow":true,"before":"▸ SmolLM2 135M · Q4 / absent / Runtime 3.8.1 / 0/3","ram":"▸ SmolLM2 135M · Q4 / EN RAM / Runtime 3.8.1 / 0/3"}
+PASS tel-390 R-01 RAG désactivé à l'ouverture (même si activé avant) · {"on":false,"k":4,"btn":"○ RAG"}
+PASS tel-390 X-01 overlay caché sans échange 
+PASS tel-390 X-02 overlay affiche les échanges, au-dessus de la barre sans la couvrir · {"hidden":false,"n":5,"txt":"ÉCHANGES EN COURS\nhors session\n42 · sélection → ID choisi\nLecture locale · config.json · 1 Ko\nconfig.json · stockage → RAM\nIndex · Index rechargé depuis IndexedDB : 0 document(s), 0 pass
+PASS tel-390 X-03 overlay disparaît 4 s après le dernier échange 
+PASS tel-390 R-02 RAG incomplet : génération lancée sans documents, avertissement sur une ligne · {"ret":"true","sent":["run"],"hint":"RAG ignoré : aucun encodeur chargé (vue Embedding). Génération sans documents.","cls":"warn one","oneLine":true,"ws":"nowrap","hh":16.1875}
+PASS tel-390 E-01 aucune erreur JavaScript 
+PASS tel-360 B-01 barre visible en bas de la colonne (ouverture) · {"barTop":3682.234375,"barBot":3772.609375,"vBot":740,"ih":740}
+PASS tel-360 C-01 aucun chevauchement (ouverture) 
+PASS tel-360 C-02 aucun chevauchement (fin de colonne) 
+PASS tel-360 B-02 barre sous txt in / txt out en fin de colonne · {"ioBot":476.234375,"barTop":492.234375}
+PASS tel-360 P-01 préférences : réglages regroupés dans le cadre · {"w":344,"inside":true,"n":7}
+PASS tel-360 M-01 SmolLM2 et Runtime 3.8.1 dans Préférences, plus dans Stockage ni RAM · {"inPrefs":true,"inStorage":false,"storageTxt":false,"ramTxt":false,"inside":true,"noOverflow":true,"before":"▸ SmolLM2 135M · Q4 / absent / Runtime 3.8.1 / 0/3","ram":"▸ SmolLM2 135M · Q4 / EN RAM / Runtime 3.8.1 / 0/3"}
+PASS tel-360 R-01 RAG désactivé à l'ouverture (même si activé avant) · {"on":false,"k":4,"btn":"○ RAG"}
+PASS tel-360 X-01 overlay caché sans échange 
+PASS tel-360 X-02 overlay affiche les échanges, au-dessus de la barre sans la couvrir · {"hidden":false,"n":5,"txt":"ÉCHANGES EN COURS\nhors session\n42 · sélection → ID choisi\nLecture locale · config.json · 1 Ko\nconfig.json · stockage → RAM\nIndex · Index rechargé depuis IndexedDB : 0 document(s), 0 pass
+PASS tel-360 X-03 overlay disparaît 4 s après le dernier échange 
+PASS tel-360 R-02 RAG incomplet : génération lancée sans documents, avertissement sur une ligne · {"ret":"true","sent":["run"],"hint":"RAG ignoré : aucun encodeur chargé (vue Embedding). Génération sans documents.","cls":"warn one","oneLine":true,"ws":"nowrap","hh":16.1875}
+PASS tel-360 E-01 aucune erreur JavaScript 
+PASS en-GB L-01 overlay en anglais · LIVE EXCHANGES / out of session / x · weights → layers / 7 · Chosen ID → decoder / K/V +1 · attention → K/V cache / 12 IDs · TOKENIZER → context / config.json · storage → RAM / Index · Index reloaded from IndexedDB: 0 document(s), 0 passage(s) in 41 ms
+PASS en-GB L-02 avertissement RAG en anglais · RAG skipped: no encoder loaded (Embedding view). Generating without documents.
+PASS en-GB E-01 aucune erreur JavaScript 
+66/66 PASS

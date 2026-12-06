@@ -1,0 +1,1338 @@
+{
+"ui4.ouverture_impossible": [
+"ouverture impossible",
+"cannot open"
+],
+"ui4.par_defaut": [
+"Par défaut",
+"Default"
+],
+"ui4.la_copie_relue_differe_de_l_original": [
+"la copie relue diffère de l'original",
+"the copy read back differs from the original"
+],
+"ui4.base_v1_trouvee_sauvegarde_complete_avan": [
+"Base v1 trouvée : sauvegarde complète avant la migration v1 → v2…",
+"v1 base found: full backup before the v1 → v2 migration…"
+],
+"ui4.migration_suspendue_la_sauvegarde_a_echo": [
+"migration suspendue : la sauvegarde a échoué (",
+"migration suspended: the backup failed ("
+],
+"ui4.la_base_v1_n_est_pas_modifiee": [
+"). La base v1 n'est pas modifiée.",
+"). The v1 base is not modified."
+],
+"ui4.sauvegarde_v1_verifiee": [
+"Sauvegarde v1 vérifiée :",
+"v1 backup verified:"
+],
+"ui4.document_s": [
+"document(s),",
+"document(s),"
+],
+"ui4.passage_s_somme_de_controle": [
+"passage(s), somme de contrôle",
+"passage(s), checksum"
+],
+"ui4.base": [
+"(base «",
+"(base «"
+],
+"ui4.migration_v1_v2": [
+"Migration v1 → v2 :",
+"Migration v1 → v2:"
+],
+"ui4.document_s_et": [
+"document(s) et",
+"document(s) and"
+],
+"ui4.passage_s_places_dans_par_defaut_somme": [
+"passage(s) placés dans « Par défaut » · somme",
+"passage(s) placed in « Default » · sum"
+],
+"ui4.sauvegarde": [
+"= sauvegarde",
+"= backup"
+],
+"ui4.sauvegarde_2": [
+"≠ sauvegarde",
+"≠ backup"
+],
+"ui4.base_vectorielle_rechargee": [
+"Base vectorielle rechargée :",
+"Vector base reloaded:"
+],
+"ui4.collection_s": [
+"collection(s),",
+"collection(s),"
+],
+"ui4.sauvegarde_v1_exportee_format_v1_lisible": [
+"Sauvegarde v1 exportée (format v1, lisible par la 3.12) :",
+"v1 backup exported (v1 format, readable by 3.12):"
+],
+"ui4.somme": [
+", somme",
+", sum"
+],
+"ui4.sauvegarde_v1_exportee": [
+"Sauvegarde v1 exportée :",
+"v1 backup exported:"
+],
+"ui4.passages_somme_de_controle": [
+"passages, somme de contrôle",
+"passages, checksum"
+],
+"ui4.restauration_refusee_la_sauvegarde_vient": [
+"Restauration refusée : la sauvegarde vient d'un autre encodeur (",
+"Restore refused: the backup comes from another encoder ("
+],
+"ui4.que_la_base_actuelle_un_seul_encodeur_pa": [
+") que la base actuelle. Un seul encodeur par base.",
+") than the current base. One encoder per base."
+],
+"ui4.restauration_v1": [
+"Restauration v1 ·",
+"v1 restore ·"
+],
+"ui4.restauration_impossible": [
+"Restauration impossible :",
+"Restore failed:"
+],
+"ui4.sauvegarde_v1_restauree_dans": [
+"Sauvegarde v1 restaurée dans «",
+"v1 backup restored into «"
+],
+"ui4.passages_somme": [
+"passages, somme",
+"passages, sum"
+],
+"ui4.nom_vide": [
+"nom vide",
+"empty name"
+],
+"ui4.nom_trop_long_60_caracteres_au_plus": [
+"nom trop long (60 caractères au plus)",
+"name too long (60 characters at most)"
+],
+"ui4.une_collection_porte_deja_ce_nom": [
+"une collection porte déjà ce nom",
+"a collection already has this name"
+],
+"ui4.collection_non_creee": [
+"Collection non créée :",
+"Collection not created:"
+],
+"ui4.collection_creee": [
+"Collection créée ·",
+"Collection created ·"
+],
+"ui4.renommage_refuse": [
+"Renommage refusé :",
+"Rename refused:"
+],
+"ui4.renommage_impossible": [
+"Renommage impossible :",
+"Rename failed:"
+],
+"ui4.collection_renommee": [
+"Collection renommée · «",
+"Collection renamed · «"
+],
+"ui4.suppression_impossible": [
+"Suppression impossible :",
+"Deletion failed:"
+],
+"ui4.collection_supprimee": [
+"Collection supprimée ·",
+"Collection deleted ·"
+],
+"ui4.passage_s_et_leurs_vecteurs": [
+"passage(s) et leurs vecteurs",
+"passage(s) and their vectors"
+],
+"ui4.collection": [
+"Collection «",
+"Collection «"
+],
+"ui4.supprimee": [
+"» supprimée (",
+"» deleted ("
+],
+"ui4.passages": [
+"passages).",
+"passages)."
+],
+"ui4.supprimer_la_collection": [
+"Supprimer la collection",
+"Delete the collection"
+],
+"ui4.document_s_2": [
+"document(s) ·",
+"document(s) ·"
+],
+"ui4.passage_s": [
+"passage(s) ·",
+"passage(s) ·"
+],
+"ui4.vecteur_s": [
+"vecteur(s) ·",
+"vector(s) ·"
+],
+"ui4.les_textes_passages_et_vecteurs_de_cette": [
+"Les textes, passages et vecteurs de cette collection seront effacés de la base vectorielle. La bibliothèque de textes (onglet Documents) n'est pas touchée.",
+"The texts, passages and vectors of this collection will be erased from the vector base. The text library (Documents tab) is not touched."
+],
+"ui4.supprimer_definitivement": [
+"Supprimer définitivement",
+"Delete permanently"
+],
+"ui4.renommer_la_collection": [
+"Renommer la collection",
+"Rename the collection"
+],
+"ui4.renommer": [
+"Renommer",
+"Rename"
+],
+"ui4.deplacement_refuse": [
+"Déplacement refusé : «",
+"Move refused: «"
+],
+"ui4.contient_deja_ce_texte_meme_sha_256": [
+"» contient déjà ce texte (même SHA-256).",
+"» already contains this text (same SHA-256)."
+],
+"ui4.deplacement_impossible": [
+"Déplacement impossible :",
+"Move failed:"
+],
+"ui4.deplace": [
+"Déplacé ·",
+"Moved ·"
+],
+"ui4.passages_2": [
+"passages) : «",
+"passages): «"
+],
+"ui4.collection_exportee": [
+"Collection exportée ·",
+"Collection exported ·"
+],
+"ui4.collection_importee": [
+"Collection importée",
+"Imported collection"
+],
+"ui4.ce_fichier_n_est_pas_un_index_nexus": [
+"ce fichier n'est pas un index NEXUS",
+"this file is not a NEXUS index"
+],
+"ui4.version_de_format": [
+"version de format",
+"format version"
+],
+"ui4.non_prise_en_charge_attendu_1_ou_2": [
+"non prise en charge (attendu 1 ou 2)",
+"not supported (1 or 2 expected)"
+],
+"ui4.signature_d_encodeur_absente": [
+"signature d'encodeur absente",
+"encoder signature missing"
+],
+"ui4.encodeur_different_de_celui_de_la_base": [
+"encodeur différent de celui de la base (",
+"encoder differs from the base's ("
+],
+"ui4.un_seul_encodeur_par_base": [
+"…) : un seul encodeur par base",
+"…): one encoder per base"
+],
+"ui4.vecteur_de": [
+"vecteur de",
+"vector of"
+],
+"ui4.valeurs_pour_une_dimension": [
+"valeurs pour une dimension",
+"values for a dimension of"
+],
+"ui4.somme_de_controle_des_vecteurs_different": [
+"somme de contrôle des vecteurs différente (",
+"vector checksum differs ("
+],
+"ui4.collection_de_destination_impossible_a_c": [
+"collection de destination impossible à créer",
+"cannot create the destination collection"
+],
+"ui4.importe_dans": [
+"Importé dans «",
+"Imported into «"
+],
+"ui4.doublon_s_ignore_s": [
+"doublon(s) ignoré(s)",
+"duplicate(s) ignored"
+],
+"ui4.document_s_rejete_s_texte_altere_sha_256": [
+"document(s) rejeté(s) (texte altéré : SHA-256 différent)",
+"document(s) rejected (altered text: SHA-256 differs)"
+],
+"ui4.somme_de_controle": [
+"· somme de contrôle",
+"· checksum"
+],
+"ui4.encodeur": [
+"· encodeur",
+"· encoder"
+],
+"ui4.import_refuse": [
+"Import refusé :",
+"Import refused:"
+],
+"ui4.retire_de": [
+"Retiré de «",
+"Removed from «"
+],
+"ui4.et_ses": [
+"et ses",
+"and its"
+],
+"ui4.effacement_impossible": [
+"Effacement impossible :",
+"Erase failed:"
+],
+"ui4.base_vectorielle_videe": [
+"Base vectorielle vidée (",
+"Vector base emptied ("
+],
+"ui4.document_s_les_collections_restent_vides": [
+"document(s)) ; les collections restent, vides",
+"document(s)); the collections remain, empty"
+],
+"ui4.base_videe": [
+"Base vidée :",
+"Base emptied:"
+],
+"ui4.document_s_et_leurs_passages_effaces_les": [
+"document(s) et leurs passages effacés. Les collections restent (vides).",
+"document(s) and their passages erased. The collections remain (empty)."
+],
+"ui4.charger_un_encodeur_avant_de_reindexer": [
+"Charger un encodeur avant de réindexer.",
+"Load an encoder before reindexing."
+],
+"ui4.reindexation_d_une_seule_collection_refu": [
+"Réindexation d'une seule collection refusée : l'encodeur chargé n'est pas celui de la base. Un seul encodeur par base : réindexer toute la base.",
+"Reindexing a single collection refused: the loaded encoder is not the base's encoder. One encoder per base: reindex the whole base."
+],
+"ui4.reindexation_de": [
+"Réindexation de",
+"Reindexing"
+],
+"ui4.document_s_avec": [
+"document(s) avec",
+"document(s) with"
+],
+"ui4.decoupage": [
+"· découpage",
+"· chunking"
+],
+"ui4.bibliotheque": [
+"Bibliothèque ·",
+"Library ·"
+],
+"ui4.document_s_recharge_s_depuis_indexeddb": [
+"document(s) rechargé(s) depuis IndexedDB «",
+"document(s) reloaded from IndexedDB «"
+],
+"ui4.bibliotheque_persistance_indisponible": [
+"Bibliothèque · persistance indisponible :",
+"Library · persistence unavailable:"
+],
+"ui4.bibliotheque_ecriture_impossible": [
+"Bibliothèque · écriture impossible :",
+"Library · write failed:"
+],
+"ui4.bibliotheque_suppression_impossible": [
+"Bibliothèque · suppression impossible :",
+"Library · deletion failed:"
+],
+"ui4.modifier_le_texte": [
+"Modifier le texte",
+"Edit the text"
+],
+"ui4.le_texte_modifie_remplace_le_texte_extra": [
+"Le texte modifié remplace le texte extrait dans la bibliothèque. Les collections déjà indexées ne changent pas : réindexer pour en tenir compte.",
+"The edited text replaces the extracted text in the library. Collections already indexed do not change: reindex to take it into account."
+],
+"ui4.documents": [
+"Documents ·",
+"Documents ·"
+],
+"ui4.texte_modifie_a_la_main": [
+"· texte modifié à la main ·",
+"· text edited by hand ·"
+],
+"ui4.exporte_en_texte": [
+"exporté en texte (",
+"exported as text ("
+],
+"ui4.disponible": [
+"disponible",
+"available"
+],
+"ui4.selectionne": [
+"sélectionné",
+"selected"
+],
+"ui4.charge": [
+"chargé",
+"loaded"
+],
+"ui4.pret": [
+"prêt",
+"ready"
+],
+"ui4.incompatible": [
+"incompatible",
+"incompatible"
+],
+"ui4.dans_la_base_vectorielle_non_cochee_igno": [
+"dans la base vectorielle, non cochée : ignorée par la recherche",
+"in the vector base, not ticked: ignored by the search"
+],
+"ui4.cochee_encodeur_non_charge_vue_embedding": [
+"cochée ; encodeur non chargé (vue Embedding) : pas encore interrogeable",
+"ticked; encoder not loaded (Embedding view): not yet searchable"
+],
+"ui4.cochee_encodeur_en_ram_et_compatible_llm": [
+"cochée ; encodeur en RAM et compatible ; LLM non chargé",
+"ticked; encoder in RAM and compatible; LLM not loaded"
+],
+"ui4.cochee_encodeur_et_llm_prets_interrogee_": [
+"cochée ; encodeur et LLM prêts : interrogée à la prochaine question",
+"ticked; encoder and LLM ready: searched at the next question"
+],
+"ui4.l_encodeur_charge_n_est_pas_celui_de_la_": [
+"l'encodeur chargé n'est pas celui de la base : ignorée",
+"the loaded encoder is not the base's encoder: ignored"
+],
+"ui4.aucune_collection_de_destination_en_cree": [
+"Aucune collection de destination : en créer une.",
+"No destination collection: create one."
+],
+"ui4.base_incompatible": [
+"Base incompatible :",
+"Incompatible base:"
+],
+"ui4.contient_deja_ce_texte": [
+"» contient déjà ce texte (",
+"» already contains this text ("
+],
+"ui4.indexe_dans": [
+"Indexé dans «",
+"Indexed into «"
+],
+"ui4.document_s_indexe_s_dans": [
+"document(s) indexé(s) dans «",
+"document(s) indexed into «"
+],
+"ui4.aucune_collection_de_destination": [
+"aucune collection de destination",
+"no destination collection"
+],
+"ui4.passage_s_collection": [
+"passage(s) → collection",
+"passage(s) → collection"
+],
+"ui4.deja_dans_la_collection_meme_contenu": [
+"déjà dans la collection (même contenu) :",
+"already in the collection (same content):"
+],
+"ui4.indexation": [
+"Indexation ·",
+"Indexing ·"
+],
+"ui4.passages_3": [
+"passages)",
+"passages)"
+],
+"ui4.choisir_ou_creer_une_collection_de_desti": [
+"Choisir ou créer une collection de destination.",
+"Choose or create a destination collection."
+],
+"ui4.bibliotheque_2": [
+"· bibliothèque",
+"· library"
+],
+"ui4.aucun_texte_cocher_un_document_de_la_bib": [
+"Aucun texte : cocher un document de la bibliothèque (SOURCE) ou « Texte saisi ».",
+"No text: tick a library document (SOURCE) or « Typed text »."
+],
+"ui4.rien_a_chercher_collection_vide": [
+"Rien à chercher : collection vide.",
+"Nothing to search: empty collection."
+],
+"ui4.aucune_collection_selectionnee_ressource": [
+"aucune collection sélectionnée (Ressources du modèle)",
+"no collection selected (Model resources)"
+],
+"ui4.collection_s_selectionnee_s_vide_s": [
+"collection(s) sélectionnée(s) vide(s)",
+"selected collection(s) empty"
+],
+"ui4.hors_top_k": [
+"hors top-k",
+"outside top-k"
+],
+"ui4.aucune_collection_embedding_mode_product": [
+"Aucune collection : Embedding → mode Production → créer une collection.",
+"No collection: Embedding → Production mode → create a collection."
+],
+"ui4.rag": [
+"RAG :",
+"RAG:"
+],
+"ui4.generation_sans_documents_tant_que_ce_n_": [
+"(génération sans documents tant que ce n'est pas résolu).",
+"(generation without documents until this is resolved)."
+],
+"ui4.collection_s_interrogee_s_avant_la_gener": [
+"collection(s) interrogée(s) avant la génération.",
+"collection(s) searched before generation."
+],
+"ui4.aucune_collection_selectionnee_generatio": [
+"Aucune collection sélectionnée : génération sans recherche.",
+"No collection selected: generation without search."
+],
+"ui4.collection_s_2": [
+"collection(s) ·",
+"collection(s) ·"
+],
+"ui4.selectionnee_s": [
+"sélectionnée(s) ·",
+"selected ·"
+],
+"ui4.outil_s_propose_s": [
+"outil(s) proposé(s)",
+"tool(s) offered"
+],
+"ui4.flux_rag_et_outils_visibles_pendant_les_": [
+"flux RAG et OUTILS : visibles pendant les traitements réels",
+"RAG and TOOLS flows: visible during real processing"
+],
+"ui4.desactive_dans_outils": [
+"désactivé dans Outils",
+"disabled in Tools"
+],
+"ui4.propose_demande": [
+"proposé · demande",
+"offered · ask"
+],
+"ui4.propose_auto": [
+"proposé · auto",
+"offered · auto"
+],
+"ui4.non_propose": [
+"non proposé",
+"not offered"
+],
+"ui4.appel_s_execute_s_dans_cette_session": [
+"appel(s) exécuté(s) dans cette session",
+"call(s) executed in this session"
+],
+"ui4.fonctions_javascript_locales_simulation_": [
+"fonctions JavaScript locales : simulation de la forme MCP, pas un serveur MCP",
+"local JavaScript functions: simulation of the MCP form, not an MCP server"
+],
+"ui4.aucun_outil_propose_au_modele": [
+"Aucun outil proposé au modèle.",
+"No tool offered to the model."
+],
+"ui4.flux_rag": [
+"FLUX RAG",
+"RAG FLOW"
+],
+"ui4.dernier_run": [
+"dernier run",
+"last run"
+],
+"ui4.encodeur_doc": [
+"encodeur doc.",
+"doc. encoder"
+],
+"ui4.collections_actives": [
+"collections actives",
+"active collections"
+],
+"ui4.recherche_classement": [
+"recherche · classement",
+"search · ranking"
+],
+"ui4.passages_retenus": [
+"passages retenus",
+"passages kept"
+],
+"ui4.contexte_du_llm": [
+"contexte du LLM",
+"LLM context"
+],
+"ui4.flux_outils": [
+"FLUX OUTILS",
+"TOOLS FLOW"
+],
+"ui4.proposition_d_appel": [
+"proposition d'appel",
+"call proposal"
+],
+"ui4.validation_autorisation": [
+"validation · autorisation",
+"validation · authorisation"
+],
+"ui4.outil_local": [
+"outil local",
+"local tool"
+],
+"ui4.retour_au_contexte": [
+"retour au contexte",
+"back to the context"
+],
+"ui4.message_tool": [
+"message « tool »",
+"« tool » message"
+],
+"ui4.bibliotheque_present": [
+"bibliothèque : présent",
+"library: present"
+],
+"ui4.bibliotheque_source_supprimee_connaissan": [
+"bibliothèque : source supprimée (connaissance conservée)",
+"library: source deleted (knowledge kept)"
+],
+"ui4.collection_2": [
+"Collection ·",
+"Collection ·"
+],
+"ui4.nature": [
+"Nature",
+"Nature"
+],
+"ui4.4_o_float32": [
+"× 4 o (float32) =",
+"× 4 B (float32) ="
+],
+"ui4.texte_conserve": [
+"Texte conservé",
+"Text kept"
+],
+"ui4.encodeur_commun_a_la_base": [
+"Encodeur (commun à la base)",
+"Encoder (common to the base)"
+],
+"ui4.dim_sha_256": [
+"dim · SHA-256",
+"dim · SHA-256"
+],
+"ui4.identifiant": [
+"Identifiant",
+"Identifier"
+],
+"ui4.creee": [
+"Créée",
+"Created"
+],
+"ui4.modifiee": [
+"Modifiée",
+"Modified"
+],
+"ui4.creee_par_la_migration_v1_v2": [
+"Créée par la migration v1 → v2 :",
+"Created by the v1 → v2 migration:"
+],
+"ui4.passage_s_repris_de_l_index_3_x": [
+"passage(s) repris de l'index 3.x.",
+"passage(s) taken from the 3.x index."
+],
+"ui4.collection_vide": [
+"Collection vide.",
+"Empty collection."
+],
+"ui4.derniere_recherche_rag_dans_cette_collec": [
+"Dernière recherche RAG dans cette collection",
+"Last RAG search in this collection"
+],
+"ui4.aucune": [
+"Aucune.",
+"None."
+],
+"ui4.gerer_dans_embedding": [
+"Gérer dans Embedding",
+"Manage in Embedding"
+],
+"ui4.outil": [
+"Outil ·",
+"Tool ·"
+],
+"ui4.propose_au_modele": [
+"proposé au modèle",
+"offered to the model"
+],
+"ui4.simulation_mcp": [
+"simulation MCP",
+"MCP simulation"
+],
+"ui4.fonction_javascript_locale_sans_reseau_n": [
+": fonction JavaScript locale, sans réseau ; NEXUS reprend seulement la forme d'un appel d'outil (nom, schéma JSON, arguments, résultat). Ce n'est pas un serveur MCP.",
+": local JavaScript function, no network; NEXUS only reproduces the form of a tool call (name, JSON schema, arguments, result). It is not an MCP server."
+],
+"ui4.fonction": [
+"Fonction",
+"Function"
+],
+"ui4.schema_d_entree": [
+"Schéma d'entrée",
+"Input schema"
+],
+"ui4.arguments_d_exemple": [
+"Arguments d'exemple",
+"Example arguments"
+],
+"ui4.regle_d_autorisation": [
+"Règle d'autorisation",
+"Authorisation rule"
+],
+"ui4.limite": [
+"limite :",
+"limit:"
+],
+"ui4.appel_s_par_question": [
+"appel(s) par question",
+"call(s) per question"
+],
+"ui4.a_changer_dans_la_vue_outils": [
+"à changer dans la vue Outils",
+"change it in the Tools view"
+],
+"ui4.historique_d_execution": [
+"Historique d'exécution",
+"Execution history"
+],
+"ui4.aucun_appel_dans_cette_session": [
+"Aucun appel dans cette session.",
+"No call in this session."
+],
+"ui4.atelier_des_outils_vue_outils": [
+"Atelier des outils (vue Outils)",
+"Tools workshop (Tools view)"
+],
+"ui4.bibliotheque_ou_texte_saisi": [
+"bibliothèque ou texte saisi",
+"library or typed text"
+],
+"ui4.texte_vecteur_metadonnees": [
+"texte + vecteur + métadonnées",
+"text + vector + metadata"
+],
+"ui4.non_enregistre": [
+"non enregistré",
+"not saved"
+],
+"ui4.mode_experimentation": [
+"mode Expérimentation",
+"Experimentation mode"
+],
+"ui4.aucune_collection": [
+"aucune collection",
+"no collection"
+],
+"ui4.creer_une_collection": [
+"créer une collection",
+"create a collection"
+],
+"ui4.enregistrement_s": [
+"enregistrement(s)",
+"record(s)"
+],
+"ui4.ecriture_indexeddb": [
+"écriture IndexedDB…",
+"writing IndexedDB…"
+],
+"ui4.deja_dans_la_collection_meme_contenu_2": [
+"déjà dans la collection (même contenu)",
+"already in the collection (same content)"
+],
+"ui4.2_decoupage": [
+"② DÉCOUPAGE",
+"② CHUNKING"
+],
+"ui4.3_vectorisation": [
+"③ VECTORISATION",
+"③ VECTORISATION"
+],
+"ui4.4_indexation": [
+"④ INDEXATION",
+"④ INDEXING"
+],
+"ui4.5_destination": [
+"⑤ DESTINATION",
+"⑤ DESTINATION"
+],
+"ui4.indexer": [
+"▶ Indexer",
+"▶ Index"
+],
+"ui4.indexer_dans": [
+"▶ Indexer dans",
+"▶ Index into"
+],
+"ui4.deja_dans_la_collection_rien_de_nouveau": [
+"déjà dans la collection, rien de nouveau",
+"already in the collection, nothing new"
+],
+"ui4.experimentation": [
+"◇ Expérimentation",
+"◇ Experimentation"
+],
+"ui4.observer_et_comparer_rien_n_est_enregist": [
+"observer et comparer · rien n'est enregistré",
+"observe and compare · nothing is saved"
+],
+"ui4.production": [
+"◆ Production",
+"◆ Production"
+],
+"ui4.enregistrer_dans_une_collection": [
+"enregistrer dans une collection",
+"save into a collection"
+],
+"ui4.deja_indexe_dans": [
+"Déjà indexé dans :",
+"Already indexed in:"
+],
+"ui4.caracteres": [
+"caractères ·",
+"characters ·"
+],
+"ui4.indexe_dans_2": [
+"· ◆ indexé dans :",
+"· ◆ indexed in:"
+],
+"ui4.tout": [
+"Tout",
+"All"
+],
+"ui4.aucun": [
+"Aucun",
+"None"
+],
+"ui4.bibliotheque_vide_onglet_documents": [
+"Bibliothèque vide : onglet Documents",
+"Empty library: Documents tab"
+],
+"ui4.onglet_documents_transformer_un_fichier_": [
+"Onglet Documents : transformer un fichier en texte",
+"Documents tab: turn a file into text"
+],
+"ui4.texte_pret": [
+"Texte prêt :",
+"Text ready:"
+],
+"ui4.collections_mode_production": [
+"Collections : mode Production",
+"Collections: Production mode"
+],
+"ui4.encodeur_charge": [
+"Encodeur chargé :",
+"Encoder loaded:"
+],
+"ui4.rag_possible": [
+"RAG possible :",
+"RAG possible:"
+],
+"ui4.collection_s_selectionnee_s_dans_inferen": [
+"collection(s) sélectionnée(s) dans Inférence",
+"collection(s) selected in Inference"
+],
+"ui4.rag_aucune_collection_selectionnee_dans_": [
+"RAG : aucune collection sélectionnée dans Inférence",
+"RAG: no collection selected in Inference"
+],
+"ui4.car_chev": [
+"car. · chev.",
+"char. · overl."
+],
+"ui4.choisir_une_source_mode_production_ou_un": [
+"Choisir une source (mode Production) ou un document d'une collection : ses passages apparaissent ici.",
+"Choose a source (Production mode) or a document of a collection: its passages appear here."
+],
+"ui4.unite_reelle_caracteres_le_decoupage_com": [
+"unité réelle : caractères (le découpage compte des caractères ; l'encodeur compte ensuite des tokens)",
+"real unit: characters (chunking counts characters; the encoder then counts tokens)"
+],
+"ui4.chevauchement_moyen": [
+"chevauchement moyen",
+"average overlap"
+],
+"ui4.chevauchement": [
+"chevauchement",
+"overlap"
+],
+"ui4.passage_courant": [
+"passage courant",
+"current passage"
+],
+"ui4.decoupage_enregistre_dans": [
+"découpage enregistré dans",
+"chunking saved in"
+],
+"ui4.calcule_par": [
+"calculé par",
+"computed by"
+],
+"ui4.deplacer": [
+"déplacer…",
+"move…"
+],
+"ui4.aucune_collection_2": [
+"Aucune collection.",
+"No collection."
+],
+"ui4.dernier_enregistrement_ecrit": [
+"dernier enregistrement écrit",
+"last record written"
+],
+"ui4.chaque_passage_est_enregistre_avec_son_t": [
+"chaque passage est enregistré avec son texte (positions), son vecteur et ses métadonnées (document, collection, rang, tokens).",
+"each passage is saved with its text (positions), its vector and its metadata (document, collection, rank, tokens)."
+],
+"ui4.sauvegarde_avant_migration_v1_v2": [
+"Sauvegarde avant migration v1 → v2 :",
+"Backup before the v1 → v2 migration:"
+],
+"ui4.migration_verifiee": [
+"migration vérifiée",
+"migration verified"
+],
+"ui4.migration_sauvegarde": [
+"migration ≠ sauvegarde",
+"migration ≠ backup"
+],
+"ui4.base_creee_en_v2_aucune_migration_necess": [
+"Base créée en v2 : aucune migration nécessaire.",
+"Base created in v2: no migration needed."
+],
+"ui4.toutes_les_collections": [
+"toutes les collections",
+"all collections"
+],
+"ui4.coll": [
+"coll. ·",
+"coll. ·"
+],
+"ui4.doc": [
+"doc. ·",
+"doc. ·"
+],
+"ui4.un_seul_encodeur_pour_toute_la_base": [
+"un seul encodeur pour toute la base",
+"one encoder for the whole base"
+],
+"ui4.encodeur_non_fixe": [
+"encodeur non fixé",
+"encoder not set"
+],
+"ui4.passages_enregistres": [
+"Passages enregistrés :",
+"Saved passages:"
+],
+"ui4.passages_enregistres_cliquer_un_document": [
+"Passages enregistrés : cliquer un document dans l'arbre de la destination",
+"Saved passages: click a document in the destination tree"
+],
+"ui4.recherche_d_essai_rien_n_est_envoye_au_l": [
+"Recherche d'essai (rien n'est envoyé au LLM) : la requête est encodée par le même encodeur, puis comparée aux passages de la portée choisie (produit scalaire de vecteurs normalisés = cosinus).",
+"Test search (nothing is sent to the LLM): the query is encoded by the same encoder, then compared with the passages of the chosen scope (dot product of normalised vectors = cosine)."
+],
+"ui4.indexation_2": [
+"INDEXATION",
+"INDEXING"
+],
+"ui4.passages_encodes": [
+"passages encodés",
+"passages encoded"
+],
+"ui4.document_s_ajoute_s_en_attente": [
+"document(s) ajouté(s), en attente",
+"document(s) added, waiting"
+],
+"ui4.caracteres_texte_pret": [
+"caractères · texte prêt",
+"characters · text ready"
+],
+"ui4.erreur": [
+"· erreur :",
+"· error:"
+],
+"ui4.retire_de_la_bibliotheque": [
+"retiré de la bibliothèque",
+"removed from the library"
+],
+"ui4.sa_connaissance_reste_indexee_dans": [
+"(sa connaissance reste indexée dans :",
+"(its knowledge remains indexed in:"
+],
+"ui4.vider_la_bibliotheque": [
+"Vider la bibliothèque",
+"Empty the library"
+],
+"ui4.document_s_seront_retires_de_la_biblioth": [
+"document(s) seront retirés de la bibliothèque de textes.",
+"document(s) will be removed from the text library."
+],
+"ui4.les_collections_de_la_base_vectorielle_n": [
+"Les collections de la base vectorielle ne sont pas touchées : ce qui a été indexé reste disponible pour le RAG.",
+"The collections of the vector base are not touched: what has been indexed remains available for RAG."
+],
+"ui4.documents_bibliotheque_videe": [
+"Documents · bibliothèque vidée (",
+"Documents · library emptied ("
+],
+"ui4.pdf_texte": [
+"PDF (texte)",
+"PDF (text)"
+],
+"ui4.pdf_js_extraction": [
+"pdf.js · extraction",
+"pdf.js · extraction"
+],
+"ui4.page_pdf_sans_texte": [
+"page PDF sans texte",
+"PDF page without text"
+],
+"ui4.domparser_extraction": [
+"DOMParser · extraction",
+"DOMParser · extraction"
+],
+"ui4.lecture_directe_utf_8": [
+"lecture directe UTF-8",
+"direct UTF-8 reading"
+],
+"ui4.page_s": [
+"page(s)",
+"page(s)"
+],
+"ui4.texte": [
+"TEXTE",
+"TEXT"
+],
+"ui4.active_s": [
+"active(s) ·",
+"active ·"
+],
+"ui4.prevue_s": [
+"prévue(s)",
+"planned"
+],
+"ui4.prevu_non_implemente_convertir_en_texte_": [
+"Prévu, non implémenté : convertir en texte ou en PDF",
+"Planned, not implemented: convert to text or PDF"
+],
+"ui4.ajouter_trois_textes_fictifs_a_la_biblio": [
+"Ajouter trois textes fictifs à la bibliothèque",
+"Add three fictitious texts to the library"
+],
+"ui4.les_pages_sans_texte_sont_lues_par_ocr": [
+"· les pages sans texte sont lues par OCR",
+"· pages without text are read by OCR"
+],
+"ui4.implemente": [
+"▣ implémenté",
+"▣ implemented"
+],
+"ui4.prevu_non_implemente": [
+"┅ prévu, non implémenté",
+"┅ planned, not implemented"
+],
+"ui4.outil_a_charger_telechargement": [
+"▢ outil à charger (Téléchargement)",
+"▢ tool to load (Download)"
+],
+"ui4.pret_s": [
+"prêt(s) ·",
+"ready ·"
+],
+"ui4.indexeddb": [
+"IndexedDB «",
+"IndexedDB «"
+],
+"ui4.non_persistant": [
+"non persistant :",
+"not persistent:"
+],
+"ui4.modifie_a_la_main": [
+"modifié à la main",
+"edited by hand"
+],
+"ui4.retraiter_depuis_la_source_remplace_le_t": [
+"Retraiter depuis la source (remplace le texte modifié)",
+"Reprocess from the source (replaces the edited text)"
+],
+"ui4.retraiter_depuis_la_source": [
+"Retraiter depuis la source",
+"Reprocess from the source"
+],
+"ui4.indexe_dans_3": [
+"Indexé dans :",
+"Indexed in:"
+],
+"ui4.bibliotheque_vide_choisir_une_source_a_g": [
+"Bibliothèque vide. Choisir une source à gauche.",
+"Empty library. Choose a source on the left."
+],
+"ui4.en_cours": [
+"en cours ·",
+"running ·"
+],
+"ui4.branche_reellement_prise": [
+"branche réellement prise",
+"branch actually taken"
+],
+"ui4.indexeddb_visible_dans_embedding": [
+"IndexedDB · visible dans Embedding",
+"IndexedDB · visible in Embedding"
+],
+"ui4.enregistre": [
+"● enregistré",
+"● saved"
+],
+"ui4.bibliotheque_indexeddb": [
+"bibliothèque IndexedDB",
+"IndexedDB library"
+],
+"ui4.memoire_de_la_page": [
+"mémoire de la page",
+"page memory"
+],
+"ui4.visible_dans_embedding": [
+"visible dans Embedding",
+"visible in Embedding"
+],
+"ui4.visible_s_dans_embedding": [
+"visible(s) dans Embedding",
+"visible in Embedding"
+],
+"ui4.cree": [
+"créé",
+"created"
+],
+"ui4.indexe": [
+"indexé",
+"indexed"
+],
+"ui4.ouvrir_dans_embedding": [
+"⇢ Ouvrir dans Embedding",
+"⇢ Open in Embedding"
+],
+"ui4.selectionner_un_document_texte_pret_pour": [
+"Sélectionner un document « texte prêt » pour voir ses métadonnées.",
+"Select a « text ready » document to see its metadata."
+],
+"ui4.documents_ne_fait_que_produire_du_texte_": [
+"Documents ne fait que produire du texte. Le découpage, la vectorisation et l'indexation se font dans Embedding (mode Production).",
+"Documents only produces text. Chunking, vectorisation and indexing are done in Embedding (Production mode)."
+],
+"ui4.la_bibliotheque_est_enregistree_dans_ce_": [
+"La bibliothèque est enregistrée dans ce navigateur (IndexedDB « nexus-library ») : elle reste après un rechargement.",
+"The library is saved in this browser (IndexedDB « nexus-library »): it remains after a reload."
+],
+"ui4.bibliotheque_non_persistante": [
+"Bibliothèque non persistante :",
+"Library not persistent:"
+],
+"ui4.ressources_du_modele": [
+"◈ RESSOURCES DU MODÈLE",
+"◈ MODEL RESOURCES"
+],
+"ui4.connaissances_rag": [
+"CONNAISSANCES · RAG",
+"KNOWLEDGE · RAG"
+],
+"ui4.outils_simulation_mcp": [
+"OUTILS · SIMULATION MCP",
+"TOOLS · MCP SIMULATION"
+],
+"ui4.bibliotheque_de_textes_persistante": [
+"▤ BIBLIOTHÈQUE DE TEXTES · persistante",
+"▤ TEXT LIBRARY · persistent"
+],
+"ui4.traitement_fichier_conversion_texte_bibl": [
+"▦ TRAITEMENT · fichier → conversion → texte → bibliothèque",
+"▦ PROCESSING · file → conversion → text → library"
+],
+"ui4.2_conversion": [
+"2 · CONVERSION",
+"2 · CONVERSION"
+],
+"ui4.4_bibliotheque": [
+"4 · BIBLIOTHÈQUE",
+"4 · LIBRARY"
+],
+"ui4.i_metadonnees_utilisation": [
+"ⓘ MÉTADONNÉES · UTILISATION",
+"ⓘ METADATA · USE"
+],
+"ui4.bureautique": [
+"Bureautique",
+"Office"
+],
+"ui4.page_web_url": [
+"Page web (URL)",
+"Web page (URL)"
+],
+"ui4.chaine_1_source_2_decoupage_3_vectorisat": [
+"⇢ CHAÎNE · ① SOURCE → ② DÉCOUPAGE → ③ VECTORISATION → ④ INDEXATION → ⑤ DESTINATION",
+"⇢ CHAIN · ① SOURCE → ② CHUNKING → ③ VECTORISATION → ④ INDEXING → ⑤ DESTINATION"
+],
+"ui4.1_source_bibliotheque_de_textes": [
+"① SOURCE · bibliothèque de textes",
+"① SOURCE · text library"
+],
+"ui4.3_moteur_ressources": [
+"③ MOTEUR · ressources",
+"③ ENGINE · resources"
+],
+"ui4.non_mesurable_dans_le_navigateur": [
+"non mesurable dans le navigateur",
+"not measurable in the browser"
+],
+"ui4.2_decoupage_avant_la_vectorisation": [
+"✂ ② DÉCOUPAGE · avant la vectorisation",
+"✂ ② CHUNKING · before vectorisation"
+],
+"ui4.methode": [
+"méthode",
+"method"
+],
+"ui4.unite_caracteres": [
+"unité : caractères",
+"unit: characters"
+],
+"ui4.4_indexation_5_destination_base_vectorie": [
+"⛁ ④ INDEXATION · ⑤ DESTINATION · base vectorielle",
+"⛁ ④ INDEXING · ⑤ DESTINATION · vector base"
+],
+"ui4.creer_la_collection": [
+"＋ Créer la collection",
+"＋ Create the collection"
+],
+"ui4.encodeur_de_la_base": [
+"Encodeur de la base",
+"Base encoder"
+],
+"ui4.exporter_la_destination": [
+"⇣ Exporter la destination",
+"⇣ Export the destination"
+],
+"ui4.tout_reindexer": [
+"↻ Tout réindexer",
+"↻ Reindex all"
+],
+"ui4.vider_la_base": [
+"Vider la base",
+"Empty the base"
+],
+"ui4.top_5_cosinus_rien_n_est_envoye_au_llm": [
+"top 5 · cosinus · rien n'est envoyé au LLM",
+"top 5 · cosine · nothing is sent to the LLM"
+],
+"ui4.collections_interrogees": [
+"Collections interrogées :",
+"Collections searched:"
+],
+"ui4.a_cocher_dans_ressources_du_modele": [
+"(à cocher dans Ressources du modèle)",
+"(tick them in Model resources)"
+],
+"ui4.outil_non_propose_au_modele_decoche_dans": [
+"outil non proposé au modèle (décoché dans Ressources du modèle)",
+"tool not offered to the model (unticked in Model resources)"
+],
+"ui4.mode_production_les_textes_coches_sont_d": [
+"Mode Production : les textes cochés sont découpés, vectorisés et enregistrés dans la collection de destination",
+"Production mode: the ticked texts are chunked, vectorised and saved into the destination collection"
+],
+"ui4.aucune_collection_selectionnee_inference": [
+"aucune collection sélectionnée (Inférence → Ressources du modèle)",
+"no collection selected (Inference → Model resources)"
+],
+"ui4.vider_la_base_vectorielle": [
+"Vider la base vectorielle",
+"Empty the vector base"
+],
+"ui4.decoupage_des_documents_vue_embedding": [
+"Découpage des documents (vue Embedding)",
+"Document chunking (Embedding view)"
+],
+"ui4.collections_selectionnees_pour_le_rag_in": [
+"Collections sélectionnées pour le RAG (Inférence)",
+"Collections selected for RAG (Inference)"
+],
+"ui4.collection_de_destination_embedding": [
+"Collection de destination (Embedding)",
+"Destination collection (Embedding)"
+],
+"ui4.vue_documents_transformer_des_fichiers_e": [
+"Vue Documents : transformer des fichiers en texte (exemple : dossier",
+"Documents view: turn files into text (example: folder"
+],
+"ui4.vue_embedding_mode_production_choisir_le": [
+"). Vue Embedding, mode Production : choisir les textes et une collection.",
+"). Embedding view, Production mode: choose the texts and a collection."
+],
+"ui4.enregistrement_indexeddb_exporter_reimpo": [
+"enregistrement IndexedDB. Exporter, réimporter une collection.",
+"IndexedDB record. Export, re-import a collection."
+],
+"ui4.chosen_mode": [
+"chosen mode:",
+"chosen mode:"
+],
+"ui4.mode_choisi": [
+"mode choisi :",
+"chosen mode:"
+],
+"ui4.passages_4": [
+"Passages",
+"Passages"
+],
+"ui4.mode_experimentation_rien_n_est_enregist": [
+"Mode Expérimentation : rien n'est enregistré",
+"Experimentation mode: nothing is saved"
+],
+"ui4.la_bibliotheque_de_textes_n_est_pas_touc": [
+"La bibliothèque de textes n'est pas touchée.",
+"The text library is not touched."
+],
+"ui4.passage_s_seront_effaces_de_toutes_les_c": [
+"passage(s) seront effacés de toutes les collections (les collections restent, vides).",
+"passage(s) will be erased from all collections (the collections remain, empty)."
+],
+"ui4.observer_le_decoupage_l_encodage_de_chaq": [
+"Observer le découpage, l'encodage de chaque passage, l'enregistrement IndexedDB. Exporter, réimporter une collection.",
+"Observe the chunking, the encoding of each passage, the IndexedDB record. Export, re-import a collection."
+],
+"ui4.corpus_d_exemple": [
+"Corpus d'exemple",
+"Example corpus"
+],
+"ui4.corpus_d_exemple_integre_fictif": [
+"corpus d'exemple intégré (fictif)",
+"built-in example corpus (fictitious)"
+],
+"ui4.telechargement_d_une_page": [
+"téléchargement d'une page",
+"download of a page"
+],
+"ui4.prerequis_encodeur_charge_corpus_rag_ind": [
+"Prérequis : encodeur chargé, corpus-rag indexé dans une collection (vue Embedding, mode Production) et cochée dans Inférence, LLM chargé.",
+"Prerequisites: encoder loaded, corpus-rag indexed into a collection (Embedding view, Production mode) and ticked in Inference, LLM loaded."
+]
+}

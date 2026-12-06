@@ -1,0 +1,9 @@
+Maintenance manual — Relay R-17, Atelier Nord.
+
+The R-17 is a 24-volt control relay installed in cabinet B3 of Atelier Nord. Its coil resistance is 380 ohms. The contacts are rated for 8 amperes at 230 volts.
+
+Inspection: the R-17 must be inspected every 90 days. The inspector checks contact wear, coil temperature and the click sound when the coil is energized.
+
+Replacement: replace the relay after 200,000 switching cycles, or earlier if the contact resistance exceeds 50 milliohms. The spare part reference is RL-24-17B. Spare relays are stored in drawer 4 of the tool room.
+
+Safety: always cut power at breaker Q12 before opening cabinet B3. Only staff with a yellow badge may work inside the cabinet.

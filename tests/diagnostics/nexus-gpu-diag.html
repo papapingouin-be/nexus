@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS · diagnostic GPU (WebGPU)</title>
+<style>
+  body{font:14px/1.45 system-ui,sans-serif;margin:0;padding:12px;background:#0b1620;color:#dde9f2}
+  h1{font-size:18px;margin:4px 0 8px}
+  p.note{color:#9fb4c4;margin:4px 0 12px}
+  button{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid #3fb6d8;background:#0a2231;color:#bff2ff;min-height:44px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  td,th{border-bottom:1px solid #1d3344;padding:6px 4px;text-align:left;vertical-align:top;word-break:break-word}
+  th{color:#9fb4c4;font-weight:600;width:38%}
+  .ok{color:#7ee2a8;font-weight:600}.ko{color:#ff9a9a;font-weight:600}.warn{color:#ffd27a;font-weight:600}
+  pre{white-space:pre-wrap;word-break:break-word;background:#081018;padding:8px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Diagnostic GPU (WebGPU) pour NEXUS</h1>
+<p class="note">Cette page n'écrit rien et ne charge aucun modèle. Elle montre ce que voit le navigateur. Fais une capture d'écran du résultat et envoie-la.</p>
+<button id="go" type="button">Relancer le test</button>
+<div id="out"></div>
+<script>
+(function () {
+  const out = document.getElementById('out');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const row = (k, v, cls) => '<tr><th>' + esc(k) + '</th><td' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td></tr>';
+  const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r({timeout: true}), ms))]);
+  const errText = e => e ? (e.name ? e.name + ' : ' : '') + (e.message || String(e)) : '';
+
+  async function adapterTry(gpu, opt) {
+    try {
+      const r = await withTimeout(gpu.requestAdapter(opt), 5000);
+      if (r && r.timeout) return {text: 'pas de réponse en 5 s', cls: 'warn'};
+      if (r === null || r === undefined) return {text: 'null (aucun adaptateur)', cls: 'ko'};
+      return {text: 'adaptateur obtenu', cls: 'ok', adapter: r};
+    } catch (e) {
+      return {text: 'exception : ' + esc(errText(e)), cls: 'ko'};
+    }
+  }
+
+  function describe(a) {
+    const info = a.info || {};
+    let feats = [], lims = {};
+    try { feats = [...a.features].slice(0, 40); } catch (e) { feats = ['(lecture impossible : ' + errText(e) + ')']; }
+    try { lims = {maxBufferSize: a.limits.maxBufferSize, maxStorageBufferBindingSize: a.limits.maxStorageBufferBindingSize, maxComputeWorkgroupSizeX: a.limits.maxComputeWorkgroupSizeX}; } catch (e) { lims = {erreur: errText(e)}; }
+    return {
+      vendor: info.vendor || '(vide)', architecture: info.architecture || '(vide)', description: info.description || '(vide)',
+      fallback: String(a.isFallbackAdapter ?? info.isFallbackAdapter ?? '(inconnu)'),
+      features: feats.length ? feats.join(', ') : '(aucune)', limits: JSON.stringify(lims)
+    };
+  }
+
+  async function run() {
+    out.innerHTML = '<p class="note">Test en cours…</p>';
+    let h = '<table>';
+    h += row('Page sécurisée (isSecureContext)', String(window.isSecureContext), window.isSecureContext ? 'ok' : 'warn');
+    h += row('Origine', esc(location.protocol), '');
+    h += row('User-Agent', esc(navigator.userAgent), '');
+    h += row('Protocole navigator.gpu présent (page)', String(!!navigator.gpu), navigator.gpu ? 'ok' : 'ko');
+    if (!navigator.gpu) {
+      h += '</table><p class="ko">navigator.gpu est absent : cette page ne peut pas utiliser WebGPU.</p>';
+      out.innerHTML = h; return;
+    }
+    const tries = [['sans option', undefined], ['high-performance', {powerPreference: 'high-performance'}], ['low-power', {powerPreference: 'low-power'}]];
+    let first = null;
+    for (const [label, opt] of tries) {
+      const r = await adapterTry(navigator.gpu, opt);
+      h += row('requestAdapter (page) · ' + label, r.text, r.cls);
+      if (r.adapter && !first) first = r.adapter;
+    }
+    if (first) {
+      const d = describe(first);
+      h += row('Fournisseur', esc(d.vendor), '');
+      h += row('Architecture', esc(d.architecture), '');
+      h += row('Description', esc(d.description), '');
+      h += row('Adaptateur logiciel de repli', esc(d.fallback), '');
+      h += row('Fonctionnalités', esc(d.features), '');
+      h += row('Limites', esc(d.limits), '');
+    }
+    // Même test dans un worker, pour comparaison.
+    try {
+      const src = `self.onmessage = async () => {
+        if (!self.navigator || !self.navigator.gpu) { postMessage('absent'); return; }
+        const tries = [undefined, {powerPreference:'high-performance'}, {powerPreference:'low-power'}];
+        const res = [];
+        for (const o of tries) {
+          try {
+            const r = await Promise.race([navigator.gpu.requestAdapter(o), new Promise(s => setTimeout(() => s('délai'), 5000))]);
+            res.push(r === 'délai' ? 'délai' : r ? 'adaptateur' : 'null');
+          } catch (e) { res.push('exception : ' + ((e && e.message) || e)); }
+        }
+        postMessage(res);
+      };`;
+      const url = URL.createObjectURL(new Blob([src], {type: 'text/javascript'}));
+      const w = new Worker(url);
+      const res = await withTimeout(new Promise(resolve => { w.onmessage = e => resolve(e.data); w.onerror = e => resolve('erreur worker : ' + e.message); w.postMessage(0); }), 20000);
+      w.terminate(); URL.revokeObjectURL(url);
+      const txt = res && res.timeout ? 'pas de réponse' : Array.isArray(res) ? res.map((x, i) => ['sans option', 'high-performance', 'low-power'][i] + ' → ' + x).join(' ; ') : String(res);
+      h += row('Même test dans un worker', esc(txt), '');
+    } catch (e) {
+      h += row('Même test dans un worker', 'impossible : ' + esc(errText(e)), 'ko');
+    }
+    h += '</table>';
+    h += '<p class="note">Navigateur : ' + esc(navigator.userAgent) + '</p>';
+    out.innerHTML = h;
+  }
+
+  document.getElementById('go').addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>

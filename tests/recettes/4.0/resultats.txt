@@ -1,0 +1,58 @@
+PASS · A-01 base v1 réelle produite par la 3.12 (corpus d'exemple, MiniLM réel) · {"docs":["55e9b55096af3a7aac6da34c429425a1610ddd0c20458fba6f755b8a16724267","1a289571431185c4d4c129a82060e8e0c6f04fc372b371c42a640584d91b5093","987a0d0a0c36e4cfe4b14194abb0b9639f558689831e9b3221975002fcaa5633"],"names":["atelier-nord-relais-R17.txt","serre-lumen-arrosage.txt","station-borealis-guide.txt"],"chunks":6,"ids":["55e9b55096af3a7a:0-486","55e9b55096af3a7a:487-707","1a289571431185c4:0-482","1a289571431185c4:403-606","987a0d0a0c36e4cf:0-430","987a0d0a0c36e4cf:381-573"],"sum":"60d27347","enc":"MiniLM-L6 v2"}
+PASS · B-01 sauvegarde v1 complète et vérifiée avant migration (base « nexus-index-sauvegarde-v1 ») · {"bak":{"k":"info","date":"2026-12-05T22:34:16.872Z","from":"nexus-index v1","nexus":"2.6","docs":3,"chunks":6,"checksum":"60d27347","encoder":{"pack":"minilm","name":"MiniLM-L6 v2","weight":"model.onnx","dtype":"fp32","sha":"4f148ba8ae9c2c7fbee4af2b132db8d06c6a6545b47fc83bbb98c3d22b8393e6","dim":384,"pooling":"mean","normalize":true,"maxTokens":256,"prefixPassage":"","prefixQuery":""}},"v1sum":"60d27347"}
+PASS · B-02 base migrée en v2, tout dans « Par défaut » (mêmes comptes, même somme des vecteurs) · {"ids":["default/1a289571431185c4:0-482","default/1a289571431185c4:403-606","default/55e9b55096af3a7a:0-486","default/55e9b55096af3a7a:487-707","default/987a0d0a0c36e4cf:0-430","default/987a0d0a0c36e4cf:381-573"],"sum":"60d27347","migr":{"from":1,"to":2,"date":"2026-12-05T22:34:16.889Z","docs":3,"chunks":6,"checksum":"60d27347"}}
+PASS · B-03 identifiants de passages préfixés par la collection · {"avant":["55e9b55096af3a7a:0-486","55e9b55096af3a7a:487-707"],"apres":["default/55e9b55096af3a7a:0-486","default/55e9b55096af3a7a:487-707"]}
+PASS · B-04 onglet Index retiré du menu · ["Inférence","Documents","Embedding","Outils","Circuits","Exercices","Téléchargement"]
+PASS · B-05 sauvegarde exportée en JSON format v1 (mêmes documents, passages, somme) · {"version":1,"docs":3,"chunks":6,"checksum":"60d27347"}
+PASS · B-06 restauration de la sauvegarde dans une nouvelle collection (comptes et somme identiques) · {"col":"cmxazpcdfz8qe","docs":3,"chunks":6,"checksum":"60d27347","ok":true}
+PASS · B-07 même texte dans deux collections : aucune collision d'identifiants (mémoire) · {"n":12,"uniq":12,"docs":6,"uniqDocs":6}
+PASS · B-08 même texte dans deux collections : IndexedDB contient bien les deux copies · {"d":6,"c":12}
+PASS · B-09 suppression d'une collection après confirmation (« Par défaut » intacte) · {"d":3,"c":6,"cs":1,"mem":6}
+PASS · B-10 retour arrière réel : la sauvegarde JSON v1 se réimporte dans la 3.12 · {"docs":3,"chunks":6,"sum":"60d27347"}
+PASS · C-01 PDF importé, texte extrait par pdf.js, branche PDF allumée, OCR non utilisé · {"id":"tmxazpfim1","how":"PDF · pdf.js 4.10.38 · 3 page(s)","chars":1340,"path":"pdf","pg":{"k":3,"n":3,"ocr":0},"br":["on : PDF (texte) → pdf.js · extraction","off : page PDF sans texte → OCR · Tesseract.js","off : Image → OCR · Tesseract.js","off : HTML → DOMParser · extraction","off : TXT · MD · CSV · JSON → lecture directe UTF-8"],"start":"Cours d'électrotechnique — chapitre 1 : le relais\nUn relais est un interrupteur "}
+PASS · C-02 texte enregistré dans la bibliothèque persistante (IndexedDB nexus-library) · [{"id":"tmxazpfim1","name":"cours-electrotechnique.pdf","state":"ready","chars":1340,"file":true}]
+PASS · C-03 le texte apparaît automatiquement dans SOURCE (Embedding) · ● Texte saisi
+▤ cours-electrotechnique.pdf
+＋ Documents…
+PASS · C-04 collection « Électrotechnique » créée et choisie comme destination · {"id":"cmxazpg78kf3m","dst":true}
+PASS · C-05 DÉCOUPAGE : passages calculés avant la vectorisation, zones de chevauchement dessinées · {"band":4,"ov":3,"note":"cours-electrotechnique.pdf · 1 340 car. → 4 passage(s) · chevauchement moyen 63 car. · calculé par chunkText() OBS","run":"▶ Indexer dans Électrotechnique"}
+PASS · C-06 document vectorisé et indexé dans « Électrotechnique » (ids préfixés par la collection) · {"docs":["cours-electrotechnique.pdf"],"n":4,"ids":["cmxazpg78kf3m/9576e134ef79e502:0-478","cmxazpg78kf3m/9576e134ef79e502:381-814"],"path":"① SOURCE | 1 documents | 1 340 caractères | → | ② DÉCOUPAGE | 4 passage(s) | phrases · 500 car. · chev. 100 · 0,1 ms | → | ③ VECTORISATION | 4 × 384 | encodage 479 ms · 120 ms / passage · CPU · WASM | → | ④ INDEXATION | 4 enregistrement(s) | stockage 3,9 ms | → | ⑤ DESTINATION | Électrotechnique | +1 document(s) · +4 passage(s)","rec":"④ INDEXATION dernier enregistrement écrit OBS : {id: \"cmxazpg78kf3m/9576e134ef79e502:1204-1340\", collection: \"Électrotechnique\", n: 3, [1204–1340[, tokens: 41, vec: Float32Array(384) [-0.045, -0.018, -0.017, …]} « des relais. Son rapport de transformation est d'environ 9,6. Le secondaire du tr… »","step":"Terminé : 4 passage(s) · 384 dimensions · 479 ms · CPU · WASM OBS"}
+PASS · C-07 pendant l'indexation : passage courant k / n et progression réelle affichés · {"feed":"INDEXATION cours-electrotechnique.pdf → Électrotechnique · passages encodés 1 / 4 OBS\n« Une diode de roue libre est placée en parallèle de la bobine pour absorber la surtension produite à la coupure du courant. Chapitre 2 : la … »","path":"① SOURCE | 1 documents | 1 340 caractères | → | ② DÉCOUPAGE | 4 passage(s) | phrases · 500 car. · chev. 100 | → | ③ VECTORISATION | 1 / 4 | CPU · WASM | → | ④ INDEXATION | texte + vecteur + métadonnées | IndexedDB | → | ⑤ DESTINATION | Électrotechnique | 0 doc · 0 pass.","cur":1}
+PASS · C-08 la collection apparaît automatiquement dans Inférence (état « disponible ») · {"txt":"▸\nPar défaut\ndisponible\nⓘ\n3 doc · 6 pass. · 6 vec\n▸\nÉlectrotechnique\ndisponible\nⓘ\n1 doc · 4 pass. · 4 vec","states":["disponible","disponible"]}
+PASS · C-09 collection cochée : état « prêt » (encodeur et LLM chargés) · {"st":"ready","pill":"prêt"}
+PASS · C-10 question posée : passages de « Électrotechnique » injectés, visibles (sources sous la réponse) et présents dans le message envoyé · {"inj":["Électrotechnique · cours-electrotechnique.pdf §2 · 0.600 · La bobine du relais R-40 dissipe donc environ 1,4 watt en\nfonctionneme"],"rang_du_passage_410_ohms":{"rang":2,"etat":"dépasse le budget","score":"0.588"}}
+PASS · C-11 flux RAG : les 7 étapes réellement passées · ["done : question 54 car.","done : encodeur doc. 18 tok · 23 ms","done : vecteur 384 dim","done : collections actives Électrotechnique","done : recherche · classement 4 pass. · 0,2 ms","done : passages retenus 1 / 3","done : contexte du LLM 348 / 400 tok"]
+PASS · C-12 « Électrotechnique » décochée : absente de la recherche (seule « Par défaut » est comparée) · {"cols":["Par défaut"],"ranked":["Par défaut"],"n":6}
+PASS · C-13 aucune ressource : génération normale, sans recherche ni outil · {"rag":false,"tools":false,"sent":1,"flow":true}
+PASS · C-14 un seul outil coché (calculator) : seul outil décrit au modèle · ["calculator"]
+PASS · C-15 outil décoché proposé par le modèle : refusé ; outil coché : exécuté · {"a":"refusé · outil non proposé au modèle (décoché dans Ressources du modèle)","b":"exécuté · {\"value\":0.0585365853659}"}
+PASS · C-16 outils basculés individuellement (convert_units seul) · ["convert_units"]
+PASS · C-17 génération avec outils : consigne système avec le seul outil coché ; flux OUTILS affiché · {"tools":true,"sysHas":true,"flow":["done : LLM run n°4","idle : proposition d'appel —","idle : validation · autorisation —","idle : outil local —","idle : résultat —","idle : retour au contexte —"],"head":"FLUX OUTILS dernier run · 1 outil(s) proposé(s) · aucun appel proposé par le modèle"}
+PASS · C-18 flux OUTILS : proposition → autorisation → outil → résultat → retour au contexte (exécution réelle) · {"flow":["done : LLM run n°5","done : proposition d'appel convert_units","done : validation · autorisation autorisé","done : outil local convert_units() · 0,1 ms","done : résultat {\"value\":91.44,\"unit\":\"cm\",\"ca","done : retour au contexte message « tool »"],"sent":"system,user,assistant,tool"}
+PASS · C-19 fenêtre de l'outil : fonction, schéma, arguments, règle, historique ; « pas un serveur MCP » · Outil · convert_units
+
+proposé au modèle · simulation MCP : fonction JavaScript locale, sans réseau ; NEXUS reprend seulement la forme d'un appel d'outil (nom, schéma JSON, arguments, résultat). Ce n'est pas un serveur MCP.
+
+Fonction
+
+convert_units() · Conversion d'unités
+
+Convert a value between un
+PASS · C-20 persistance après rechargement : bibliothèque, collections, sélection, outils, destination · {"avant":{"lib":["cours-electrotechnique.pdf:ready"],"cols":["Par défaut:6","Électrotechnique:4"],"rsel":["cmxazpg78kf3m"],"tools":["convert_units"],"embcol":"cmxazpg78kf3m"},"apres":{"lib":["cours-electrotechnique.pdf:ready"],"cols":["Par défaut:6","Électrotechnique:4"],"rsel":["cmxazpg78kf3m"],"tools":["convert_units"],"embcol":"cmxazpg78kf3m","checked":["cmxazpg78kf3m"]}}
+PASS · C-21 document retiré de la bibliothèque : la connaissance indexée reste dans la collection · {"lib":0,"libHas":false,"col":1,"ch":4}
+PASS · C-22 fenêtre de la collection : « source supprimée (connaissance conservée) » · Collection · Électrotechnique
+
+sélectionné cochée ; encodeur non chargé (vue Embedding) : pas encore interrogeable
+
+Grandeur	Valeur	Nature
+Documents	1	OBS
+Passages	4	OBS
+Vecteurs	4 × 384 × 4 o (float32) = 6,14 Ko	OBS
+Texte conservé	1,37 Ko	OBS
+Encodeur (commun à la base)	MiniLM-L6 v2 · model.onnx · 384 dim · SHA-256 4f148ba8ae9c…	OBS
+Identifiant	cmxazpg78kf3m	OBS
+Créée	2026-12-05 22:34	OBS
+Modifié
+PASS · Z-01 aucune erreur JavaScript pendant toute la recette · []
+
+34 PASS / 0 FAIL

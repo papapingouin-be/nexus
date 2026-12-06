@@ -1,0 +1,26 @@
+{
+ "v1": {
+  "docs": [
+   "55e9b55096af3a7aac6da34c429425a1610ddd0c20458fba6f755b8a16724267",
+   "1a289571431185c4d4c129a82060e8e0c6f04fc372b371c42a640584d91b5093",
+   "987a0d0a0c36e4cfe4b14194abb0b9639f558689831e9b3221975002fcaa5633"
+  ],
+  "names": [
+   "atelier-nord-relais-R17.txt",
+   "serre-lumen-arrosage.txt",
+   "station-borealis-guide.txt"
+  ],
+  "chunks": 6,
+  "ids": [
+   "55e9b55096af3a7a:0-486",
+   "55e9b55096af3a7a:487-707",
+   "1a289571431185c4:0-482",
+   "1a289571431185c4:403-606",
+   "987a0d0a0c36e4cf:0-430",
+   "987a0d0a0c36e4cf:381-573"
+  ],
+  "sum": "60d27347",
+  "enc": "MiniLM-L6 v2"
+ },
+ "PROFILE": "/tmp/nx40-49nGLS"
+}

@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS · 0.31</title>
+<style>
+/* NEXUS 0.31 — feuille de style unique, réécrite (aucune surcharge héritée de la V0.28). */
+:root{
+ --bg:#030a13;--line:#28546a;--txt:#c7e4ee;--dim:#86a6b6;--faint:#5d7484;
+ --cyan:#39dcff;--kv:#9af6ff;--purple:#b477ff;--amber:#ffb347;--magenta:#ff6fd8;--green:#42eab0;--red:#ff6b6b;
+ --mono:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 35%,#102334,#030912 75%);color:var(--txt);font:13px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,textarea,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:#0a1e2d;border:1px solid #28647d;border-radius:4px;padding:4px 10px}
+button:hover:not(:disabled),button:focus-visible{border-color:var(--cyan);box-shadow:0 0 10px #00cfff40;outline:none}
+button:disabled{opacity:.38;cursor:not-allowed}
+header{flex:none;height:42px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #23617b;background:#050e18}
+.brand{font-size:18px;letter-spacing:4px;color:#99eeff;margin-right:8px;font-weight:700}
+nav{display:flex;gap:5px}nav button.on{color:var(--cyan);border-color:var(--cyan);background:#12384b}
+.spacer{flex:1}
+.badge{font:11px var(--mono);border:1px solid #2f6a55;color:var(--green);padding:3px 7px;border-radius:3px;white-space:nowrap}
+#phase{font:11px var(--mono);color:var(--green);white-space:nowrap}
+#phase.busy{color:var(--amber)}#phase.err{color:var(--red)}
+footer{flex:none;height:22px;display:flex;align-items:center;gap:10px;padding:0 12px;font:10px var(--mono);color:var(--dim);border-top:1px solid #163a4c;background:#050e18;white-space:nowrap;overflow:hidden}
+main{flex:1;min-height:0;padding:13px 10px 6px;display:grid;gap:13px 10px}
+main[hidden]{display:none}
+#viewInfer{grid-template-rows:auto minmax(0,1fr) minmax(150px,31%) auto}
+
+/* Boîtes : titre et compteurs incrustés dans la bordure */
+.box{position:relative;min-width:0;min-height:0;border:1px solid var(--line);border-radius:4px;background:linear-gradient(145deg,#102334ee,#07121e);padding:12px 8px 7px}
+.box>.ttl{position:absolute;top:-8px;left:8px;padding:0 6px;background:#081521;font:bold 11px var(--mono);letter-spacing:1px;color:var(--cyan);white-space:nowrap}
+.box>.meta{position:absolute;top:-8px;right:8px;max-width:72%;padding:0 6px;background:#081521;font:10px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Contrat de mesure : la nature de chaque valeur est écrite, pas seulement colorée */
+.t{display:inline-block;font:bold 8px var(--mono);letter-spacing:.5px;padding:0 3px;border-radius:2px;vertical-align:1px;line-height:12px;cursor:help;font-style:normal}
+.t.obs{border:1px solid #6fd9ff;color:#bff2ff}
+.t.est{border:1px dashed var(--amber);color:var(--amber)}
+.t.ill{border:1px dotted var(--purple);color:#d2b2ff}
+.t.nd{border:1px solid #4d6170;color:#8094a2;text-decoration:line-through}
+
+/* Ligne haute : stockage → RAM */
+.top{display:grid;grid-template-columns:205px 58px minmax(0,1fr);align-items:stretch}
+#storage{cursor:pointer;display:flex;flex-direction:column;gap:3px;border-color:#4f5f8a}
+#storage .folder{display:flex;gap:8px;align-items:center;font:12px var(--mono);color:#dfe9ff}
+#storage .folder span:first-child{font-size:24px;color:var(--purple);line-height:1}
+.mini{font:10px var(--mono);color:var(--dim);line-height:1.35;overflow-wrap:anywhere}
+.packline{display:flex;justify-content:space-between;gap:4px;font:10px var(--mono);color:#cfe5ee}
+.packline .st{color:var(--dim)}.packline .ok{color:var(--green)}.packline .ram{color:var(--amber)}
+#storage .actions{display:flex;gap:5px;margin-top:auto}#storage .actions button{flex:1;padding:3px 4px;font-size:11px}
+.transfer{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font:9px var(--mono);color:#d0aa72;text-align:center;padding:0 4px}
+.wire{position:relative;display:block;width:100%;height:2px;background:#486779}
+.wire:after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #6a8c9c;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.transfer .wire{background:#9e7340}.transfer .wire:after{border-left-color:var(--amber)}
+.wire.pulse{background:linear-gradient(90deg,transparent,#ffe0a0,transparent) no-repeat;background-size:35% 100%;animation:sweep .6s linear}
+@keyframes sweep{from{background-position:-50% 0}to{background-position:150% 0}}
+
+#ramBox{border-color:#7956a3;display:flex;flex-direction:column;gap:5px}
+#ramBox>.ttl{color:#cfa8ff}
+.scale{position:relative;height:30px;border:1px solid #426078;background:repeating-linear-gradient(135deg,#102334 0 7px,#081522 7px 14px);cursor:pointer}
+.scale .frame{position:absolute;left:0;top:0;bottom:0;border-right:2px solid #c6d7e2;background:#c6d7e20d;pointer-events:none}
+.scale .frame span{position:absolute;right:3px;bottom:1px;font:9px var(--mono);color:#c6d7e2;white-space:nowrap}
+.scale .segs{position:absolute;left:0;top:5px;bottom:5px;right:0;display:flex}
+.scale .segs i{display:block;height:100%;flex:none;transition:width .3s}
+.scale .empty{position:absolute;inset:0;display:grid;place-items:center;font:10px var(--mono);color:#7794a7}
+.scalecap{display:flex;justify-content:space-between;gap:8px;font:9px var(--mono);color:var(--dim)}
+.cells{display:grid;grid-template-columns:1fr 1.25fr 2fr 1fr;gap:5px;flex:1;min-height:0}
+.cell{min-width:0;text-align:left;padding:4px 6px;font:10px var(--mono);background:#091724;border:1px solid #263e53;border-radius:3px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.cell>b{font-size:10px;color:#e3ecf2;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.cell>b i.sw{width:8px;height:8px;display:inline-block;flex:none}
+.cell .v{font-size:12px;color:#f2f8fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell small{color:var(--dim);font-size:9px;line-height:1.25}
+#cellW{border-color:#5d4386}#cellW i.sw{background:var(--purple)}
+#cellKV{border-color:#2d6f7a}#cellKV i.sw{background:repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)}
+#cellCtx{border-color:#7a5d33;cursor:pointer}#cellCtx i.sw{background:var(--amber)}
+#cellBuf{border-color:#33434f}#cellBuf i.sw{background:#4d6170}
+.gauge{height:5px;background:#213746;position:relative}.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--amber)}.gauge u{position:absolute;left:0;top:0;bottom:0;border-right:2px solid var(--kv);text-decoration:none}
+.strip{display:flex;gap:2px;flex-wrap:nowrap;overflow:hidden;min-height:18px;align-items:center}
+.chip{font:10px var(--mono);border:1px solid #315a70;background:#071827;border-radius:2px;padding:0 3px;white-space:pre;line-height:15px;flex:none;color:#d5eef6}
+.chip.ctx{border-color:#8a6a35;color:#ffd08a}
+.chip.gen{border-color:#a45b93;color:#ffc2ee}
+.chip.sp{border-style:dashed;color:#ff9fe6}
+.chip.ghost{opacity:.45}
+.chip small{color:var(--dim);font-size:9px;margin-left:2px}
+
+/* Carte de calcul */
+#cpuBox{display:flex;flex-direction:column;gap:6px;border-color:#327f97;padding-top:14px}
+.pipe{flex:1;min-height:0;display:grid;grid-template-columns:minmax(92px,.85fr) 14px minmax(92px,.8fr) 14px minmax(210px,2.1fr) 14px minmax(92px,.8fr) 14px minmax(250px,2.5fr) 14px minmax(104px,.95fr);align-items:stretch}
+.ar{display:flex;align-items:center;justify-content:center;color:#4f8aa0;font-size:12px}
+.stg{min-width:0;min-height:0;border:1px solid #2d6a80;background:#0a1d2b;border-radius:3px;padding:5px 6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;position:relative;overflow:hidden}
+.stg h4{margin:0;font:bold 10px var(--mono);color:#8fe6ff;letter-spacing:.5px;display:flex;justify-content:space-between;gap:4px;align-items:center}
+.stg small{font:9px var(--mono);color:var(--dim);line-height:1.3}
+.stg.live{border-color:var(--cyan);box-shadow:0 0 14px #00cfff33 inset}
+.stg .big{font:bold 15px var(--mono);color:#eaf9ff}
+#stBlk{border-color:#6c4f9b;background:linear-gradient(160deg,#1a1f36,#0a1827)}
+#stBlk h4{color:#d4b4ff}
+.layers{display:flex;gap:2px;height:16px;flex:none}
+.layers i{flex:1;min-width:1px;border:1px solid #6d50a0;background:#2c2045}
+.layers i.on{background:#b98cff;box-shadow:0 0 6px #b477ff}
+.blkgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:5px}
+.blkgrid>div{min-width:0;min-height:0;border:1px solid #3d3660;background:#0b1424;padding:4px;display:flex;flex-direction:column;gap:3px}
+.blkgrid b{font:9px var(--mono);color:#cdb6f5}
+#attSvg{flex:1;min-height:0;width:100%}
+.mm{display:flex;align-items:center;gap:4px;justify-content:center;flex:1;min-height:0}
+.mm .col,.mm .mat{display:grid;gap:2px;font:10px var(--mono)}
+.mm .mat{grid-template-columns:repeat(3,18px)}
+.mm .col i,.mm .mat i{display:grid;place-items:center;height:15px;min-width:18px;border:1px solid #33506a;background:#08131f;font-style:normal}
+.mm .mat i{border-color:#6a4f98;color:#dcc6ff}
+.mm .col.x i{color:#9fe9ff}.mm .col.y i{color:#b9ffe2;border-color:#2f7c62}
+.mm.flash .mat i{animation:wread .8s ease}
+@keyframes wread{30%{background:#5b3b8f;box-shadow:0 0 8px #b477ff}}
+.mm span{color:var(--dim);font:11px var(--mono)}
+.vec{display:flex;gap:2px;align-items:flex-end;height:30px}
+.vec i{flex:1;background:#2b8db0;min-height:2px}
+#stSel{border-color:#2d6a80}
+.cands{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow:hidden}
+.cand{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.8fr) 78px;gap:5px;align-items:center;font:10px var(--mono);height:16px}
+.cand .pc{white-space:pre;overflow:hidden;text-overflow:ellipsis;color:#dff3fa}
+.cand .bars{position:relative;height:11px;background:#0d2232}
+.cand .bars u{position:absolute;left:0;top:0;height:4px;background:#5a7d90;text-decoration:none}
+.cand .bars s{position:absolute;left:0;bottom:0;height:7px;background:var(--cyan);text-decoration:none}
+.cand.excl .bars s{background:none}.cand.excl .pc{color:#6b8494;text-decoration:line-through}
+.cand.pick{outline:1px solid var(--magenta);background:#ff6fd814}
+.cand .pv{text-align:right;color:#bfe9f5;font-size:9px;white-space:nowrap}.cand .pv b{color:#e9fbff;font-size:10px}
+.selcfg{font:9px var(--mono);color:#9cc6d6;display:flex;flex-wrap:wrap;gap:2px 8px}
+#stOut{border-color:#9b4a86;background:linear-gradient(160deg,#2a1230,#0d1424);align-items:center;text-align:center;justify-content:center}
+#stOut h4{color:#ffb3ec;align-self:stretch}
+.bigid{font:bold 26px var(--mono);color:var(--magenta);text-shadow:0 0 12px #ff6fd866;line-height:1.1}
+.bigpiece{font:13px var(--mono);color:#ffe4f7;white-space:pre;max-width:100%;overflow:hidden;text-overflow:ellipsis;border:1px dashed #9b4a86;padding:1px 6px}
+#stOut.flash{animation:chosen .7s ease}
+@keyframes chosen{30%{box-shadow:0 0 22px #ff6fd8aa inset}}
+.loopline{display:flex;align-items:center;gap:8px;font:9px var(--mono);color:#c99be0;flex:none}
+.loopline .wire{flex:1;background:#6a4b8e}.loopline .wire:after{left:-1px;right:auto;border-left:0;border-right:7px solid #b477ff}
+.loopline .wire.pulse{background:linear-gradient(90deg,transparent,#ffc3f0,transparent) no-repeat;background-size:30% 100%;animation:sweepl .6s linear}
+@keyframes sweepl{from{background-position:150% 0}to{background-position:-50% 0}}
+
+/* Entrée / sortie */
+.io{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+.io .box{display:flex;flex-direction:column;gap:5px}
+#inBox>.ttl{color:#ffd08a}#outBox>.ttl{color:var(--green)}
+.tokbar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:center;border:1px solid #2b5a70;background:#081624;padding:3px 6px;border-radius:3px;cursor:pointer}
+.tokbar>b{font:bold 10px var(--mono);color:#9fe9ff}
+.tokbar>small{grid-column:1/-1;font:9px var(--mono);color:var(--dim)}
+#decBar{border-color:#2f6b55}#decBar>b{color:var(--green)}
+#decBody{font:11px var(--mono);white-space:pre;overflow:hidden;text-overflow:ellipsis;color:#cfeee2}
+#decBody .id{color:var(--magenta)}#decBody .fr{color:var(--green);border:1px dashed #2f7c62;padding:0 3px}
+textarea,.out{flex:1;min-height:0;width:100%;resize:none;background:#050e17;border:1px solid #25485d;border-radius:3px;color:#e1f0f6;padding:7px 8px;font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:auto;white-space:pre-wrap}
+textarea.sent{box-shadow:inset 0 0 0 999px #0b1a2a;color:#7f9aab}
+.out .note{color:var(--dim);font:11px var(--mono)}
+.out .end{color:#ff9fe6;font:11px var(--mono)}
+.metrics{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 1.4fr;gap:4px;font:9px var(--mono);color:var(--dim)}
+.metrics>div{border:1px solid #1f3e50;background:#071420;padding:2px 5px;min-width:0;cursor:help}
+.metrics b{display:block;font:bold 12px var(--mono);color:#e6f6fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metrics svg{display:block;width:100%;height:20px}
+.bar{display:flex;align-items:center;gap:6px}
+.bar .go{border-color:var(--green);color:#bfffe6}
+#hint{flex:1;min-width:0;font:11px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hint.warn{color:var(--amber)}#hint.err{color:var(--red)}
+
+/* Vue téléchargement */
+#viewAcq{grid-template-columns:minmax(220px,1fr) minmax(0,1.8fr) minmax(220px,1fr);align-items:start;overflow:auto}
+#viewAcq .box{display:flex;flex-direction:column;gap:6px}
+.packbtn{text-align:left;width:100%;padding:5px 7px}.packbtn.on{border-color:var(--cyan);background:#12384b}
+.packbtn small{display:block;font:10px var(--mono);color:var(--dim)}
+.frow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) minmax(0,1.2fr);gap:8px;align-items:center;font:10px var(--mono);padding:3px 0;border-bottom:1px dashed #1d3a4b}
+.frow a{color:#8eddf3;overflow-wrap:anywhere}
+.pbar{height:9px;background:#0a1620;border:1px solid #264b60;border-radius:2px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#7df)}
+.frow .ok{color:var(--green)}.frow .bad{color:var(--red)}
+
+/* Fenêtres */
+dialog{max-width:min(880px,94vw);max-height:88vh;overflow:auto;background:#07131f;color:var(--txt);border:1px solid #2f7895;border-radius:5px;padding:14px 18px;box-shadow:0 0 40px #00cfff33}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 8px;color:var(--cyan);font:bold 14px var(--mono);letter-spacing:1px}
+dialog h4{margin:12px 0 4px;color:#cfe9f3;font:bold 12px var(--mono)}
+dialog p,dialog li{line-height:1.5}
+dialog code,dialog pre{font:11px var(--mono);background:#0b1c2a;border:1px solid #1f4256;border-radius:3px;padding:1px 4px}
+dialog pre{padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto}
+dialog table{border-collapse:collapse;font:11px var(--mono);width:100%}
+dialog td,dialog th{border-bottom:1px solid #1d3a4b;padding:3px 6px;text-align:left;vertical-align:top}
+dialog th{color:#9fe9ff}
+dialog .close{position:sticky;float:right;top:0;padding:0 8px}
+dialog label{display:grid;grid-template-columns:200px 120px 1fr;gap:10px;align-items:center;margin:6px 0}
+dialog label small{color:var(--dim);font-size:11px}
+dialog input[type=number],dialog select{background:#071725;border:1px solid #28617a;border-radius:3px;padding:3px 5px;width:100%}
+.toks{display:flex;flex-wrap:wrap;gap:3px}
+.toks .chip{line-height:17px}
+.muted{color:var(--dim)}
+.warnbox{border:1px solid #7a5d33;background:#ffb3470d;padding:6px 8px;border-radius:3px}
+
+/* Paquets animés */
+#anim{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#anim svg{position:absolute;inset:0;width:100%;height:100%}
+.fly{position:absolute;left:0;top:0;font:bold 10px var(--mono);padding:1px 5px;border:1px solid;border-radius:3px;background:#06121dee;white-space:pre;max-width:180px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 10px currentColor}
+
+@media (max-width:999px){
+ body{overflow:auto}main{overflow:visible}
+ #viewInfer{grid-template-rows:none}
+ .top{grid-template-columns:1fr}.transfer{display:none}
+ .cells{grid-template-columns:1fr 1fr}
+ .pipe{grid-template-columns:1fr;gap:6px}.pipe .ar{display:none}.stg{min-height:90px}
+ .io{grid-template-columns:1fr}.io .box{min-height:260px}
+ #viewAcq{grid-template-columns:1fr}
+}
+@media (max-height:800px) and (min-width:1000px){
+ main{padding-top:11px;gap:11px 8px}
+ .cell small{display:none}
+ .stg small.opt{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <span class="brand">◈ NEXUS <small style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)">0.31</small></span>
+ <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="acquire">Téléchargement</button></nav>
+ <span class="spacer"></span>
+ <span class="badge" id="engineBadge" title="Moteur d'exécution">MOTEUR RÉEL · local</span>
+ <span id="phase">● VEILLE</span>
+ <button id="btnContract" title="Que signifient OBS, EST, ILL, N.D. ?">Contrat de mesure</button>
+ <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
+ <button id="btnSettings" title="Paramètres de génération">⚙</button>
+</header>
+
+<main id="viewInfer">
+ <div class="top">
+  <section class="box" id="storage" title="Ouvrir le gestionnaire de stockage">
+   <span class="ttl">▱ STOCKAGE</span><span class="meta" id="diskMeta">—</span>
+   <div class="folder"><span>▱</span><span id="folderName">Aucun dossier</span></div>
+   <div id="packLines"></div>
+   <div class="actions"><button id="btnLoad" disabled>Charger</button><button id="btnManage">Gérer</button></div>
+  </section>
+  <div class="transfer"><span>lecture</span><i class="wire" id="wireLoad"></i><small id="transferStatus">hors session</small></div>
+  <section class="box" id="ramBox">
+   <span class="ttl">▥ RAM</span>
+   <span class="meta" id="ramMeta">IA (WASM) : — · Système : inconnu</span>
+   <div class="scale" id="scale" title="Détail de l'échelle"><div class="frame" id="scaleWasm" hidden><span></span></div><div class="segs" id="scaleSegs"></div><div class="empty" id="scaleEmpty">Aucune donnée IA chargée</div></div>
+   <div class="scalecap"><span id="scaleCap">Tailles connues · échelle commune en octets</span><span id="heapCap"></span></div>
+   <div class="cells">
+    <button class="cell" id="cellW"><b><i class="sw"></i>Poids</b><span class="v" id="vW">—</span><small id="nW">taille des fichiers ONNX</small></button>
+    <button class="cell" id="cellKV"><b><i class="sw"></i>Cache K/V</b><span class="v" id="vKV">—</span><small id="nKV">tenseurs present.* observés</small></button>
+    <div class="cell" id="cellCtx" role="button" tabindex="0"><b><i class="sw"></i>Contexte <span id="vCtx" style="color:#ffd08a;font-weight:normal">— / —</span></b><div class="gauge" id="ctxGauge"><i></i><u></u></div><div class="strip" id="ctxStrip"></div><small id="nCtx">positions logiques (IDs)</small></div>
+    <button class="cell" id="cellBuf"><b><i class="sw"></i>Activations</b><span class="v">non mesuré <i class="t nd">N.D.</i></span><small>tenseurs temporaires du runtime</small></button>
+   </div>
+  </section>
+ </div>
+
+ <section class="box" id="cpuBox">
+  <span class="ttl">▦ CPU · ONNX Runtime WASM · 1 thread</span>
+  <span class="meta" id="cpuMeta">Aucun modèle en RAM · GPU non utilisé</span>
+  <div class="pipe">
+   <div class="stg" id="stIn" title="Ce qui entre dans le passage"><h4>ENTRÉE DU PASSAGE</h4><div class="big" id="inBig">—</div><div class="strip" id="inStrip"></div><small id="inNote">IDs lus dans le contexte</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stEmb"><h4>EMBEDDING <i class="t ill" title="Illustratif">ILL</i></h4><div class="vec" id="embVec"></div><small id="embNote">ID → ligne d'une table apprise</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stBlk"><h4><span>BLOCS ×<span id="nL">L</span></span><span><i class="t ill">ILL</i></span></h4>
+    <div class="layers" id="layers"></div>
+    <div class="blkgrid">
+     <div id="att"><b>ATTENTION CAUSALE · Q·Kᵀ → ·V</b><svg id="attSvg" viewBox="0 0 132 92" preserveAspectRatio="xMidYMid meet" aria-label="Masque d'attention causale"></svg><small id="attNote">K/V lus et écrits dans le cache</small></div>
+     <div id="mlp"><b>PROJECTION · W fixes × x</b><div class="mm" id="mm"><div class="col x" id="mmX"></div><span>×</span><div class="mat" id="mmW"></div><span>=</span><div class="col y" id="mmY"></div></div><small id="mmNote">exemple 3×3 calculé, pas un extrait ONNX</small></div>
+    </div>
+   </div>
+   <div class="ar">→</div>
+   <div class="stg" id="stHead"><h4>TÊTE → LOGITS</h4><div class="big" id="headBig">—</div><small id="headNote">un score par token du vocabulaire</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stSel"><h4><span>SÉLECTION</span><i class="t obs" title="Probabilités calculées sur les logits réels">OBS</i></h4><div class="selcfg" id="selCfg"></div><div class="cands" id="cands"></div><small id="selNote">barre fine : modèle brut (T=1) · barre épaisse : après filtres · barré : exclu</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stOut"><h4>ID CHOISI</h4><div class="bigid" id="bigId">—</div><div class="bigpiece" id="bigPiece">·</div><small id="bigP">—</small></div>
+  </div>
+  <div class="loopline"><span>contexte ⟵</span><i class="wire" id="wireLoop"></i><span>⟵ l'ID choisi est ajouté au contexte et devient l'entrée du passage suivant (decode)</span></div>
+ </section>
+
+ <div class="io">
+  <section class="box" id="inBox">
+   <span class="ttl">⌨ ENTRÉE</span><span class="meta" id="inMeta">texte</span>
+   <div class="tokbar" id="tokBar" title="Inspecter la tokenisation"><b>TOKENIZER</b><div class="strip" id="tokStrip"><span class="chip ghost">—</span></div><small id="tokNote">gabarit de conversation + texte → tokens → IDs</small></div>
+   <textarea id="prompt" spellcheck="false">Explain how a relay works in three simple sentences.</textarea>
+  </section>
+  <section class="box" id="outBox">
+   <span class="ttl">▷ SORTIE</span><span class="meta" id="outMeta">—</span>
+   <div class="tokbar" id="decBar" title="Inspecter le décodage"><b>DÉCODEUR</b><div id="decBody">ID → fragment de texte</div></div>
+   <div class="out" id="output" aria-live="polite"></div>
+   <div class="metrics" id="metrics">
+    <div id="mTok" title="Tokens générés / limite"><span>tokens</span><b>0 / 128</b></div>
+    <div id="mTtft" title="Délai entre ▶ et le premier ID reçu (inclut tokenisation et prefill)"><span>1er token</span><b>—</b></div>
+    <div id="mPre" title="Passage prefill : positions traitées / durée du passage mesurée dans le worker"><span>prefill</span><b>—</b></div>
+    <div id="mDec" title="Débit decode : (n−1) tokens / temps écoulé depuis le 1er token"><span>decode</span><b>—</b></div>
+    <div id="mEnd" title="Motif de fin"><span>fin</span><b>—</b></div>
+    <div id="mRate" title="Débit glissant sur 8 s, échantillonné chaque seconde"><span>glissant 8 s</span><svg id="rateSvg" viewBox="0 0 120 20" preserveAspectRatio="none"></svg></div>
+   </div>
+  </section>
+ </div>
+
+ <div class="bar">
+  <button class="go" id="run" disabled>▶ Générer</button>
+  <button id="stop" disabled>■ Arrêter</button>
+  <button id="clear">↺ Effacer</button>
+  <span id="hint"></span>
+  <span class="spacer"></span>
+  <button id="btnTelemetry">⌁ Télémétrie</button>
+ </div>
+</main>
+
+<main id="viewAcq" hidden>
+ <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">Seul SmolLM2 135M Q4 est la référence du projet. Les autres entrées sont <b>non vérifiées</b> : fichiers, compatibilité et licence à contrôler avant usage.</p></section>
+ <section class="box"><span class="ttl">⇣ FICHIERS DU PACK</span><span class="meta" id="acqMeta"></span><div id="acqFiles"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="dlGo">⇣ Télécharger les manquants</button><button id="dlStop" disabled>■ Interrompre</button></div><div class="mini" id="dlMsg"></div><p class="mini">Chaque lien ouvre le fichier sur Hugging Face pour un téléchargement manuel si l'écriture directe est bloquée (CORS, permission). Déposez ensuite les fichiers dans le dossier et importez-le.</p></section>
+ <section class="box"><span class="ttl">▱ STOCKAGE LOCAL</span><button id="acqDest">▱ Choisir le dossier (lecture/écriture)</button><button id="acqImport">＋ Importer un dossier existant</button><button id="acqFilesBtn">＋ Importer des fichiers</button><div class="mini" id="acqDisk"></div><button id="acqLoad">▶ Charger en RAM</button><p class="mini">Le navigateur n'accède qu'au dossier que vous autorisez. NEXUS ne parcourt pas le disque.</p></section>
+</main>
+
+<footer><span style="color:var(--green)">●</span><span>LOCAL · NEXUS 0.31</span><span>Transformers.js 3.8.1 · ONNX Runtime Web (WASM)</span><span class="spacer"></span><span id="footState">Aucun appel réseau hors téléchargement explicite</span></footer>
+
+<dialog id="modal"><button class="close" id="modalClose" aria-label="Fermer">×</button><div id="modalBody"></div></dialog>
+<div id="anim" aria-hidden="true"></div>
+<input hidden id="fileInput" type="file" multiple>
+<input hidden id="folderInput" type="file" multiple webkitdirectory>
+
+<script>
+'use strict';
+/* =====================================================================
+   NEXUS 0.31 — laboratoire pédagogique local (HTML + JS + WASM, file://)
+   Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
+   ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
+   ===================================================================== */
+const VERSION = '0.31';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d = 2) => Number(n).toLocaleString('fr-BE', {maximumFractionDigits: d});
+const bytes = n => n == null || !isFinite(n) ? '—' : n >= 1e9 ? fmt(n / 1e9) + ' Go' : n >= 1e6 ? fmt(n / 1e6) + ' Mo' : n >= 1e3 ? fmt(n / 1e3) + ' Ko' : n + ' o';
+const T = {obs: '<i class="t obs" title="Observé : mesuré ou lu tel quel">OBS</i>', est: '<i class="t est" title="Estimé : calculé à partir d\'hypothèses déclarées">EST</i>', ill: '<i class="t ill" title="Illustratif : schéma pédagogique, pas une donnée du moteur">ILL</i>', nd: '<i class="t nd" title="Non disponible dans ce navigateur">N.D.</i>'};
+/* Affichage d'un morceau de token : espaces et retours visibles. */
+const pct = p => p >= 0.9995 ? '100 %' : p >= 0.001 ? fmt(100 * p, 1) + ' %' : p > 0 ? '<0,1 %' : '0 %';
+const showPiece = s => String(s ?? '').replace(/ /g, '␣').replace(/\n/g, '⏎').replace(/\t/g, '⇥') || '∅';
+
+/* ---------------- Journal ---------------- */
+const logLines = [];
+function log(text) {
+  logLines.unshift(new Date().toLocaleTimeString('fr-BE') + ' · ' + text);
+  if (logLines.length > 300) logLines.length = 300;
+}
+
+/* ---------------- Paramètres (persistés localement) ---------------- */
+const DEFAULT_GEN = {max: 128, sample: true, temperature: 0.2, top_k: 50, top_p: 0.9, penalty: 1.1, history: false, anim: true};
+let gen = {...DEFAULT_GEN};
+try { Object.assign(gen, JSON.parse(localStorage.getItem('nexus.gen') || '{}')); } catch {}
+const saveGen = () => { try { localStorage.setItem('nexus.gen', JSON.stringify(gen)); } catch {} };
+
+/* =====================================================================
+   PACKS ET STOCKAGE (logique reprise de la V0.28, même disposition de dossier)
+   Le pack SmolLM2 135M et le runtime sont à la racine du dossier ;
+   les autres packs dans un sous-dossier portant leur identifiant.
+   ===================================================================== */
+const REQUIRED = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'generation_config.json', 'onnx/model_q4.onnx'];
+const RUNTIME = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const HF = 'https://huggingface.co/';
+const CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/';
+const basename = n => n.split('/').pop();
+const mkPack = (id, name, kind, repoId, weight, lang, note) => ({id, name, kind, lang, note, verified: false, repo: HF + repoId,
+  urls: [...['config.json', 'tokenizer.json', 'tokenizer_config.json'], ...(kind === 'LLM' ? ['generation_config.json'] : []), 'onnx/' + weight].map(n => [n, HF + repoId + '/resolve/main/' + n])});
+const PACKS = [
+  {id: 'smol', name: 'SmolLM2 135M · Q4', kind: 'LLM', lang: 'EN', verified: true, root: true, repo: HF + 'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA', urls: REQUIRED.map(n => [n, HF + 'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA/resolve/main/' + n])},
+  /* Tailles exactes des fichiers du paquet npm @huggingface/transformers@3.8.1 (contrôle d'intégrité du téléchargement). */
+  {id: 'runtime', name: 'Transformers.js 3.8.1', kind: 'Runtime', lang: '', verified: true, root: true, urls: RUNTIME.map(n => [n, CDN + n]),
+   sizes: {'transformers.min.js': 888173, 'ort-wasm-simd-threaded.jsep.mjs': 44484, 'ort-wasm-simd-threaded.jsep.wasm': 21596019}},
+  mkPack('smol360', 'SmolLM2 360M · Q4', 'LLM', 'onnx-community/SmolLM2-360M-Instruct-ONNX', 'model_q4.onnx', 'EN', 'a produit du texte sur des versions antérieures (captures), non revalidé'),
+  mkPack('qwen05', 'Qwen2.5 0.5B · Q4', 'LLM', 'onnx-community/Qwen2.5-0.5B-Instruct', 'model_q4.onnx', 'FR / EN', 'jamais validé dans NEXUS'),
+  mkPack('smol17', 'SmolLM2 1.7B · Q4', 'LLM', 'HuggingFaceTB/SmolLM2-1.7B-Instruct', 'model_q4.onnx', 'EN', 'URL et données externes ONNX à vérifier'),
+  mkPack('minilm', 'MiniLM-L6 · INT8', 'Embedding', 'Xenova/all-MiniLM-L6-v2', 'model_quantized.onnx', 'EN', 'acquisition seulement (V0.5x)'),
+  mkPack('e5small', 'Multilingual E5-small · INT8', 'Embedding', 'Xenova/multilingual-e5-small', 'model_quantized.onnx', 'FR / EN', 'acquisition seulement (V0.5x)'),
+];
+const rootFiles = new Map();          // fichiers de la racine (runtime + SmolLM2 135M)
+const subFiles = new Map();           // id de pack → Map(basename → File)
+const packFiles = p => p.root ? rootFiles : (subFiles.get(p.id) || subFiles.set(p.id, new Map()).get(p.id));
+const packById = id => PACKS.find(p => p.id === id);
+const fileOf = (p, n) => packFiles(p).get(basename(n));
+const packBytes = p => p.urls.reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0);
+const isComplete = p => p.urls.every(([n]) => fileOf(p, n)?.size > 0);
+const isPresent = p => p.urls.some(([n]) => fileOf(p, n)?.size > 0);
+const runtimePack = packById('runtime');
+const runtimeReady = () => isComplete(runtimePack);
+const missingFor = p => [...p.urls.filter(([n]) => !(fileOf(p, n)?.size > 0)).map(([n]) => basename(n)), ...RUNTIME.filter(n => !(rootFiles.get(n)?.size > 0))];
+const totalBytes = () => { const all = new Set([...rootFiles.values(), ...[...subFiles.values()].flatMap(m => [...m.values()])]); let s = 0; for (const f of all) s += f.size; return s; };
+
+let dest = null;              // FileSystemDirectoryHandle autorisé
+let activeId = 'smol';        // pack LLM sélectionné
+let selectedAcq = 'smol';     // pack affiché dans la vue téléchargement
+let importTarget = 'smol';
+let dl = {busy: false, abort: null, rows: new Map(), msg: ''};
+
+async function scanPack(p) {
+  if (!dest) return;
+  let d; try { d = p.root ? dest : await dest.getDirectoryHandle(p.id); } catch { return; }
+  const m = packFiles(p);
+  for (const [path] of p.urls) { const n = basename(path); try { const f = await (await d.getFileHandle(n)).getFile(); if (f.size) m.set(n, f); } catch {} }
+}
+async function chooseDest() {
+  try {
+    if (!window.showDirectoryPicker) throw Error('Sélection de dossier indisponible dans ce navigateur : utilisez « Importer un dossier existant ».');
+    const chosen = await window.showDirectoryPicker({mode: 'readwrite'});
+    dest = chosen; rootFiles.clear(); subFiles.clear(); dl.rows.clear();
+    for (const p of PACKS) await scanPack(p);
+    log('Dossier autorisé · ' + dest.name);
+    autoSelect(); renderAll();
+  } catch (e) { if (e.name !== 'AbortError') { dl.msg = String(e.message || e); log(dl.msg); renderAll(); } }
+}
+function importFiles(list, packId) {
+  if (S.phase === 'loading' || S.phase === 'running' || S.loaded || dl.busy) return;
+  const p = packById(packId) || packById('smol'); const m = packFiles(p); let n = 0, ignored = [];
+  for (const f of list) {
+    if (RUNTIME.includes(f.name)) { rootFiles.set(f.name, f); n++; }
+    else if (p.kind !== 'Runtime' && p.urls.some(([u]) => basename(u) === f.name)) { m.set(f.name, f); n++; }
+    else ignored.push(f.name);
+  }
+  log('Import · ' + p.name + ' · ' + n + ' fichier(s) reconnu(s)' + (ignored.length ? ' · ' + ignored.length + ' ignoré(s)' : ''));
+  if (ignored.length) log('Fichiers ignorés : ' + ignored.slice(0, 12).join(', ') + (ignored.length > 12 ? '…' : ''));
+  autoSelect(); renderAll();
+}
+function autoSelect() { const a = packById(activeId); if (!a || !isComplete(a)) { const c = PACKS.find(p => p.kind === 'LLM' && isComplete(p)); if (c) activeId = c.id; } }
+
+async function downloadPack() {
+  const p = packById(selectedAcq);
+  if (dl.busy || S.loaded || isBusy()) return;
+  if (!dest) { await chooseDest(); if (!dest) return; }
+  dl.busy = true; dl.abort = new AbortController(); dl.msg = ''; renderAcq();
+  try {
+    const d = p.root ? dest : await dest.getDirectoryHandle(p.id, {create: true}); const m = packFiles(p);
+    for (const [path, url] of p.urls) {
+      const n = basename(path); if (m.get(n)?.size) continue;
+      const r = {bytes: 0, total: 0, status: 'connexion'}; dl.rows.set(p.id + '/' + n, r); renderAcq();
+      let writer = null;
+      try {
+        const res = await fetch(url, {signal: dl.abort.signal});
+        if (!res.ok) throw Error('HTTP ' + res.status);
+        /* Content-Length peut être la taille COMPRESSÉE (gzip/br, ex. jsDelivr) alors que fetch livre le corps
+           décompressé ; l'en-tête Content-Encoding est souvent invisible (CORS). On ne s'y fie donc pas seul. */
+        const expected = p.sizes?.[n] || 0, announced = Number(res.headers.get('content-length')) || 0;
+        r.total = expected || announced; r.announced = announced; r.expected = expected;
+        const h = await d.getFileHandle(n, {create: true}); writer = await h.createWritable();
+        const reader = res.body.getReader(); const t0 = performance.now(); r.status = 'transfert';
+        for (;;) { const {done, value} = await reader.read(); if (done) break; await writer.write(value); r.bytes += value.byteLength; r.rate = r.bytes / Math.max(.001, (performance.now() - t0) / 1000); renderAcqRows(); }
+        if (expected && r.bytes !== expected) throw Error(n + ' : ' + r.bytes + ' octets reçus, ' + expected + ' attendus pour la version 3.8.1');
+        if (!expected && announced && r.bytes < announced) throw Error(n + ' : transfert incomplet (' + r.bytes + ' / ' + announced + ' octets)');
+        if (!expected && announced && r.bytes > announced) log(n + ' : ' + announced + ' octets annoncés (transfert compressé), ' + r.bytes + ' reçus après décompression');
+        await writer.close(); writer = null;
+        const f = await h.getFile(); if (f.size !== r.bytes) throw Error('taille écrite incorrecte');
+        m.set(n, f); r.status = 'OK'; log('Téléchargé · ' + n + ' · ' + bytes(f.size));
+      } catch (e) { if (writer) await writer.abort().catch(() => {}); r.status = 'échec'; throw e; }
+    }
+    dl.msg = 'Acquisition terminée.';
+  } catch (e) { dl.msg = (e.name === 'AbortError' ? 'Interrompu' : 'Bloqué') + ' : ' + (e.message || e) + '. Le fichier partiel est abandonné ; relancer pour le retélécharger, ou utiliser le lien manuel.'; log(dl.msg); }
+  finally { dl.busy = false; dl.abort = null; autoSelect(); renderAll(); }
+}
+
+/* =====================================================================
+   ÉTAT DE SESSION ET D'EXÉCUTION
+   ===================================================================== */
+const S = {
+  view: 'infer',
+  phase: 'idle',              // idle | loading | ready | running | stopping | error
+  loaded: null,               // id du pack en RAM
+  arch: null,                 // résumé de config.json (lu par le worker)
+  limit: null, eos: [],
+  wasm: null, heap: null,
+  loadT0: 0, loadMs: null,
+  history: [],                // messages conservés si l'option « historique » est active
+};
+const isBusy = () => S.phase === 'loading' || S.phase === 'running' || S.phase === 'stopping';
+let R = null;                 // exécution courante (voir newRun)
+function newRun(promptText) {
+  return {prompt: promptText, t0: performance.now(), templ: null, promptIds: [], promptPieces: [], promptSpecial: [],
+    outIds: [], outPieces: [], frags: [], text: '', steps: [], pass: null, kv: null, kvLast: null,
+    prefill: null, tFirst: null, tLast: null, end: null, rate: [], lastAnim: 0};
+}
+
+/* =====================================================================
+   WORKER D'INFÉRENCE
+   Socle de la V0.28 conservé : Worker créé depuis un Blob, runtime et poids
+   servis depuis les File locaux par interception de fetch, aucun accès réseau.
+   Ajouts 0.30 (instrumentation, sans changer les dépendances) :
+   - sélection du token entièrement exécutée par NEXUS (pénalité, T, top-k, top-p),
+     car Transformers.js 3.8.1 n'applique pas top-p (TopPLogitsWarper commenté) ;
+   - observation de chaque passage (prefill/decode) et des tenseurs present.* (cache K/V) ;
+   - fragment de texte exact produit par chaque ID (décodage incrémental) ;
+   - arrêt coopératif (InterruptableStoppingCriteria) qui conserve le modèle.
+   ===================================================================== */
+function nexusWorker() {
+  const observed = new Set(); const NativeMemory = WebAssembly.Memory;
+  try { WebAssembly.Memory = new Proxy(NativeMemory, {construct(t, a) { const m = Reflect.construct(t, a); observed.add(m); return m; }}); } catch {}
+  function observeResult(r) { const inst = r.instance || r; for (const x of Object.values(inst.exports || {})) if (x instanceof NativeMemory) observed.add(x); return r; }
+  for (const key of ['instantiate', 'instantiateStreaming']) { const fn = WebAssembly[key]; if (fn) WebAssembly[key] = async (...a) => observeResult(await fn.apply(WebAssembly, a)); }
+  const send = (type, data = {}) => postMessage({type, ...data});
+  const wasmBytes = () => { let n = 0; for (const m of observed) n += m.buffer.byteLength; return n; };
+  const reportRam = () => send('ram', {wasm: observed.size ? wasmBytes() : null});
+  let g = null, lib = null, stopper = null, cur = null, specials = new Set();
+
+  const piece = id => {
+    try { const t = g.tokenizer.decode([Number(id)], {skip_special_tokens: false}); if (!t.includes('�')) return t; return g.tokenizer.model.convert_ids_to_tokens([Number(id)])[0]; }
+    catch { return '?'; }
+  };
+  function softmaxInto(src, dst) { let m = -Infinity; for (let i = 0; i < src.length; i++) if (src[i] > m) m = src[i]; let s = 0; for (let i = 0; i < src.length; i++) { const e = src[i] === -Infinity ? 0 : Math.exp(src[i] - m); dst[i] = e; s += e; } for (let i = 0; i < dst.length; i++) dst[i] /= s; return dst; }
+
+  /* Sélection du prochain ID, appliquée aux logits réels du modèle.
+     Ordre (identique à la convention Hugging Face) : pénalité de répétition → température → top-k → top-p.
+     Le tirage final est fait par Transformers.js sur les logits ainsi filtrés. */
+  function makeSelector(G) {
+    return (inputIds, logits) => {
+      const z = logits[0].data, V = z.length;
+      const pRaw = softmaxInto(z, new Float32Array(V));
+      let Hraw = 0; for (let i = 0; i < V; i++) if (pRaw[i] > 0) Hraw -= pRaw[i] * Math.log2(pRaw[i]);
+      if (G.penalty !== 1) for (const id of new Set(inputIds[0])) { const t = Number(id); z[t] = z[t] < 0 ? z[t] * G.penalty : z[t] / G.penalty; }
+      if (G.sample && G.temperature !== 1) for (let i = 0; i < V; i++) z[i] /= G.temperature;
+      const pAdj = softmaxInto(z, new Float32Array(V));
+      let order = []; for (let i = 0; i < V; i++) if (pAdj[i] > 1e-9) order.push(i);
+      order.sort((a, b) => pAdj[b] - pAdj[a]);
+      const kept = new Uint8Array(V); let nKeep;
+      if (!G.sample) { nKeep = 1; }
+      else {
+        nKeep = order.length; const filtering = G.top_k > 0 || G.top_p < 1;
+        if (G.top_k > 0) nKeep = Math.min(nKeep, G.top_k);
+        if (G.top_p < 1) { let mk = 0; for (let k = 0; k < nKeep; k++) mk += pAdj[order[k]]; let cum = 0; for (let k = 0; k < nKeep; k++) { cum += pAdj[order[k]] / mk; if (cum >= G.top_p) { nKeep = k + 1; break; } } }
+        if (!filtering) nKeep = V;
+      }
+      let massKept = 0;
+      if (nKeep >= V) { kept.fill(1); massKept = 1; }
+      else { for (let k = 0; k < nKeep; k++) { kept[order[k]] = 1; massKept += pAdj[order[k]]; } if (G.sample) for (let i = 0; i < V; i++) if (!kept[i]) z[i] = -Infinity; }
+      const pFinal = i => kept[i] ? (G.sample ? pAdj[i] / massKept : 1) : 0;
+      // Affichage : les 8 meilleurs candidats selon le modèle brut, et ce que les filtres en font.
+      const topRaw = [];
+      for (let i = 0; i < V; i++) { if (topRaw.length < 8 || pRaw[i] > pRaw[topRaw[topRaw.length - 1]]) { let j = topRaw.length; while (j > 0 && pRaw[topRaw[j - 1]] < pRaw[i]) j--; topRaw.splice(j, 0, i); if (topRaw.length > 8) topRaw.pop(); } }
+      const rawRank = id => { let r = 1; const q = pRaw[id]; for (let i = 0; i < V; i++) if (pRaw[i] > q) r++; return r; };
+      const top = topRaw.map((id, r) => ({id, rank: r + 1, pRaw: pRaw[id], pAdj: pAdj[id], pFinal: pFinal(id), kept: !!kept[id]}));
+      cur.sel = {V, entropy: Hraw, nKeep: Math.min(nKeep, V), massKeptRaw: null, top, lookup: id => ({rank: rawRank(id), rankAdj: order.indexOf(id) + 1, pRaw: pRaw[id], pAdj: pAdj[id], pFinal: pFinal(id), kept: !!kept[id]})};
+      let mr = 0; if (nKeep < V) for (let k = 0; k < nKeep; k++) mr += pRaw[order[k]]; else mr = 1; cur.sel.massKeptRaw = mr;
+      return logits;
+    };
+  }
+
+  self.onmessage = async ({data: d}) => {
+    if (d.type === 'stop') { if (stopper) { stopper.interrupt(); send('log', {text: 'Worker : arrêt coopératif demandé'}); } return; }
+    try {
+      if (d.type === 'load') {
+        const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
+        self.fetch = async (...args) => {
+          const u = String(args[0]?.url || args[0]);
+          if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
+            const n = new URL(u).pathname.split('/').pop(), f = local(n);
+            if (!f) return new Response(null, {status: 404});
+            send('read', {name: n, size: f.size});
+            return new Response(f, {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
+          }
+          if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
+          throw Error('Accès réseau interdit : ' + u);
+        };
+        send('log', {text: 'Worker : lecture config'});
+        const cfg = JSON.parse(await local('config.json').text());
+        const bytes = new Uint8Array(await local('ort-wasm-simd-threaded.jsep.wasm').arrayBuffer());
+        if (!WebAssembly.validate(bytes)) throw Error('WASM invalide');
+        const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
+        const glue = await url('ort-wasm-simd-threaded.jsep.mjs'); const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
+        send('log', {text: 'Worker : import JS'}); lib = await import(await url('transformers.min.js')); send('log', {text: 'Worker : JS prêt'});
+        lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
+        Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
+        send('log', {text: 'Worker : création session ONNX'});
+        g = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {device: 'wasm', dtype: 'q4', progress_callback: p => send('progress', {file: p.file, status: p.status})});
+        specials = new Set((g.tokenizer.all_special_ids || []).map(Number));
+        /* Observation de chaque passage du modèle (sans modifier le calcul). */
+        const model = g.model, forward = model.forward.bind(model);
+        model.forward = async inputs => {
+          await new Promise(r => setTimeout(r, 0));          // laisse passer un message « stop »
+          const n = inputs.input_ids.dims.at(-1), total = inputs.attention_mask ? inputs.attention_mask.dims.at(-1) : n, past = total - n;
+          const phase = past === 0 ? 'prefill' : 'decode';
+          if (cur && phase === 'prefill') { const ids = Array.from(inputs.input_ids.data, Number); send('prompt', {ids, pieces: ids.map(piece), special: ids.map(i => specials.has(i))}); }
+          send('pass', {phase, n, past});
+          const t0 = performance.now(); const out = await forward(inputs); const ms = performance.now() - t0;
+          let kvBytes = 0, layers = 0, shape = null, dtype = null;
+          for (const k in out) if (k.startsWith('present')) { const t = out[k]; try { kvBytes += t.data.byteLength; } catch {} if (k.endsWith('.key')) layers++; shape = t.dims; dtype = t.type; }
+          if (cur) cur.pass = {phase, n, past, ms, logits: out.logits?.dims, kv: layers ? {bytes: kvBytes, layers, shape, dtype} : null};
+          return out;
+        };
+        reportRam();
+        const gc = model.generation_config || {}; const eos = [].concat(gc.eos_token_id ?? cfg.eos_token_id ?? []).map(Number);
+        send('ready', {limit: cfg.max_position_embeddings || null, eos, cfg: {model_type: cfg.model_type, layers: cfg.num_hidden_layers, heads: cfg.num_attention_heads, kvHeads: cfg.num_key_value_heads ?? cfg.num_attention_heads, headDim: cfg.head_dim ?? (cfg.hidden_size / cfg.num_attention_heads), hidden: cfg.hidden_size, inter: cfg.intermediate_size, vocab: cfg.vocab_size, maxPos: cfg.max_position_embeddings, tie: cfg.tie_word_embeddings, rope: cfg.rope_theta, note: cfg._nexus_note || null}});
+      } else if (d.type === 'run') {
+        const G = d.gen; const messages = d.messages;
+        const templ = g.tokenizer.apply_chat_template(messages, {tokenize: false, add_generation_prompt: true});
+        const enc = g.tokenizer.apply_chat_template(messages, {tokenize: true, add_generation_prompt: true, return_tensor: false, return_dict: false});
+        send('templated', {text: templ, count: enc.length});
+        if (d.limit && enc.length + G.max > d.limit) throw Error('Entrée (' + enc.length + ' tokens) + sortie max (' + G.max + ') > fenêtre de contexte (' + d.limit + ').');
+        cur = {sel: null, pass: null, out: [], printed: '', step: 0};
+        stopper = new lib.InterruptableStoppingCriteria();
+        const streamer = new lib.TextStreamer(g.tokenizer, {skip_prompt: true, skip_special_tokens: true,
+          token_callback_function: ids => {
+            for (const big of ids) {
+              const id = Number(big); cur.out.push(id);
+              const full = g.tokenizer.decode(cur.out, {skip_special_tokens: true});
+              const stable = full.replace(/�+$/, '');
+              let frag, replace = false;
+              if (stable.startsWith(cur.printed)) frag = stable.slice(cur.printed.length); else { frag = stable; replace = true; }
+              cur.printed = stable;
+              const sel = cur.sel ? {V: cur.sel.V, entropy: cur.sel.entropy, nKeep: cur.sel.nKeep, massKeptRaw: cur.sel.massKeptRaw, top: cur.sel.top.map(c => ({...c, piece: piece(c.id)})), chosen: cur.sel.lookup(id)} : null;
+              send('step', {i: cur.step++, id, piece: piece(id), special: specials.has(id), frag, replace, held: full.length !== stable.length, sel, pass: cur.pass});
+              cur.sel = null; cur.pass = null;
+            }
+            reportRam();
+          },
+          callback_function: () => {}});
+        const opts = {max_new_tokens: G.max, do_sample: G.sample, streamer, stopping_criteria: stopper,
+          temperature: 1, top_k: G.sample ? G.top_k : 0, top_p: 1, repetition_penalty: 1, no_repeat_ngram_size: 0,
+          logits_processor: [makeSelector(G)]};
+        const r = await g(messages, opts);
+        const v = r[0].generated_text; const finalText = Array.isArray(v) ? v.at(-1).content : String(v);
+        const interrupted = stopper.interrupted; stopper = null;
+        send('done', {text: finalText, interrupted, n: cur.out.length});
+        cur = null;
+      }
+    } catch (e) { stopper = null; cur = null; send('error', {text: e.stack || String(e), during: d.type}); }
+  };
+  send('boot'); setInterval(reportRam, 1000);
+  self.addEventListener('unhandledrejection', e => send('error', {text: 'Worker : ' + (e.reason?.stack || String(e.reason))}));
+}
+const WORKER_SOURCE = '(' + nexusWorker.toString() + ')()';
+
+let worker = null, workerURL = null, loadDeadline = null, stopDeadline = null;
+function releaseWorker() {
+  clearTimeout(loadDeadline); clearTimeout(stopDeadline);
+  if (worker) worker.terminate(); worker = null;
+  if (workerURL) URL.revokeObjectURL(workerURL); workerURL = null;
+  S.loaded = null; S.arch = null; S.limit = null; S.wasm = null;
+}
+function setPhase(p, label) { S.phase = p; const el = $('phase'); el.textContent = '● ' + label; el.className = p === 'error' ? 'err' : isBusy() ? 'busy' : ''; log(label); }
+function fail(text) {
+  const wasRunning = S.phase === 'running' || S.phase === 'stopping';
+  releaseWorker(); cancelFlow();
+  setPhase('error', 'ERREUR');
+  if (R) R.end = 'erreur';
+  showOutput(wasRunning ? R?.text || '' : '', '\n[Erreur] ' + text.split('\n')[0]);
+  log(text); hint('Erreur : ' + text.split('\n')[0], 'err'); renderAll();
+}
+
+/* Erreur pendant une génération (ex. contexte trop long) : la session reste chargée. */
+function runFail(text) {
+  clearTimeout(stopDeadline); cancelFlow();
+  if (R) R.end = 'refus';
+  $('prompt').classList.remove('sent');
+  setPhase('ready', 'PRÊT · demande refusée');
+  showOutput(R?.text || '', '[Demande non exécutée] ' + text.split('\n')[0]);
+  log(text); hint(text.split('\n')[0], 'err'); renderAll();
+}
+function loadModel() {
+  const p = packById(activeId);
+  if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || missingFor(p).length || dl.busy) return;
+  S.loadT0 = performance.now(); S.loadMs = null;
+  setPhase('loading', 'CHARGEMENT'); hint('Initialisation du worker et lecture locale des fichiers…'); renderAll();
+  try {
+    workerURL = URL.createObjectURL(new Blob([WORKER_SOURCE], {type: 'text/javascript'}));
+    worker = new Worker(workerURL);
+    worker.onerror = e => { e.preventDefault(); fail('Worker : ' + (e.message || 'erreur sans détail (origine file:// ou initialisation)') + ' · ' + (e.filename || '') + ':' + (e.lineno || 0)); };
+    worker.onmessageerror = () => fail('Worker : transfert des fichiers impossible');
+    worker.onmessage = ({data}) => onWorker(data, p);
+    loadDeadline = setTimeout(() => fail('Initialisation > 180 s'), 180000);
+    const names = [...p.urls.map(([n]) => basename(n)), ...RUNTIME];
+    worker.postMessage({type: 'load', repo: p.repo, files: names.map(n => [n, RUNTIME.includes(n) ? rootFiles.get(n) : fileOf(p, n)])});
+  } catch (e) { fail(String(e)); }
+}
+function unloadModel() {
+  if (isBusy() || !S.loaded) return;
+  releaseWorker(); cancelFlow(); setPhase('idle', 'DÉCHARGÉ · worker terminé'); hint('Modèle déchargé : le worker et sa mémoire WASM ont été libérés.'); renderAll();
+}
+
+function onWorker(d, p) {
+  switch (d.type) {
+    case 'boot': log('Worker démarré'); break;
+    case 'ram': S.wasm = d.wasm; renderRam(); break;
+    case 'log': log(d.text); if (S.phase === 'loading') hint(d.text); break;
+    case 'read': log('Lecture locale · ' + d.name + ' · ' + bytes(d.size)); flowRead(d.name); break;
+    case 'progress': if (d.status === 'done' || d.status === 'ready') log('Transformers.js · ' + (d.file || '') + ' · ' + d.status); break;
+    case 'ready':
+      clearTimeout(loadDeadline); S.loaded = p.id; S.arch = d.cfg; S.limit = d.limit; S.eos = d.eos; S.loadMs = performance.now() - S.loadT0;
+      setPhase('ready', 'PRÊT'); log('Session prête en ' + fmt(S.loadMs / 1000) + ' s');
+      hint('Session prête (' + fmt(S.loadMs / 1000, 1) + ' s). Écrire une demande puis ▶.');
+      if (d.cfg.note) log('Note du pack : ' + d.cfg.note);
+      renderAll(); break;
+    case 'templated': if (R) { R.templ = d.text; R.templCount = d.count; } break;
+    case 'prompt': if (R) { R.promptIds = d.ids; R.promptPieces = d.pieces; R.promptSpecial = d.special; renderTokens(); flowEncoded(); } break;
+    case 'pass': if (R) { R.pass = {phase: d.phase, n: d.n, past: d.past, t: performance.now()}; renderPass(); flowPass(d); } break;
+    case 'step': onStep(d); break;
+    case 'done': onDone(d); break;
+    case 'error': if (d.during === 'run' && S.loaded) runFail(d.text); else fail(d.text); break;
+  }
+}
+
+/* ---------------- Génération ---------------- */
+function startRun() {
+  if (S.phase !== 'ready' || !worker) return;
+  const text = $('prompt').value.trim();
+  if (!text) { hint('Demande vide : rien à envoyer au modèle.', 'warn'); return; }
+  const messages = gen.history ? [...S.history, {role: 'user', content: text}] : [{role: 'user', content: text}];
+  R = newRun(text); R.messages = messages;
+  cancelFlow(); clearPipeline(); showOutput('');
+  $('prompt').classList.add('sent');
+  setPhase('running', 'TOKENISATION'); hint('Gabarit de conversation appliqué, tokenisation en cours…');
+  flowPrompt(text);
+  worker.postMessage({type: 'run', messages, limit: S.limit, gen: {max: gen.max, sample: gen.sample, temperature: gen.temperature, top_k: gen.top_k, top_p: gen.top_p, penalty: gen.penalty}});
+  renderAll();
+}
+function onStep(d) {
+  if (!R) return;
+  const now = performance.now();
+  if (R.tFirst === null) { R.tFirst = now; log('Premier ID · ' + fmt((now - R.t0) / 1000) + ' s après ▶'); }
+  R.tLast = now;
+  if (d.pass) { if (d.pass.phase === 'prefill') R.prefill = d.pass; if (d.pass.kv) { R.kv = d.pass.kv; R.kvPositions = d.pass.past + d.pass.n; } }
+  R.outIds.push(d.id); R.outPieces.push(d.piece); R.frags.push(d.frag);
+  R.steps.push({i: d.i, id: d.id, piece: d.piece, special: d.special, frag: d.frag, sel: d.sel, pass: d.pass, t: now - R.t0});
+  if (d.replace) R.text = d.frag; else R.text += d.frag;
+  setPhase('running', 'DECODE · pas ' + (d.i + 1));
+  showOutput(R.text);
+  renderStep(d); renderRam(); renderMetrics();
+  flowStep(d);
+}
+function onDone(d) {
+  clearTimeout(stopDeadline);
+  if (!R) return;
+  const last = R.outIds.at(-1);
+  R.end = d.interrupted ? 'arrêt' : (last != null && S.eos.includes(last)) ? 'EOS' : R.outIds.length >= gen.max ? 'limite' : 'fin';
+  if (R.text.trim() !== d.text.trim()) log('Contrôle : texte final de la bibliothèque différent du décodage incrémental (affiché : décodage incrémental).');
+  if (gen.history) { S.history = [...R.messages, {role: 'assistant', content: d.text}]; }
+  $('prompt').classList.remove('sent');
+  if (d.interrupted) cancelFlow();
+  setPhase('ready', 'TERMINÉ · ' + R.end);
+  hint(R.end === 'EOS' ? 'Fin par le token spécial de fin (EOS) : le modèle a « choisi » de s\'arrêter.' : R.end === 'limite' ? 'Fin par la limite de tokens (réglable dans ⚙).' : R.end === 'arrêt' ? 'Arrêt coopératif : le modèle reste chargé.' : 'Génération terminée.');
+  showOutput(R.text, R.end === 'arrêt' ? '\n[Arrêt demandé]' : '');
+  renderAll();
+}
+function stopRun() {
+  if (S.phase !== 'running' || !worker) return;
+  setPhase('stopping', 'ARRÊT…'); worker.postMessage({type: 'stop'}); hint('Arrêt demandé : fin après le pas en cours…'); renderAll();
+  stopDeadline = setTimeout(() => {
+    if (S.phase !== 'stopping') return;
+    const keep = R?.text || ''; releaseWorker(); cancelFlow(); if (R) R.end = 'arrêt forcé';
+    setPhase('idle', 'ARRÊT FORCÉ · modèle déchargé'); showOutput(keep, '\n[Arrêt forcé : le worker a été terminé, le modèle est déchargé. Recharger depuis STOCKAGE.]');
+    hint('Le calcul ne répondait pas : worker terminé, modèle déchargé.', 'warn'); renderAll();
+  }, 5000);
+}
+function clearAll() {
+  if (isBusy()) return;
+  R = null; S.history = []; cancelFlow(); $('prompt').value = ''; showOutput(''); clearPipeline(); renderAll(); hint('Effacé. L\'historique de conversation est vidé.');
+}
+
+/* =====================================================================
+   RENDU
+   ===================================================================== */
+function hint(text, cls = '') { const h = $('hint'); h.textContent = text; h.className = cls; h.title = text; }
+function showOutput(text, tail = '') {
+  const o = $('output'); o.textContent = text;
+  if (!text && !tail) { o.innerHTML = '<span class="note">' + (S.loaded ? 'La réponse s\'affichera ici, fragment par fragment, à partir des IDs réellement choisis.' : 'Aucune session : choisir un dossier puis charger un modèle depuis STOCKAGE.') + '</span>'; return; }
+  if (tail) { const s = document.createElement('span'); s.className = 'end'; s.textContent = tail; o.append(s); }
+  o.scrollTop = o.scrollHeight;
+}
+function renderAll() { renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); }
+function renderHeader() {
+  document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy; });
+  $('btnSettings').disabled = isBusy();
+}
+function renderStorage() {
+  $('folderName').textContent = dest ? dest.name : totalBytes() ? 'Fichiers importés' : 'Aucun dossier';
+  $('diskMeta').textContent = bytes(totalBytes()) + ' connus';
+  const llms = PACKS.filter(p => p.kind === 'LLM' && (isPresent(p) || p.id === activeId));
+  $('packLines').innerHTML = (llms.length ? llms : [packById('smol')]).map(p => {
+    const st = S.loaded === p.id ? '<span class="ram">EN RAM</span>' : isComplete(p) ? '<span class="ok">complet</span>' : isPresent(p) ? '<span class="st">partiel</span>' : '<span class="st">absent</span>';
+    return '<div class="packline"><span>' + (p.id === activeId ? '▸ ' : '') + esc(p.name) + (p.verified ? '' : ' ⚠') + '</span>' + st + '</div>';
+  }).join('') + '<div class="packline"><span>Runtime 3.8.1</span>' + (runtimeReady() ? '<span class="ok">complet</span>' : '<span class="st">' + RUNTIME.filter(n => rootFiles.get(n)).length + '/3</span>') + '</div>';
+  const p = packById(activeId);
+  const b = $('btnLoad');
+  if (S.loaded) { b.textContent = 'Décharger'; b.disabled = isBusy(); }
+  else { b.textContent = 'Charger'; b.disabled = isBusy() || !p || !isComplete(p) || !runtimeReady() || dl.busy; b.title = p && missingFor(p).length ? 'Manquant : ' + missingFor(p).join(', ') : 'Charger ' + (p?.name || ''); }
+  $('transferStatus').textContent = S.phase === 'loading' ? 'stockage → RAM' : S.loaded ? 'session prête' : 'hors session';
+}
+function kvEstimate(T, bytesPerEl) {
+  const a = S.arch; if (!a || !(a.layers > 0 && a.kvHeads > 0 && a.headDim > 0 && T > 0)) return null;
+  return 2 * 1 * a.layers * a.kvHeads * a.headDim * T * bytesPerEl;
+}
+function weightBytes() { const p = packById(S.loaded); if (!p) return 0; return p.urls.filter(([n]) => n.endsWith('.onnx')).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0); }
+function memParts() {
+  const w = S.loaded ? weightBytes() : 0;
+  const kv = R && R.kv ? R.kv.bytes : 0;
+  const ctxN = R ? R.promptIds.length + R.outIds.length : 0;
+  const ids = S.loaded ? ctxN * 8 : 0;
+  return {w, kv, ids, ctxN};
+}
+function renderRam() {
+  S.heap = performance.memory?.usedJSHeapSize ?? null;
+  const m = memParts();
+  $('ramMeta').innerHTML = 'IA (mémoire WASM du worker) : <b style="color:#e8f6fb">' + (S.wasm == null ? '—' : bytes(S.wasm)) + '</b> ' + (S.wasm == null ? T.nd : T.obs) + ' · Système : inconnu ' + T.nd;
+  $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
+  const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
+  const known = vals.reduce((s, v) => s + v[0], 0);
+  const scale = Math.max(known, S.wasm || 0);
+  $('scaleEmpty').hidden = scale > 0;
+  $('scaleSegs').innerHTML = scale ? vals.map(([v, c, n]) => '<i style="width:' + (100 * v / scale) + '%;background:' + c + '" title="' + esc(n + ' · ' + bytes(v)) + '"></i>').join('') : '';
+  const fr = $('scaleWasm'); fr.hidden = !(S.wasm && scale); if (!fr.hidden) { fr.style.width = (100 * S.wasm / scale) + '%'; fr.querySelector('span').textContent = 'capacité WASM ' + bytes(S.wasm); }
+  $('scaleCap').textContent = S.loaded ? 'Tailles connues à l\'échelle (octets) · le cadre = capacité WASM observée ; l\'écart n\'est pas attribué' : 'Tailles connues · échelle commune en octets';
+  $('vW').innerHTML = m.w ? bytes(m.w) + ' ' + T.obs : '—';
+  $('nW').textContent = m.w ? 'taille du fichier, pas l\'occupation RAM' : 'taille des fichiers ONNX';
+  if (R && R.kv) {
+    $('vKV').innerHTML = bytes(R.kv.bytes) + ' ' + T.obs;
+    $('nKV').textContent = R.kv.layers + ' couches × K,V · ' + R.kvPositions + ' pos. · ' + R.kv.dtype + (S.phase === 'running' || S.phase === 'stopping' ? '' : ' · libération non observée');
+  } else { $('vKV').innerHTML = S.loaded ? '0 position ' + T.obs : '—'; $('nKV').textContent = S.loaded ? 'rempli au prefill, +1 position par pas' : 'tenseurs present.* observés'; }
+  const lim = S.limit; const used = m.ctxN; const cached = R && R.kvPositions ? R.kvPositions : 0;
+  $('vCtx').textContent = (S.loaded ? used : '—') + ' / ' + (lim || '—');
+  $('ctxGauge').querySelector('i').style.width = lim ? Math.min(100, 100 * used / lim) + '%' : '0';
+  $('ctxGauge').querySelector('u').style.width = lim ? Math.min(100, 100 * cached / lim) + '%' : '0';
+  $('nCtx').textContent = S.loaded ? 'prompt ' + (R ? R.promptIds.length : 0) + ' + générés ' + (R ? R.outIds.length : 0) + ' · en cache K/V : ' + cached + ' · IDs ≈ ' + bytes(m.ids) : 'positions logiques (IDs)';
+  const seq = R ? [...R.promptIds.map((id, i) => [id, 'ctx' + (R.promptSpecial[i] ? ' sp' : '')]), ...R.outIds.map(id => [id, 'gen'])].slice(-14) : [];
+  $('ctxStrip').innerHTML = seq.length ? seq.map(([id, c]) => '<span class="chip ' + c + '">' + id + '</span>').join('') : '<span class="chip ghost">—</span>';
+}
+function renderCpu() {
+  const p = packById(S.loaded), a = S.arch;
+  $('cpuMeta').textContent = (p ? p.name + (a?.note ? ' · ' + a.note : '') + ' · ' + a.layers + ' couches · d=' + a.hidden + ' · vocab ' + fmt(a.vocab, 0) : 'Aucun modèle en RAM') + ' · GPU non utilisé';
+  $('nL').textContent = a ? a.layers : 'L';
+  const L = a ? Math.min(a.layers, 48) : 0; const lay = $('layers');
+  if (lay.children.length !== L) lay.innerHTML = Array.from({length: L}, () => '<i></i>').join('');
+  if (!a) { $('embNote').textContent = 'ID → ligne d\'une table apprise'; $('headBig').textContent = '—'; }
+  else { $('embNote').textContent = 'table ' + fmt(a.vocab, 0) + ' × ' + a.hidden + ' (config) · valeurs non lues'; if (!R || !R.steps.length) $('headBig').textContent = fmt(a.vocab, 0) + ' scores'; }
+  matInit();
+  if (!R || !R.pass) renderAttention(null);
+}
+function clearPipeline() {
+  $('inBig').textContent = '—'; $('inStrip').innerHTML = ''; $('inNote').textContent = 'IDs lus dans le contexte';
+  $('cands').innerHTML = '<p class="mini" style="margin:auto 0">À chaque pas : les 8 candidats les plus probables selon le modèle, avec leur probabilité brute puis après filtres. Données réelles.</p>'; $('selCfg').innerHTML = ''; $('bigId').textContent = '—'; $('bigPiece').textContent = '·'; $('bigP').textContent = '—';
+  $('decBody').textContent = 'ID → fragment de texte'; $('headNote').textContent = 'un score par token du vocabulaire';
+  document.querySelectorAll('.stg.live').forEach(e => e.classList.remove('live'));
+  $('embVec').innerHTML = ''; renderAttention(null);
+}
+function renderPass() {
+  const ps = R.pass; if (!ps) return;
+  const a = S.arch;
+  ['stIn', 'stEmb', 'stBlk', 'stHead'].forEach(id => $(id).classList.add('live'));
+  if (ps.phase === 'prefill') {
+    $('inBig').textContent = ps.n + ' IDs';
+    $('inStrip').innerHTML = R.promptIds.slice(-6).map((id, i, arr) => '<span class="chip ctx">' + id + '</span>').join('');
+    $('inNote').textContent = 'PREFILL : positions 0…' + (ps.n - 1) + ' en un seul passage';
+  } else {
+    const id = R.outIds.at(-1);
+    $('inBig').textContent = 'ID ' + (id ?? '?');
+    $('inStrip').innerHTML = '<span class="chip gen">' + esc(showPiece(R.outPieces.at(-1))) + '</span>';
+    $('inNote').textContent = 'DECODE : 1 nouvel ID, position ' + ps.past + ' ; ' + ps.past + ' positions déjà en cache';
+  }
+  // Vecteur d'embedding : forme illustrative (déterministe d'après l'ID), aucune valeur lue.
+  const seed = ps.phase === 'prefill' ? (R.promptIds.at(-1) || 1) : (R.outIds.at(-1) || 1);
+  $('embVec').innerHTML = Array.from({length: 16}, (_, i) => '<i style="height:' + (15 + ((seed * 37 + i * 61) % 85)) + '%"></i>').join('');
+  renderAttention(ps);
+  matStep(R.steps.length);
+  if (a) sweepLayers(a.layers);
+  $('phase').textContent = '● ' + (ps.phase === 'prefill' ? 'PREFILL · ' + ps.n + ' positions' : 'DECODE · pas ' + (R.steps.length + 1));
+}
+function renderStep(d) {
+  ['stIn', 'stEmb', 'stBlk', 'stHead'].forEach(id => $(id).classList.remove('live'));
+  const ps = d.pass;
+  if (ps) {
+    $('headBig').textContent = fmt(d.sel?.V ?? S.arch?.vocab ?? 0, 0) + ' scores';
+    $('headNote').innerHTML = 'logits [' + (ps.logits || []).join(', ') + '] ' + T.obs + (ps.phase === 'prefill' && ps.n > 1 ? ' · seul le dernier vecteur sert au choix' : '') + ' · passage ' + fmt(ps.ms, 0) + ' ms ' + T.obs;
+  }
+  const s = d.sel;
+  if (s) {
+    $('selCfg').innerHTML = (gen.sample ? 'tirage · T=' + gen.temperature + ' · top-k=' + (gen.top_k || '∞') + ' · top-p=' + gen.top_p : 'greedy (argmax)') + (gen.penalty !== 1 ? ' · pénalité ' + gen.penalty : '') + '<span>entropie du modèle ' + fmt(s.entropy, 2) + ' bits · gardés ' + fmt(s.nKeep, 0) + ' (' + fmt(100 * s.massKeptRaw, 1) + ' % de la masse brute)</span>';
+    let rows = s.top.slice();
+    if (!rows.some(c => c.id === d.id) && s.chosen) rows = rows.slice(0, 7).concat([{id: d.id, piece: d.piece, rank: s.chosen.rank, pRaw: s.chosen.pRaw, pFinal: s.chosen.pFinal, kept: s.chosen.kept}]);
+    const maxP = Math.max(...rows.map(c => Math.max(c.pRaw, c.pFinal)), 1e-9);
+    $('cands').innerHTML = rows.map(c => '<div class="cand ' + (c.kept ? '' : 'excl ') + (c.id === d.id ? 'pick' : '') + '" title="rang ' + c.rank + ' · ID ' + c.id + ' · p modèle ' + fmt(100 * c.pRaw, 2) + ' % · p après filtres ' + fmt(100 * c.pFinal, 2) + ' %"><span class="pc">' + esc(showPiece(c.piece)) + '</span><span class="bars"><u style="width:' + (100 * c.pRaw / maxP) + '%"></u><s style="width:' + (100 * c.pFinal / maxP) + '%"></s></span><span class="pv">' + pct(c.pRaw) + ' → <b>' + pct(c.pFinal) + '</b></span></div>').join('');
+  }
+  $('bigId').textContent = d.id;
+  $('bigPiece').textContent = showPiece(d.piece);
+  $('bigPiece').title = d.special ? 'token spécial' : 'morceau de texte associé à cet ID';
+  $('bigP').innerHTML = s ? 'p tirage ' + pct(s.chosen.pFinal) + ' · modèle ' + pct(s.chosen.pRaw) + '<br>rang ' + s.chosen.rank + ' du modèle' + (d.special ? ' · spécial' : '') : '—';
+  const st = $('stOut'); st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash');
+  $('decBody').innerHTML = '<span class="id">' + d.id + '</span> → ' + (d.frag ? '<span class="fr">' + esc(showPiece(d.frag)) + '</span>' : d.special ? '<span class="muted">aucun caractère (token spécial' + (S.eos.includes(d.id) ? ' de fin' : '') + ')</span>' : d.held ? '<span class="muted">octets en attente (caractère incomplet)</span>' : '<span class="muted">aucun caractère</span>');
+}
+function renderTokens() {
+  if (!R || !R.promptIds.length) { $('tokStrip').innerHTML = '<span class="chip ghost">—</span>'; $('tokNote').textContent = 'gabarit de conversation + texte → tokens → IDs'; $('inMeta').textContent = 'texte'; return; }
+  const n = R.promptIds.length;
+  $('tokStrip').innerHTML = R.promptIds.slice(-10).map((id, k) => { const i = n - Math.min(10, n) + k; return '<span class="chip ' + (R.promptSpecial[i] ? 'sp' : 'ctx') + '">' + esc(showPiece(R.promptPieces[i])) + '<small>' + id + '</small></span>'; }).join('');
+  $('tokNote').innerHTML = n + ' tokens réellement envoyés au moteur ' + T.obs + ' · dont ' + R.promptSpecial.filter(Boolean).length + ' spéciaux · gabarit inclus — cliquer pour tout voir';
+  $('inMeta').textContent = R.prompt.length + ' caractères → ' + n + ' tokens';
+}
+function renderMetrics() {
+  const n = R ? R.outIds.length : 0;
+  $('mTok').querySelector('b').textContent = n + ' / ' + gen.max;
+  $('mTtft').querySelector('b').textContent = R && R.tFirst ? fmt((R.tFirst - R.t0) / 1000, 2) + ' s' : '—';
+  $('mPre').querySelector('b').textContent = R && R.prefill ? fmt(R.prefill.n / (R.prefill.ms / 1000), 0) + ' pos/s' : '—';
+  $('mDec').querySelector('b').textContent = R && n > 1 ? fmt((n - 1) / ((R.tLast - R.tFirst) / 1000), 2) + ' tok/s' : '—';
+  $('mEnd').querySelector('b').textContent = R && R.end ? R.end : (S.phase === 'running' ? 'en cours' : '—');
+  const pts = R ? R.rate : []; const mx = Math.max(1, ...pts);
+  $('rateSvg').innerHTML = pts.length > 1 ? '<polyline fill="none" stroke="#42eab0" stroke-width="1.5" points="' + pts.map((v, i) => (i * 120 / Math.max(1, pts.length - 1)).toFixed(1) + ',' + (19 - v / mx * 17).toFixed(1)).join(' ') + '"/><text x="118" y="8" text-anchor="end" fill="#86a6b6" font-size="7">' + fmt(pts.at(-1), 1) + ' tok/s</text>' : '';
+  $('outMeta').textContent = R ? (R.end ? 'terminé · ' + R.end : 'génération') + (R.text ? ' · ' + R.text.length + ' caractères' : '') : '—';
+}
+function renderControls() {
+  $('run').disabled = S.phase !== 'ready';
+  $('stop').disabled = S.phase !== 'running';
+  $('clear').disabled = isBusy();
+  $('prompt').disabled = isBusy();
+  if (S.phase === 'idle' && !S.loaded) {
+    const p = packById(activeId);
+    if (!totalBytes()) hint('Étape 1 : STOCKAGE → Gérer → choisir ou importer le dossier des modèles.');
+    else if (p && missingFor(p).length) hint('Pack incomplet · manquant : ' + missingFor(p).join(', '), 'warn');
+    else if (p) hint('Étape 2 : STOCKAGE → Charger ' + p.name + '.');
+  }
+}
+
+/* ----- Illustrations (ILL) : structure exacte, valeurs pédagogiques ----- */
+const DEMO_W = [[2, -1, 1], [0, 2, -1], [1, 1, 0]];
+function matInit() {
+  if ($('mmW').children.length) return;
+  $('mmW').innerHTML = DEMO_W.flat().map(v => '<i>' + v + '</i>').join('');
+  $('mmX').innerHTML = '<i>1</i><i>2</i><i>3</i>'; $('mmY').innerHTML = DEMO_W.map(r => '<i>' + (r[0] * 1 + r[1] * 2 + r[2] * 3) + '</i>').join('');
+}
+function matStep(k) {
+  matInit();
+  const x = [1 + k % 3, 2, (k % 5) - 2];
+  const y = DEMO_W.map(r => r.reduce((s, w, i) => s + w * x[i], 0));
+  [...$('mmX').children].forEach((e, i) => e.textContent = x[i]);
+  [...$('mmY').children].forEach((e, i) => e.textContent = y[i]);
+  $('mmNote').textContent = 'ex. : (' + DEMO_W[0].map((w, i) => w + '×' + x[i]).join(') + (') + ') = ' + y[0] + ' · W ne change pas';
+  const mm = $('mm'); mm.classList.remove('flash'); void mm.offsetWidth; mm.classList.add('flash');
+}
+function renderAttention(ps) {
+  const svg = $('attSvg'); const N = 6;
+  let end = ps ? ps.past + ps.n : 0; const start = Math.max(0, end - N);
+  const qs = ps ? (ps.phase === 'prefill' ? Array.from({length: Math.min(N, ps.n)}, (_, i) => end - Math.min(N, ps.n) + i) : [end - 1]) : [];
+  let h = '';
+  const cols = ps ? Math.min(N, end) : N, cs = 13, x0 = 30, y0 = 12;
+  for (let r = 0; r < cols; r++) for (let c = 0; c < cols; c++) {
+    const qp = start + r, kp = start + c; const active = qs.includes(qp); const allowed = kp <= qp;
+    const fromCache = ps && ps.phase === 'decode' && kp < ps.past;
+    h += '<rect x="' + (x0 + c * cs) + '" y="' + (y0 + r * cs) + '" width="' + (cs - 2) + '" height="' + (cs - 2) + '" fill="' + (!allowed ? '#0d1624' : active ? (fromCache ? '#2a7f8c' : '#3aa9d0') : '#1d4054') + '" stroke="' + (active && allowed ? '#9af6ff' : '#2a4a60') + '" stroke-width=".7"/>';
+  }
+  if (ps) for (let c = 0; c < cols; c++) h += '<text x="' + (x0 + c * cs + 5) + '" y="9" fill="#8fb9c9" font-size="6" text-anchor="middle">' + (start + c) + '</text>';
+  h += '<text x="2" y="' + (y0 + 20) + '" fill="#9fd7e8" font-size="7">Q</text><text x="2" y="' + (y0 + 30) + '" fill="#6f8fa0" font-size="5.5">req.</text><text x="' + (x0 + cols * cs + 3) + '" y="18" fill="#9fd7e8" font-size="7">K</text>';
+  svg.innerHTML = h;
+  $('attNote').textContent = !ps ? 'positions : clés (colonnes) × requêtes (lignes)' : ps.phase === 'prefill' ? 'prefill : ' + ps.n + ' requêtes à la fois, masque causal ; K/V écrits' : 'decode : 1 requête, ' + ps.past + ' K/V relus du cache + 1 écrit';
+}
+let layerTimer = null;
+function sweepLayers(L) {
+  clearInterval(layerTimer); const els = [...$('layers').children]; let i = 0;
+  layerTimer = setInterval(() => { els.forEach(e => e.classList.remove('on')); if (S.phase !== 'running' || !R?.pass || i >= els.length) { clearInterval(layerTimer); return; } els[i++].classList.add('on'); }, Math.max(8, 260 / Math.max(1, els.length)));
+}
+
+/* =====================================================================
+   PAQUETS ANIMÉS — déclenchés par des événements réels du worker.
+   Les trajets sont orthogonaux ; tout est annulé à l'arrêt ou au changement de session.
+   ===================================================================== */
+let flowEpoch = 0; const MAX_FLY = 10;
+function cancelFlow() { flowEpoch++; $('anim').replaceChildren(); clearInterval(layerTimer); document.querySelectorAll('.layers i.on').forEach(e => e.classList.remove('on')); }
+function later(fn, ms) { const e = flowEpoch; setTimeout(() => { if (e === flowEpoch && S.view === 'infer') fn(); }, ms); }
+const COLORS = {data: '#39dcff', ctx: '#ffb347', weight: '#b477ff', kv: '#9af6ff', next: '#ff6fd8', out: '#42eab0'};
+function fly(text, fromId, toId, kind = 'data', dur = 650) {
+  if (!gen.anim || S.view !== 'infer') return;
+  const shell = $('anim'); if (shell.querySelectorAll('.fly').length >= MAX_FLY) return;
+  const A = $(fromId)?.getBoundingClientRect(), B = $(toId)?.getBoundingClientRect(); if (!A || !B || !A.width || !B.width) return;
+  const ax = A.left + A.width / 2, bx = B.left + B.width / 2; const dy = (B.top + B.bottom - A.top - A.bottom) / 2;
+  let pts;
+  if (Math.abs(dy) > 24) { const y1 = dy > 0 ? A.bottom : A.top, y2 = dy > 0 ? B.top : B.bottom, lane = (y1 + y2) / 2; pts = [[ax, y1], [ax, lane], [bx, lane], [bx, y2]]; }
+  else { const y = A.top + A.height / 2, x1 = bx > ax ? A.right : A.left, x2 = bx > ax ? B.left : B.right; pts = [[x1, y], [x2, y]]; }
+  const col = COLORS[kind] || COLORS.data; const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', 'M' + pts.map(p => p.join(' ')).join(' L')); path.setAttribute('fill', 'none'); path.setAttribute('stroke', col); path.setAttribute('stroke-opacity', '.5'); path.setAttribute('stroke-width', '1.4'); path.setAttribute('stroke-dasharray', '4 3');
+  svg.append(path); shell.append(svg);
+  const chip = document.createElement('span'); chip.className = 'fly'; chip.textContent = text; chip.style.color = col; chip.style.borderColor = col; shell.append(chip);
+  const w = chip.offsetWidth, h = chip.offsetHeight;
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); const tot = seg.reduce((a, b) => a + b, 0) || 1; let acc = 0;
+  const frames = pts.map((p, i) => { if (i) acc += seg[i - 1]; return {transform: 'translate(' + (p[0] - w / 2) + 'px,' + (p[1] - h / 2) + 'px)', offset: Math.min(1, acc / tot)}; }); frames.at(-1).offset = 1;
+  const an = chip.animate(frames, {duration: dur, easing: 'linear'}); an.onfinish = an.oncancel = () => { chip.remove(); svg.remove(); };
+}
+function pulse(id) { const e = $(id); if (!e) return; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
+function flowRead(name) { pulse('wireLoad'); fly(name, 'storage', name.endsWith('.onnx') ? 'cellW' : 'ramBox', name.endsWith('.onnx') ? 'weight' : 'ctx', 700); }
+function flowPrompt(text) { fly(text.slice(0, 28) + (text.length > 28 ? '…' : ''), 'prompt', 'tokBar', 'data'); }
+function flowEncoded() { const n = R.promptIds.length; later(() => fly(n + ' IDs', 'tokBar', 'cellCtx', 'ctx'), 300); }
+function flowPass(ps) {
+  const now = performance.now(); if (ps.phase === 'decode' && now - R.lastAnim < 450) return; R.lastAnim = now;   // agrégation visuelle à haut débit
+  const d0 = ps.phase === 'prefill' ? 900 : 0;
+  later(() => {
+    fly(ps.phase === 'prefill' ? ps.n + ' IDs' : String(R.outIds.at(-1) ?? ''), 'cellCtx', 'stIn', 'ctx');
+    fly('W lecture', 'cellW', 'stEmb', 'weight', 700);
+    if (ps.phase === 'decode') fly('K/V ' + ps.past + ' pos.', 'cellKV', 'att', 'kv', 700);
+    later(() => { fly('W lecture', 'cellW', 'mlp', 'weight', 600); fly(ps.phase === 'prefill' ? 'K/V +' + ps.n : 'K/V +1', 'att', 'cellKV', 'kv', 700); }, 380);
+  }, d0);
+}
+function flowStep(d) {
+  const now = performance.now(); if (now - (R.lastStepAnim || 0) < 450 && !d.special) return; R.lastStepAnim = now;
+  pulse('wireLoop');
+  fly(String(d.id), 'stOut', 'cellCtx', 'next', 650);
+  fly(String(d.id), 'stOut', 'decBar', 'next', 650);
+  if (d.frag) later(() => fly(showPiece(d.frag).slice(0, 18), 'decBar', 'output', 'out', 500), 600);
+}
+
+/* =====================================================================
+   FENÊTRES (inspecteurs, réglages, pédagogie)
+   ===================================================================== */
+function popup(title, html) { $('modalBody').innerHTML = '<h3>' + esc(title) + '</h3>' + html; if (!$('modal').open) $('modal').showModal(); }
+$('modalClose').onclick = () => $('modal').close();
+
+function openStorage() {
+  const row = p => {
+    const st = S.loaded === p.id ? 'EN RAM' : isComplete(p) ? 'complet' : isPresent(p) ? 'partiel · manque ' + missingFor(p).filter(n => !RUNTIME.includes(n)).join(', ') : 'absent';
+    return '<tr><td><b>' + esc(p.name) + '</b>' + (p.verified ? '' : ' <span class="muted">⚠ non vérifié</span>') + '<br><span class="muted">' + esc(p.kind + (p.lang ? ' · ' + p.lang : '') + (p.note ? ' · ' + p.note : '')) + '</span></td><td>' + esc(st) + '</td><td>' + bytes(packBytes(p)) + '</td><td>' +
+      (p.kind === 'LLM' ? '<button data-use="' + p.id + '" ' + (S.loaded || isBusy() ? 'disabled' : '') + '>' + (activeId === p.id ? '● actif' : 'Sélectionner') + '</button> ' : '') +
+      '<button data-imp="' + p.id + '" ' + (S.loaded || isBusy() ? 'disabled' : '') + '>Importer</button> <button data-dl="' + p.id + '">Télécharger…</button></td></tr>';
+  };
+  popup('Stockage', '<p>Dossier : <b>' + esc(dest ? dest.name : 'aucun dossier autorisé') + '</b> · ' + bytes(totalBytes()) + ' de fichiers connus ' + T.obs + '. Capacité et type du volume : inconnus ' + T.nd + '.</p>' +
+    '<p><button id="sDest" ' + (S.loaded || isBusy() ? 'disabled' : '') + '>▱ Choisir le dossier</button> <button id="sImp" ' + (S.loaded || isBusy() ? 'disabled' : '') + '>＋ Importer un dossier</button> ' +
+    (S.loaded ? '<button id="sUnload" ' + (isBusy() ? 'disabled' : '') + '>⏏ Décharger ' + esc(packById(S.loaded).name) + '</button>' : '<button id="sLoad" ' + ($('btnLoad').disabled ? 'disabled' : '') + '>▶ Charger ' + esc(packById(activeId)?.name || '') + '</button>') + '</p>' +
+    '<table><tr><th>Pack</th><th>État</th><th>Taille</th><th></th></tr>' + PACKS.map(row).join('') + '</table>' +
+    '<p class="muted">Disposition attendue : runtime et SmolLM2 135M à la racine du dossier ; autres packs dans un sous-dossier nommé par leur identifiant (smol360, qwen05…). Un fichier présent n\'est pas un modèle chargé ; le changement de modèle impose de décharger le précédent.</p>');
+  $('sDest').onclick = () => { $('modal').close(); chooseDest(); };
+  $('sImp').onclick = () => { importTarget = activeId || 'smol'; $('folderInput').click(); };
+  if ($('sUnload')) $('sUnload').onclick = () => { $('modal').close(); unloadModel(); };
+  if ($('sLoad')) $('sLoad').onclick = () => { $('modal').close(); loadModel(); };
+  document.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { activeId = b.dataset.use; renderAll(); openStorage(); });
+  document.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { importTarget = b.dataset.imp; $('folderInput').click(); });
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { selectedAcq = b.dataset.dl; $('modal').close(); switchView('acquire'); });
+}
+function openTokenizer() {
+  if (!R || !R.promptIds.length) return popup('Tokenizer', '<p>Aucune tokenisation observée pour l\'instant. Lancer une génération : NEXUS affichera le texte réellement envoyé (avec le gabarit de conversation) et chaque token avec son ID.</p>' + learnTok());
+  const toks = R.promptIds.map((id, i) => '<span class="chip ' + (R.promptSpecial[i] ? 'sp' : 'ctx') + '" title="ID ' + id + '">' + esc(showPiece(R.promptPieces[i])) + '<small>' + id + '</small></span>').join('');
+  popup('Tokenizer · ce que le modèle reçoit vraiment', '<p>Votre texte : ' + R.prompt.length + ' caractères. Texte formaté par le <b>gabarit de conversation</b> du modèle ' + T.obs + ' :</p><pre>' + esc(R.templ || '—') + '</pre>' +
+    '<p>' + R.promptIds.length + ' tokens transmis au moteur ' + T.obs + ' (lus dans le tenseur <code>input_ids</code> du premier passage). Encadrés en tirets : tokens spéciaux. ␣ = espace, ⏎ = retour à la ligne.</p><div class="toks">' + toks + '</div>' + learnTok());
+}
+const learnTok = () => '<h4>À retenir</h4><ul><li>Un token n\'est pas un mot : c\'est une unité du vocabulaire appris (sous-mots BPE). Les mots fréquents tiennent en un token, les mots rares ou non anglais en plusieurs.</li><li>Le gabarit ajoute des balises (<code>&lt;|im_start|&gt;</code>…) et, pour SmolLM2, un message système implicite. Ces tokens comptent dans le contexte.</li><li>Seuls les IDs entrent dans le modèle ; le texte n\'existe plus à l\'intérieur.</li></ul>';
+function openContext() {
+  const a = S.arch;
+  popup('Contexte et cache K/V', !R ? '<p>Aucune génération observée.</p>' :
+    '<table><tr><th>Grandeur</th><th>Valeur</th><th>Nature</th></tr>' +
+    '<tr><td>IDs du prompt (gabarit inclus)</td><td>' + R.promptIds.length + '</td><td>' + T.obs + '</td></tr>' +
+    '<tr><td>IDs générés</td><td>' + R.outIds.length + '</td><td>' + T.obs + '</td></tr>' +
+    '<tr><td>Contexte logique</td><td>' + (R.promptIds.length + R.outIds.length) + ' / ' + (S.limit || '?') + '</td><td>' + T.obs + ' (limite : config.json)</td></tr>' +
+    '<tr><td>Positions présentes dans le cache K/V</td><td>' + (R.kvPositions ?? 0) + '</td><td>' + T.obs + '</td></tr></table>' +
+    '<p>Le dernier ID choisi est dans le contexte mais pas encore dans le cache : il sera traité au passage suivant. C\'est pourquoi le cache a une position de moins que le contexte pendant la génération (et l\'ID final n\'y entre jamais).</p>' +
+    '<h4>Tous les IDs</h4><div class="toks">' + R.promptIds.map((id, i) => '<span class="chip ' + (R.promptSpecial[i] ? 'sp' : 'ctx') + '">' + id + '</span>').join('') + R.outIds.map((id, i) => '<span class="chip gen" title="' + esc(showPiece(R.outPieces[i])) + '">' + id + '</span>').join('') + '</div>' +
+    '<p class="muted">Historique de conversation : ' + (gen.history ? 'activé — les échanges précédents sont renvoyés comme texte dans le prompt ; c\'est la seule « mémoire » du modèle.' : 'désactivé — chaque demande est indépendante ; le modèle ne se souvient de rien.') + '</p>');
+}
+function openKV() {
+  const a = S.arch; const T_ = R?.kvPositions || 0;
+  const est32 = kvEstimate(T_, 4), est16 = kvEstimate(T_, 2);
+  popup('Cache K/V', '<p>Pendant chaque passage, chaque couche calcule des clés (K) et des valeurs (V) pour les positions traitées. Le cache les conserve pour ne pas recalculer tout le contexte à chaque nouveau token : c\'est ce qui rend le decode rapide.</p>' +
+    (R && R.kv ? '<h4>Observé ' + T.obs + '</h4><table><tr><td>Tenseurs</td><td>' + R.kv.layers + ' couches × (K, V) renvoyés par ONNX Runtime (<code>present.*</code>)</td></tr><tr><td>Forme d\'un tenseur</td><td>[' + R.kv.shape.join(', ') + '] = [batch, têtes K/V, positions, dimension]</td></tr><tr><td>Type</td><td>' + R.kv.dtype + '</td></tr><tr><td>Taille totale</td><td>' + bytes(R.kv.bytes) + ' (' + fmt(R.kv.bytes, 0) + ' octets)</td></tr></table>' : '<p>Rien d\'observé pour l\'instant (aucun passage).</p>') +
+    (a ? '<h4>Formule ' + T.est + '</h4><p><code>M = 2 × B × L × Hkv × D × T × S</code> avec L=' + a.layers + ', Hkv=' + a.kvHeads + ' (num_key_value_heads), D=' + a.headDim + ', B=1, T=' + T_ + ' positions.</p><p>FP32 (S=4) : ' + bytes(est32) + ' · FP16 (S=2) : ' + bytes(est16) + '.' + (R && R.kv && est32 ? ' L\'observation (' + R.kv.dtype + ') ' + (Math.abs(R.kv.bytes - (R.kv.dtype === 'float16' ? est16 : est32)) < 1 ? 'coïncide avec la formule.' : 'diffère de la formule : architecture atypique ?') : '') + '</p>' : '') +
+    '<p class="muted">Limites : la taille observée est celle des tenseurs logiques ; la réservation par l\'allocateur, les copies et la durée de conservation ne sont pas observées. La quantification Q4 concerne les poids, pas le cache. Après la fin, NEXUS affiche la dernière taille observée sans affirmer que la mémoire est libérée.</p>');
+}
+function openWeights() {
+  const p = packById(S.loaded) || packById(activeId); const a = S.arch;
+  popup('Poids du modèle', '<p>Fichier ONNX : <b>' + bytes(p ? p.urls.filter(([n]) => n.endsWith('.onnx')).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0) : 0) + '</b> ' + T.obs + ' (taille sur disque).</p>' +
+    '<p>Les poids sont les nombres appris pendant l\'entraînement. Ils sont <b>lus</b> à chaque passage (embedding, projections Q/K/V/O, MLP, tête de sortie) et <b>ne changent jamais</b> pendant l\'inférence : utiliser le modèle ne l\'entraîne pas.</p>' +
+    (a ? '<p>Architecture lue dans config.json ' + T.obs + ' : ' + a.layers + ' couches, dimension ' + a.hidden + ', ' + a.heads + ' têtes d\'attention dont ' + a.kvHeads + ' têtes K/V (GQA), MLP ' + a.inter + ', vocabulaire ' + fmt(a.vocab, 0) + ', ' + fmt(a.maxPos, 0) + ' positions' + (a.tie ? ', embedding et tête de sortie partagés' : '') + '.</p>' : '') +
+    '<p class="muted">La taille du fichier n\'est pas l\'occupation en RAM : ONNX Runtime peut dé-quantifier, copier ou réorganiser les données. La mémoire WASM observée englobe poids, cache et buffers sans détail.</p>');
+}
+function openSelection() {
+  const last = R?.steps.at(-1);
+  const hist = R ? R.steps.slice(-30).map(s => '<tr><td>' + (s.i + 1) + '</td><td>' + s.id + '</td><td>' + esc(showPiece(s.piece)) + '</td><td>' + (s.sel ? fmt(100 * s.sel.chosen.pRaw, 2) + ' %' : '—') + '</td><td>' + (s.sel ? fmt(100 * s.sel.chosen.pFinal, 2) + ' %' : '—') + '</td><td>' + (s.sel ? s.sel.chosen.rank + (s.sel.chosen.rankAdj !== s.sel.chosen.rank ? ' (' + s.sel.chosen.rankAdj + ' après pénalité/T)' : '') : '—') + '</td><td>' + (s.sel ? fmt(s.sel.entropy, 2) : '—') + '</td><td>' + (s.pass ? fmt(s.pass.ms, 0) : '—') + '</td></tr>').join('') : '';
+  popup('Sélection du prochain token', '<p>La tête de sortie donne un score (logit) à chacun des ' + (last?.sel ? fmt(last.sel.V, 0) : 'V') + ' tokens du vocabulaire. Les logits ne sont pas des probabilités : la fonction softmax les transforme en une distribution qui somme à 1. Puis une <b>règle de choix</b> désigne le prochain ID.</p>' +
+    '<ol><li><b>Pénalité de répétition</b> (' + gen.penalty + ') : réduit le score des tokens déjà présents dans la séquence, prompt compris.</li><li><b>Température</b> (' + gen.temperature + ') : divise les logits ; &lt; 1 concentre, &gt; 1 aplatit.</li><li><b>Top-k</b> (' + (gen.top_k || 'désactivé') + ') : ne garde que les k plus probables.</li><li><b>Top-p</b> (' + gen.top_p + ') : garde le plus petit ensemble dont la probabilité cumulée atteint p.</li><li><b>Tirage</b> au hasard parmi les survivants, selon leur probabilité renormalisée. En mode greedy : le plus probable, sans hasard.</li></ol>' +
+    '<p>Mode actuel : <b>' + (gen.sample ? 'échantillonnage' : 'greedy') + '</b>. NEXUS exécute lui-même les étapes 1 à 4 sur les logits réels, car Transformers.js 3.8.1 ignore top-p ; le tirage est fait par la bibliothèque. Barre fine : probabilité du modèle brut (T=1, sans pénalité). Barre épaisse : probabilité après filtres. Barré : exclu par les filtres.</p>' +
+    (hist ? '<h4>Derniers pas ' + T.obs + '</h4><table><tr><th>pas</th><th>ID</th><th>token</th><th>p modèle</th><th>p après filtres</th><th>rang</th><th>entropie (bits)</th><th>passage (ms)</th></tr>' + hist + '</table>' : '') +
+    '<p class="muted">Le hasard du tirage n\'est pas reproductible (Math.random, sans graine). Une probabilité élevée ne garantit pas l\'exactitude : le modèle prédit un texte plausible, il ne vérifie pas les faits.</p>');
+}
+function openDecoder() {
+  const rows = R ? R.steps.slice(-60).map(s => '<tr><td>' + (s.i + 1) + '</td><td>' + s.id + '</td><td>' + esc(showPiece(s.piece)) + '</td><td>' + (s.frag ? esc(showPiece(s.frag)) : '<span class="muted">' + (s.special ? 'spécial — rien' : 'rien (en attente)') + '</span>') + '</td></tr>').join('') : '';
+  popup('Décodeur', '<p>Le décodeur convertit les IDs choisis en texte, avec le même vocabulaire que le tokenizer. NEXUS décode la séquence générée à chaque pas et affiche exactement le fragment ajouté par le nouvel ID ' + T.obs + '. Un ID peut ne produire aucun caractère (token spécial de fin, ou morceau d\'un caractère accentué codé sur plusieurs tokens) ; un autre peut en produire plusieurs.</p>' +
+    (rows ? '<table><tr><th>pas</th><th>ID</th><th>token</th><th>fragment ajouté</th></tr>' + rows + '</table>' : '<p>Aucun ID généré.</p>') + '<p class="muted">Le décodeur ne nourrit ni le modèle ni le cache : seul l\'ID retourne dans le contexte.</p>');
+}
+function openStage(id) {
+  const a = S.arch; const ps = R?.steps.at(-1)?.pass;
+  const txt = {
+    stIn: ['Entrée du passage', '<p>Le modèle traite des IDs, pas du texte. Au <b>prefill</b>, tout le prompt entre en un seul passage (calcul parallèle sur ' + (R?.prefill?.n ?? 'N') + ' positions). Ensuite, en <b>decode</b>, chaque passage ne reçoit qu\'un ID — le dernier choisi — et sa position ; le reste du contexte est déjà résumé dans le cache K/V.</p>' + (R?.prefill ? '<p>Prefill observé : ' + R.prefill.n + ' positions en ' + fmt(R.prefill.ms, 0) + ' ms ' + T.obs + '.</p>' : '')],
+    stEmb: ['Embedding interne', '<p>L\'ID sert d\'index dans une table apprise de ' + (a ? fmt(a.vocab, 0) + ' lignes × ' + a.hidden + ' colonnes' : 'V lignes × d colonnes') + ' : on en extrait un vecteur. ' + T.ill + ' Les barres affichées montrent la forme d\'un vecteur, pas les valeurs réelles, que le runtime n\'expose pas.</p><p class="muted">À ne pas confondre avec un modèle d\'embedding documentaire (RAG, V0.5x), qui est un autre réseau.</p>'],
+    stBlk: ['Blocs Transformer', '<p>' + (a ? a.layers : 'L') + ' blocs identiques en structure (poids différents), appliqués l\'un après l\'autre. Chacun : normalisation → <b>attention causale</b> (projections Q, K, V ; chaque position ne regarde que les positions précédentes) → ajout résiduel → normalisation → <b>MLP</b> (projections et non-linéarité) → ajout résiduel.</p>' + (a ? '<p>Ici ' + a.heads + ' têtes de requête partagent ' + a.kvHeads + ' têtes K/V (attention groupée, GQA), ce qui réduit le cache.</p>' : '') + '<p>' + T.ill + ' Le balayage des couches, le masque et la multiplication 3×3 sont des schémas synchronisés avec le début et la fin du passage réel ; les couches ne sont pas instrumentées une à une. Exemple vérifiable : W=[[2,−1,1],[0,2,−1],[1,1,0]], x=[1,2,3] → y=[3,1,3].</p>'],
+    stHead: ['Tête de sortie', '<p>Le dernier vecteur est projeté sur le vocabulaire : un logit par token. ' + (ps ? 'Forme observée du tenseur : [' + (ps.logits || []).join(', ') + '] ' + T.obs + '. ' : '') + 'Au prefill, le modèle calcule des logits pour toutes les positions, mais seul le dernier sert à choisir le prochain token.</p>'],
+  }[id];
+  if (txt) popup(txt[0], txt[1]);
+}
+function openRamScale() {
+  const m = memParts();
+  popup('RAM · ce qui est mesuré et ce qui ne l\'est pas', '<table><tr><th>Grandeur</th><th>Valeur</th><th>Nature</th><th>Limite</th></tr>' +
+    '<tr><td>Mémoire WASM du worker</td><td>' + bytes(S.wasm) + '</td><td>' + (S.wasm == null ? T.nd : T.obs) + '</td><td>capacité réservée (WebAssembly.Memory), pas l\'occupation physique</td></tr>' +
+    '<tr><td>Poids</td><td>' + bytes(m.w) + '</td><td>' + T.obs + '</td><td>taille du fichier ONNX, pas la représentation en RAM</td></tr>' +
+    '<tr><td>Cache K/V</td><td>' + bytes(m.kv) + '</td><td>' + T.obs + '</td><td>tenseurs present.* du dernier passage</td></tr>' +
+    '<tr><td>IDs du contexte</td><td>' + bytes(m.ids) + '</td><td>' + T.est + '</td><td>' + m.ctxN + ' IDs × 8 octets (int64)</td></tr>' +
+    '<tr><td>Activations, buffers</td><td>—</td><td>' + T.nd + '</td><td>non exposés par le runtime</td></tr>' +
+    '<tr><td>Heap JS de la page</td><td>' + bytes(S.heap) + '</td><td>' + (S.heap == null ? T.nd : T.obs) + '</td><td>API Chromium non standard ; n\'inclut pas le worker</td></tr>' +
+    '<tr><td>RAM physique du système</td><td>—</td><td>' + T.nd + '</td><td>inaccessible depuis une page web</td></tr></table>' +
+    '<p>La barre place les tailles connues sur une même échelle en octets, sans minimum artificiel : les petites valeurs (IDs) sont invisibles à cette échelle, c\'est normal. Le cadre clair indique la capacité WASM observée ; la différence avec les tailles connues n\'est attribuée à rien, faute de mesure. Les grandeurs peuvent se recouvrir : elles ne sont pas additionnées.</p>');
+}
+function openContract() {
+  popup('Contrat de mesure', '<p>Chaque valeur de NEXUS porte sa nature :</p><table>' +
+    '<tr><td>' + T.obs + '</td><td><b>Observé</b> : mesuré ou lu tel quel (IDs, logits, probabilités, tenseurs K/V, durées des passages, tailles de fichiers, mémoire WASM).</td></tr>' +
+    '<tr><td>' + T.est + '</td><td><b>Estimé</b> : calculé à partir d\'hypothèses écrites (formule du cache, octets des IDs).</td></tr>' +
+    '<tr><td>' + T.ill + '</td><td><b>Illustratif</b> : schéma pédagogique synchronisé avec un événement réel, sans prétendre montrer l\'intérieur du runtime (vecteur d\'embedding, balayage des couches, matrice 3×3, masque d\'attention, paquets animés).</td></tr>' +
+    '<tr><td>' + T.nd + '</td><td><b>Non disponible</b> : inaccessible depuis le navigateur (RAM système, charge CPU, températures, activations). Une valeur inconnue n\'est jamais affichée comme zéro.</td></tr></table>' +
+    '<p>Les paquets animés partent à la réception d\'un événement réel du worker (lecture de fichier, tokenisation, début de passage, ID choisi, fragment décodé). Leur durée est fixe et ne représente pas un débit. À haut débit, ils sont agrégés ; les compteurs restent exacts.</p>');
+}
+function openLearn() {
+  const a = S.arch;
+  popup('Comprendre : du texte au texte', '<ol>' +
+    '<li><b>Gabarit</b> — votre message est inséré dans un format de conversation appris par le modèle (balises de rôle, message système).</li>' +
+    '<li><b>Tokenizer</b> — le texte devient une suite d\'IDs entiers (sous-mots).</li>' +
+    '<li><b>Prefill</b> — tout le prompt passe dans le réseau en une fois ; chaque couche mémorise ses clés et valeurs dans le cache K/V.</li>' +
+    '<li><b>Embedding</b> — chaque ID devient un vecteur de ' + (a ? a.hidden : 'd') + ' nombres.</li>' +
+    '<li><b>Blocs</b> — ' + (a ? a.layers : 'L') + ' fois : attention causale (chaque position combine les informations des positions précédentes) puis MLP.</li>' +
+    '<li><b>Logits</b> — le dernier vecteur donne un score à chaque token du vocabulaire.</li>' +
+    '<li><b>Sélection</b> — softmax, filtres (pénalité, température, top-k, top-p) puis choix d\'un ID. C\'est ici qu\'intervient le hasard.</li>' +
+    '<li><b>Boucle</b> — l\'ID choisi rejoint le contexte et repasse dans le réseau (decode), seul, grâce au cache. Arrêt : token de fin (EOS), limite ou demande.</li>' +
+    '<li><b>Décodeur</b> — les IDs choisis redeviennent du texte, fragment par fragment.</li></ol>' +
+    '<h4>Ce qui ne se passe pas</h4><ul><li>Les poids ne changent pas : le modèle n\'apprend rien en vous répondant.</li><li>Il n\'a pas de mémoire entre deux demandes, sauf si l\'historique est renvoyé (option ⚙).</li><li>Il ne consulte aucune source : il produit la suite la plus plausible selon son entraînement. Un petit modèle (135 M paramètres, surtout entraîné en anglais) se trompe souvent.</li></ul>' +
+    '<h4>Références</h4><ul class="muted"><li>Vaswani et al., <i>Attention Is All You Need</i>, 2017 — arXiv:1706.03762</li><li>Sennrich et al., <i>Subword Units</i> (BPE), 2016 — arXiv:1508.07909</li><li>Ainslie et al., <i>GQA</i>, 2023 — arXiv:2305.13245</li><li>Holtzman et al., <i>Neural Text Degeneration</i> (top-p), 2020 — arXiv:1904.09751</li><li>Kwon et al., <i>PagedAttention</i>, 2023 — arXiv:2309.06180 (NEXUS ne l\'implémente pas)</li><li>Allal et al., <i>SmolLM2</i>, 2025 — arXiv:2502.02737</li><li>Hugging Face, Transformers.js et « Cache explanation » ; ONNX Runtime Web</li></ul><p class="muted">Liste de travail reprise du dossier de référence, non revérifiée en ligne pour cette version.</p>');
+}
+function openSettings() {
+  const num = (id, label, v, min, max, step, help) => '<label>' + label + '<input id="' + id + '" type="number" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"><small>' + help + '</small></label>';
+  popup('Paramètres de génération', '<p class="muted">Appliqués à la prochaine génération. Tous sont exécutés réellement et affichés dans la zone SÉLECTION.</p>' +
+    '<label>Mode<select id="gMode"><option value="1" ' + (gen.sample ? 'selected' : '') + '>échantillonnage</option><option value="0" ' + (gen.sample ? '' : 'selected') + '>greedy</option></select><small>greedy : toujours le plus probable (déterministe)</small></label>' +
+    num('gMax', 'Tokens max', gen.max, 1, 1024, 1, 'limite de génération (≠ fenêtre de contexte)') +
+    num('gT', 'Température', gen.temperature, 0.05, 2, 0.05, 'SmolLM2 recommande 0,2') +
+    num('gK', 'Top-k', gen.top_k, 0, 1000, 1, '0 = désactivé') +
+    num('gP', 'Top-p', gen.top_p, 0.05, 1, 0.05, '1 = désactivé') +
+    num('gR', 'Pénalité de répétition', gen.penalty, 1, 2, 0.05, '1 = aucune') +
+    '<label>Historique<select id="gH"><option value="0" ' + (gen.history ? '' : 'selected') + '>désactivé</option><option value="1" ' + (gen.history ? 'selected' : '') + '>renvoyer les échanges</option></select><small>montre que la « mémoire » n\'est que du texte renvoyé</small></label>' +
+    '<label>Paquets animés<select id="gA"><option value="1" ' + (gen.anim ? 'selected' : '') + '>activés</option><option value="0" ' + (gen.anim ? '' : 'selected') + '>désactivés</option></select><small>sans effet sur les mesures</small></label>' +
+    '<p><button id="gSave">Appliquer</button> <button id="gReset">Valeurs par défaut</button></p><p class="muted">Backend : ONNX Runtime WASM, CPU, 1 thread. Accélération GPU et multithread : jalon V0.4x.</p>');
+  const clamp = (v, a, b, d) => { v = Number(v); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+  $('gSave').onclick = () => {
+    gen.sample = $('gMode').value === '1'; gen.max = Math.round(clamp($('gMax').value, 1, 1024, 128)); gen.temperature = clamp($('gT').value, 0.05, 2, 0.2);
+    gen.top_k = Math.round(clamp($('gK').value, 0, 1000, 50)); gen.top_p = clamp($('gP').value, 0.05, 1, 0.9); gen.penalty = clamp($('gR').value, 1, 2, 1.1);
+    const h = $('gH').value === '1'; if (h !== gen.history) S.history = []; gen.history = h; gen.anim = $('gA').value === '1';
+    saveGen(); $('modal').close(); log('Paramètres : ' + JSON.stringify(gen)); renderAll();
+  };
+  $('gReset').onclick = () => { gen = {...DEFAULT_GEN}; saveGen(); $('modal').close(); renderAll(); };
+}
+function openTelemetry() {
+  const steps = R ? R.steps.filter(s => s.pass) : [];
+  const dec = steps.filter(s => s.pass.phase === 'decode').map(s => s.pass.ms);
+  const mean = dec.length ? dec.reduce((a, b) => a + b, 0) / dec.length : null;
+  popup('Télémétrie', '<table><tr><th>Mesure</th><th>Valeur</th><th>Départ du chronomètre</th></tr>' +
+    '<tr><td>Chargement de la session</td><td>' + (S.loadMs ? fmt(S.loadMs / 1000) + ' s' : '—') + '</td><td>clic Charger → message « ready » du worker</td></tr>' +
+    '<tr><td>Premier token (TTFT)</td><td>' + (R?.tFirst ? fmt((R.tFirst - R.t0) / 1000) + ' s' : '—') + '</td><td>clic ▶ → premier ID reçu (gabarit, tokenisation, prefill, sélection)</td></tr>' +
+    '<tr><td>Passage prefill</td><td>' + (R?.prefill ? fmt(R.prefill.ms, 0) + ' ms · ' + R.prefill.n + ' positions' : '—') + '</td><td>durée de forward() mesurée dans le worker</td></tr>' +
+    '<tr><td>Passage decode moyen</td><td>' + (mean ? fmt(mean, 1) + ' ms (' + dec.length + ' passages)' : '—') + '</td><td>idem, hors sélection et décodage</td></tr>' +
+    '<tr><td>Débit decode bout en bout</td><td>' + (R && R.outIds.length > 1 ? fmt((R.outIds.length - 1) / ((R.tLast - R.tFirst) / 1000)) + ' tok/s' : '—') + '</td><td>(n−1) / (dernier ID − premier ID), côté page</td></tr>' +
+    '<tr><td>Backend</td><td>ONNX Runtime WASM · 1 thread</td><td>configuré</td></tr><tr><td>Charge CPU, GPU, températures</td><td>—</td><td>' + T.nd + '</td></tr></table>' +
+    '<h4>Journal</h4><pre>' + esc(logLines.join('\n')) + '</pre>');
+}
+
+/* =====================================================================
+   VUE TÉLÉCHARGEMENT
+   ===================================================================== */
+function switchView(v) {
+  if (isBusy() || dl.busy) return;
+  S.view = v; cancelFlow();
+  $('viewInfer').hidden = v !== 'infer'; $('viewAcq').hidden = v !== 'acquire';
+  if (v === 'acquire') { const p = packById(selectedAcq); if (p) scanPack(p).then(renderAcq); }
+  renderAll();
+}
+function renderAcq() {
+  const p = packById(selectedAcq);
+  $('acqPacks').innerHTML = PACKS.map(x => '<button class="packbtn ' + (x.id === selectedAcq ? 'on' : '') + '" data-pk="' + x.id + '" ' + (dl.busy ? 'disabled' : '') + '>' + esc(x.name) + '<small>' + esc(x.kind + (x.lang ? ' · ' + x.lang : '') + ' · ' + (x.verified ? 'référence' : 'non vérifié') + ' · ' + (isComplete(x) ? 'complet' : isPresent(x) ? 'partiel' : 'absent')) + '</small></button>').join('');
+  document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { selectedAcq = b.dataset.pk; dl.msg = ''; scanPack(packById(selectedAcq)).then(renderAcq); renderAcq(); });
+  $('acqMeta').textContent = p.name + (p.note ? ' · ' + p.note : '');
+  renderAcqRows();
+  $('dlGo').disabled = dl.busy || !!S.loaded || isBusy() || isComplete(p);
+  $('dlStop').disabled = !dl.busy;
+  $('acqDest').disabled = dl.busy || !!S.loaded; $('acqImport').disabled = dl.busy || !!S.loaded; $('acqFilesBtn').disabled = dl.busy || !!S.loaded;
+  $('acqDisk').textContent = (dest ? 'Dossier : ' + dest.name : 'Aucun dossier autorisé') + ' · ' + p.urls.filter(([n]) => fileOf(p, n)).length + '/' + p.urls.length + ' fichiers · ' + bytes(packBytes(p)) + (p.root ? ' · à la racine' : ' · sous-dossier ' + p.id + '/');
+  $('acqLoad').disabled = dl.busy || !!S.loaded || p.kind !== 'LLM' || !isComplete(p) || !runtimeReady();
+  $('dlMsg').textContent = dl.msg;
+}
+function renderAcqRows() {
+  const p = packById(selectedAcq); if (!p) return;
+  $('acqFiles').innerHTML = p.urls.map(([n, u]) => {
+    const k = basename(n), r = dl.rows.get(p.id + '/' + k), f = fileOf(p, k);
+    const done = r?.status === 'OK' || (!r && f); const pct = done ? 100 : r?.total && r.bytes <= r.total ? 100 * r.bytes / r.total : 0;
+    const st = done ? '<span class="ok">présent · ' + bytes(f?.size || r?.bytes) + '</span>' : r ? (r.status === 'échec' ? '<span class="bad">échec</span>' : (r.total && r.bytes <= r.total ? Math.floor(pct) + ' % · ' : '') + bytes(r.bytes) + (r.rate ? ' · ' + bytes(r.rate) + '/s' : '') + ' · ' + r.status) : 'absent';
+    return '<div class="frow"><a href="' + esc(u) + '?download=true" target="_blank" rel="noopener" title="Téléchargement manuel">' + esc(n) + '</a><div class="pbar"><i style="width:' + pct + '%"></i></div><span>' + st + '</span></div>';
+  }).join('');
+}
+
+/* =====================================================================
+   LIAISONS
+   ===================================================================== */
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => switchView(b.dataset.mode));
+$('run').onclick = startRun; $('stop').onclick = stopRun; $('clear').onclick = clearAll;
+$('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); startRun(); } });
+$('btnLoad').onclick = e => { e.stopPropagation(); S.loaded ? unloadModel() : loadModel(); };
+$('btnManage').onclick = e => { e.stopPropagation(); openStorage(); };
+$('storage').onclick = () => openStorage();
+$('btnSettings').onclick = openSettings; $('btnLearn').onclick = openLearn; $('btnContract').onclick = openContract; $('btnTelemetry').onclick = openTelemetry;
+$('tokBar').onclick = openTokenizer; $('decBar').onclick = openDecoder;
+$('cellW').onclick = openWeights; $('cellKV').onclick = openKV; $('cellBuf').onclick = openRamScale; $('scale').onclick = openRamScale;
+$('cellCtx').onclick = openContext; $('cellCtx').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openContext(); } };
+['stIn', 'stEmb', 'stBlk', 'stHead'].forEach(id => $(id).onclick = () => openStage(id));
+$('stSel').onclick = openSelection; $('stOut').onclick = openSelection;
+$('dlGo').onclick = downloadPack; $('dlStop').onclick = () => dl.abort?.abort();
+$('acqDest').onclick = chooseDest; $('acqImport').onclick = () => { importTarget = selectedAcq === 'runtime' ? 'smol' : selectedAcq; $('folderInput').click(); };
+$('acqFilesBtn').onclick = () => { importTarget = selectedAcq === 'runtime' ? 'smol' : selectedAcq; $('fileInput').click(); };
+$('acqLoad').onclick = () => { activeId = selectedAcq; switchView('infer'); loadModel(); };
+$('fileInput').onchange = e => { importFiles(e.target.files, importTarget); e.target.value = ''; if ($('modal').open) openStorage(); };
+$('folderInput').onchange = e => { importFiles(e.target.files, importTarget); e.target.value = ''; if ($('modal').open) openStorage(); };
+window.addEventListener('resize', cancelFlow);
+
+/* Débit glissant : fenêtre de 8 s, échantillonnée chaque seconde ; trace gelée en fin de run. */
+let lastCount = 0, windowCounts = [];
+setInterval(() => {
+  if (R && (S.phase === 'running' || S.phase === 'stopping')) {
+    const n = R.outIds.length; windowCounts.push(n - lastCount); lastCount = n; if (windowCounts.length > 8) windowCounts.shift();
+    if (R.tFirst) { R.rate.push(windowCounts.reduce((a, b) => a + b, 0) / windowCounts.length); if (R.rate.length > 60) R.rate.shift(); }
+    renderMetrics();
+  } else { lastCount = 0; windowCounts = []; }
+  renderRam();
+}, 1000);
+
+log('NEXUS ' + VERSION + ' · moteur local · page ' + location.protocol);
+showOutput(''); clearPipeline(); renderAll();
+</script>
+</body>
+</html>

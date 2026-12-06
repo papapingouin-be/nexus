@@ -1,0 +1,97 @@
+[
+ {
+  "id": "X-01 (vue et catalogue)",
+  "status": "PASS",
+  "proof": "titre « NEXUS · 1.1 » ; onglet Exercices ; 17 exercices intégrés, 17 affichés (« 0 / 17 réussis »), modules 2, 3, 5, 6, 7, 8, 10, 11 ; types llm, tokenize, bench, embed, tool ; résultats attendus mecanisme, modele, mesure ; validation du format sur le catalogue : 0 erreur ; requêtes non locales : 0"
+ },
+ {
+  "id": "X-02 (prérequis)",
+  "status": "PASS",
+  "proof": "m02-premiere-consigne → « aucun LLM chargé : vue Inférence → Charger. » (1 prérequis ✗) | m08-sens → « aucun encodeur chargé : vue Embedding → Charger. » (1 prérequis ✗) | m10-rag-source → « aucun LLM chargé : vue Inférence → Charger. » (3 prérequis ✗)"
+ },
+ {
+  "id": "X-03 (consigne de l'apprenant : outil)",
+  "status": "PASS",
+  "proof": "appel d'origine « ... » → échec (✗ « erreur » · erreur contrôlée de l'outil : caractère inattendu « . » en position 0 ; ✗ résultat null) ; appel écrit « 12.5 * 4 » → réussi (✓ « exécuté » ; ✓ résultat {\"value\":50}) ; value \"5\" (chaîne) → réussi (✓ « invalide » · arguments non conformes au schéma : « value » : number attendu, string reçu (\"5\")) ; value 5 corrigée → échec, comme annoncé dans la consigne (✗ « exécuté »)"
+ },
+ {
+  "id": "G-01 (GPU indisponible → repli CPU signalé)",
+  "status": "PASS",
+  "proof": "navigator.gpu présent, aucun adaptateur : demandé webgpu, utilisé wasm, motif « aucun adaptateur WebGPU (pilote, liste de blocage ou option du navigateur) » ; message « GPU demandé mais indisponible : calcul sur CPU (aucun adaptateur WebGP… » (avertissement) ; cadre « ▦ CPU · ONNX Runtime WASM · 1 thread » ; registre : Backend=ONNX Runtime WASM · CPU · 1 thread/obs · Backend demandé=GPU · WebGPU → repli : aucun adaptateur WebGPU (pilote, liste de blocage ou option du navigateur)/obs · Adaptateur WebGPU=—/nd · Mémoire du GPU=—/nd ; choix verrouillé pendant la session, préférence enregistrée (webgpu)"
+ },
+ {
+  "id": "X-04 (exercices MÉCANISME, CPU)",
+  "status": "PASS",
+  "proof": "m02-premiere-consigne : réussi [✓ 40 IDs générés ; ✓ fin « limite »] | m03-casse-espace : réussi [✓ [42, 71, 78, 352] vs [264, 78, 352] ; ✓ [264, 78, 352] vs [223, 264, 78, 352] ; ✓ 3 / 3 lignes identiques après décodage] | m03-gabarit : réussi [✓ question seule 5 tokens · prompt envoyé 84 tokens · gabarit +79] | m05-court-long : réussi [✓ 16 premiers IDs identiques (16 / 48) ; ✓ 16 IDs générés] | m05-cache-kv : réussi [✓ positions 89 → 112 en 23 pas ; ✓(ind.) observé 57,34 Ko · formule 57,34 Ko] | m06-graine : réussi [✓ 32 IDs identiques ; ✓(ind.) premier écart au pas 1] | m06-topk1 : réussi [✓ 24 IDs identiques ; ✓ 24 IDs identiques] | m06-temperature : réussi [✓ 3 <= 84 (sur 466 tokens du vocabulaire)]"
+ },
+ {
+  "id": "X-05 (exercices MODÈLE et MESURE)",
+  "status": "PASS",
+  "proof": "m03-cout-francais : échec [✗ 16 vs 16 tokens ; ✓ 2 / 2 lignes identiques après décodage] | m06-penalite : réussi [✓(ind.) 60,9 % <= 98,4 % ; ✓ 64 IDs générés] | m07-prefill-decode : réussi [✓ prefill 17,6 ms · decode (médiane) 0,6 ms · CPU ; ✓(ind.) 17,6 ms (315 positions) vs 0,6 ms (1 position)] | m07-prompt-long : réussi [✓ 82 → 315 tokens ; ✓(ind.) 1,7 ms → 8,1 ms ; ✓(ind.) 10 ms → 10,3 ms] — le verdict de m03-cout-francais dépend du tokenizer : ici celui du pack de test, non significatif pour SmolLM2"
+ },
+ {
+  "id": "X-06 (encodeur et RAG)",
+  "status": "PASS",
+  "proof": "m08-sens (MiniLM réel) : réussi [✓ 0,666 > 0,011 ? (MiniLM-L6 v2)] | m10-rag-source : réussi [✓ injectés : atelier-nord-relais-R17.txt ; ✓ 349 ≤ 400 ? ; ✗(ind.) « unch est� un oper attentionftes K[  and oper ne� circuit%\u0013�H… »]"
+ },
+ {
+  "id": "X-07 (exercice depuis un run, export, import)",
+  "status": "PASS",
+  "proof": "run graine 1234 (20 IDs) → exercice « perso-mx9fhufv » (critères ids_equal, exact, end_in) ; relancé après avoir changé les réglages globaux : réussi, IDs identiques true ; export « nexus-exercices.json » (1 exercice) ; réimport : 1 exercice (« 1 exercice(s) importé(s) depuis nexus-exercices.json. ») ; fichier invalide : refusé, 5 erreurs listées, rien importé (1)"
+ },
+ {
+  "id": "X-08 (progression et résultats)",
+  "status": "PASS",
+  "proof": "16 exercices réussis (« 16 / 18 réussis ») ; après rechargement : 16 réussis, exercice sélectionné, prédiction et réponse conservées, verdict enregistré « ✓ RÉUSSI » ; résultats exportés « nexus-1.1-resultats-exercices.json » (18 exercices, m06-graine : réussi, 1 essai(s)) ; ⓘ Données : 3 clés nexus.ex* listées ; « Effacer » nexus.exprogress → 0 réussi"
+ },
+ {
+  "id": "X-UI (vue Exercices, 3 tailles)",
+  "status": "PASS",
+  "proof": "1366×768 : ok ; 1700×900 : ok ; 900×900 : ok"
+ },
+ {
+  "id": "OFF-01* / ERR (navigateur A)",
+  "status": "PASS",
+  "proof": "requêtes non locales : 0 ; erreurs JS/console : 0"
+ },
+ {
+  "id": "G-02 (calcul WebGPU réel, adaptateur logiciel)",
+  "status": "PASS",
+  "proof": "adaptateur google · swiftshader, repli logiciel true, shader-f16 false ; cadre « ▦ GPU · ONNX Runtime WebGPU » ; 24 IDs générés ; cache K/V : tenseurs sur le GPU (gpu), 2 couches, 57 344 o affiché EST (dimensions × type, non relu)"
+ },
+ {
+  "id": "G-03 (exercices MÉCANISME sur GPU)",
+  "status": "PASS",
+  "proof": "m05-court-long : réussi [✓ 16 premiers IDs identiques (16 / 48) ; ✓ 16 IDs générés] | m05-cache-kv : réussi [✓ positions 89 → 112 en 23 pas ; ◐(ind.) sur GPU, les tenseurs present.* restent dans la mémoire du GPU : taille calculée depuis leurs dimensions (EST), pas comparable] | m06-graine : réussi [✓ 32 IDs identiques ; ✓(ind.) premier écart au pas 1] | m06-topk1 : réussi [✓ 24 IDs identiques ; ✓ 24 IDs identiques] — formule K/V non évaluée sur GPU, comme prévu"
+ },
+ {
+  "id": "G-04 (banc CPU/GPU)",
+  "status": "PASS",
+  "proof": "CPU : décode 173.5 tok/s, prefill 3.2 ms ; GPU (SwiftShader) : 40.1 tok/s, prefill 107.8 ms (médianes de 3 runs, OBS) ; rapport decode GPU/CPU × 0.23 ; IDs CPU/GPU identiques ; déterminisme par backend true/true ; avertissement « adaptateur logiciel » affiché ; session rétablie sur webgpu ; banc exporté « nexus-banc-cpu-gpu.json »"
+ },
+ {
+  "id": "G-05 (traçabilité, guide, limites)",
+  "status": "PASS",
+  "proof": "11 versions (dont 1.0), tailles et SHA-256 recalculés sur les fichiers livrés : identiques ; ligne WebGPU « utilisé par le LLM » ; fiche : runtime « Transformers.js 3.8.1 · ONNX Runtime Web WebGPU », device webgpu ; guide : 9 parcours (acquire, infer, embed, index, infer, tools, circuits, exercises, infer) ; limites : WebGPU testé sur SwiftShader seulement, résultats MODÈLE non vérifiés sur SmolLM2"
+ },
+ {
+  "id": "G-UI (sélecteur CPU/GPU et ⚖ GPU)",
+  "status": "PASS",
+  "proof": "1366×768 : ok ; 1700×900 : ok"
+ },
+ {
+  "id": "OFF-01* / ERR (navigateur B)",
+  "status": "PASS",
+  "proof": "requêtes non locales : 0 ; erreurs JS/console : 0 ; avertissements ONNX Runtime filtrés : 0"
+ },
+ {
+  "id": "SmolLM2-135M réel (exercices et GPU)",
+  "status": "NON EXÉCUTÉ",
+  "proof": "Hugging Face inaccessible depuis l'environnement de recette"
+ },
+ {
+  "id": "GPU matériel",
+  "status": "NON EXÉCUTÉ",
+  "proof": "aucun GPU matériel ici : seul l'adaptateur logiciel SwiftShader a été utilisé ; aucun gain de vitesse n'est établi"
+ }
+]

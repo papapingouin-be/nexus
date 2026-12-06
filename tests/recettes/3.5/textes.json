@@ -1,0 +1,106 @@
+{
+ "avant-3.3": {
+  "p2_controles_gpu": [
+   "SELECT « CPU GPU »",
+   "BUTTON « Activer le GPU ? »"
+  ],
+  "p3_preferences": "⚙ PRÉFÉRENCES / Pref / Transformer · 3.8.1 / Charger / Gérer / CPU / GPU / Activer le GPU ? / Assistant / ○ Outils / Téléchargement",
+  "p3_stockage": "▱ STOCKAGE / 0 o connus / ▱ HDD / taille et vitesse : non accessible depuis le navigateur / ▱ SSD / taille et vitesse : non accessible depuis le navigateur / ▱ USB / taille et vitesse : non accessible depuis le navigateur / ▱ RAMDISK / taille et vitesse : non accessible depuis le navigateur / ▱ Navigateur (IndexedDB) / taille : 73,73 Ko utilisés sur 10,74 Go (navigator.storage.estimate, mesuré) / vitesse : non accessible depuis le navigateur / ▱ Dossier des modèles / Aucun dossier / vitesse : non accessible depuis le navigateur / Dir/Files / ▸ SmolLM2 135M · Q4 / absent / Runtime 3.8.1 / 0/3",
+  "p3_ram": "▥ RAM / RAM totale : non accessible depuis le navigateur · mémoire déclarée : ≈ 16 Go (navigator.deviceMemory, arrondi) · stockage du navigateur : 0 Mo utilisés sur 10240 Mo (navigator.storage.estimate, approximatif) / taille non représentée, non mesurée / Alloué · WASM du worker : — N.D. · Système : inconnu N.D. / Aucune donnée IA chargée / Tailles connues · échelle commune en octets / Heap JS de la page (Chromium, non standard) : 10 Mo / Poids / — / taille des fichiers ONNX / Cache K/V / — / tenseurs present.* observés / Contexte / — / — / — / positions logiques (IDs) / Activations / non mesuré N.D. / tenseurs temporaires du runtime",
+  "p3_preferences_modele_en_ram": "⚙ PRÉFÉRENCES / Pref / Transformer · 3.8.1 / Décharger / Gérer / CPU / GPU / Activer le GPU ? / Assistant / ○ Outils / Téléchargement",
+  "p4_largeur_preferences": "205 px",
+  "p8_hauteur_hdd_ssd_usb_ramdisk": "149 px",
+  "p8_stockage_infobulles": [],
+  "p5_colonne_lecture": "présente : « lecture / hors session »",
+  "p6_p9_cpu": {
+   "parcours": "Parcours pédagogique : ordre du code, rythme non mesuré, copies déduites de la configuration du runtime.",
+   "etapes": "1 · CPU prépare le mot",
+   "cpuRam": "(absent)"
+  },
+  "p6_p9_gpu_choisi": {
+   "parcours": "Parcours pédagogique : ordre du code, rythme non mesuré, copies déduites de la configuration du runtime.",
+   "etapes": "1 · CPU prépare le mot",
+   "cpuRam": "(absent)"
+  },
+  "p10_rag": {
+   "colonnes": 2,
+   "lignes": 13,
+   "grisees": 10,
+   "barrees_non_implemente": [
+    "fichiers locaux (HDD/SSD/USB) : non implémenté",
+    "base vectorielle externe : non implémenté",
+    "extraction PDF / OCR : non implémenté"
+   ]
+  },
+  "p7_barre": {
+   "texte": "■ Arrêter / ⏵ Reprendre / ↺ Effacer / ⇄ Comparer / Étape 1 : STOCKAGE → Gérer → choisir ou importer le dossier des modèles. / animation : suit les événements réels / ⚖ GPU / ◷ Événements / ◫ Architecture / ⌁ Mesures",
+   "haut_barre": 1165,
+   "bas_zone_principale_visible": 878,
+   "dans_zone_qui_defile": true
+  },
+  "p1_rag_actif_a_l_ouverture": true,
+  "p1_generer": {
+   "startRun": "false",
+   "messages_au_worker": [],
+   "hint": "RAG impossible : aucun encodeur chargé (vue Embedding). Désactiver le RAG ou compléter la chaîne."
+  },
+  "p5_overlay": "(absent)",
+  "erreurs_js": [],
+  "tel390_erreurs_js": []
+ },
+ "apres-3.5": {
+  "p2_controles_gpu": [
+   "SELECT « CPU GPU »"
+  ],
+  "p3_preferences": "⚙ PRÉFÉRENCES / MODÈLE / Charger / Gérer / ▸ SmolLM2 135M · Q4 / absent / Runtime 3.8.1 / 0/3 / Téléchargement / CALCUL / CPU / GPU / ○ Outils / Pref / Assistant",
+  "p3_stockage": "▱ STOCKAGE / 0 o connus / HDD / N.D. / SSD / N.D. / USB / N.D. / RAMDISK / N.D. / HDD · SSD · USB · RAMDISK : taille et vitesse : non accessible depuis le navigateur / ▱ Navigateur (IndexedDB) / taille : 73,73 Ko utilisés sur 10,74 Go (navigator.storage.estimate, mesuré) / vitesse : non accessible depuis le navigateur / ▱ Dossier des modèles / Aucun dossier / vitesse : non accessible depuis le navigateur / Dir/Files",
+  "p3_ram": "▥ RAM / RAM totale : non accessible depuis le navigateur · mémoire déclarée : ≈ 16 Go (navigator.deviceMemory, arrondi) · stockage du navigateur : 0 Mo utilisés sur 10240 Mo (navigator.storage.estimate, approximatif) / taille non représentée, non mesurée / Alloué · WASM du worker : — N.D. · Système : inconnu N.D. / Aucune donnée IA chargée / Tailles connues · échelle commune en octets / Heap JS de la page (Chromium, non standard) : 10 Mo / Poids / — / taille des fichiers ONNX / Cache K/V / — / tenseurs present.* observés / Contexte / — / — / — / positions logiques (IDs) / Activations / non mesuré N.D. / tenseurs temporaires du runtime",
+  "p3_preferences_modele_en_ram": "⚙ PRÉFÉRENCES / MODÈLE / Décharger / Gérer / ▸ SmolLM2 135M · Q4 / EN RAM / Runtime 3.8.1 / 0/3 / Téléchargement / CALCUL / CPU / GPU / ○ Outils / Pref / Assistant",
+  "p4_largeur_preferences": "150 px",
+  "p8_hauteur_hdd_ssd_usb_ramdisk": "70 px",
+  "p8_stockage_infobulles": [
+   "HDD N.D. — taille et vitesse : non accessible depuis le navigateur",
+   "SSD N.D. — taille et vitesse : non accessible depuis le navigateur",
+   "USB N.D. — taille et vitesse : non accessible depuis le navigateur",
+   "RAMDISK N.D. — taille et vitesse : non accessible depuis le navigateur"
+  ],
+  "p5_colonne_lecture": "absente",
+  "p6_p9_cpu": {
+   "parcours": "(absent)",
+   "etapes": "(absent)",
+   "cpuRam": "(absent)"
+  },
+  "p6_p9_gpu_choisi": {
+   "parcours": "(absent)",
+   "etapes": "(absent)",
+   "cpuRam": "(absent)"
+  },
+  "p10_rag": {
+   "colonnes": 2,
+   "lignes": 13,
+   "grisees": 11,
+   "barrees_non_implemente": [
+    "fichiers locaux (HDD/SSD/USB) : non implémenté",
+    "base vectorielle externe : non implémenté",
+    "extraction PDF / OCR : non implémenté"
+   ]
+  },
+  "p7_barre": {
+   "texte": "■ Arrêter / ⏵ Reprendre / ↺ Effacer / ⇄ Comparer / Étape 1 : STOCKAGE → Gérer → choisir ou importer le dossier des modèles. / animation : suit les événements réels / ⚖ GPU / ◷ Événements / ◫ Architecture / ⌁ Mesures",
+   "haut_barre": 838,
+   "bas_zone_principale_visible": 838,
+   "dans_zone_qui_defile": false
+  },
+  "p1_rag_actif_a_l_ouverture": false,
+  "p1_generer": {
+   "startRun": "true",
+   "messages_au_worker": [
+    "run"
+   ],
+   "hint": "RAG ignoré : aucun encodeur chargé (vue Embedding). Génération sans documents."
+  },
+  "p5_overlay": "visible : « ÉCHANGES EN COURS / session prête / Run n°1 · tirage · T 0.2 · top-k 50 · top-p 0.9 · pén. 1.1 · max 128 · graine 1624684885 / Explain how a relay works in three simpl… · txt in → TOKENIZER / TOKENISATION / RAG ignoré : aucun encodeur chargé (vue Embedding) / Index · Index rechargé depuis IndexedDB : 0 document(s), 0 passage(s) en 33 ms / NEXUS 2.6 · moteur local · page file: »",
+  "erreurs_js": [],
+  "tel390_erreurs_js": []
+ }
+}

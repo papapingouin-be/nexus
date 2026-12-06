@@ -1,0 +1,48 @@
+PASS AVANT-3.8 pas d'onglet Documents · ["Inférence","Embedding","Index","Outils","Circuits","Exercices","Téléchargement"]
+PASS AVANT-3.8 aucune erreur JavaScript · []
+PASS A-01 onglet « Documents » entre Inférence et Embedding · ["Inférence","Documents","Embedding","Index","Outils","Circuits","Exercices","Téléchargement"]
+PASS A-02 en-tête : les onglets ne chevauchent rien · []
+PASS A-03 sans outil : 4 sources actives, PDF / PDF scanné / Images grisés « outil non chargé », DOCX non implémenté · ["Texte collé · saisie au clavier [actif]","Fichiers texte · .txt .md .csv .tsv .log .xml [actif]","JSON · .json [actif]","HTML · .html .htm · DOMParser [actif]","PDF · outil PDF non chargé [grisé→outils]","PDF scanné · outil PDF + OCR non chargé [grisé→outils]","Images · OCR · outil OCR non chargé [grisé→outils]","DOCX · non implémenté [non implémenté]"]
+PASS A-04 clic sur PDF grisé : ouvre Téléchargement → Outils 
+PASS A-05 Embedding sans document : « ● Texte saisi » et « Documents : aucun texte prêt » · ["● Texte saisi [allumé]","Documents : aucun texte prêt"]
+PASS A-06 outils actifs : 7 sources actives, DOCX seul grisé · ["Texte collé · saisie au clavier [actif]","Fichiers texte · .txt .md .csv .tsv .log .xml [actif]","JSON · .json [actif]","HTML · .html .htm · DOMParser [actif]","PDF · .pdf · pdf.js [actif]","PDF scanné · .pdf · pdf.js + OCR [actif]","Images · OCR · .png .jpg .webp .bmp [actif]","DOCX · non implémenté [non implémenté]"]
+PASS B-01 interruption : document en cours terminé, les suivants restent « ○ en attente » · ["consigne.txt : ● texte prêt","notes.txt : ● texte prêt","vide.txt : ○ en attente","data.json : ○ en attente","page.html : ○ en attente"]
+PASS B-02 bouton « ▶ Traiter (n) » actif avec le nombre en attente · ▶ Traiter (3)
+PASS B-03 état « ◌ en cours » visible, étape en cours allumée · {"sRun":["consigne.txt : ● texte prêt","notes.txt : ● texte prêt","vide.txt : ✗ erreur","data.json : ● texte prêt","page.html : ◌ en cours","scan.pdf : ○ en attente"],"stRun":["stg done","stg live","stg ","stg "]}
+PASS C-01 texte collé → texte prêt · {"n":"consigne.txt","st":"ready","how":"texte collé","err":null,"txt":"Fermer la serre à 19 h.\n\nVérifier le niveau de la cuve chaque lundi."}
+PASS C-02 .txt → texte prêt (UTF-8) · {"n":"notes.txt","st":"ready","how":"texte UTF-8 (File.text)","err":null,"txt":"Le relais R17 coupe le chauffage de la serre quand la température dépasse 28 °C.\n\nLa pompe"}
+PASS C-03 .json → texte prêt · {"n":"data.json","st":"ready","how":"texte UTF-8 (File.text)","err":null,"txt":"{\"serre\":\"Lumen\",\"capteurs\":[{\"id\":\"T1\",\"type\":\"température\"},{\"id\":\"H1\",\"type\":\"humidité\""}
+PASS C-04 .html → texte prêt, scripts et styles retirés · {"n":"page.html","st":"ready","how":"HTML → texte (DOMParser, scripts et styles retirés)","err":null,"txt":"Guide serreOuvrir la vanne V3 avant l arrosage."}
+PASS C-05 PDF → texte prêt (pdf.js) · {"n":"texte.pdf","st":"ready","how":"PDF · pdf.js 4.10.38 · 2 page(s)","err":null,"txt":"Station Borealis : le relais R17 coupe le chauffage a 22 degres.\nPage 1 du guide de test N"}
+PASS C-06 PDF scanné → texte prêt (page lue par OCR) · {"n":"scan.pdf","st":"ready","how":"PDF · pdf.js 4.10.38 · 1 page(s) · 1 par OCR","err":null,"txt":"The relay R17 switches off the heater\nat 22 degrees in Station Borealis."}
+PASS C-07 image → texte prêt (Tesseract) · {"n":"scan.png","st":"ready","how":"OCR · Tesseract.js 5.1.1 · eng+fra · confiance 95 %","err":null,"txt":"The relay R17 switches off the heater\nat 22 degrees in Station Borealis."}
+PASS C-08 fichier vide → « ✗ erreur » avec la raison et ↻ Réessayer · {"n":"vide.txt","st":"err","err":"aucun texte trouvé","txt":""}
+PASS C-09 légende des 4 états avec compteurs · ○ en attente 0◌ en cours 0● texte prêt 7✗ erreur 1
+PASS C-10 traitement du document sélectionné : 4 étapes faites · ["done | PDF · 1,95 Ko | texte.pdf","done | pdf.js | PDF · pdf.js 4.10.38 · 2 page(s)","done | 152 car. | 4 ligne(s)","done | ● prêt | 3 passage(s) · sélectionnable dans Embedding · 22 ms"]
+PASS C-11 aperçu : texte extrait du PDF · Station Borealis : le relais R17 coupe le chauffage a 22 degres.
+Page 1 du guide de test NEXUS.
+
+Page 2 : la serre Lumen
+PASS C-12 aucun chevauchement (vue Documents, bureau) · []
+PASS D-01 « Utiliser dans Embedding » : vue Embedding, texte du PDF dans « Textes à encoder » · {"vue":"embed","textes":"Station Borealis : le relais R17 coupe le chauffage a 22 degres.\nPage 1 du guide de test NEXUS.\nPage 2 : la serre Lumen est arrosee chaque matin a 6 h.","note":"texte.pdf sélectionné (onglet Documents) : 3 passage(s) sur 3 copiés dans « Textes à encoder »"}
+PASS D-02 SOURCE : documents listés, celui choisi allumé, erreur grisée, accès à l'onglet · ["Texte saisi","▤ page.html","▤ scan.pdf","● texte.pdf [allumé]","▤ scan.png","+ 4 autre(s) : onglet Documents","＋ Documents…"]
+PASS D-03 ligne d'état : nom du document et passages copiés · texte.pdf sélectionné (onglet Documents) : 3 passage(s) sur 3 copiés dans « Textes à encoder »
+PASS D-04 clic sur un autre document dans SOURCE : il remplace le texte et s'allume · {"r2":"The relay R17 switches off the heater at 22 degrees in Station Borealis.","e2":["Texte saisi","▤ page.html","▤ scan.pdf","▤ texte.pdf","● scan.png [allumé]","+ 4 autre(s) : onglet Documents","＋ Documents…"]}
+PASS D-05 aucun chevauchement (vue Embedding) · []
+PASS D-06 texte modifié à la main : la source repasse à « ● Texte saisi » 
+PASS D-07 document retiré : il disparaît de SOURCE, la source repasse à « Texte saisi » · ["● Texte saisi [allumé]","▤ data.json","▤ page.html","▤ scan.pdf","▤ texte.pdf","+ 3 autre(s) : onglet Documents","＋ Documents…"]
+PASS D-08 ↻ Réessayer relance le traitement (même raison si le fichier est toujours vide) 
+PASS D-09 aucune requête réseau · []
+PASS D-10 aucune erreur JavaScript · []
+PASS D-11 navigation Inférence / Index / Téléchargement sans erreur · []
+PASS tel-390 E-01 aucun chevauchement (Documents) · []
+PASS tel-390 E-02 cibles tactiles ≥ 44 px · []
+PASS tel-390 E-03 pas de défilement horizontal 
+PASS tel-390 E-04 aucun chevauchement (Embedding avec documents) · []
+PASS tel-390 E-06 aucune erreur JavaScript · []
+PASS en-GB E-01 aucun chevauchement (Documents) · []
+PASS en-GB E-02 vue Documents en anglais (hors contenu des fichiers) · {"francais_restant":[],"extrait":"⇲ SOURCES · what can become text / 5 active out of 8 / ✎ / Pasted text / typed in / ¶ / Text files / .txt .md .csv .tsv .log .xml / { } / JSON / .json / </> / HTML / .html .htm · DOMParser / ▤ / PDF / .pdf · pdf.js / ▧ / Scanned PDF / tool OCR not loaded / ◩ / Images · OCR / tool OCR not loaded / W / DOCX / not implemented / ▤ DOCUMENTS · processing state / 3 document(s) · 2 ready / ○ waiting 0 / ◌ in progress 0 / ● text ready 2 / ✗ error 1 / ● text ready / note
+PASS en-GB E-04 aucun chevauchement (Embedding avec documents) · []
+PASS en-GB E-05 SOURCE et ligne d'état en anglais · {"src":"Typed text / ▤ notes.txt / vide.txt ✗ error / ● texte.pdf / ＋ Documents…","note":"texte.pdf selected (Documents tab): 3 passage(s) out of 3 copied into “Texts to encode”"}
+PASS en-GB E-06 aucune erreur JavaScript · []
+44/44 PASS

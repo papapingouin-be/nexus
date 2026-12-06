@@ -1,0 +1,95 @@
+{
+ "format": "nexus-circuit",
+ "version": 1,
+ "id": "rag-outils",
+ "name": "RAG + outils",
+ "description": "Passages de l'index et outils dans le même circuit.",
+ "nodes": [
+  {
+   "id": "q",
+   "type": "entree",
+   "params": {}
+  },
+  {
+   "id": "enc",
+   "type": "encodeur",
+   "params": {}
+  },
+  {
+   "id": "ret",
+   "type": "recherche",
+   "params": {
+    "k": 3,
+    "seuil": 0.2
+   }
+  },
+  {
+   "id": "p",
+   "type": "prompt",
+   "params": {
+    "budget": 400,
+    "consigne": null,
+    "outils": true
+   }
+  },
+  {
+   "id": "llm",
+   "type": "llm",
+   "params": {
+    "max": 128,
+    "sample": false
+   }
+  },
+  {
+   "id": "tools",
+   "type": "outils",
+   "params": {
+    "max": 2
+   }
+  },
+  {
+   "id": "out",
+   "type": "sortie",
+   "params": {}
+  }
+ ],
+ "links": [
+  [
+   "q.question",
+   "enc.texte"
+  ],
+  [
+   "enc.vecteur",
+   "ret.vecteur"
+  ],
+  [
+   "q.question",
+   "p.question"
+  ],
+  [
+   "ret.passages",
+   "p.passages"
+  ],
+  [
+   "p.prompt",
+   "llm.prompt"
+  ],
+  [
+   "llm.reponse",
+   "tools.reponse"
+  ],
+  [
+   "tools.suite",
+   "llm.prompt"
+  ],
+  [
+   "tools.finale",
+   "out.reponse"
+  ]
+ ],
+ "limits": {
+  "maxSteps": 24,
+  "maxLLM": 3,
+  "maxTokens": 1024
+ }
+}
