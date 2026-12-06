@@ -50,9 +50,10 @@ const NODE_TYPES = {
     ready: () => enabledTools().length ? null : 'aucun outil autorisé (vue Outils)',
     run: async (n, I, ctx) => {
       const r = I.reponse, used = ctx.calls[n.id] || 0;
-      const c = await toolProcess(r.text, 'modèle', r.run, {blocked: used >= n.params.max ? 'limite de ' + n.params.max + ' appel(s) du composant ' + n.id + ' atteinte' : null});
+      const c = await toolProcess(r.text, 'modèle', r.run, {mode: 'LLM', instructions: r.sent?.find(m => m.role === 'system')?.content || null, blocked: used >= n.params.max ? 'limite de ' + n.params.max + ' appel(s) du composant ' + n.id + ' atteinte' : null});
       ctx.toolCalls.push({node: n.id, n: c.n, call: callText(c), state: c.state, result: c.result, error: c.error});
       if (['exécuté', 'erreur', 'invalide'].includes(c.state)) {
+        toolTraceSet(c, 'résultat réinjecté', 'fait', null, toolMessage(c)); c.reinj = true;
         ctx.calls[n.id] = used + 1;
         return {suite: {kind: 'messages', question: r.question, tools: true, messages: r.sent.concat([{role: 'assistant', content: r.text}, {role: 'tool', content: toolMessage(c)}]), prefix: r.prefix + r.text + '\n⚙ ' + callText(c) + ' → ' + resultText(c) + '\n'}};
       }
