@@ -330,32 +330,52 @@ function histPrepared() {
 }
 function renderHistory() {
   const box = $('histPanel'); if (!box) return;
-  const busy = isBusy(), h = S.history, sent = histPrepared().filter(m => m.role !== 'system').length;
-  $('histMeta').textContent = h.length ? h.length + ' message(s) · ' + (gen.history ? sent + ' transmis' : 'historique désactivé') : '—';
+  const busy = isBusy(), h = S.history, sentArr = histPrepared().filter(m => m.role !== 'system');
   const toks = h.map(m => Math.ceil(String(m.content ?? '').length / 4)), maxT = Math.max(1, ...toks);
-  const rows = h.map((m, i) => {
-    const on = !m.off, col = m.role === 'user' ? '#6cc46c' : m.role === 'assistant' ? '#6aa3c9' : '#b07ad6', t = toks[i];
-    return '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;margin:5px 0;border:1px solid ' + col + ';border-radius:6px;background:linear-gradient(90deg,' + col + '22,transparent);box-shadow:0 0 10px ' + col + '44;opacity:' + (on ? 1 : 0.45) + '">'
-      + '<input type="checkbox" data-hsend="' + i + '"' + (on ? ' checked' : '') + (busy ? ' disabled' : '') + '>'
-      + '<div style="min-width:0"><div style="font:11px ui-monospace,monospace;color:' + col + ';letter-spacing:.08em;text-transform:uppercase">' + esc(m.role) + ' · ' + t + ' tok (EST) · ' + (on ? 'envoyé' : 'exclu') + '</div>'
-      + '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">' + esc(String(m.content ?? '').slice(0, 140)) + '</div>'
-      + '<div style="height:4px;margin-top:5px;background:#0a1620;border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:' + (100 * t / maxT).toFixed(1) + '%;background:' + col + ';box-shadow:0 0 8px ' + col + '"></i></div></div>'
-      + '<button data-hdel="' + i + '" type="button"' + (busy ? ' disabled' : '') + '>supprimer</button></div>';
-  }).join('');
+  const sentTok = sentArr.reduce((a, m) => a + Math.ceil(String(m.content ?? '').length / 4), 0);
   let memoN = 0; try { memoN = JSON.parse(localStorage.getItem('nexus.memo') || '[]').length; } catch {}
-  box.innerHTML = '<p class="meta">Limite : <select id="hMode"' + (busy ? ' disabled' : '') + '><option value="none">aucune</option><option value="count">N derniers messages</option><option value="budget">budget en tokens (EST)</option></select> <input id="hVal" type="number" min="0" value="' + (histCfg.mode === 'budget' ? histCfg.budget : histCfg.n) + '" style="width:70px"' + (busy ? ' disabled' : '') + '> <button id="hNew" type="button"' + (busy ? ' disabled' : '') + '>Nouvelle conversation</button> <button id="hMem" type="button"' + (busy || !h.length ? ' disabled' : '') + '>Mémoriser cette conversation</button></p>'
-    + (rows || '<p class="meta">Aucun échange. Activez l\'historique dans Inférence pour le constituer.</p>')
-    + '<p class="meta">Mémorisées : ' + memoN + ' conversation(s) (stockage local, à migrer vers la mémoire épisodique).</p>';
-  $('hMode').value = histCfg.mode;
+  $('histMeta').textContent = h.length ? (gen.history ? sentArr.length + ' transmis · ' + sentTok + ' tok (EST)' : 'historique désactivé') : '—';
+  const cyan = '#6aa3c9', dim = '#4a6a7a';
+  const chip = (k, label) => '<button type="button" data-hmode="' + k + '"' + (busy ? ' disabled' : '') + ' style="border-radius:999px;padding:3px 10px;margin-right:4px;border:1px solid ' + (histCfg.mode === k ? cyan : dim) + ';background:' + (histCfg.mode === k ? cyan + '33' : 'transparent') + ';color:' + (histCfg.mode === k ? '#e8f4fa' : '#9fb8c6') + ';box-shadow:' + (histCfg.mode === k ? '0 0 10px ' + cyan + '88' : 'none') + '">' + label + '</button>';
+  const head = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0">'
+    + '<span class="mini" style="color:#9fb8c6">Limite :</span> ' + chip('none', 'aucune') + chip('count', 'N derniers') + chip('budget', 'budget tokens')
+    + ' <input id="hVal" type="number" min="0" value="' + (histCfg.mode === 'budget' ? histCfg.budget : histCfg.n) + '" style="width:70px"' + (busy || histCfg.mode === 'none' ? ' disabled' : '') + '>'
+    + '</div>';
+  const actions = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">'
+    + '<button id="hNew" type="button"' + (busy ? ' disabled' : '') + '>↺ Nouvelle conversation</button>'
+    + '<button id="hMem" type="button"' + (busy || !h.length ? ' disabled' : '') + '>◆ Mémoriser cette conversation</button>'
+    + '<span class="mini" style="align-self:center;color:#9fb8c6">mémorisées : ' + memoN + ' (stockage local)</span></div>';
+  let body;
+  if (!h.length) {
+    body = '<div style="border:1px dashed ' + dim + ';border-radius:8px;padding:10px;margin:6px 0;background:radial-gradient(circle at 20% 0%,' + cyan + '22,transparent 70%)">'
+      + '<div class="mini" style="color:#9fb8c6;margin-bottom:8px">Le modèle ne retient rien d\'une question à l\'autre : l\'historique est simplement renvoyé dans le prompt.</div>'
+      + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
+      + ['Échange 1', 'Échange 2', 'Échange 3'].map(t => '<span style="border:1px dashed ' + dim + ';border-radius:6px;padding:6px 8px;color:' + dim + '">' + t + '</span>').join('<span style="color:' + cyan + '">→</span>')
+      + '<span style="color:' + cyan + '">→</span><span style="border:1px solid ' + cyan + ';border-radius:6px;padding:6px 8px;box-shadow:0 0 8px ' + cyan + '88">Demande</span></div>'
+      + '<div class="mini" style="margin-top:8px;color:#9fb8c6">Pour le constituer : cochez « Historique » dans Inférence, puis envoyez une demande.</div></div>';
+  } else {
+    const cards = h.map((m, i) => {
+      const on = !m.off, col = m.role === 'user' ? '#6cc46c' : m.role === 'assistant' ? cyan : '#b07ad6', t = toks[i];
+      return '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;margin:5px 0;border:1px solid ' + col + ';border-radius:8px;background:linear-gradient(90deg,' + col + '22,transparent);box-shadow:0 0 10px ' + col + '44;opacity:' + (on ? 1 : 0.45) + '">'
+        + '<input type="checkbox" data-hsend="' + i + '"' + (on ? ' checked' : '') + (busy ? ' disabled' : '') + ' title="Envoyer ce message au modèle">'
+        + '<div style="min-width:0"><div style="font:11px ui-monospace,monospace;color:' + col + ';letter-spacing:.08em;text-transform:uppercase">' + esc(m.role) + ' · ' + t + ' tok (EST) · ' + (on ? 'envoyé' : 'exclu') + '</div>'
+        + '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">' + esc(String(m.content ?? '').slice(0, 140)) + '</div>'
+        + '<div style="height:4px;margin-top:5px;background:#0a1620;border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:' + (100 * t / maxT).toFixed(1) + '%;background:' + col + ';box-shadow:0 0 8px ' + col + '"></i></div></div>'
+        + '<button data-hdel="' + i + '" type="button"' + (busy ? ' disabled' : '') + '>supprimer</button></div>';
+    }).join('');
+    const limit = histCfg.mode === 'none' ? 'aucune limite' : histCfg.mode === 'count' ? 'les ' + histCfg.n + ' derniers messages' : 'au plus ' + histCfg.budget + ' tokens (EST)';
+    body = '<div class="mini" style="color:#9fb8c6;margin:4px 0">Ce qui part vers le modèle : ' + sentArr.length + ' message(s), ' + sentTok + ' tok (EST) · ' + limit + '.</div>' + cards;
+  }
+  box.innerHTML = head + actions + body;
 }
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'hMode') { histCfg.mode = t.value; saveHistCfg(); renderHistory(); }
-  else if (t.id === 'hVal') { const v = Math.max(0, parseInt(t.value, 10) || 0); if (histCfg.mode === 'budget') histCfg.budget = v; else histCfg.n = v; saveHistCfg(); renderHistory(); }
+  if (t.id === 'hVal') { const v = Math.max(0, parseInt(t.value, 10) || 0); if (histCfg.mode === 'budget') histCfg.budget = v; else histCfg.n = v; saveHistCfg(); renderHistory(); }
   else if (t.dataset.hsend != null) { const m = S.history[+t.dataset.hsend]; if (m) m.off = !t.checked; renderHistory(); }
 });
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.dataset.hmode != null) { if (isBusy()) return; histCfg.mode = t.dataset.hmode; saveHistCfg(); renderHistory(); return; }
   if (t.dataset.hdel != null) { if (isBusy()) return; S.history.splice(+t.dataset.hdel, 1); renderAll(); }
   else if (t.id === 'hNew') { if (isBusy()) return; S.history = []; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
   else if (t.id === 'hMem') {
