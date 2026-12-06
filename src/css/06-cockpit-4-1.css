@@ -1,0 +1,78 @@
+/* ===== 4.1 · phase 1 : cockpit en 3 bandes / 5 cartes, familles de couleurs ===== */
+:root{--fy:#ffd34d;--fv:#b98cff;--fb:#5aa2ff;--fo:#ff9a3c}
+#topInf .topr{display:contents}
+@media (min-width:1200px){
+ #viewInfer #topInf{grid-template-columns:150px minmax(0,.9fr) minmax(0,1.45fr) minmax(0,1.15fr) minmax(0,1.1fr);gap:6px}
+}
+@media (min-width:641px) and (max-width:1199px){
+ #viewInfer #topInf{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ #viewInfer #storage{grid-column:span 2}#viewInfer #memBox{grid-column:span 2}
+ #viewInfer #capBox{grid-column:span 3}#viewInfer #insBox{grid-column:span 3}
+}
+@media (min-width:641px){
+ #topInf>section,#topInf .topr>section{padding-top:12px}
+ #topInf .ctree{overflow:visible}
+}
+/* familles : bordure, titre, liseré ; fond à peine teinté (pas d'aplat saturé) */
+#prefsBox,#storage{border-color:#ffd34d5c;background:linear-gradient(145deg,#1b1c14ee,#07121e)}
+#prefsBox>.ttl,#storage>.ttl,#prefsBox .pgl{color:var(--fy)}
+#memBox{border-color:#b98cff66;background:linear-gradient(145deg,#191632ee,#07121e)}#memBox>.ttl{color:var(--fv)}
+#capBox{border-color:#5aa2ff66;background:linear-gradient(145deg,#0f1b34ee,#07121e)}#capBox>.ttl{color:var(--fb)}
+#insBox{border-color:#ff9a3c66;background:linear-gradient(145deg,#21180fee,#07121e)}#insBox>.ttl{color:var(--fo)}
+#inBox,#outBox{border-color:#42eab05c}#inBox>.ttl,#outBox>.ttl{color:var(--green)}
+#memBox,#capBox,#insBox{display:flex;flex-direction:column;gap:3px;min-width:0}
+/* arbres repliables */
+.ctree{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ctree details{min-width:0}
+.ctree summary{cursor:pointer;list-style:none;font:bold 9.5px var(--mono);letter-spacing:.5px;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctree summary::-webkit-details-marker{display:none}
+.ctree summary::before{content:'▸ ';color:var(--faint)}.ctree details[open]>summary::before{content:'▾ '}
+.ctree summary small{font-weight:normal;color:var(--faint);letter-spacing:0}
+#memBox summary{color:#d4bbff}#capBox summary{color:#a8ccff}#insBox summary{color:#ffc58a}
+.ctree details>div,.ctree details>.rtree{margin-left:10px}
+.crow{display:flex;align-items:center;gap:4px;font:11px var(--mono);min-height:18px;min-width:0}
+.crow .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .cn span,.crow .cn small{color:var(--dim)}
+.crow .cn code{color:var(--txt);font:inherit}
+.crow.chd b{font:bold 10px var(--mono);color:var(--txt)}
+.crow button.ri,.crow.chd>button{min-height:18px;padding:0 5px;font-size:11px;line-height:16px}
+.crow label.cn{display:flex;align-items:center;gap:4px;cursor:pointer}
+.crow label.cn input{margin:0}
+.nirow{flex-wrap:wrap;gap:3px}
+.cdot{flex:none;width:7px;height:7px;border-radius:50%;display:inline-block;border:1px solid #6b8a99}
+.cdot.on{background:var(--green);border-color:var(--green);box-shadow:0 0 6px #42eab0aa}
+/* non implémenté : gris, bordure pointillée, aucune animation */
+button.ni{min-height:0;padding:0 4px;line-height:15px;font:10px var(--mono);color:#61798a;background:none;border:1px dashed #3a4c58;border-radius:3px;cursor:help;white-space:nowrap}
+button.ni:hover{border-color:#6b8a99;box-shadow:none;color:#8aa3b3}
+.nitag{display:inline-block;font:bold 10px var(--mono);color:#9fb3c0;border:1px dashed #6b8a99;border-radius:3px;padding:0 5px;margin-right:6px}
+#memBox .rleg{margin-top:auto}
+#memBox .rrow,#capBox .rrow{font-size:11px}
+/* assemblage du contexte (bande 2, nuance cyan, sans nouvelle famille) */
+.asm{border:1px solid #2b6178;border-radius:3px;background:#061520;padding:3px 6px;display:flex;flex-direction:column;gap:3px}
+.asmh{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.asmh>b{font:bold 10px var(--mono);letter-spacing:.5px;color:#9fe9ff;white-space:nowrap}
+.asrcs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;flex:1;min-width:0}
+.asrc{font:10px var(--mono);border:1px solid;border-radius:8px;padding:0 6px;line-height:14px;white-space:nowrap}
+.asrc.in{opacity:.45}.asrc.skip{opacity:.6;text-decoration:line-through}
+.asrc.on{box-shadow:0 0 5px currentColor inset}
+.asrc.f-ins{color:var(--fo);border-color:#ff9a3c88}.asrc.f-mem{color:var(--fv);border-color:#b98cff88}.asrc.f-cap{color:var(--fb);border-color:#5aa2ff88}.asrc.f-io{color:var(--green);border-color:#42eab088}
+.asum{font:10px var(--mono);color:var(--dim);white-space:nowrap}
+.asmb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:6px}
+.asmb .tokbar{min-width:0}
+.asmt{border-collapse:collapse;font:11px var(--mono);width:100%}.asmt td,.asmt th{border-bottom:1px solid #1f4a5e;padding:2px 5px;text-align:left;vertical-align:top}
+.asmpre{white-space:pre-wrap;max-height:240px;overflow:auto;font:11px var(--mono);background:#041019;border:1px solid #1f4a5e;padding:5px}
+/* modalités d'entrée et de sortie */
+.mods{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.mod{font:10px var(--mono);border:1px solid #42eab088;border-radius:3px;padding:0 5px;line-height:15px;color:var(--green);white-space:nowrap}
+.mod.in{opacity:.55;color:var(--dim);border-color:#3a5a6a}
+@media (max-width:999px){.asmb{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+ button.ni{min-height:30px;line-height:28px;font-size:11px}
+ .crow{min-height:30px;font-size:12px}
+ .crow button.ri,.crow.chd>button{min-height:30px}
+ .ctree summary{font-size:11px;padding:6px 0}
+ .asrc{font-size:11px;line-height:20px}
+}
+
+#capBox>.ttl,#insBox>.ttl{max-width:70%;overflow:hidden;text-overflow:ellipsis}
+#capBox>.meta,#insBox>.meta{display:none}
