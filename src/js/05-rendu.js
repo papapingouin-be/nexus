@@ -12,7 +12,7 @@ function showOutput(text, tail = '') {
   if (tail) { const s = document.createElement('span'); s.className = 'end'; s.textContent = tail; o.append(s); }
   o.scrollTop = o.scrollHeight;
 }
-function renderAll() { const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); }
+function renderAll() { renderAssembler(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); }
 function renderHeader() {
   document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running; });
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
@@ -271,6 +271,48 @@ function renderTokens() {
   $('tokStrip').innerHTML = R.promptIds.slice(-10).map((id, k) => { const i = n - Math.min(10, n) + k; return '<span class="chip ' + (R.promptSpecial[i] ? 'sp' : 'ctx') + '">' + esc(showPiece(R.promptPieces[i])) + '<small>' + id + '</small></span>'; }).join('');
   $('tokNote').innerHTML = n + ' tokens réellement envoyés au moteur ' + T.obs + ' · dont ' + R.promptSpecial.filter(Boolean).length + ' spéciaux · gabarit inclus — cliquer pour tout voir';
   $('inMeta').textContent = R.prompt.length + ' caractères → ' + n + ' tokens' + (R.rag?.composed ? ' (dont ' + R.rag.composed.used + ' de passages RAG)' : '');
+}
+/* Assembleur de contexte (phase 3, passation §7) : répartition du contexte du dernier run.
+   Les tokens réels viennent du tokenizer (promptIds) ; la répartition entre sources est EST (caractères),
+   sauf les passages RAG, dont le nombre de tokens exact est donné par composeRag. */
+const ASM_COL = {system: '#6aa3c9', rag: '#b07ad6', hist: '#d6a34a', prompt: '#6cc46c', reserve: '#777', free: 'transparent'};
+function renderAssembler() {
+  const box = $('assemblerBox'); if (!box) return;
+  if (!R || !R.messages || !R.messages.length) { box.innerHTML = '<span class="meta">Aucun run pour l\'instant. Le prochain run affichera ici le contexte assemblé.</span>'; $('asmMeta').textContent = '—'; return; }
+  const win = S.limit || null, reserve = R.gen?.max ?? gen.max;
+  const real = R.promptIds?.length || 0;
+  const msgs = R.messages, last = msgs.length - 1;
+  const chars = m => String(m.content ?? '').length;
+  const sysC = msgs.filter(m => m.role === 'system').reduce((a, m) => a + chars(m), 0);
+  const histC = msgs.slice(0, last).filter(m => m.role !== 'system').reduce((a, m) => a + chars(m), 0);
+  const promptC = last >= 0 && msgs[last].role !== 'system' ? chars(msgs[last]) : 0;
+  const rag = R.rag?.composed, ragTok = rag ? rag.used : 0;
+  const total = real || Math.ceil((sysC + histC + promptC) / 4);
+  const rest = Math.max(0, total - ragTok), cSum = sysC + histC + promptC || 1;
+  const seg = [
+    {k: 'system', label: 'Instructions (message système)', tok: Math.round(rest * sysC / cSum), est: true},
+    {k: 'rag', label: 'Passages RAG', tok: ragTok, est: false},
+    {k: 'hist', label: 'Historique transmis', tok: Math.round(rest * histC / cSum), est: true},
+    {k: 'prompt', label: 'Demande', tok: Math.max(0, rest - Math.round(rest * sysC / cSum) - Math.round(rest * histC / cSum)), est: true},
+  ];
+  const cap = win || (total + reserve);
+  const free = Math.max(0, cap - total - reserve);
+  const pct = v => (100 * v / cap).toFixed(3) + '%';
+  const bar = seg.filter(x => x.tok > 0).map(x => '<i title="' + esc(x.label) + ' · ' + x.tok + ' tok' + (x.est ? ' (EST)' : '') + '" style="display:inline-block;height:100%;width:' + pct(x.tok) + ';background:' + ASM_COL[x.k] + '"></i>').join('')
+    + '<i title="Réserve de génération · ' + reserve + ' tok" style="display:inline-block;height:100%;width:' + pct(reserve) + ';background:' + ASM_COL.reserve + '"></i>'
+    + '<i title="Libre" style="display:inline-block;height:100%;width:' + pct(free) + ';background:' + ASM_COL.free + '"></i>';
+  const legend = seg.map(x => '<span style="color:' + ASM_COL[x.k] + '">■</span> ' + esc(x.label) + ' : ' + x.tok + ' tok' + (x.est ? ' <small>(EST)</small>' : '')).join(' · ')
+    + ' · <span style="color:' + ASM_COL.reserve + '">■</span> réserve : ' + reserve + ' tok';
+  const inc = rag ? rag.inc || [] : [], exc = rag ? rag.exc || [] : [];
+  const passages = !rag ? '<p class="meta">RAG inactif pour ce run : aucun passage retenu ou écarté.</p>' :
+    '<p><b>Retenus</b> (' + inc.length + ') : ' + (inc.map(x => esc(x.label || ('passage ' + x.i)) + ' <small>' + x.tok + ' tok</small>').join(' · ') || 'aucun') + '</p>'
+    + '<p><b>Écartés</b> (' + exc.length + ') : ' + (exc.map(x => 'passage ' + x.i + ' <small>' + x.tok + ' tok · dépasse le budget</small>').join(' · ') || 'aucun') + '</p>';
+  box.innerHTML = '<div style="display:flex;height:12px;border:1px solid #555;border-radius:3px;overflow:hidden;margin:6px 0;background:#1a1a1a">' + bar + '</div>'
+    + '<p class="meta">' + legend + '</p>'
+    + '<p><b>Budget</b> : fenêtre ' + (win ?? 'inconnue') + ' · utilisé ' + total + (real ? '' : ' (EST)') + ' · réserve ' + reserve + ' · libre ' + (win ? free : '—') + (rag ? ' · budget RAG ' + rag.budget : '') + '</p>'
+    + passages
+    + '<p class="meta">Avant tokenisation : ' + msgs.length + ' message(s), ' + (sysC + histC + promptC) + ' caractères (hors gabarit). Après : ' + (real ? real + ' tokens réels, gabarit inclus' : 'pas encore tokenisé') + '.</p>';
+  $('asmMeta').textContent = total + ' tok utilisés' + (win ? ' / ' + win : '');
 }
 function renderMetrics() {
   const n = R ? R.outIds.length : 0;
