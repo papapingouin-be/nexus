@@ -8,7 +8,7 @@
 - Le fichier de preuve JSON est téléchargé avec l’horodatage, la version `VERSION`, l’agent navigateur et le SHA-256 du HTML de l’onglet contrôlé.
 - Exemple : `docs/scenarios/prise-en-main.json`.
 - Recette Playwright : `tests/scenarios/replay-scenario.js`. Elle importe un pack de test local, charge réellement le modèle et rejoue l’exemple en bloquant les requêtes vers les hôtes externes.
-- Le fichier racine `VERSION` indique `4.2`; la constante d’affichage de NEXUS est alignée sur cette valeur.
+- Le build lit le fichier racine `VERSION` et injecte sa valeur dans la constante d’affichage et dans la preuve. La page autonome n’a donc pas besoin d’accéder au système de fichiers.
 - Livrable produit par `python3 build/build.py dist/nexus-v4.2-scenarios.html`.
 
 ## Non réalisé / limites de cette exécution
