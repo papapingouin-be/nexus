@@ -15,7 +15,7 @@
 </head>
 <body>
 <header>
- <span class="brand">◈ NEXUS <small style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)">2.6</small></span>
+ <span class="brand">◈ NEXUS <small data-nexus-version style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)"></small></span>
  <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="acquire">Téléchargement</button></nav>
  <span class="spacer"></span>
  <span class="badge" id="engineBadge" title="Moteur d'exécution">MOTEUR RÉEL · local</span>
@@ -443,7 +443,7 @@ The cat is sleeping on the sofa.</textarea>
  </section>
 </main>
 
-<footer><span style="color:var(--green)">●</span><span>LOCAL · NEXUS 2.6</span><a class="srcl" href="https://github.com/papapingouin-be/nexus" target="_blank" rel="noopener noreferrer" title="Code source de NEXUS sur GitHub">GitHub</a><select id="langSel" aria-label="Langue de l'interface"><option value="fr">FR · Français</option></select><input hidden id="langFile" type="file" accept=".json,application/json"><span>Transformers.js 3.8.1 · ONNX Runtime Web (WASM ou WebGPU)</span><span class="spacer"></span><span id="footState">Aucun appel réseau hors téléchargement explicite</span></footer>
+<footer><span style="color:var(--green)">●</span><span>LOCAL · NEXUS <span data-nexus-version></span></span><a class="srcl" href="https://github.com/papapingouin-be/nexus" target="_blank" rel="noopener noreferrer" title="Code source de NEXUS sur GitHub">GitHub</a><select id="langSel" aria-label="Langue de l'interface"><option value="fr">FR · Français</option></select><input hidden id="langFile" type="file" accept=".json,application/json"><span>Transformers.js 3.8.1 · ONNX Runtime Web (WASM ou WebGPU)</span><span class="spacer"></span><span id="footState">Aucun appel réseau hors téléchargement explicite</span></footer>
 
 <dialog id="modal"><button class="close" id="modalClose" aria-label="Fermer">×</button><div id="modalBody"></div></dialog>
 <div id="anim" aria-hidden="true"></div>

@@ -76,3 +76,7 @@ button.ni:hover{border-color:#6b8a99;box-shadow:none;color:#8aa3b3}
 
 #capBox>.ttl,#insBox>.ttl{max-width:70%;overflow:hidden;text-overflow:ellipsis}
 #capBox>.meta,#insBox>.meta{display:none}
+
+/* 4.1 : en-tête trop large sous 1 230 px (1 216 px mesurés) : défilement horizontal au lieu de couper les boutons. Pas de overflow sur les cartes (titres coupés). */
+header{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+header>*:not(.spacer){flex:none}

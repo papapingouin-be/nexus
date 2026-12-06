@@ -133,3 +133,4 @@ setInterval(() => {
 }, 1000);
 
 log('NEXUS ' + VERSION + ' · moteur local · page ' + location.protocol);
+document.querySelectorAll('[data-nexus-version]').forEach(e => { e.textContent = VERSION; });
