@@ -1071,7 +1071,18 @@ button.ni:hover{border-color:#6b8a99;box-shadow:none;color:#8aa3b3}
 #capBox>.ttl,#insBox>.ttl{max-width:70%;overflow:hidden;text-overflow:ellipsis}
 #capBox>.meta,#insBox>.meta{display:none}
 
-/* 4.1 : en-tête trop large sous 1 230 px (1 216 px mesurés) : défilement horizontal au lieu de couper les boutons. Pas de overflow sur les cartes (titres coupés). */
+/* 4.1 : en-tête compacté sous 1 100 px (1 216 px mesurés à 1 000 px en 4.0). Même éléments, mêmes libellés, tailles réduites ;
+   la version reste affichée dans le pied. Si le contenu dépasse encore, l'en-tête défile (contournement signalé). Pas de overflow sur les cartes. */
+@media (max-width:1100px){
+ header{gap:4px;padding:0 6px}
+ header .brand{font-size:14px;letter-spacing:0;margin-right:0}
+ header .brand small{display:none}
+ #modes{gap:1px}
+ #modes button{font-size:10.5px;padding:4px 4px}
+ header .badge{font-size:10px;padding:2px 5px}
+ #phase{font-size:10px}
+ header>button{font-size:10.5px;padding:4px 5px}
+}
 header{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 header>*:not(.spacer){flex:none}
 </style>
