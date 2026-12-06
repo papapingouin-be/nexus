@@ -32,7 +32,7 @@ const NI_TIP = {
 const ni = (k, label) => '<button type="button" class="ni" data-ni="' + k + '" title="Non implémenté : cliquer pour le concept">◌ ' + label + '</button>';
 function niInfo(k) { const t = NI_TIP[k]; if (!t) return; popup(t[0], '<p><span class="nitag">Non implémenté</span></p><p>' + t[1] + '</p><p class="muted">Composant affiché pour situer le concept dans l\'architecture. Aucune commande, aucune animation.</p>'); }
 const cdot_ = st => '<i class="cdot ' + st + '"></i>';
-const ROLE_ORIG = (m, R_) => m.role === 'system' ? (R_ && m.content === R_.toolSys ? 'instructions · consigne des outils (générée)' : 'instructions') :
+const ROLE_ORIG = (m, R_) => m.role === 'system' ? (R_ && m.content === R_.toolSys ? 'instructions NEXUS · profil et/ou outils' : 'instructions') :
   m.role === 'user' ? (R_ && R_.rag && R_.rag.used != null ? 'question + consigne RAG + passages récupérés' : 'question') :
   m.role === 'assistant' ? 'réponse précédente (historique ou chaîne d\'outils)' : m.role === 'tool' ? 'résultat d\'outil (rôle « tool » : convention NEXUS)' : '?';
 function histState() { if (!gen.history) return 'off'; return ragOn() || offeredTools().length ? 'skip' : 'on'; }
@@ -56,15 +56,16 @@ function renderCockpit() {
   $('capMore').innerHTML = ni('api', 'API') + ni('code', 'Code') + ni('web', 'Web') + ni('sens', 'Capteurs') + ni('act', 'Actionneurs');
   $('capMeta').textContent = used.length + ' proposé(s) au modèle';
   /* ---------- INSTRUCTIONS ---------- */
-  const ron = ragOn(), sys = used.length ? toolSystem() : null;
-  $('insSys').innerHTML = '<div class="crow">' + cdot_(sys ? 'on' : 'in') + '<span class="cn">' + (sys ? 'consigne des outils · ' + sys.length + ' <span>car. (générée, anglais)</span>' : '<span>aucun message system de NEXUS</span>') + '</span><button type="button" class="ri" id="insSysI" title="Texte exact et rôle">⌕</button></div>';
+  const ron = ragOn(), sys = buildSystemPrompt(used.length > 0);
+  $('insSys').innerHTML = '<div class="crow">' + cdot_(sys ? 'on' : 'in') + '<span class="cn">' + (sys ? 'profil et consigne active · ' + sys.length + ' <span>car. · contenu system</span>' : '<span>aucun message system NEXUS pour ce profil</span>') + '<br><small id="insSysTokens">' + (sys ? 'calcul du nombre de tokens…' : 'aucun message system') + '</small></span><button type="button" class="ri" id="insSysI" title="Texte exact du dernier message system envoyé">⌕</button></div>';
   $('insRules').innerHTML = '<div class="crow">' + cdot_(ron ? 'on' : 'in') + '<span class="cn">Contraintes · consigne RAG <span>(message user)</span></span><button type="button" class="ri" id="insRag" title="Réglages RAG : consigne, top-k, budget">⚙</button></div>' +
     '<div class="crow nirow">' + ni('rules', 'Autorisations') + '</div>';
   $('insFmt').innerHTML = '<div class="crow">' + cdot_(ron ? 'on' : 'in') + '<span class="cn">citer les sources [n] <span>(consigne RAG)</span></span></div>' +
     '<div class="crow">' + cdot_(sys ? 'on' : 'in') + '<span class="cn">appel d\'outil en JSON <span>(consigne des outils)</span></span></div>';
-  $('insPerso').innerHTML = '<div class="crow nirow">' + ni('prof', 'Profils · Merlin · Assistant neutre') + '</div>';
-  $('insMore').innerHTML = ni('goal', 'Objectifs') + ni('shot', 'Few-shot');
-  $('insMeta').textContent = 'rôles : system · user · assistant · tool*';
+  $('insPerso').innerHTML = renderInstructionProfileSummary();
+  $('insMore').innerHTML = ni('shot', 'Few-shot');
+  $('insMeta').textContent = 'gabarit : system · user · assistant · tool = convention NEXUS';
+  renderSystemTokenCount(sys);
   /* ---------- ASSEMBLAGE ---------- */
   const src = [['ins', 'instructions', sys || ron ? 'on' : 'in'], ['mem', 'passages RAG', ron ? 'on' : 'in'], ['mem', 'historique', hs === 'on' ? 'on' : hs === 'skip' ? 'skip' : 'in'],
     ['cap', 'résultats d\'outils', used.length ? 'in' : 'in'], ['io', 'question', 'on']];
@@ -81,10 +82,8 @@ function renderCockpit() {
   const a = $('memArch'); if (a) a.onclick = () => $('btnArch').click();
   $('memCtx').onclick = openActiveContext; $('asmInfo').onclick = openActiveContext;
   $('memHist').onchange = e => { if (isBusy()) { e.target.checked = gen.history; return; } gen.history = e.target.checked; S.history = []; saveGen(); hint(gen.history ? 'Historique actif : les échanges précédents seront renvoyés (sauf avec RAG ou outils).' : 'Historique désactivé : chaque demande est indépendante.'); renderAll(); };
-  $('capSim').onclick = () => popup('Outils : simulation pédagogique de MCP', '<p>Les 4 outils sont des <b>fonctions JavaScript locales</b>, réellement exécutées dans la page. Le modèle reçoit leur description (nom, paramètres) dans un message <code>system</code>, puis peut répondre par un appel au format JSON.</p><p>NEXUS analyse ce JSON, applique la règle d\'autorisation (vue Outils), exécute la fonction et renvoie le résultat dans un message de rôle <code>tool</code>, puis relance la génération.</p><p><span class="nitag">Pas un serveur MCP</span> Aucun protocole MCP, aucun client, aucun serveur : seule la <i>forme</i> de l\'échange (description → appel → résultat) est imitée.</p>');
-  $('insSysI').onclick = () => popup('System prompt', (sys ? '<p>Message de rôle <code>system</code> envoyé en tête de chaque génération tant qu\'au moins un outil est proposé. Texte exact :</p><pre class="asmpre">' + esc(sys) + '</pre>' :
-    '<p>Aucun outil proposé : NEXUS n\'envoie <b>aucun</b> message <code>system</code>. Le gabarit de conversation du modèle peut en ajouter un par défaut (pour SmolLM2 : « You are a helpful AI assistant named SmolLM… ») : il apparaît dans la barre TOKENIZER.</p>') +
-    '<p class="muted">Rôles du gabarit ChatML de SmolLM2 : system, user, assistant. Le rôle <code>tool</code> utilisé pour les résultats d\'outils est une convention de NEXUS : le gabarit l\'écrit tel quel, le modèle ne l\'a pas forcément appris.</p>');
+  $('capSim').onclick = () => popup('Outils : simulation pédagogique de MCP', '<p>Les 4 outils sont des <b>fonctions JavaScript locales</b>, réellement exécutées dans la page. Le modèle reçoit leur description (nom, paramètres) dans le message <code>system</code> unique, puis peut répondre par un appel au format JSON.</p><p>NEXUS analyse ce JSON, applique la règle d\'autorisation (vue Outils), exécute la fonction et renvoie le résultat selon la convention interne <code>tool</code>, puis relance la génération.</p><p><span class="nitag">Pas un serveur MCP</span> Aucun protocole MCP, aucun client, aucun serveur : seule la <i>forme</i> de l\'échange (description → appel → résultat) est imitée.</p>');
+  $('insSysI').onclick = () => { const hasRun = !!(R && R.sent), sent = hasRun ? R.sent.find(m => m.role === 'system')?.content ?? null : null; const shown = sent ?? sys; const label = sent != null ? '<p>Texte exact du message system envoyé au dernier run :</p>' : hasRun ? '<p>Aucun message system n’a été envoyé au dernier run.</p>' : '<p>Aperçu calculé pour le prochain run ; ce texte n’a pas encore été envoyé :</p>'; popup('Message system exact', label + (shown ? '<pre class="asmpre">' + esc(shown) + '</pre>' : '') + '<p class="muted">Le message tool est une convention interne NEXUS. Les rôles du gabarit SmolLM2 restent system, user et assistant. Les passages et consignes RAG sont ajoutés au message user, jamais au system.</p>'); };
   $('insRag').onclick = openRag;
 }
 function openActiveContext() {

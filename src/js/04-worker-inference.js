@@ -387,8 +387,9 @@ async function startRun(opt = {}) {
   if (!opt.cmp && CMP?.active) cmpAbort('nouveau run manuel');
   /* Avec RAG, l'historique n'est pas renvoyé : la demande porte sur les sources injectées. */
   let messages = opt.messages || (gen.history && !useRag && !useTools && !opt.exercise ? [...S.history, {role: 'user', content: text}] : [{role: 'user', content: text}]);
-  const toolSys = useTools ? (opt.messages ? (opt.messages[0].role === 'system' ? opt.messages[0].content : null) : toolSystem()) : null;
-  if (useTools && !opt.messages) messages = [{role: 'system', content: toolSys}, ...messages];
+  const systemPrompt = buildSystemPrompt(useTools);
+  messages = mergeSystemMessages(messages, systemPrompt);
+  const toolSys = messages.find(m => m.role === 'system')?.content || null;
   R = newRun(text); R.messages = messages; R.no = ++S.runNo; R.model = packById(S.loaded)?.name || '?'; R.cmp = !!opt.cmp; R.session = S.sessionNo; R.gen = runGen(opt.seed, opt.gen ? {...gen, ...opt.gen} : gen);
   R.circuit = !!opt.circuit; R.exercise = !!opt.exercise; R.onEnd = opt.onEnd || null;
   R.sent = messages; R.tools = useTools; R.toolSys = toolSys;
