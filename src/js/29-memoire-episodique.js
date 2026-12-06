@@ -3,7 +3,7 @@
    Base IndexedDB dédiée « nexus-memoire » (version 1, store « episodes »). Aucun autre stockage touché.
    Récupération lexicale (mots du prompt ↔ titre, description, tags) : pas de recherche sémantique.
    ===================================================================== */
-const EPI_DB = 'nexus-memoire', EPI_V = 1;
+const EPI_DB = 'nexus-memoire', EPI_V = 2;
 let epiDb = null, epiSel = null;
 const epiOn = () => { try { return localStorage.getItem('nexus.epi') === 'on'; } catch { return false; } };
 function setEpiOn(v) { try { localStorage.setItem('nexus.epi', v ? 'on' : 'off'); } catch {} }
@@ -11,11 +11,32 @@ function epiOpen() {
   if (epiDb) return Promise.resolve(epiDb);
   return new Promise((res, rej) => {
     if (!('indexedDB' in window)) return rej(new Error('IndexedDB indisponible'));
-    const r = indexedDB.open(EPI_DB, EPI_V);
-    r.onupgradeneeded = () => { const st = r.result.createObjectStore('episodes', {keyPath: 'id'}); st.createIndex('date', 'date'); st.createIndex('tags', 'tags', {multiEntry: true}); };
-    r.onsuccess = () => { epiDb = r.result; res(epiDb); };
-    r.onerror = () => rej(r.error);
+    /* Avant toute montée de version : copie de secours des épisodes dans le stockage local (si petite), sans écraser une copie existante. */
+    const go = () => {
+      const r = indexedDB.open(EPI_DB, EPI_V);
+      r.onupgradeneeded = e => epiUpgrade(r.result, e.oldVersion, r);
+      r.onsuccess = () => { epiDb = r.result; res(epiDb); };
+      r.onerror = () => rej(r.error);
+    };
+    if (!window.indexedDB.databases) return go();
+    indexedDB.databases().then(list => {
+      const old = list.find(d => d.name === EPI_DB);
+      if (!old || old.version >= EPI_V) return go();
+      const pre = indexedDB.open(EPI_DB);
+      pre.onsuccess = () => {
+        const db0 = pre.result, v0 = db0.version;
+        const tx = db0.transaction('episodes', 'readonly').objectStore('episodes').getAll();
+        tx.onsuccess = () => { db0.close(); try { if (!localStorage.getItem('nexus.backup.episodes.v' + v0)) localStorage.setItem('nexus.backup.episodes.v' + v0, JSON.stringify(tx.result)); } catch {} go(); };
+        tx.onerror = () => { db0.close(); go(); };
+      };
+      pre.onerror = () => go();
+    }).catch(go);
   });
+}
+/* Schéma : création des stores manquants uniquement (aucun store existant n'est recréé ni vidé). */
+function epiUpgrade(db, oldV, req) {
+  if (!db.objectStoreNames.contains('episodes')) { const st = db.createObjectStore('episodes', {keyPath: 'id'}); st.createIndex('date', 'date'); st.createIndex('tags', 'tags', {multiEntry: true}); }
+  if (oldV < 2 && !db.objectStoreNames.contains('facts')) { const f = db.createObjectStore('facts', {keyPath: 'id'}); f.createIndex('sujet', 'sujetNorm'); f.createIndex('categorie', 'categorie'); }
 }
 function epiReq(mode, fn) {
   return epiOpen().then(db => new Promise((res, rej) => {
