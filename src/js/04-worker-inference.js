@@ -34,9 +34,26 @@ function nexusWorker() {
      est reproductible, et une reprise continue exactement la même suite de tirages.
      Les logits sont ensuite réduits à l'ID choisi : Transformers.js (mode glouton) ne fait que le recopier. */
   const unit = (seed, i) => { let t = ((seed >>> 0) ^ Math.imul(i + 1, 0x9E3779B1)) >>> 0; for (let r = 0; r < 2; r++) { t = (t + 0x6D2B79F5) >>> 0; let x = Math.imul(t ^ (t >>> 15), t | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); t = (x ^ (x >>> 14)) >>> 0; } return t / 4294967296; };
+  /* Contrainte sur les noms d'outils (harnais, étape C). Interrupteur « Contrainte outils », OFF par défaut.
+     Quand le texte se termine par un nom d'outil en cours d'écriture (« "name": "calc… »), seuls les jetons qui
+     prolongent un nom proposé (ou qui referment ce nom par un guillemet) gardent une probabilité ; les autres
+     passent à -∞. S'il ne reste aucun jeton admissible, rien n'est masqué. NON VALIDÉ sur SmolLM2 (aucun modèle
+     testable dans le conteneur). */
+  let pieceCache = null;
+  function constrainToolName(z, V, names) {
+    const txt = g.tokenizer.decode(cur.out, {skip_special_tokens: true});
+    const m = /<tool_call>\s*\{\s*"name"\s*:\s*"([A-Za-z_]*)$/.exec(txt);
+    if (!m) return;
+    if (!pieceCache || pieceCache.g !== g || pieceCache.arr.length !== V) { const arr = new Array(V); for (let i = 0; i < V; i++) { try { arr[i] = g.tokenizer.decode([i], {skip_special_tokens: false}); } catch { arr[i] = ''; } } pieceCache = {g, arr}; }
+    const partial = m[1], ok = new Uint8Array(V); let n = 0;
+    for (let i = 0; i < V; i++) { const t = partial + pieceCache.arr[i]; if (names.some(nm => nm.startsWith(t) || t === nm + '"')) { ok[i] = 1; n++; } }
+    if (!n) return;
+    for (let i = 0; i < V; i++) if (!ok[i]) z[i] = -Infinity;
+  }
   function makeSelector(G) {
     return (inputIds, logits) => {
       const z = logits[0].data, V = z.length;
+      if (G.toolNames?.length && cur) constrainToolName(z, V, G.toolNames);
       const pRaw = softmaxInto(z, new Float32Array(V));
       let Hraw = 0; for (let i = 0; i < V; i++) if (pRaw[i] > 0) Hraw -= pRaw[i] * Math.log2(pRaw[i]);
       if (G.penalty !== 1) for (const id of new Set(inputIds[0])) { const t = Number(id); z[t] = z[t] < 0 ? z[t] * G.penalty : z[t] / G.penalty; }
@@ -375,7 +392,28 @@ function onWorker(d, p) {
  * OFF : aucun message système, pas de RAG, pas d'outils : le modèle reçoit seulement
  * la demande, mise en forme par le gabarit de chat. Mémorisé dans localStorage. */
 const harnessOn = () => { try { return localStorage.getItem('nexus.harness') !== 'off'; } catch { return true; } };
+/* Contrainte sur les noms d'outils (étape C) : OFF par défaut, non validée sur SmolLM2. */
+const constrainOn = () => { try { return localStorage.getItem('nexus.constrain') === 'on'; } catch { return false; } };
+function setConstrain(on) { try { localStorage.setItem('nexus.constrain', on ? 'on' : 'off'); } catch {} }
 function setHarness(on) { try { localStorage.setItem('nexus.harness', on ? 'on' : 'off'); } catch {} }
+/* Comparaison (harnais, étape D) : même demande, même graine, harnais OFF puis ON. Résultats dans le journal. */
+function compareHarness() {
+  if (S.phase !== 'ready') { hint('Comparaison : attendre la fin du run en cours.', 'warn'); return; }
+  const text = String($('prompt').value).trim();
+  if (!text) { hint('Demande vide : rien à comparer.', 'warn'); return; }
+  const prev = harnessOn(), seed = 4242, out = {};
+  const restore = () => setHarness(prev);
+  const finish = () => { restore(); const same = out.off === out.on; log('Comparaison OFF/ON (graine ' + seed + ') · ' + (same ? 'sorties identiques' : 'sorties différentes') + '\nOFF : ' + out.off + '\nON : ' + out.on); hint(same ? 'Comparaison : sorties identiques.' : 'Comparaison : sorties différentes (détail dans le journal).', ''); renderAll(); };
+  setHarness(false);
+  const ok = startRun({text, seed, onEnd: r => {
+    out.off = r.text;
+    setTimeout(() => {
+      setHarness(true);
+      if (!startRun({text, seed, onEnd: r2 => { out.on = r2.text; finish(); }})) { restore(); hint('Comparaison interrompue : le run ON n\'a pas pu démarrer.', 'err'); }
+    }, 50);
+  }});
+  if (!ok) { restore(); hint('Comparaison non lancée.', 'err'); }
+}
 
 /* ---------------- Génération ---------------- */
 async function startRun(opt = {}) {
@@ -401,6 +439,7 @@ async function startRun(opt = {}) {
   R = newRun(text); R.messages = messages; R.no = ++S.runNo; R.model = packById(S.loaded)?.name || '?'; R.cmp = !!opt.cmp; R.session = S.sessionNo; R.gen = runGen(opt.seed, opt.gen ? {...gen, ...opt.gen} : gen);
   R.circuit = !!opt.circuit; R.exercise = !!opt.exercise; R.onEnd = opt.onEnd || null;
   R.sent = messages; R.tools = useTools; R.toolSys = toolSys;
+  if (useTools && constrainOn()) R.gen = {...R.gen, toolNames: offeredTools().map(t => t.name)};
   if (S.view === 'infer') { if (toolSys && messages[0]?.role === 'system') fly('system · ' + toolSys.length + ' car.', 'insBox', 'tokBar', 'ins', 600); const nh = messages.filter(x => x.role === 'assistant').length; if (nh && !useTools) fly('historique · ' + nh + ' rép.', 'memBox', 'tokBar', 'mem', 600); } R.chain = useTools ? (opt.chain || {calls: [], end: null}) : null; R.chainPrefix = opt.prefix || '';
   if (useRag && opt.ragFound) {
     /* Circuit : la recherche a déjà été faite par les composants ENCODEUR et RECHERCHE. */
