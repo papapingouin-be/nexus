@@ -35,7 +35,7 @@ const cdot_ = st => '<i class="cdot ' + st + '"></i>';
 const ROLE_ORIG = (m, R_) => m.role === 'system' ? (R_ && m.content === R_.toolSys ? 'instructions NEXUS · profil et/ou outils' : 'instructions') :
   m.role === 'user' ? (R_ && R_.rag && R_.rag.used != null ? 'question + consigne RAG + passages récupérés' : 'question') :
   m.role === 'assistant' ? 'réponse précédente (historique ou chaîne d\'outils)' : m.role === 'tool' ? 'résultat d\'outil (rôle « tool » : convention NEXUS)' : '?';
-function histState() { if (!gen.history) return 'off'; return offeredTools().length ? 'skip' : 'on'; }
+function histState() { if (!gen.history) return 'off'; return offeredTools().length || !histCfg.inject ? 'skip' : 'on'; }
 function renderCockpit() {
   const m = $('memTree'); if (!m) return;
   const busy = isBusy(), pk = typeof packById === 'function' ? packById(S.loaded) : null;
@@ -48,7 +48,7 @@ function renderCockpit() {
   const hs = histState(), ctxN = (R && R.promptIds && R.promptIds.length) ? R.promptIds.length + (R.outIds ? R.outIds.length : 0) : 0;
   $('memWork').innerHTML = '<div class="crow">' + cdot_(ctxN ? 'on' : 'in') + '<span class="cn">Contexte actif · ' + (ctxN ? ctxN + ' / ' + (S.limit || '—') + ' <span>IDs</span> ' + T.obs : '<span>vide</span>') + '</span><button type="button" class="ri" id="memCtx" title="Inspecter le contexte actif">⌕</button></div>' +
     '<div class="crow">' + cdot_(hs === 'on' ? 'on' : 'in') + '<label class="cn"><input type="checkbox" id="memHist"' + (gen.history ? ' checked' : '') + (busy ? ' disabled' : '') + '> Historique actif · ' +
-    (hs === 'on' ? (S.history.length ? S.history.length + ' <span>message(s)</span>' : '<span>aucun échange</span>') : hs === 'skip' ? '<span>non renvoyé (outils actifs)</span>' : '<span>désactivé</span>') + '</label></div>';
+    (hs === 'on' ? (S.history.length ? S.history.length + ' <span>message(s)</span>' : '<span>aucun échange</span>') : hs === 'skip' ? '<span>non renvoyé (outils actifs ou injection désactivée)</span>' : '<span>désactivé</span>') + '</label></div>';
   /* ---------- CAPACITÉS EXTERNES ---------- */
   const used = offeredTools();
   $('capMcp').innerHTML = '<div class="crow">' + cdot_(used.length ? 'on' : 'in') + '<span class="cn">Simulation pédagogique · format d\'appel JSON</span><button type="button" class="ri" id="capSim" title="Ce que fait (et ne fait pas) la simulation">ⓘ</button></div>' +
@@ -71,7 +71,7 @@ function renderCockpit() {
     ['cap', 'résultats d\'outils', used.length ? 'in' : 'in'], ['io', 'question', 'on']];
   const live = R && R.sent ? R.sent : null;
   if (live) { src[3][2] = live.some(x => x.role === 'tool') ? 'on' : 'in'; src[2][2] = live.some(x => x.role === 'assistant') && !live.some(x => x.role === 'tool') ? 'on' : src[2][2]; }
-  $('asmSrc').innerHTML = src.map(([f, l, st]) => '<span class="asrc f-' + f + ' ' + st + '" title="' + (st === 'on' ? 'injecté' : st === 'skip' ? 'écarté : non renvoyé quand les outils sont actifs' : 'absent') + '">' + l + '</span>').join('') +
+  $('asmSrc').innerHTML = src.map(([f, l, st]) => '<span class="asrc f-' + f + ' ' + st + '" title="' + (st === 'on' ? 'injecté' : st === 'skip' ? 'écarté : non renvoyé quand les outils sont actifs ou que l’injection est désactivée' : 'absent') + '">' + l + '</span>').join('') +
     ni('asm', 'mémoires persistantes') + '<span class="asum">' + (R && R.templCount ? '→ ' + R.templCount + ' <span>tokens après gabarit</span> ' + T.obs : '') + '</span>';
   /* ---------- ENTRÉE / SORTIE ---------- */
   $('inMods').innerHTML = '<span class="mod on">● Texte</span>' + ni('docin', 'Documents joints') + ni('img', 'Images') + ni('aud', 'Audio') + ni('vid', 'Vidéo');

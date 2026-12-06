@@ -317,12 +317,13 @@ function renderAssembler() {
 }
 /* Historique actif (phase 3, passation §12) : choix des messages transmis, limite par nombre ou par budget,
    suppression, nouvelle conversation, mémorisation explicite. Limite EST (caractères / 4) pour le budget. */
-let histCfg = {mode: 'none', n: 6, budget: 512};
+let histCfg = {mode: 'none', n: 6, budget: 512, inject: true};   /* inject : injection dans le prompt, indépendante de l'enregistrement (gen.history) */
 let histHelp = false;   /* explication repliée : visible seulement sur « ? » */
 try { Object.assign(histCfg, JSON.parse(localStorage.getItem('nexus.histcfg') || '{}')); } catch {}
 const saveHistCfg = () => { try { localStorage.setItem('nexus.histcfg', JSON.stringify(histCfg)); } catch {} };
 /* Messages d'historique réellement transmis au prochain run (hors message utilisateur courant). */
 function histPrepared() {
+  if (!histCfg.inject) return [];   /* enregistrement conservé, injection désactivée */
   const sys = S.history.filter(m => m.role === 'system');
   let arr = S.history.filter(m => m.role !== 'system' && !m.off);
   if (histCfg.mode === 'count') arr = arr.slice(-Math.max(0, histCfg.n | 0));
@@ -340,6 +341,7 @@ function renderHistory() {
   const chip = (k, label) => '<button type="button" data-hmode="' + k + '"' + (busy ? ' disabled' : '') + ' style="border-radius:999px;padding:3px 10px;margin-right:4px;border:1px solid ' + (histCfg.mode === k ? cyan : dim) + ';background:' + (histCfg.mode === k ? cyan + '33' : 'transparent') + ';color:' + (histCfg.mode === k ? '#e8f4fa' : '#9fb8c6') + ';box-shadow:' + (histCfg.mode === k ? '0 0 10px ' + cyan + '88' : 'none') + '">' + label + '</button>';
   const help = '<button type="button" data-hhelp="1" title="Explication" style="border-radius:999px;width:26px;height:26px;padding:0;border:1px solid ' + cyan + ';color:' + cyan + '">?</button>';
   const head = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0">'
+    + '<label class="mini" style="color:#9fb8c6"><input type="checkbox" id="hInj"' + (histCfg.inject ? ' checked' : '') + (busy ? ' disabled' : '') + '> Injecter dans le prompt</label> '
     + '<span class="mini" style="color:#9fb8c6">Limite :</span> ' + chip('none', 'aucune') + chip('count', 'N derniers') + chip('budget', 'budget tokens')
     + ' <input id="hVal" type="number" min="0" value="' + (histCfg.mode === 'budget' ? histCfg.budget : histCfg.n) + '" style="width:70px"' + (busy || histCfg.mode === 'none' ? ' disabled' : '') + '> ' + help + '</div>';
   const explain = histHelp ? '<div class="mini" style="border:1px dashed ' + dim + ';border-radius:8px;padding:8px;margin:6px 0;color:#9fb8c6">Le modèle ne retient rien d\'une question à l\'autre : l\'historique est simplement renvoyé dans le prompt. Cochez les messages à envoyer, et limitez-les par nombre ou par budget. « Mémoriser » garde une copie de la conversation dans ce navigateur.</div>' : '';
@@ -375,6 +377,7 @@ function renderHistory() {
 }
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'hInj') { histCfg.inject = t.checked; saveHistCfg(); renderAll(); return; }
   if (t.id === 'hVal') { const v = Math.max(0, parseInt(t.value, 10) || 0); if (histCfg.mode === 'budget') histCfg.budget = v; else histCfg.n = v; saveHistCfg(); renderHistory(); }
   else if (t.dataset.hsend != null) { const m = S.history[+t.dataset.hsend]; if (m) m.off = !t.checked; renderHistory(); }
 });

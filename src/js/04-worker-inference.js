@@ -549,7 +549,7 @@ function onDone(d) {
   if (R.outIds.length !== d.n) log('Contrôle : ' + d.n + ' IDs annoncés par le worker, ' + R.outIds.length + ' reçus par la page.');
   if (R.text.trim() !== d.text.trim()) log('Contrôle : texte final de la bibliothèque différent du décodage incrémental (affiché : décodage incrémental).');
   R.tEnd = performance.now(); archiveRun();
-  if (gen.history && !R.tools && !R.exercise) { S.history = [...R.messages, {role: 'assistant', content: R.resume ? R.text : d.text}]; }
+  if (gen.history && !R.exercise) { S.history = [...R.messages, {role: 'assistant', content: R.resume ? R.text : d.text}]; }
   $('prompt').classList.remove('sent');
   if (d.interrupted) cancelFlow();
   R.check = validateOutput(R.text, R); if (R.check.length) log('Validation de sortie : ' + R.check.join(' ; '));
