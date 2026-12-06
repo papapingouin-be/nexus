@@ -29,7 +29,7 @@
   openButton.textContent = '▣ Scénarios';
   openButton.title = 'Charger et exécuter un scénario sur l’interface réelle';
 
-  const dialog = document.createElement('dialog');
+  const dialog = document.createElement('section');
   dialog.id = PREFIX + 'Dialog';
   dialog.innerHTML = `
     <h2>Scénarios d’interface</h2>
@@ -41,7 +41,7 @@
     </div>
     <textarea id="${PREFIX}Source" spellcheck="false" aria-label="Contenu JSON du scénario" placeholder="Charger un fichier scénario JSON"></textarea>
     <pre id="${PREFIX}Status" aria-live="polite">Aucun scénario chargé.</pre>`;
-  document.body.append(openButton, dialog);
+  document.getElementById('viewScen').append(dialog);
 
   const $s = name => document.getElementById(PREFIX + name);
   let scenario = null;
@@ -211,8 +211,7 @@
     run.disabled = false;
   }
 
-  openButton.addEventListener('click', () => dialog.showModal());
-  $s('Close').addEventListener('click', () => dialog.close());
+  $s('Close').addEventListener('click', () => switchView('infer'));
   $s('File').addEventListener('change', async event => {
     const file = event.target.files?.[0];
     if (!file) return;
