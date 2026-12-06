@@ -41,6 +41,7 @@ function nexusWorker() {
      testable dans le conteneur). */
   let pieceCache = null;
   function constrainToolName(z, V, names) {
+    if (!cur.out.length) return;   /* premier pas : rien n'est encore généré (decode([]) lève « token_ids must be a non-empty array ») */
     const txt = g.tokenizer.decode(cur.out, {skip_special_tokens: true});
     const m = /<tool_call>\s*\{\s*"name"\s*:\s*"([A-Za-z_]*)$/.exec(txt);
     if (!m) return;
