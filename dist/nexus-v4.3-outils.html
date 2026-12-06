@@ -5171,7 +5171,7 @@ async function toolProcess(text, origin, runNo = null, opts = {}) {
   const c = {n: ++TL.seq, origin, mode, runNo, t: new Date().toLocaleTimeString('fr-BE'), text, stage: 'proposition', state: null, trace: toolTraceInit(mode, text, opts), name: null, args: null, errors: [], result: null, error: null, ms: null, policy: null};
   const done = (state, error = null) => { c.state = state; if (error) { c.error = error; if (!c.trace?.some(x => x.status === 'echec')) toolTraceSet(c, ({analyse: 'analyse', validation: 'validation', autorisation: 'autorisation', exécution: 'exécution', résultat: 'résultat réinjecté'})[c.stage] || 'analyse', 'echec', c.text, null, error); } TL.last = c; TL.log.unshift(c); if (TL.log.length > 100) TL.log.length = 100; log(c.mode + ' · appel n°' + c.n + ' · ' + origin + ' · ' + callText(c) + ' · ' + state + (error ? ' · ' + error : '')); renderTools(); return c; };
   const p = parseToolCall(text); c.parse = p;
-  if (!p.found) { c.stage = 'analyse'; toolTraceSet(c, 'outil proposé', 'non exécuté', text, null, 'aucune balise <tool_call> dans la réponse'); toolTraceSet(c, 'analyse', 'fait', text, 'Aucune balise <tool_call>'); toolTraceSet(c, 'appel généré', 'non exécuté', null, null, 'Aucune proposition d’outil dans la réponse'); return done('aucun appel'); }
+  if (!p.found) { c.stage = 'analyse'; if (origin === 'modèle') { const offered = offeredTools(); toolTraceSet(c, 'outil disponible', offered.length ? 'fait' : 'echec', offered.map(t => t.name).join(', ') || null, null, offered.length ? null : 'aucun outil proposé au modèle'); } toolTraceSet(c, 'outil proposé', 'non exécuté', text, null, 'aucune balise <tool_call> dans la réponse'); toolTraceSet(c, 'analyse', 'fait', text, 'Aucune balise <tool_call>'); toolTraceSet(c, 'appel généré', 'non exécuté', null, null, 'Aucune proposition d’outil dans la réponse'); return done('aucun appel'); }
   c.name = p.name || null; c.args = p.args ?? null; c.raw = p.raw;
   toolTraceSet(c, 'outil proposé', 'fait', opts.inputText ?? text, text, mode === 'ORCHESTRATEUR' ? 'proposition construite et imposée par NEXUS' : null);
   if (mode === 'LLM' || mode === 'ORCHESTRATEUR') toolTraceSet(c, 'appel généré', 'fait', mode === 'LLM' ? text : opts.imposedBy, p.raw, mode === 'ORCHESTRATEUR' ? 'appel imposé par NEXUS' : null);
@@ -5334,19 +5334,24 @@ function nexusToolMessages(messages) {
    à partir du sélecteur et des arguments JSON ; il ne désactive ni ne remplace le chemin LLM. */
 function renderToolModes() {
   const b = $('tOrchestrate'); if (!b) return;
-  const argsMode = $('tMode').value === 'args';
-  b.disabled = !argsMode;
-  b.title = argsMode
+  b.disabled = false;
+  b.title = $('tMode').value === 'args'
     ? 'ORCHESTRATEUR · NEXUS impose cet appel à partir de l’outil et des arguments choisis'
-    : 'Désactivé : l’orchestrateur exige des arguments JSON, pas du texte de réponse';
+    : 'ORCHESTRATEUR · NEXUS impose l’appel <tool_call> trouvé dans le texte saisi ; le modèle n’est pas consulté';
 }
 async function toolOrchestrate() {
-  if ($('tMode').value !== 'args') {
-    tHint('ORCHESTRATEUR indisponible : choisir « arguments JSON ». Aucun appel n’a été exécuté.', 'warn');
+  /* Arguments JSON : NEXUS construit l'appel. Texte : NEXUS impose l'appel <tool_call> trouvé dans le texte saisi.
+     Dans les deux cas, le modèle n'est pas consulté : l'appel est marqué ORCHESTRATEUR dans la trace. */
+  const argsMode = $('tMode').value === 'args';
+  const text = argsMode
+    ? '<tool_call>{"name": ' + JSON.stringify($('tTool').value) + ', "arguments": ' + $('tArgs').value + '}</tool_call>'
+    : $('tArgs').value;
+  if (!parseToolCall(text).found) {
+    tHint('ORCHESTRATEUR : aucun appel <tool_call> dans le texte saisi. Aucun appel n’a été exécuté.', 'warn');
     return;
   }
-  const text = '<tool_call>{"name": ' + JSON.stringify($('tTool').value) + ', "arguments": ' + $('tArgs').value + '}</tool_call>';
-  const c = await toolProcess(text, 'orchestrateur', null, {mode: 'ORCHESTRATEUR', imposedBy: 'application'});
+  const imposedBy = argsMode ? 'application (arguments JSON)' : 'application (appel trouvé dans le texte ; le modèle n’est pas consulté)';
+  const c = await toolProcess(text, 'orchestrateur', null, {mode: 'ORCHESTRATEUR', imposedBy});
   if (parseToolCall(text).found && gen.anim && c.state === 'exécuté') fly('ORCHESTRATEUR · ' + callText(c).slice(0, 16), 'output', 'capBox', 'cap', 450);
   tHint('ORCHESTRATEUR · appel n°' + c.n + ' : ' + c.state + (c.error ? ' — ' + c.error : c.state === 'exécuté' ? ' → ' + JSON.stringify(c.result) : ''), c.state === 'exécuté' ? '' : 'err');
 }

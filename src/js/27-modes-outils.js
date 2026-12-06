@@ -33,19 +33,24 @@ function nexusToolMessages(messages) {
    à partir du sélecteur et des arguments JSON ; il ne désactive ni ne remplace le chemin LLM. */
 function renderToolModes() {
   const b = $('tOrchestrate'); if (!b) return;
-  const argsMode = $('tMode').value === 'args';
-  b.disabled = !argsMode;
-  b.title = argsMode
+  b.disabled = false;
+  b.title = $('tMode').value === 'args'
     ? 'ORCHESTRATEUR · NEXUS impose cet appel à partir de l’outil et des arguments choisis'
-    : 'Désactivé : l’orchestrateur exige des arguments JSON, pas du texte de réponse';
+    : 'ORCHESTRATEUR · NEXUS impose l’appel <tool_call> trouvé dans le texte saisi ; le modèle n’est pas consulté';
 }
 async function toolOrchestrate() {
-  if ($('tMode').value !== 'args') {
-    tHint('ORCHESTRATEUR indisponible : choisir « arguments JSON ». Aucun appel n’a été exécuté.', 'warn');
+  /* Arguments JSON : NEXUS construit l'appel. Texte : NEXUS impose l'appel <tool_call> trouvé dans le texte saisi.
+     Dans les deux cas, le modèle n'est pas consulté : l'appel est marqué ORCHESTRATEUR dans la trace. */
+  const argsMode = $('tMode').value === 'args';
+  const text = argsMode
+    ? '<tool_call>{"name": ' + JSON.stringify($('tTool').value) + ', "arguments": ' + $('tArgs').value + '}</tool_call>'
+    : $('tArgs').value;
+  if (!parseToolCall(text).found) {
+    tHint('ORCHESTRATEUR : aucun appel <tool_call> dans le texte saisi. Aucun appel n’a été exécuté.', 'warn');
     return;
   }
-  const text = '<tool_call>{"name": ' + JSON.stringify($('tTool').value) + ', "arguments": ' + $('tArgs').value + '}</tool_call>';
-  const c = await toolProcess(text, 'orchestrateur', null, {mode: 'ORCHESTRATEUR', imposedBy: 'application'});
+  const imposedBy = argsMode ? 'application (arguments JSON)' : 'application (appel trouvé dans le texte ; le modèle n’est pas consulté)';
+  const c = await toolProcess(text, 'orchestrateur', null, {mode: 'ORCHESTRATEUR', imposedBy});
   if (parseToolCall(text).found && gen.anim && c.state === 'exécuté') fly('ORCHESTRATEUR · ' + callText(c).slice(0, 16), 'output', 'capBox', 'cap', 450);
   tHint('ORCHESTRATEUR · appel n°' + c.n + ' : ' + c.state + (c.error ? ' — ' + c.error : c.state === 'exécuté' ? ' → ' + JSON.stringify(c.result) : ''), c.state === 'exécuté' ? '' : 'err');
 }
