@@ -17,6 +17,7 @@ const PACKS = [
    sizes: {'transformers.min.js': 888173, 'ort-wasm-simd-threaded.jsep.mjs': 44484, 'ort-wasm-simd-threaded.jsep.wasm': 21596019}},
   mkPack('smol360', 'SmolLM2 360M · Q4', 'LLM', 'onnx-community/SmolLM2-360M-Instruct-ONNX', 'model_q4.onnx', 'EN', 'a produit du texte sur des versions antérieures (captures), non revalidé'),
   mkPack('qwen05', 'Qwen2.5 0.5B · Q4', 'LLM', 'onnx-community/Qwen2.5-0.5B-Instruct', 'model_q4.onnx', 'FR / EN', 'jamais validé dans NEXUS'),
+  mkPack('qwen3', 'Qwen3 0.6B · Q4', 'LLM', 'onnx-community/Qwen3-0.6B-ONNX', 'model_q4.onnx', 'FR / EN', 'dépôt et fichier vérifiés sur huggingface.co (919 Mo) ; jamais validé dans NEXUS ; gabarit à vérifier (balises de raisonnement)'),
   mkPack('smol17', 'SmolLM2 1.7B · Q4', 'LLM', 'HuggingFaceTB/SmolLM2-1.7B-Instruct', 'model_q4.onnx', 'EN', 'URL et données externes ONNX à vérifier'),
   /* Encodeurs documentaires (0.50). Vérifié en ligne le 4 décembre 2026 : URL des dépôts, fichiers onnx/, licences, réglages de la carte du modèle de base.
      Les dépôts Xenova n'ont pas de dossier 1_Pooling : le pooling est fixé ici d'après la carte du modèle de base. */

@@ -4,7 +4,7 @@
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '4.1';   /* source unique : affichage (data-nexus-version), exports, journaux */
+const VERSION = '__NEXUS_VERSION__';   /* lu depuis le fichier VERSION par build.py */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (n, d = 2) => Number(n).toLocaleString('fr-BE', {maximumFractionDigits: d});
