@@ -38,6 +38,7 @@
    <div class="prefgrid"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
    <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
    <div class="prefgrid pg2 pgsep"><button type="button" onclick="$('btnSettings').click()">Pref</button><button id="btnWizard" type="button" title="Assistant de démarrage pas à pas">Assistant</button></div>
+   <div id="situBox"></div>
   </section>
   <div class="topr">
   <section class="box" id="storage" title="Stockages : taille et vitesse seulement si le navigateur les donne">
@@ -531,6 +532,7 @@ The cat is sleeping on the sofa.</textarea>
 @@include js/30-memoire-semantique.js
 @@include js/31-memoire-procedurale.js
 @@include js/32-consolidation.js
+@@include js/33-situation.js
 @@include js/20-circuits.js
 @@include js/21-a-propos.js
 @@include js/22-exercices.js
