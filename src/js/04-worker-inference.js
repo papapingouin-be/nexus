@@ -432,7 +432,7 @@ async function startRun(opt = {}) {
   } }
   if (!opt.cmp && CMP?.active) cmpAbort('nouveau run manuel');
   /* Avec RAG, l'historique n'est pas renvoyé : la demande porte sur les sources injectées. */
-  let messages = opt.messages || (gen.history && !useRag && !useTools && !opt.exercise ? [...S.history, {role: 'user', content: text}] : [{role: 'user', content: text}]);
+  let messages = opt.messages || (gen.history && !useRag && !useTools && !opt.exercise ? [...histPrepared(), {role: 'user', content: text}] : [{role: 'user', content: text}]);
   /* Mémoire épisodique (phase 4) : seulement les épisodes validés réellement récupérés, dans le message système. */
   const epis = harness && epiOn() && !opt.messages && !opt.exercise ? await epiRetrieve(text).catch(() => []) : [];
   if (harness) messages = mergeSystemMessages(messages, [buildSystemPrompt(useTools), epis.length ? epiBlock(epis) : ''].filter(Boolean).join('\n\n'));
