@@ -13,7 +13,7 @@
 
 ## Non réalisé / limites de cette exécution
 
-- La recette n’a pas pu être rejouée ici : aucun dossier de pack de test n’est présent dans l’environnement. Elle exige le dossier local contenant `config.json`, les fichiers tokenizer et runtime, ainsi que `onnx/model_q4.onnx` (passé comme dossier racine au script).
+- La recette n’a pas pu être rejouée ici : aucun dossier `/root/tp` ni `/root/enc/rt` n’est présent dans l’environnement. Elle attend le pack de test dans `/root/tp` et le runtime dans `/root/enc/rt`, conformément aux recettes historiques du dépôt.
 - Le navigateur Playwright et le pack de test ne sont pas inclus dans le dépôt; aucun téléchargement n’est effectué.
 - L’onglet contrôlé doit rester sur la même origine et le même protocole que NEXUS. Les pages externes sont refusées afin de garder l’exécution locale et inspectable.
 
@@ -23,4 +23,5 @@ Commande utilisée :
 
 ```bash
 python3 build/build.py dist/nexus-v4.2-scenarios.html
+node tests/scenarios/replay-scenario.js dist/nexus-v4.2-scenarios.html /root/tp docs/scenarios/prise-en-main.json docs/scenarios/preuves /root/enc/rt
 ```
