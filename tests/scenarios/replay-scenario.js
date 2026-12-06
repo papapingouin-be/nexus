@@ -2,7 +2,7 @@
 'use strict';
 
 // Rejoue l'exemple sur le pack de test local, sans appel réseau externe.
-// Usage : node tests/scenarios/replay-scenario.js dist/nexus-v4.2-scenarios.html <dossier-pack-test> [scenario.json] [sortie]
+// Usage : node tests/scenarios/replay-scenario.js dist/nexus-v4.2-scenarios.html <dossier-pack-test> [scenario.json] [dossier-preuves] [dossier-runtime]
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -11,14 +11,15 @@ let chromium;
 try { ({chromium} = require('/opt/node-tools/node_modules/playwright')); }
 catch { ({chromium} = require('playwright')); }
 
-const [htmlArg, packArg, scenarioArg = 'docs/scenarios/prise-en-main.json', outArg = 'docs/scenarios/preuves'] = process.argv.slice(2);
+const [htmlArg, packArg, scenarioArg = 'docs/scenarios/prise-en-main.json', outArg = 'docs/scenarios/preuves', runtimeArg = '/root/enc/rt'] = process.argv.slice(2);
 if (!htmlArg || !packArg) {
-  console.error('Usage: node tests/scenarios/replay-scenario.js <html> <dossier-pack-test> [scenario.json] [sortie]');
+  console.error('Usage: node tests/scenarios/replay-scenario.js <html> <dossier-pack-test> [scenario.json] [dossier-preuves] [dossier-runtime]');
   process.exit(2);
 }
-const htmlPath = path.resolve(htmlArg), packPath = path.resolve(packArg), scenarioPath = path.resolve(scenarioArg), outPath = path.resolve(outArg);
+const htmlPath = path.resolve(htmlArg), packPath = path.resolve(packArg), scenarioPath = path.resolve(scenarioArg), outPath = path.resolve(outArg), runtimePath = path.resolve(runtimeArg);
 for (const p of [htmlPath, scenarioPath]) if (!fs.existsSync(p)) throw new Error('Fichier absent : ' + p);
 if (!fs.statSync(packPath).isDirectory()) throw new Error('Dossier du pack de test absent : ' + packPath);
+if (!fs.statSync(runtimePath).isDirectory()) throw new Error('Dossier du runtime absent : ' + runtimePath);
 
 function filesUnder(dir) {
   return fs.readdirSync(dir, {withFileTypes: true}).flatMap(entry => {
@@ -28,10 +29,15 @@ function filesUnder(dir) {
 }
 const packPaths = filesUnder(packPath);
 const names = new Set(packPaths.map(p => path.basename(p)));
-const required = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'generation_config.json', 'model_q4.onnx',
-  'transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const required = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'generation_config.json', 'model_q4.onnx'];
 const missing = required.filter(name => !names.has(name));
 if (missing.length) throw new Error('Pack de test incomplet : ' + missing.join(', '));
+const runtimePaths = filesUnder(runtimePath);
+const runtimeNames = new Set(runtimePaths.map(p => path.basename(p)));
+const requiredRuntime = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const missingRuntime = requiredRuntime.filter(name => !runtimeNames.has(name));
+if (missingRuntime.length) throw new Error('Runtime local incomplet : ' + missingRuntime.join(', '));
+const uploadPaths = [...packPaths, ...runtimePaths];
 
 fs.mkdirSync(outPath, {recursive: true});
 const html = fs.readFileSync(htmlPath);
@@ -75,7 +81,7 @@ const server = http.createServer((req, res) => {
   popup.on('pageerror', e => errors.push(e.message));
   await popup.waitForURL(u => u.hostname === '127.0.0.1' && u.pathname === '/app.html');
   await popup.waitForSelector('#fileInput');
-  await popup.locator('#fileInput').setInputFiles(packPaths.map(file => ({
+  await popup.locator('#fileInput').setInputFiles(uploadPaths.map(file => ({
     name: path.basename(file), mimeType: 'application/octet-stream', buffer: fs.readFileSync(file),
   })));
   await popup.waitForFunction(() => !document.getElementById('btnLoad').disabled, null, {timeout: 60000});
