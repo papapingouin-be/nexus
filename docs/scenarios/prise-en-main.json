@@ -1,0 +1,20 @@
+{
+  "format": "nexus-scenario",
+  "version": 1,
+  "name": "Prise en main NEXUS sur le pack de test",
+  "steps": [
+    {"action": "openTab", "url": "current", "timeoutMs": 30000},
+    {"action": "waitFor", "id": "btnLoad", "state": "enabled", "timeoutMs": 60000},
+    {"action": "click", "id": "btnLoad"},
+    {"action": "waitFor", "id": "run", "state": "enabled", "timeoutMs": 120000},
+    {"action": "select", "id": "prompt"},
+    {"action": "select", "id": "devSel", "value": "wasm"},
+    {"action": "type", "id": "prompt", "text": "Scénario local : vérification de l’interface NEXUS."},
+    {"action": "click", "id": "btnAbout"},
+    {"action": "waitFor", "id": "modal", "state": "visible", "timeoutMs": 10000},
+    {"action": "readText", "id": "modalBody"},
+    {"action": "assertPresent", "id": "modalBody", "contains": "Cette version"},
+    {"action": "assertEquals", "id": "modalClose", "expected": "×"},
+    {"action": "click", "id": "modalClose"}
+  ]
+}
