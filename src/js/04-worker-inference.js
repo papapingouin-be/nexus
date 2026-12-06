@@ -417,7 +417,7 @@ async function startRun(opt = {}) {
   $('stOut').removeAttribute('data-end'); $('loopline').classList.remove('stopped');
   trace('submit', {chars: text.length, text: text.slice(0, 40)});
   const ragMsg = R.rag ? {question: text, budget: R.rag.budget, instruction: R.rag.instruction, system: R.toolSys, passages: R.rag.cand.map(x => ({source: x.doc + ' §' + x.n, text: x.text}))} : null;
-  worker.postMessage({type: 'run', messages, rag: ragMsg, limit: S.limit, gen: R.gen});
+  worker.postMessage({type: 'run', messages: nexusToolMessages(messages), rag: ragMsg, limit: S.limit, gen: R.gen});
   log('Run n°' + R.no + (R.circuit ? ' (circuit)' : '') + ' · ' + genText(R.gen));
   renderAll();
   return true;

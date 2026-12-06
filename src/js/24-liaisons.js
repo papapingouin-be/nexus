@@ -22,7 +22,7 @@ $('cLegend').innerHTML = Object.entries(CTYPES).map(([k, v]) => '<span title="' 
 setInterval(() => { if (CIR.running) renderCir(); }, 1000);
 $('toolToggle').onclick = () => { if (isBusy()) return; const on = !offeredTools().length; toolCfg.use = {}; if (on) enabledTools().forEach(t => toolCfg.use[t.name] = true); toolSync(); saveTools(); hint(toolCfg.on ? 'Outils proposés au modèle : ' + enabledTools().map(t => t.name).join(', ') + ' (consigne système ajoutée au prompt).' : 'Outils désactivés.'); renderAll(); };
 $('toolLine').onclick = () => switchView('tools');
-$('tMode').onchange = toolExample; $('tTool').onchange = toolExample; $('tFill').onclick = toolExample;
+$('tMode').onchange = () => { toolExample(); renderToolModes(); }; $('tTool').onchange = toolExample; $('tFill').onclick = toolExample;
 $('tCall').onclick = toolTry; $('tInject').onclick = toolInject; $('tExport').onclick = exportToolLog;
 $('tMax').onchange = () => { toolCfg.max = Math.max(1, Math.min(5, Math.round(Number($('tMax').value) || 3))); saveTools(); renderAll(); };
 $('tOn').onchange = () => { toolCfg.use = {}; if ($('tOn').checked) enabledTools().forEach(t => toolCfg.use[t.name] = true); toolSync(); saveTools(); renderAll(); };

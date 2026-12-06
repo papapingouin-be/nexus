@@ -3,7 +3,7 @@
    Fonctions JavaScript locales, déterministes et écrites dans NEXUS. Le modèle peut seulement PROPOSER un appel
    (texte <tool_call>{"name": …, "arguments": {…}}</tool_call>). NEXUS l'analyse, valide les arguments contre le
    schéma de l'outil, applique la politique d'autorisation, exécute la fonction, puis réinjecte le résultat (ou
-   l'erreur) dans un message de rôle « tool ». Aucun code produit par le modèle n'est exécuté ; aucun accès réseau.
+   l'erreur) dans un message « tool » selon la convention interne NEXUS. Aucun code produit par le modèle n'est exécuté ; aucun accès réseau.
    ===================================================================== */
 /* Calculatrice : analyseur à descente récursive (pas d'eval, pas de Function). */
 function calcEval(src) {
@@ -138,36 +138,43 @@ const callText = c => c.name ? c.name + '(' + (c.args && typeof c.args === 'obje
 const resultText = c => c.state === 'exécuté' ? JSON.stringify(c.result) : c.error || c.state;
 /* Chaîne complète pour une proposition (texte d'un modèle ou saisi à la main). Renvoie l'enregistrement de l'appel. */
 async function toolProcess(text, origin, runNo = null, opts = {}) {
-  const c = {n: ++TL.seq, origin, runNo, t: new Date().toLocaleTimeString('fr-BE'), text, stage: 'proposition', state: null, name: null, args: null, errors: [], result: null, error: null, ms: null, policy: null};
-  const done = (state, error = null) => { c.state = state; if (error) c.error = error; TL.last = c; TL.log.unshift(c); if (TL.log.length > 100) TL.log.length = 100; log('Outil n°' + c.n + ' · ' + origin + ' · ' + callText(c) + ' · ' + state + (error ? ' · ' + error : '')); renderTools(); return c; };
+  const mode = opts.mode || (origin === 'modèle' ? 'LLM' : origin === 'orchestrateur' ? 'ORCHESTRATEUR' : 'MANUEL');
+  const c = {n: ++TL.seq, origin, mode, runNo, t: new Date().toLocaleTimeString('fr-BE'), text, stage: 'proposition', state: null, trace: toolTraceInit(mode, text, opts), name: null, args: null, errors: [], result: null, error: null, ms: null, policy: null};
+  const done = (state, error = null) => { c.state = state; if (error) { c.error = error; if (!c.trace?.some(x => x.status === 'echec')) toolTraceSet(c, ({analyse: 'analyse', validation: 'validation', autorisation: 'autorisation', exécution: 'exécution', résultat: 'résultat réinjecté'})[c.stage] || 'analyse', 'echec', c.text, null, error); } TL.last = c; TL.log.unshift(c); if (TL.log.length > 100) TL.log.length = 100; log(c.mode + ' · appel n°' + c.n + ' · ' + origin + ' · ' + callText(c) + ' · ' + state + (error ? ' · ' + error : '')); renderTools(); return c; };
   const p = parseToolCall(text); c.parse = p;
-  if (!p.found) { c.stage = 'analyse'; return done('aucun appel'); }
+  if (!p.found) { c.stage = 'analyse'; if (origin === 'modèle') { const offered = offeredTools(); toolTraceSet(c, 'outil disponible', offered.length ? 'fait' : 'echec', offered.map(t => t.name).join(', ') || null, null, offered.length ? null : 'aucun outil proposé au modèle'); } toolTraceSet(c, 'outil proposé', 'non exécuté', text, null, 'aucune balise <tool_call> dans la réponse'); toolTraceSet(c, 'analyse', 'fait', text, 'Aucune balise <tool_call>'); toolTraceSet(c, 'appel généré', 'non exécuté', null, null, 'Aucune proposition d’outil dans la réponse'); return done('aucun appel'); }
   c.name = p.name || null; c.args = p.args ?? null; c.raw = p.raw;
+  toolTraceSet(c, 'outil proposé', 'fait', opts.inputText ?? text, text, mode === 'ORCHESTRATEUR' ? 'proposition construite et imposée par NEXUS' : null);
+  if (mode === 'LLM' || mode === 'ORCHESTRATEUR') toolTraceSet(c, 'appel généré', 'fait', mode === 'LLM' ? text : opts.imposedBy, p.raw, mode === 'ORCHESTRATEUR' ? 'appel imposé par NEXUS' : null);
+  toolTraceSet(c, 'analyse', p.error ? 'echec' : 'fait', text, p.error ? null : JSON.stringify({name: p.name, arguments: p.args}), p.error || null);
   if (p.error) { c.stage = 'analyse'; return done('invalide', p.error); }
-  if (opts.blocked) { c.stage = 'analyse'; return done('non exécuté', opts.blocked); }
+  if (opts.blocked) { c.stage = 'analyse'; toolTraceSet(c, 'exécution', 'echec', p.raw, null, opts.blocked); return done('non exécuté', opts.blocked); }
   const tool = toolByName(p.name);
+  toolTraceSet(c, 'outil disponible', tool && toolCfg.policy[tool.name] !== 'off' ? 'fait' : 'echec', p.name, tool ? {name: tool.name, policy: toolCfg.policy[tool.name]} : null, tool ? (toolCfg.policy[tool.name] === 'off' ? 'outil désactivé par la politique' : null) : 'outil inconnu');
   if (!tool) { c.stage = 'analyse'; return done('invalide', 'outil inconnu « ' + p.name + ' » (outils : ' + enabledTools().map(t => t.name).join(', ') + ')'); }
-  if (origin === 'modèle' && !offeredTools().includes(tool)) { c.stage = 'analyse'; return done('refusé', 'outil non proposé au modèle (décoché dans Ressources du modèle)'); }
+  if (origin === 'modèle' && !offeredTools().includes(tool)) { c.stage = 'analyse'; toolTraceSet(c, 'outil disponible', 'echec', p.name, null, 'outil non proposé au modèle'); return done('refusé', 'outil non proposé au modèle (décoché dans Ressources du modèle)'); }
   c.stage = 'validation'; c.errors = validateArgs(tool.schema, p.args);
+  toolTraceSet(c, 'validation', c.errors.length ? 'echec' : 'fait', p.args, c.errors.length ? c.errors : 'arguments conformes au schéma');
   if (c.errors.length) return done('invalide', 'arguments non conformes au schéma : ' + c.errors.join(' ; '));
   c.stage = 'autorisation'; c.policy = toolCfg.policy[tool.name];
-  if (c.policy === 'off') return done('refusé', 'outil désactivé par la politique');
+  if (c.policy === 'off') { toolTraceSet(c, 'autorisation', 'echec', c.policy, null, 'outil désactivé par la politique'); return done('refusé', 'outil désactivé par la politique'); }
   if (c.policy === 'ask') {
     TL.pending = c; renderTools();
     const ok = await askToolPermission(c); TL.pending = null;
     c.decision = ok ? 'autorisé par l\'utilisateur' : 'refusé par l\'utilisateur';
+    toolTraceSet(c, 'autorisation', ok ? 'fait' : 'echec', 'demande utilisateur', c.decision, ok ? null : 'appel refusé par l’utilisateur');
     if (!ok) return done('refusé', 'appel refusé par l\'utilisateur');
-  } else c.decision = 'autorisé (politique : exécuter sans demander)';
+  } else { c.decision = 'autorisé (politique : exécuter sans demander)'; toolTraceSet(c, 'autorisation', 'fait', c.policy, c.decision); }
   c.stage = 'exécution';
   const t0 = performance.now();
-  try { c.result = tool.run(p.args); c.ms = performance.now() - t0; }
-  catch (e) { c.ms = performance.now() - t0; return done('erreur', 'erreur contrôlée de l\'outil : ' + e.message); }
+  try { c.result = tool.run(p.args); c.ms = performance.now() - t0; toolTraceSet(c, 'exécution', 'fait', p.args, c.result); }
+  catch (e) { c.ms = performance.now() - t0; toolTraceSet(c, 'exécution', 'echec', p.args, null, e.message); return done('erreur', 'erreur contrôlée de l\'outil : ' + e.message); }
   c.stage = 'résultat';
   return done('exécuté');
 }
 function askToolPermission(c) {
   return new Promise(res => {
-    popup('Autoriser l\'appel d\'outil ?', '<p>' + (c.origin === 'modèle' ? 'Le modèle (run n°' + c.runNo + ') propose' : 'Proposition saisie à la main') + ' :</p><pre>' + esc(callText(c)) + '</pre><p>Outil local et déterministe, sans accès réseau. Arguments validés par le schéma.</p><p><button class="go" id="tAllow">Autoriser cet appel</button> <button id="tDeny">Refuser</button></p>');
+    popup('Autoriser l\'appel d\'outil ?', '<p>' + (c.mode === 'LLM' ? 'Le modèle (run n°' + c.runNo + ') propose' : c.mode === 'ORCHESTRATEUR' ? 'NEXUS impose cet appel' : 'Proposition MANUELLE saisie directement') + ' :</p><pre>' + esc(callText(c)) + '</pre><p>Outil local et déterministe, sans accès réseau. Arguments validés par le schéma.</p><p><button class="go" id="tAllow">Autoriser cet appel</button> <button id="tDeny">Refuser</button></p>');
     let settled = false; const end = v => { if (settled) return; settled = true; $('modal').removeEventListener('close', onClose); if ($('modal').open) $('modal').close(); res(v); };
     const onClose = () => end(false);
     $('tAllow').onclick = () => end(true); $('tDeny').onclick = () => end(false); $('modal').addEventListener('close', onClose);
@@ -180,19 +187,19 @@ const toolMessage = c => JSON.stringify(c.state === 'exécuté' ? {name: c.name,
 async function toolsAfterRun() {
   if (!R || !R.tools || R.cmp || R.circuit) return;   // dans un circuit, la boucle est menée par le composant OUTILS
   const ch = R.chain; if (!ch) return;
-  if (['arrêt', 'refus', 'erreur', 'arrêt forcé'].includes(R.end)) { ch.end = 'interrompue (' + R.end + ')'; renderToolLine(); return; }
+  if (['arrêt', 'refus', 'erreur', 'arrêt forcé'].includes(R.end)) { const priorCall = [...ch.calls].reverse().find(x => x.state !== 'aucun appel'); if (priorCall) toolTraceSet(priorCall, 'réponse finale', 'echec', null, R.text || null, 'génération terminée par ' + R.end); ch.end = 'interrompue (' + R.end + ')'; renderToolLine(); return; }
   const run = R, prior = ch.calls.filter(x => x.state !== 'aucun appel').length;
   /* Limite de boucle : au-delà de toolCfg.max appels pour une même question, une nouvelle proposition est montrée mais pas exécutée. */
-  const c = await toolProcess(run.text, 'modèle', run.no, {blocked: prior >= toolCfg.max ? 'limite de ' + toolCfg.max + ' appel(s) par question atteinte' : null});
+  const c = await toolProcess(run.text, 'modèle', run.no, {mode: 'LLM', instructions: run.toolSys || run.sent?.find(m => m.role === 'system')?.content || null, blocked: prior >= toolCfg.max ? 'limite de ' + toolCfg.max + ' appel(s) par question atteinte' : null});
   run.call = c; ch.calls.push(c);
   if (R !== run) return;
-  if (c.state === 'aucun appel') { ch.end = prior ? 'réponse finale après ' + prior + ' appel(s)' : 'aucun appel proposé'; renderToolLine(); renderAll(); return; }
+  if (c.state === 'aucun appel') { const priorCall = [...ch.calls].reverse().find(x => x !== c && x.state !== 'aucun appel'); if (priorCall) toolTraceSet(priorCall, 'réponse finale', 'fait', null, run.text); toolTraceSet(c, 'réponse finale', 'fait', null, run.text); ch.end = prior ? 'réponse finale après ' + prior + ' appel(s)' : 'aucun appel proposé'; renderToolLine(); renderAll(); return; }
   if (c.state === 'refusé' || c.state === 'non exécuté') { ch.end = 'arrêtée : ' + c.error; renderToolLine(); hint('Outils : ' + c.error + '. Chaîne arrêtée.', 'warn'); renderAll(); return; }
   const used = prior + 1;
   renderToolLine();
-  if (gen.anim) { fly(callText(c).slice(0, 28), 'output', 'capBox', 'cap', 450); later(() => fly('tool · ' + resultText(c).slice(0, 24), 'capBox', 'tokBar', 'cap', 550), 500); }
+  if (gen.anim) { fly('LLM · ' + callText(c).slice(0, 20), 'output', 'capBox', 'cap', 450); later(() => fly('LLM · résultat · ' + resultText(c).slice(0, 16), 'capBox', 'tokBar', 'cap', 550), 500); }
   hint('Outil ' + c.name + ' : ' + c.state + ' → résultat réinjecté, nouvelle génération (' + used + '/' + toolCfg.max + ')…');
-  c.reinj = true; renderResFlow();
+  c.reinj = true; toolTraceSet(c, 'résultat réinjecté', 'fait', null, toolMessage(c)); renderResFlow();
   const msgs = run.sent.concat([{role: 'assistant', content: run.text}, {role: 'tool', content: toolMessage(c)}]);
   const prefix = (run.chainPrefix || '') + run.text + '\n⚙ ' + callText(c) + ' → ' + resultText(c) + '\n';
   setTimeout(() => { if (R === run && S.phase === 'ready') startRun({messages: msgs, chain: ch, tools: true, prefix}); }, gen.anim ? 1100 : 50);
@@ -203,7 +210,7 @@ function renderToolLine() {
   if (!ch) { l.hidden = true; return; }
   l.hidden = false;
   const calls = ch.calls.filter(c => c.state !== 'aucun appel');
-  l.innerHTML = '<b>Outils</b> ' + T.obs + ' : ' + (calls.length ? calls.map(c => '<span class="tc ' + (c.state === 'exécuté' ? 'ok' : 'ko') + '">' + esc(callText(c)) + ' → ' + esc(resultText(c)).slice(0, 80) + ' · ' + esc(c.state) + '</span>').join(' ⟶ ') : (R.end && R.tEnd ? 'aucun appel proposé par le modèle' : 'en attente de la réponse…')) + (ch.end ? ' · <i>' + esc(ch.end) + '</i>' : '') + (ch.manual ? ' · <i>proposition initiale saisie à la main</i>' : '');
+  l.innerHTML = '<b>Outils</b> ' + T.obs + ' : ' + (calls.length ? calls.map(c => '<span class="tc ' + (c.state === 'exécuté' ? 'ok' : 'ko') + '">[' + esc(c.mode || c.origin) + '] ' + esc(callText(c)) + ' → ' + esc(resultText(c)).slice(0, 80) + ' · ' + esc(c.state) + '</span>').join(' ⟶ ') : (R.end && R.tEnd ? 'aucun appel proposé par le modèle' : 'en attente de la réponse…')) + (ch.end ? ' · <i>' + esc(ch.end) + '</i>' : '') + (ch.manual ? ' · <i>proposition initiale saisie à la main</i>' : '');
 }
 /* ----- Vue Outils ----- */
 function tHint(text, cls = '') { const h = $('tHint'); if (!h) return; h.textContent = text; h.className = cls; h.title = text; }
@@ -228,19 +235,20 @@ function renderTools() {
     st('tV', reached('validation'), !c.errors.length, reached('validation') ? (c.errors.length ? c.errors.length + ' erreur(s)' : 'conforme') : '—', reached('validation') ? (c.errors.join(' ; ') || 'types, obligatoires, bornes, formats') : 'schéma de l\'outil');
     st('tAu', reached('autorisation'), c.state !== 'refusé', reached('autorisation') ? (c.state === 'refusé' ? 'refusé' : TL.pending === c ? 'en attente' : 'autorisé') : '—', reached('autorisation') ? (c.decision || c.error || POLICY[c.policy] || '') : 'politique de l\'outil');
     st('tE', reached('exécution'), c.state === 'exécuté', reached('exécution') ? (c.ms != null ? fmt(c.ms, 3) + ' ms' : '…') : '—', reached('exécution') ? (c.state === 'erreur' ? c.error : 'fonction locale ' + c.name + '()') : 'fonction JavaScript locale');
-    st('tR', c.state === 'exécuté' || c.state === 'erreur' || c.state === 'invalide', c.state === 'exécuté', c.state === 'exécuté' ? JSON.stringify(c.result).slice(0, 40) : c.state === 'erreur' || c.state === 'invalide' ? 'erreur' : '—', c.state === 'exécuté' || c.state === 'erreur' || c.state === 'invalide' ? 'message « tool » : ' + toolMessage(c).slice(0, 80) : 'message réinjecté');
-    $('tJob').textContent = 'appel n°' + c.n + ' · ' + c.origin + ' · ' + (c.state || (TL.pending === c ? 'en attente d\'autorisation' : c.stage));
+    st('tR', c.state === 'exécuté' || c.state === 'erreur' || c.state === 'invalide', c.state === 'exécuté', c.state === 'exécuté' ? JSON.stringify(c.result).slice(0, 40) : c.state === 'erreur' || c.state === 'invalide' ? 'erreur' : '—', c.state === 'exécuté' || c.state === 'erreur' || c.state === 'invalide' ? 'convention NEXUS « tool » : ' + toolMessage(c).slice(0, 80) : 'message réinjecté');
+    $('tJob').textContent = (c.mode || c.origin) + ' · appel n°' + c.n + ' · ' + (c.state || (TL.pending === c ? 'en attente d\'autorisation' : c.stage)) + (c.error ? ' · cause : ' + c.error : '');
   }
   $('tLogMeta').textContent = TL.log.length + ' appel(s)';
-  $('tLog').innerHTML = TL.log.length ? '<table class="xt"><tr><th>n°</th><th>origine</th><th>appel</th><th>état</th><th>résultat ou erreur</th><th>ms</th></tr>' + TL.log.map(c => '<tr><td>' + c.n + '</td><td>' + (c.origin === 'modèle' ? 'modèle · run ' + c.runNo : esc(c.origin)) + '</td><td title="' + esc(c.raw || c.text || '') + '">' + esc(callText(c)) + '</td><td>' + esc(c.state) + '</td><td title="' + esc(resultText(c)) + '">' + esc(resultText(c)) + '</td><td>' + (c.ms != null ? fmt(c.ms, 3) : '—') + '</td></tr>').join('') + '</table>' : '<p class="mini">Aucun appel. Essayer un outil à gauche, ou activer « Outils » dans la vue Inférence.</p>';
+  $('tLog').innerHTML = TL.log.length ? '<table class="xt"><tr><th>n°</th><th>mode</th><th>appel</th><th>état</th><th>résultat ou erreur</th><th>ms</th><th>étapes réelles</th></tr>' + TL.log.map(c => '<tr><td>' + c.n + '</td><td>' + (c.mode === 'LLM' ? 'LLM · run ' + c.runNo : esc(c.mode || c.origin)) + '</td><td title="' + esc(c.raw || c.text || '') + '">' + esc(callText(c)) + '</td><td>' + esc(c.state) + '</td><td title="' + esc(resultText(c)) + '">' + esc(resultText(c)) + '</td><td>' + (c.ms != null ? fmt(c.ms, 3) : '—') + '</td><td>' + toolTraceHtml(c) + '</td></tr>').join('') + '</table>' : '<p class="mini">Aucun appel. Essayer un outil à gauche, ou activer « Outils » dans la vue Inférence.</p>';
   $('tInject').disabled = !(TL.last && TL.last.origin === 'manuel' && ['exécuté', 'erreur', 'invalide'].includes(TL.last.state) && S.phase === 'ready');
-  $('tInject').title = S.phase !== 'ready' ? 'Charger un LLM (Inférence) pour réinjecter' : 'Relancer le LLM avec cette proposition et son résultat (message « tool »)';
+  $('tInject').title = S.phase !== 'ready' ? 'Charger un LLM (Inférence) pour réinjecter' : 'Relancer le LLM avec cette proposition et son résultat (convention NEXUS « tool »)';
 }
 function toolExample() { const t = toolByName($('tTool').value); $('tArgs').value = $('tMode').value === 'args' ? JSON.stringify(t.example) : 'Let me compute this.\n<tool_call>{"name": "' + t.name + '", "arguments": ' + JSON.stringify(t.example) + '}</tool_call>'; }
 async function toolTry() {
   const v = $('tArgs').value;
   const text = $('tMode').value === 'args' ? '<tool_call>{"name": ' + JSON.stringify($('tTool').value) + ', "arguments": ' + v + '}</tool_call>' : v;
-  const c = await toolProcess(text, 'manuel');
+  const c = await toolProcess(text, 'manuel', null, {mode: 'MANUEL'});
+  if (parseToolCall(text).found && gen.anim && c.state === 'exécuté') fly('MANUEL · ' + callText(c).slice(0, 20), 'output', 'capBox', 'cap', 450);
   tHint('Appel n°' + c.n + ' : ' + c.state + (c.error ? ' — ' + c.error : c.state === 'exécuté' ? ' → ' + JSON.stringify(c.result) : ''), c.state === 'exécuté' ? '' : c.state === 'aucun appel' ? 'warn' : 'err');
 }
 /* Réinjection d'une proposition saisie à la main : le LLM reçoit la question de la vue Inférence, la proposition
@@ -251,12 +259,14 @@ function toolInject() {
   const ch = {calls: [c], manual: true, end: null}; c.reinj = true;
   const sys = {role: 'system', content: toolSystem()};
   const msgs = [sys, {role: 'user', content: q}, {role: 'assistant', content: c.text}, {role: 'tool', content: toolMessage(c)}];
+  toolTraceSet(c, 'instructions injectées', 'fait', null, sys.content);
+  toolTraceSet(c, 'résultat réinjecté', 'fait', null, toolMessage(c));
   switchView('infer'); startRun({messages: msgs, chain: ch, tools: true, prefix: '[proposition saisie à la main] ' + c.text + '\n⚙ ' + callText(c) + ' → ' + resultText(c) + '\n'});
 }
 function exportToolLog() {
-  const data = {format: 'nexus-tool-log', version: 1, nexus: VERSION, exported: new Date().toISOString(), policy: toolCfg, calls: TL.log.slice().reverse().map(c => ({n: c.n, origin: c.origin, run: c.runNo, time: c.t, proposal: c.raw || c.text, name: c.name, arguments: c.args, state: c.state, errors: c.errors, decision: c.decision || null, result: c.result, error: c.error, ms: c.ms}))};
+  const data = {format: 'nexus-tool-log', version: 1, nexus: VERSION, exported: new Date().toISOString(), policy: toolCfg, calls: TL.log.slice().reverse().map(c => ({n: c.n, origin: c.origin, run: c.runNo, mode: c.mode, time: c.t, trace: c.trace, failure: c.trace?.find(x => x.status === 'echec') || null, proposal: c.raw || c.text, name: c.name, arguments: c.args, state: c.state, errors: c.errors, decision: c.decision || null, result: c.result, error: c.error, ms: c.ms}))};
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'})); a.download = 'nexus-outils-' + Date.now() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   tHint('Journal exporté (' + data.calls.length + ' appel(s)).');
 }
-const toolLearn = () => '<h4>Outils : ce qui se passe vraiment</h4><ol><li>NEXUS ajoute au prompt une <b>consigne système</b> qui décrit les outils (nom, rôle, schéma des arguments) et le format d\'appel.</li><li>Le modèle génère du texte, comme toujours. S\'il écrit <code>&lt;tool_call&gt;{…}&lt;/tool_call&gt;</code>, c\'est une <b>proposition</b>, rien de plus.</li><li>NEXUS analyse le JSON, <b>valide</b> les arguments contre le schéma, applique la <b>politique</b> (exécuter, demander, désactivé), puis <b>exécute</b> une fonction écrite dans NEXUS.</li><li>Le résultat (ou l\'erreur) est <b>réinjecté</b> comme message de rôle « tool », et le modèle génère à nouveau. Le nombre d\'appels par question est limité.</li></ol><p>Le modèle n\'exécute rien lui-même et ne voit que du texte. Un petit modèle comme SmolLM2-135M n\'a pas été validé pour l\'appel d\'outils : il peut ne jamais en proposer, ou proposer un JSON invalide. NEXUS le montre au lieu de le cacher.</p>';
+const toolLearn = () => '<h4>Outils : ce qui se passe vraiment</h4><ol><li>NEXUS ajoute au prompt une <b>consigne système</b> qui décrit les outils (nom, rôle, schéma des arguments) et le format d\'appel.</li><li>Le modèle génère du texte, comme toujours. S\'il écrit <code>&lt;tool_call&gt;{…}&lt;/tool_call&gt;</code>, c\'est une <b>proposition</b>, rien de plus.</li><li>NEXUS analyse le JSON, <b>valide</b> les arguments contre le schéma, applique la <b>politique</b> (exécuter, demander, désactivé), puis <b>exécute</b> une fonction écrite dans NEXUS.</li><li>Le résultat (ou l\'erreur) reste un message « tool » selon la convention interne NEXUS. Avant le gabarit SmolLM2, il devient un message « user » annoté ; le modèle génère à nouveau. Le nombre d\'appels par question est limité.</li></ol><p>Le modèle n\'exécute rien lui-même et ne voit que du texte. Un petit modèle comme SmolLM2-135M n\'a pas été validé pour l\'appel d\'outils : il peut ne jamais en proposer, ou proposer un JSON invalide. NEXUS le montre au lieu de le cacher.</p>';
 

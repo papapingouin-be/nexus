@@ -360,7 +360,7 @@ The cat is sleeping on the sofa.</textarea>
   </section>
   <section class="box" id="tPol">
    <span class="ttl">⚖ RÈGLES</span><span class="meta">politique et limites</span>
-   <div class="erow"><label class="mini"><input type="checkbox" id="tOn"> proposer les outils au modèle (vue Inférence)</label><label class="mini">appels max par question <input id="tMax" type="number" min="1" max="5" step="1"></label><button id="tLearn">Comment ça marche</button></div>
+   <div class="erow"><label class="mini"><input type="checkbox" id="tOn"> LLM · proposer les outils au modèle (vue Inférence)</label><label class="mini">appels max par question <input id="tMax" type="number" min="1" max="5" step="1"></label><button id="tLearn">Comment ça marche</button></div>
    <ul class="mini tRules"><li>Fonctions JavaScript écrites dans NEXUS, locales et déterministes. Aucun accès réseau, aucun fichier.</li><li>Le modèle ne fait que <b>proposer</b> un appel (texte). Aucun code produit par le modèle n'est exécuté.</li><li>Arguments validés contre le schéma, sans conversion implicite. Erreurs renvoyées au modèle, en nombre limité.</li></ul>
    <details class="mini"><summary>Consigne système ajoutée au prompt</summary><pre id="tSys"></pre></details>
   </section>
@@ -383,10 +383,10 @@ The cat is sleeping on the sofa.</textarea>
  </section>
  <div class="io">
   <section class="box" id="tTry">
-   <span class="ttl">⌨ ESSAI À LA MAIN</span><span class="meta">pas produit par le modèle</span>
+   <span class="ttl">⌨ MANUEL · APPEL DIRECT</span><span class="meta">exécuté sans modèle</span>
    <div class="erow"><select id="tMode"><option value="args">arguments JSON</option><option value="text">réponse de modèle (texte)</option></select><select id="tTool"></select><button id="tFill">Exemple</button></div>
    <textarea id="tArgs" spellcheck="false">{"expression": "(12 + 3) * 4"}</textarea>
-   <div class="erow"><button class="go" id="tCall">▶ Analyser et appeler</button><button id="tInject" disabled>↪ Réinjecter dans le LLM</button></div>
+   <div class="erow"><button class="go" id="tCall">MANUEL · analyser et appeler</button><button id="tOrchestrate" title="ORCHESTRATEUR · NEXUS impose l'appel à partir des arguments JSON">ORCHESTRATEUR · appeler</button><button id="tInject" disabled>↪ Continuer avec le LLM</button></div>
   </section>
   <section class="box" id="tLogBox"><span class="ttl">≡ JOURNAL DES APPELS</span><span class="meta" id="tLogMeta">—</span><div id="tLog" class="xlist"></div></section>
  </div>
@@ -471,6 +471,7 @@ The cat is sleeping on the sofa.</textarea>
 @@include js/17-outils-documentaires.js
 @@include js/18-rag.js
 @@include js/19-outils.js
+@@include js/27-modes-outils.js
 @@include js/20-circuits.js
 @@include js/21-a-propos.js
 @@include js/22-exercices.js
