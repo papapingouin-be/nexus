@@ -432,7 +432,7 @@ async function startRun(opt = {}) {
   } }
   if (!opt.cmp && CMP?.active) cmpAbort('nouveau run manuel');
   /* Avec RAG, l'historique n'est pas renvoyé : la demande porte sur les sources injectées. */
-  let messages = opt.messages || (gen.history && !useRag && !useTools && !opt.exercise ? [...S.history, {role: 'user', content: text}] : [{role: 'user', content: text}]);
+  let messages = opt.messages || (gen.history && !useRag && !useTools && !opt.exercise ? [...histPrepared(), {role: 'user', content: text}] : [{role: 'user', content: text}]);
   if (harness) messages = mergeSystemMessages(messages, buildSystemPrompt(useTools));
   else messages = messages.filter(m => m.role !== 'system');   /* harnais OFF : aucun message système */
   const toolSys = messages.find(m => m.role === 'system')?.content || null;
