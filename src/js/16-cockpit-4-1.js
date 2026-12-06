@@ -63,7 +63,7 @@ function renderCockpit() {
   $('insFmt').innerHTML = '<div class="crow">' + cdot_(ron ? 'on' : 'in') + '<span class="cn">citer les sources [n] <span>(consigne RAG)</span></span></div>' +
     '<div class="crow">' + cdot_(sys ? 'on' : 'in') + '<span class="cn">appel d\'outil en JSON <span>(consigne des outils)</span></span></div>';
   $('insPerso').innerHTML = renderInstructionProfileSummary();
-  $('insMore').innerHTML = ni('shot', 'Few-shot');
+  $('insMore').innerHTML = ni('goal', 'Objectifs') + ni('shot', 'Few-shot');
   $('insMeta').textContent = 'gabarit : system · user · assistant · tool = convention NEXUS';
   renderSystemTokenCount(sys);
   /* ---------- ASSEMBLAGE ---------- */
