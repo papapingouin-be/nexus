@@ -438,7 +438,8 @@ The cat is sleeping on the sofa.</textarea>
 <input hidden id="exFileInput" type="file" accept=".json,application/json">
 
 
-<main id="viewMem" class="view" hidden><section class="box" id="epiBox"><span class="ttl">MÉMOIRE ÉPISODIQUE</span><span class="meta" id="epiMeta">—</span><label style="margin:4px 0;display:block"><input type="checkbox" id="epiInfOn"> Récupérer les épisodes pendant l'inférence (validés seulement, injectés dans le message système)</label><div id="epiPanel"></div></section></main>
+<main id="viewMem" class="view" hidden><section class="box" id="epiBox"><span class="ttl">MÉMOIRE ÉPISODIQUE</span><span class="meta" id="epiMeta">—</span><label style="margin:4px 0;display:block"><input type="checkbox" id="epiInfOn"> Récupérer les épisodes pendant l'inférence (validés seulement, injectés dans le message système)</label><div id="epiPanel"></div></section>
+<section class="box" id="semBox"><span class="ttl">MÉMOIRE SÉMANTIQUE</span><span class="meta" id="semMeta">—</span><div id="semPanel"></div></section></main>
 <main id="viewAcq" hidden>
  <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p></section>
  <section class="box"><span class="ttl">⇣ FICHIERS DU PACK</span><span class="meta" id="acqMeta"></span><div id="acqFiles"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="dlGo">⇣ Télécharger les manquants</button><button id="dlStop" disabled>■ Interrompre</button></div><div class="mini" id="dlMsg"></div><p class="mini">Chaque lien ouvre le fichier sur Hugging Face pour un téléchargement manuel si l'écriture directe est bloquée (CORS, permission). Déposez ensuite les fichiers dans le dossier et importez-le.</p></section>
@@ -480,6 +481,7 @@ The cat is sleeping on the sofa.</textarea>
 @@include js/27-modes-outils.js
 @@include js/28-instructions.js
 @@include js/29-memoire-episodique.js
+@@include js/30-memoire-semantique.js
 @@include js/20-circuits.js
 @@include js/21-a-propos.js
 @@include js/22-exercices.js
