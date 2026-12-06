@@ -39,7 +39,7 @@ function situTable() {
   const cur = situLevel(), busy = isBusy();
   const link = n => {
     const k = n <= 5 ? '#2fbf71' : '#e5484d', on = cur === n;
-    return '<button type="button" data-situ="' + n + '"' + (busy ? ' disabled' : '') + ' style="display:block;width:100%;text-align:left;margin:4px 0;padding:6px 8px;border-radius:6px;border:1px solid ' + k + ';background:' + (on ? k + '33' : 'transparent') + ';color:#e8f4fa;font:13px system-ui">'
+    return '<button type="button" id="situ' + n + '" data-situ="' + n + '"' + (busy ? ' disabled' : '') + ' style="display:block;width:100%;text-align:left;margin:4px 0;padding:6px 8px;border-radius:6px;border:1px solid ' + k + ';background:' + (on ? k + '33' : 'transparent') + ';color:#e8f4fa;font:13px system-ui">'
       + '<b style="color:' + k + '">' + n + '</b> · ' + (n <= 5 ? SITU_POS[n].label : 'position non conforme (historique avec RAG ou outils)') + (on ? ' · actuelle' : '') + '</button>';
   };
   return '<p class="muted">Cliquer sur une position applique la configuration correspondante. La pastille de la colonne Paramètres indique la position actuelle.</p>' + [1, 2, 3, 4, 5, 6].map(link).join('');
@@ -51,8 +51,8 @@ function renderSituation() {
   const box = $('situBox'); if (!box) return;
   const cur = situLevel();
   const ok = cur <= 5, c = ok ? '#2fbf71' : '#e5484d';
-  const pill = '<span title="Position actuelle" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid ' + c + ';background:' + c + ';color:#06111b;font-weight:700;box-shadow:0 0 10px ' + c + '">' + cur + '</span>';
-  const help = '<button type="button" data-situhelp="1" title="Aide et sélection" style="width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #6aa3c9;color:#6aa3c9">?</button>';
+  const pill = '<span id="situPill" title="Position actuelle" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid ' + c + ';background:' + c + ';color:#06111b;font-weight:700;box-shadow:0 0 10px ' + c + '">' + cur + '</span>';
+  const help = '<button type="button" id="situHelpBtn" data-situhelp="1" title="Aide et sélection" style="width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #6aa3c9;color:#6aa3c9">?</button>';
   box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span class="mini" style="color:#9fb8c6">Situation</span>' + pill + help + '</div>';
   if (situOpen && $('modal').open) $('modalBody').innerHTML = '<h3>Situation de la recette</h3>' + situTable();
 }
