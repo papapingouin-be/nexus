@@ -6989,11 +6989,15 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
     let el = step.action === 'waitFor' ? tab.document.getElementById(step.id) : byId(tab, step.id);
     const beforeText = exactText(el);
     if (step.action === 'select') {
-      if (!(el instanceof tab.HTMLSelectElement)) throw new Error('#' + step.id + ' n’est pas une liste select');
-      el.value = String(step.value ?? '');
-      if (el.value !== String(step.value ?? '')) throw new Error('option indisponible : ' + String(step.value ?? ''));
-      el.dispatchEvent(new tab.Event('input', {bubbles: true}));
-      el.dispatchEvent(new tab.Event('change', {bubbles: true}));
+      if (step.value === undefined) {
+        el.focus();
+      } else {
+        if (!(el instanceof tab.HTMLSelectElement)) throw new Error('#' + step.id + ' n’est pas une liste select');
+        el.value = String(step.value);
+        if (el.value !== String(step.value)) throw new Error('option indisponible : ' + String(step.value));
+        el.dispatchEvent(new tab.Event('input', {bubbles: true}));
+        el.dispatchEvent(new tab.Event('change', {bubbles: true}));
+      }
     } else if (step.action === 'type') {
       if (el instanceof tab.HTMLInputElement || el instanceof tab.HTMLTextAreaElement) {
         el.value = String(step.text ?? '');
@@ -7023,15 +7027,18 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
     run.disabled = true;
     $s('Status').textContent = 'Exécution réelle en cours…';
     // L’ouverture immédiate garde l’activation utilisateur et évite un résultat simulé.
-    const popup = window.open('about:blank', 'nexus-scenario-target');
+    const popup = scenario.steps.some(step => step.action === 'openTab') ? window.open('about:blank', 'nexus-scenario-target') : null;
     let tab = window;
     const steps = scenario.steps.map((step, index) => ({index: index + 1, action: step.action, id: step.id ?? null, status: 'non exécuté', beforeText: null, afterText: null, cause: null}));
     let failed = false;
     for (let i = 0; i < scenario.steps.length; i++) {
       if (failed) continue;
       const item = steps[i];
+      const step = scenario.steps[i];
+      let before = '';
+      try { before = step.action === 'openTab' ? (tab.document.body?.textContent ?? '') : exactText(tab.document.getElementById(step.id)); } catch {}
       try {
-        const out = await perform(tab, scenario.steps[i], popup);
+        const out = await perform(tab, step, popup);
         tab = out.tab;
         activeTab = tab;
         item.beforeText = out.beforeText;
@@ -7039,6 +7046,7 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
         item.status = 'fait';
       } catch (error) {
         item.status = 'échec';
+        item.beforeText = before;
         item.cause = String(error?.message || error);
         failed = true;
         try { item.afterText = item.id ? exactText(tab.document.getElementById(item.id)) : (tab.document.body?.textContent ?? ''); } catch {}
