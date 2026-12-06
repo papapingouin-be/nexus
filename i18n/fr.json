@@ -1,7 +1,7 @@
 {
  "format": "nexus-lang",
  "version": 1,
- "nexus": "2.2",
+ "nexus": "4.2",
  "lang": "fr",
  "name": "Français",
  "reference": "fr",
@@ -3046,6 +3046,16 @@
   "ui41.appel_d_outil_en_json": "appel d'outil en JSON",
   "ui41.citer_les_sources_n_instruction_rag": "citer les sources [n] (instruction RAG)",
   "ui41.selectionnee_s": "sélectionnée(s)",
-  "ui41.proposes_au_modele": "proposé(s) au modèle"
+  "ui41.proposes_au_modele": "proposé(s) au modèle",
+  "ui.v42_modele_prentraine": "Modèle préentraîné ·",
+  "ui.v42_consigne_des_outils": "(consigne des outils)",
+  "ui.v42_aucun_modele_charge": "aucun modèle chargé",
+  "ui.v42_par_defaut": "Par défaut",
+  "ui.v42_deplier_replier": "Déplier / replier",
+  "ui.v42_detail_collection": "Détail de la collection",
+  "ui.v42_ce_que_fait_simulation": "Ce que fait (et ne fait pas) la simulation",
+  "ui.v42_messages_envoyes_modele": "Messages réellement envoyés au modèle",
+  "ui.v42_modele_peut_proposer": "Le modèle peut proposer un appel d'outil en JSON quand au moins un outil est proposé",
+  "ui.v42_langue_interface": "Langue de l'interface"
  }
 }

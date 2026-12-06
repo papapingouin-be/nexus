@@ -1,10 +1,10 @@
 'use strict';
 /* =====================================================================
-   NEXUS 2.6 — laboratoire pédagogique local (HTML + JS + WASM, file://)
+   NEXUS 4.1 — laboratoire pédagogique local (HTML + JS + WASM, file://)
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '2.6';
+const VERSION = '4.1';   /* source unique : affichage (data-nexus-version), exports, journaux */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (n, d = 2) => Number(n).toLocaleString('fr-BE', {maximumFractionDigits: d});
