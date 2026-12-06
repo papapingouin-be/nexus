@@ -370,14 +370,22 @@ function onWorker(d, p) {
   }
 }
 
+/* ---------------- Harnais (interrupteur maître) ----------------
+ * ON (défaut) : comportement inchangé (profil, RAG, outils selon les réglages).
+ * OFF : aucun message système, pas de RAG, pas d'outils : le modèle reçoit seulement
+ * la demande, mise en forme par le gabarit de chat. Mémorisé dans localStorage. */
+const harnessOn = () => { try { return localStorage.getItem('nexus.harness') !== 'off'; } catch { return true; } };
+function setHarness(on) { try { localStorage.setItem('nexus.harness', on ? 'on' : 'off'); } catch {} }
+
 /* ---------------- Génération ---------------- */
 async function startRun(opt = {}) {
   if (S.phase !== 'ready' || !worker) return false;
   if (CIR.running && !opt.circuit) { hint('Un circuit est en cours d\'exécution (vue Circuits).', 'warn'); return false; }
   const text = String(opt.text ?? $('prompt').value).trim();
   if (!text) { hint('Demande vide : rien à envoyer au modèle.', 'warn'); return false; }
-  let useRag = opt.messages ? false : (opt.rag ?? ragOn()), ragSkip = null;
-  const useTools = opt.tools ?? (offeredTools().length > 0 && !opt.cmp);
+  const harness = harnessOn();
+  let useRag = !harness || opt.messages ? false : (opt.rag ?? ragOn()), ragSkip = null;
+  const useTools = harness && (opt.tools ?? (offeredTools().length > 0 && !opt.cmp));
   if (useTools && !opt.messages && !enabledTools().length) { hint('Outils activés mais aucun outil autorisé (vue Outils → politique).', 'err'); return false; }
   if (useRag && !opt.ragFound) { const why = ragBlocker(); if (why) {
     if (opt.rag) { hint('RAG impossible : ' + why + '. Désactiver le RAG ou compléter la chaîne.', 'err'); return false; }
@@ -387,8 +395,8 @@ async function startRun(opt = {}) {
   if (!opt.cmp && CMP?.active) cmpAbort('nouveau run manuel');
   /* Avec RAG, l'historique n'est pas renvoyé : la demande porte sur les sources injectées. */
   let messages = opt.messages || (gen.history && !useRag && !useTools && !opt.exercise ? [...S.history, {role: 'user', content: text}] : [{role: 'user', content: text}]);
-  const systemPrompt = buildSystemPrompt(useTools);
-  messages = mergeSystemMessages(messages, systemPrompt);
+  if (harness) messages = mergeSystemMessages(messages, buildSystemPrompt(useTools));
+  else messages = messages.filter(m => m.role !== 'system');   /* harnais OFF : aucun message système */
   const toolSys = messages.find(m => m.role === 'system')?.content || null;
   R = newRun(text); R.messages = messages; R.no = ++S.runNo; R.model = packById(S.loaded)?.name || '?'; R.cmp = !!opt.cmp; R.session = S.sessionNo; R.gen = runGen(opt.seed, opt.gen ? {...gen, ...opt.gen} : gen);
   R.circuit = !!opt.circuit; R.exercise = !!opt.exercise; R.onEnd = opt.onEnd || null;

@@ -101,6 +101,7 @@ function drawFlows() {
   window.flowSegs = paths;
 }
 
+$('harnessToggle').onclick = () => { if (isBusy()) return; setHarness(!harnessOn()); renderAll(); hint('Harnais ' + (harnessOn() ? 'ON : profil, RAG et outils actifs.' : 'OFF : la demande seule, sans message système, sans RAG ni outils.'), harnessOn() ? '' : 'warn'); };
 $('btnHw').onclick = () => openHardware(); $('btnTelemetry').onclick = openTelemetry;
 $('tokBar').onclick = openTokenizer; $('decBar').onclick = openDecoder;
 $('cellW').onclick = openWeights; $('cellKV').onclick = openKV; $('cellBuf').onclick = openRamScale; $('scale').onclick = openRamScale;
