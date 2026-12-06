@@ -13,7 +13,7 @@
     {"action": "click", "id": "btnAbout"},
     {"action": "waitFor", "id": "modal", "state": "visible", "timeoutMs": 10000},
     {"action": "readText", "id": "modalBody"},
-    {"action": "assertPresent", "id": "modalBody", "contains": "Cette version"},
+    {"action": "assertPresent", "id": "modalBody", "contains": "NEXUS montre"},
     {"action": "assertEquals", "id": "modalClose", "expected": "×"},
     {"action": "click", "id": "modalClose"}
   ]
