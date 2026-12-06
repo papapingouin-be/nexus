@@ -98,7 +98,8 @@ function nexusWorker() {
      occupent dans le prompt (gabarit compris) reste dans le budget. Le budget est réduit si la fenêtre de contexte l'exige. */
   function composeRag(r, limit, maxNew) {
     const sys = r.system ? [{role: 'system', content: r.system}] : [];   // 0.80 : consigne des outils, comptée dans le budget
-    const tmpl = content => g.tokenizer.apply_chat_template([...sys, {role: 'user', content}], {tokenize: true, add_generation_prompt: true, return_tensor: false, return_dict: false}).length;
+    const hist = r.history || [];   // étape 2 : tours précédents, comptés dans le budget avant les passages
+    const tmpl = content => g.tokenizer.apply_chat_template([...sys, ...hist, {role: 'user', content}], {tokenize: true, add_generation_prompt: true, return_tensor: false, return_dict: false}).length;
     const build = blocks => r.instruction + '\n\n' + (blocks.length ? 'Sources:\n\n' + blocks.join('\n\n') : 'Sources: none found.') + '\n\nQuestion: ' + r.question;
     const base = tmpl(build([]));
     const avail = limit ? limit - maxNew - base : Infinity;
@@ -112,7 +113,7 @@ function nexusWorker() {
     });
     const content = build(blocks);
     send('rag', {inc, exc, base, avail: isFinite(avail) ? avail : null, budget, used, total: tmpl(content), content, t: epoch()});
-    return [...sys, {role: 'user', content}];
+    return [...sys, ...hist, {role: 'user', content}];
   }
 
   self.onmessage = async ({data: d}) => {
@@ -432,8 +433,8 @@ async function startRun(opt = {}) {
     useRag = false; ragSkip = why; log('RAG ignoré : ' + why);
   } }
   if (!opt.cmp && CMP?.active) cmpAbort('nouveau run manuel');
-  /* Avec RAG, l'historique n'est pas renvoyé : la demande porte sur les sources injectées. */
-  let messages = opt.messages || (gen.history && !useRag && !useTools && !opt.exercise ? [...histPrepared(), {role: 'user', content: text}] : [{role: 'user', content: text}]);
+  /* Étape 2 : l'historique est injecté avec le RAG (il précède les passages dans le budget). Avec outils, il reste exclu pour l'instant. */
+  let messages = opt.messages || (gen.history && !useTools && !opt.exercise ? [...histPrepared(), {role: 'user', content: text}] : [{role: 'user', content: text}]);
   /* Mémoire épisodique (phase 4) : seulement les épisodes validés réellement récupérés, dans le message système. */
   const epis = harness && epiOn() && !opt.messages && !opt.exercise ? await epiRetrieve(text).catch(() => []) : [];
   if (harness) messages = mergeSystemMessages(messages, [buildSystemPrompt(useTools), epis.length ? epiBlock(epis) : ''].filter(Boolean).join('\n\n'));
@@ -468,7 +469,7 @@ async function startRun(opt = {}) {
   setPhase('running', 'TOKENISATION'); if (ragSkip) hint('RAG ignoré : ' + ragSkip + '. Génération sans documents.', 'warn one'); else hint(R.rag ? 'RAG : composition du prompt (budget compté par le tokenizer du LLM), puis tokenisation…' : 'Gabarit de conversation appliqué, tokenisation en cours…');
   $('stOut').removeAttribute('data-end'); $('loopline').classList.remove('stopped');
   trace('submit', {chars: text.length, text: text.slice(0, 40)});
-  const ragMsg = R.rag ? {question: text, budget: R.rag.budget, instruction: R.rag.instruction, system: R.toolSys, passages: R.rag.cand.map(x => ({source: x.doc + ' §' + x.n, text: x.text}))} : null;
+  const ragMsg = R.rag ? {question: text, budget: R.rag.budget, instruction: R.rag.instruction, system: R.toolSys, history: messages.filter(m => m.role === 'user' || m.role === 'assistant').slice(0, -1), passages: R.rag.cand.map(x => ({source: x.doc + ' §' + x.n, text: x.text}))} : null;
   worker.postMessage({type: 'run', messages: nexusToolMessages(messages), rag: ragMsg, limit: S.limit, gen: R.gen});
   log('Run n°' + R.no + (R.circuit ? ' (circuit)' : '') + ' · ' + genText(R.gen));
   renderAll();
@@ -548,7 +549,7 @@ function onDone(d) {
   if (R.outIds.length !== d.n) log('Contrôle : ' + d.n + ' IDs annoncés par le worker, ' + R.outIds.length + ' reçus par la page.');
   if (R.text.trim() !== d.text.trim()) log('Contrôle : texte final de la bibliothèque différent du décodage incrémental (affiché : décodage incrémental).');
   R.tEnd = performance.now(); archiveRun();
-  if (gen.history && !R.rag && !R.tools && !R.exercise) { S.history = [...R.messages, {role: 'assistant', content: R.resume ? R.text : d.text}]; }
+  if (gen.history && !R.tools && !R.exercise) { S.history = [...R.messages, {role: 'assistant', content: R.resume ? R.text : d.text}]; }
   $('prompt').classList.remove('sent');
   if (d.interrupted) cancelFlow();
   R.check = validateOutput(R.text, R); if (R.check.length) log('Validation de sortie : ' + R.check.join(' ; '));
