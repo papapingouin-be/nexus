@@ -485,6 +485,18 @@ function onStep(d) {
   showOutput(R.text);
   renderStep(d); renderRam(); renderMetrics(); exLive();
 }
+/* Validateur de sortie (harnais, étape B) : contrôle générique de la sortie brute, non bloquant.
+ * Renvoie la liste des anomalies (vide = rien à signaler). Ne modifie jamais le texte. */
+function validateOutput(text, run) {
+  const issues = [], t = String(text ?? '');
+  if (!t.trim()) issues.push('sortie vide');
+  if (/<\|im_(start|end)\|>|<\|endoftext\|>/.test(t)) issues.push('jeton de gabarit visible dans la sortie');
+  const opens = (t.match(/<tool_call>/g) || []).length, closes = (t.match(/<\/tool_call>/g) || []).length;
+  if (opens !== closes) issues.push('balises <tool_call> déséquilibrées (' + opens + ' ouvertures, ' + closes + ' fermetures)');
+  if (opens && !run.tools) issues.push('balise <tool_call> alors qu\'aucun outil n\'était proposé');
+  if (run.end === 'limite') issues.push('limite de tokens atteinte');
+  return issues;
+}
 function onDone(d) {
   clearTimeout(stopDeadline);
   if (!R) return;
@@ -496,6 +508,7 @@ function onDone(d) {
   if (gen.history && !R.rag && !R.tools && !R.exercise) { S.history = [...R.messages, {role: 'assistant', content: R.resume ? R.text : d.text}]; }
   $('prompt').classList.remove('sent');
   if (d.interrupted) cancelFlow();
+  R.check = validateOutput(R.text, R); if (R.check.length) log('Validation de sortie : ' + R.check.join(' ; '));
   trace('end', {reason: R.end});
   setPhase('ready', 'TERMINÉ · ' + R.end);
   hint(R.end === 'EOS' ? 'Fin par le token spécial de fin (EOS) : le modèle a « choisi » de s\'arrêter.' : R.end === 'limite' ? 'Fin par la limite de tokens (réglable dans ⚙) : ⏵ Reprendre continue la réponse.' : R.end === 'arrêt' ? 'Arrêt coopératif après ' + R.outIds.length + ' ID(s) : le modèle reste chargé ; ⏵ Reprendre continue la réponse.' : 'Génération terminée.');
