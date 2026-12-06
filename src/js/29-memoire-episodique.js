@@ -3,7 +3,7 @@
    Base IndexedDB dédiée « nexus-memoire » (version 1, store « episodes »). Aucun autre stockage touché.
    Récupération lexicale (mots du prompt ↔ titre, description, tags) : pas de recherche sémantique.
    ===================================================================== */
-const EPI_DB = 'nexus-memoire', EPI_V = 2;
+const EPI_DB = 'nexus-memoire', EPI_V = 3;
 let epiDb = null, epiSel = null;
 const epiOn = () => { try { return localStorage.getItem('nexus.epi') === 'on'; } catch { return false; } };
 function setEpiOn(v) { try { localStorage.setItem('nexus.epi', v ? 'on' : 'off'); } catch {} }
@@ -37,6 +37,7 @@ function epiOpen() {
 function epiUpgrade(db, oldV, req) {
   if (!db.objectStoreNames.contains('episodes')) { const st = db.createObjectStore('episodes', {keyPath: 'id'}); st.createIndex('date', 'date'); st.createIndex('tags', 'tags', {multiEntry: true}); }
   if (oldV < 2 && !db.objectStoreNames.contains('facts')) { const f = db.createObjectStore('facts', {keyPath: 'id'}); f.createIndex('sujet', 'sujetNorm'); f.createIndex('categorie', 'categorie'); }
+  if (oldV < 3 && !db.objectStoreNames.contains('procedures')) db.createObjectStore('procedures', {keyPath: 'id'});
 }
 function epiReq(mode, fn) {
   return epiOpen().then(db => new Promise((res, rej) => {
