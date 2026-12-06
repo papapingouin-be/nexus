@@ -309,9 +309,10 @@ function renderAssembler() {
     + '<p><b>Écartés</b> (' + exc.length + ') : ' + (exc.map(x => 'passage ' + x.i + ' <small>' + x.tok + ' tok · dépasse le budget</small>').join(' · ') || 'aucun') + '</p>';
   box.innerHTML = '<div style="display:flex;height:12px;border:1px solid #555;border-radius:3px;overflow:hidden;margin:6px 0;background:#1a1a1a">' + bar + '</div>'
     + '<p class="meta">' + legend + '</p>'
+    + '<details class="mini"><summary>Détail : budget, RAG, avant et après tokenisation</summary>'
     + '<p><b>Budget</b> : fenêtre ' + (win ?? 'inconnue') + ' · utilisé ' + total + (real ? '' : ' (EST)') + ' · réserve ' + reserve + ' · libre ' + (win ? free : '—') + (rag ? ' · budget RAG ' + rag.budget : '') + '</p>'
     + passages
-    + '<p class="meta">Avant tokenisation : ' + msgs.length + ' message(s), ' + (sysC + histC + promptC) + ' caractères (hors gabarit). Après : ' + (real ? real + ' tokens réels, gabarit inclus' : 'pas encore tokenisé') + '.</p>';
+    + '<p class="meta">Avant tokenisation : ' + msgs.length + ' message(s), ' + (sysC + histC + promptC) + ' caractères (hors gabarit). Après : ' + (real ? real + ' tokens réels, gabarit inclus' : 'pas encore tokenisé') + '.</p></details>';
   $('asmMeta').textContent = total + ' tok utilisés' + (win ? ' / ' + win : '');
 }
 /* Historique actif (phase 3, passation §12) : choix des messages transmis, limite par nombre ou par budget,
@@ -331,7 +332,16 @@ function renderHistory() {
   const box = $('histPanel'); if (!box) return;
   const busy = isBusy(), h = S.history, sent = histPrepared().filter(m => m.role !== 'system').length;
   $('histMeta').textContent = h.length ? h.length + ' message(s) · ' + (gen.history ? sent + ' transmis' : 'historique désactivé') : '—';
-  const rows = h.map((m, i) => '<div style="display:flex;gap:6px;align-items:baseline;margin:2px 0"><input type="checkbox" data-hsend="' + i + '"' + (m.off ? '' : ' checked') + (busy ? ' disabled' : '') + '><span style="min-width:72px">' + esc(m.role) + '</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(String(m.content ?? '').slice(0, 90)) + '</span><button data-hdel="' + i + '" type="button"' + (busy ? ' disabled' : '') + '>supprimer</button></div>').join('');
+  const toks = h.map(m => Math.ceil(String(m.content ?? '').length / 4)), maxT = Math.max(1, ...toks);
+  const rows = h.map((m, i) => {
+    const on = !m.off, col = m.role === 'user' ? '#6cc46c' : m.role === 'assistant' ? '#6aa3c9' : '#b07ad6', t = toks[i];
+    return '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;margin:5px 0;border:1px solid ' + col + ';border-radius:6px;background:linear-gradient(90deg,' + col + '22,transparent);box-shadow:0 0 10px ' + col + '44;opacity:' + (on ? 1 : 0.45) + '">'
+      + '<input type="checkbox" data-hsend="' + i + '"' + (on ? ' checked' : '') + (busy ? ' disabled' : '') + '>'
+      + '<div style="min-width:0"><div style="font:11px ui-monospace,monospace;color:' + col + ';letter-spacing:.08em;text-transform:uppercase">' + esc(m.role) + ' · ' + t + ' tok (EST) · ' + (on ? 'envoyé' : 'exclu') + '</div>'
+      + '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">' + esc(String(m.content ?? '').slice(0, 140)) + '</div>'
+      + '<div style="height:4px;margin-top:5px;background:#0a1620;border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:' + (100 * t / maxT).toFixed(1) + '%;background:' + col + ';box-shadow:0 0 8px ' + col + '"></i></div></div>'
+      + '<button data-hdel="' + i + '" type="button"' + (busy ? ' disabled' : '') + '>supprimer</button></div>';
+  }).join('');
   let memoN = 0; try { memoN = JSON.parse(localStorage.getItem('nexus.memo') || '[]').length; } catch {}
   box.innerHTML = '<p class="meta">Limite : <select id="hMode"' + (busy ? ' disabled' : '') + '><option value="none">aucune</option><option value="count">N derniers messages</option><option value="budget">budget en tokens (EST)</option></select> <input id="hVal" type="number" min="0" value="' + (histCfg.mode === 'budget' ? histCfg.budget : histCfg.n) + '" style="width:70px"' + (busy ? ' disabled' : '') + '> <button id="hNew" type="button"' + (busy ? ' disabled' : '') + '>Nouvelle conversation</button> <button id="hMem" type="button"' + (busy || !h.length ? ' disabled' : '') + '>Mémoriser cette conversation</button></p>'
     + (rows || '<p class="meta">Aucun échange. Activez l\'historique dans Inférence pour le constituer.</p>')
