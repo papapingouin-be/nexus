@@ -1,0 +1,18 @@
+{
+ "format": "nexus-circuit", "version": 1, "id": "rag-resume", "name": "RAG puis résumé",
+ "description": "Réponse appuyée sur l'index, puis un second appel du LLM la résume en une phrase.",
+ "nodes": [
+  {"id": "q", "type": "entree"},
+  {"id": "enc", "type": "encodeur"},
+  {"id": "ret", "type": "recherche", "params": {"k": 3, "seuil": 0.2}},
+  {"id": "p", "type": "prompt", "params": {"budget": 400}},
+  {"id": "llm", "type": "llm", "params": {"max": 96, "sample": false}},
+  {"id": "g", "type": "gabarit", "params": {"modele": "Summarize the following answer in one sentence:\n\n{texte}"}},
+  {"id": "p2", "type": "prompt"},
+  {"id": "resume", "type": "llm", "params": {"max": 48, "sample": false}},
+  {"id": "out", "type": "sortie"}
+ ],
+ "links": [["q.question", "enc.texte"], ["enc.vecteur", "ret.vecteur"], ["q.question", "p.question"], ["ret.passages", "p.passages"], ["p.prompt", "llm.prompt"],
+           ["llm.reponse", "g.texte"], ["g.texte", "p2.question"], ["p2.prompt", "resume.prompt"], ["resume.reponse", "out.reponse"]],
+ "limits": {"maxSteps": 16, "maxLLM": 2, "maxTokens": 256}
+}

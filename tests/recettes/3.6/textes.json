@@ -1,0 +1,135 @@
+{
+ "avant-3.5-bureau": {
+  "A1_titre_stockage": {
+   "texte": "▱ STOCKAGE · ENCODEURS",
+   "coupe": false
+  },
+  "A2_colonne_lecture": "« lecture / hors session » (visible)",
+  "A3_pooling_vide": "Pooling et normalisation / moyenne masquée · L2 / max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+  "A3_pooling_gris": false,
+  "A4_hauteur_carte_cpu": "381 px",
+  "A5_barre": {
+   "position": "static",
+   "haut": 846,
+   "bas_page": 900
+  },
+  "A6_etat_chaine_vide": "(absent)",
+  "B_flux_vide": "(absent)",
+  "RAG": {
+   "rag_actif": false,
+   "ragBlocker": "aucun encodeur chargé (vue Embedding)"
+  },
+  "chevauchements_vide": [
+   "titre STOCKAGE × 0 o connus"
+  ],
+  "A2_overlay": "(absent)",
+  "etat_charge_simule": {
+   "chaine": "(absent)",
+   "pooling": "Pooling et normalisation / moyenne masquée · L2 / max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+   "outil": "(absent)",
+   "cpu": "MiniLM-L6 v2 · Q8 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM",
+   "ragBlocker": "index vide (vue Index)"
+  },
+  "erreurs_js": []
+ },
+ "avant-3.5-tel390": {
+  "A1_titre_stockage": {
+   "texte": "▱ STOCKAGE · ENCODEURS",
+   "coupe": false
+  },
+  "A2_colonne_lecture": "« lecturehors session » (masquée)",
+  "A3_pooling_vide": "Pooling et normalisation / moyenne masquée · L2 / max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+  "A3_pooling_gris": false,
+  "A4_hauteur_carte_cpu": "1172 px",
+  "A5_barre": {
+   "position": "sticky",
+   "haut": 726,
+   "bas_page": 2735
+  },
+  "A6_etat_chaine_vide": "(absent)",
+  "B_flux_vide": "(absent)",
+  "RAG": {
+   "rag_actif": false,
+   "ragBlocker": "aucun encodeur chargé (vue Embedding)"
+  },
+  "chevauchements_vide": [
+   "eCpu × bar"
+  ],
+  "A2_overlay": "(absent)",
+  "etat_charge_simule": {
+   "chaine": "(absent)",
+   "pooling": "Pooling et normalisation / moyenne masquée · L2 / max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+   "outil": "(absent)",
+   "cpu": "MiniLM-L6 v2 · Q8 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM",
+   "ragBlocker": "index vide (vue Index)"
+  },
+  "erreurs_js": []
+ },
+ "apres-3.6-bureau": {
+  "A1_titre_stockage": {
+   "texte": "▱ STOCKAGE · ENCODEURS",
+   "coupe": false
+  },
+  "A2_colonne_lecture": "absente",
+  "A3_pooling_vide": "Pooling et normalisation / moyenne masquée · L2 / d'après la fiche du modèle, non chargé · max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+  "A3_pooling_gris": true,
+  "A4_hauteur_carte_cpu": "150 px",
+  "A5_barre": {
+   "position": "static",
+   "haut": 846,
+   "bas_page": 900
+  },
+  "A6_etat_chaine_vide": "Encodeur non chargé · RAG indisponible",
+  "B_flux_vide": "⇢ CHAÎNE · SOURCE → OUTIL → DESTINATION / SOURCE / ● Texte saisi / Fichiers texte · JSON (vue Index) / PDF / DOCX : non implémenté / → / OUTIL / ● MiniLM-L6 v2 · absent / E5-small multilingue · absent / → / DESTINATION / ● Similarité (cette page) / IndexedDB (vue Index) / Base vectorielle externe : non implémenté / Encodeur non chargé · RAG indisponible",
+  "RAG": {
+   "rag_actif": false,
+   "ragBlocker": "aucun encodeur chargé (vue Embedding)"
+  },
+  "chevauchements_vide": [],
+  "A2_overlay": "visible : « ÉCHANGES EN COURS / hors session / model.onnx · stockage → poids / config.json · stockage → RAM »",
+  "etat_charge_simule": {
+   "chaine": "Encodeur chargé : MiniLM-L6 v2 · RAG indisponible : index vide (vue Index)",
+   "pooling": "Pooling et normalisation / moyenne masquée · L2 / max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+   "outil": "● MiniLM-L6 v2 · EN RAM / E5-small multilingue · absent",
+   "cpu": "MiniLM-L6 v2 · Q8 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM",
+   "ragBlocker": "index vide (vue Index)"
+  },
+  "erreurs_js": []
+ },
+ "apres-3.6-tel390": {
+  "A1_titre_stockage": {
+   "texte": "▱ STOCKAGE · ENCODEURS",
+   "coupe": false
+  },
+  "A2_colonne_lecture": "absente",
+  "A3_pooling_vide": "Pooling et normalisation / moyenne masquée · L2 / d'après la fiche du modèle, non chargé · max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+  "A3_pooling_gris": true,
+  "A4_hauteur_carte_cpu": "811 px",
+  "A5_barre": {
+   "position": "static",
+   "haut": 2588,
+   "bas_page": 2800
+  },
+  "A6_etat_chaine_vide": "Encodeur non chargé · RAG indisponible",
+  "B_flux_vide": "⇢ CHAÎNE · SOURCE → OUTIL → DESTINATION / SOURCE / ● Texte saisi / Fichiers texte · JSON (vue Index) / PDF / DOCX : non implémenté / → / OUTIL / ● MiniLM-L6 v2 · absent / E5-small multilingue · absent / → / DESTINATION / ● Similarité (cette page) / IndexedDB (vue Index) / Base vectorielle externe : non implémenté / Encodeur non chargé · RAG indisponible / ▾",
+  "RAG": {
+   "rag_actif": false,
+   "ragBlocker": "aucun encodeur chargé (vue Embedding)"
+  },
+  "chevauchements_vide": [],
+  "A2_overlay": "visible : « ÉCHANGES EN COURS / hors session / model.onnx · stockage → poids / config.json · stockage → RAM »",
+  "etat_charge_simule": {
+   "chaine": "Encodeur chargé : MiniLM-L6 v2 · RAG indisponible : index vide (vue Index)",
+   "pooling": "Pooling et normalisation / moyenne masquée · L2 / max 256 tokens · sans préfixe · carte : 256 word pieces, moyenne, L2",
+   "outil": "● MiniLM-L6 v2 · EN RAM / E5-small multilingue · absent",
+   "cpu": "MiniLM-L6 v2 · Q8 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM",
+   "ragBlocker": "index vide (vue Index)"
+  },
+  "erreurs_js": []
+ },
+ "apres-3.6-en-GB": {
+  "flux": "⇢ CHAIN · SOURCE → TOOL → DESTINATION / SOURCE / ● Typed text / Text files · JSON (Index view) / PDF / DOCX: not implemented / → / TOOL / ● MiniLM-L6 v2 · absent / E5-small multilingual · absent / → / DESTINATION / ● Similarity (this page) / IndexedDB (Index view) / External vector database: not implemented / Encoder not loaded · RAG unavailable",
+  "pooling": "Pooling and normalisation / masked mean · L2 / from the model card, not loaded · max 256 tokens · no prefix · card: 256 word pieces, mean, L2",
+  "erreurs_js": []
+ }
+}

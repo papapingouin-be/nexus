@@ -1,0 +1,55 @@
+{
+ "format": "nexus-circuit",
+ "version": 1,
+ "id": "llm",
+ "name": "LLM seul",
+ "description": "La question va directement au LLM.",
+ "nodes": [
+  {
+   "id": "q",
+   "type": "entree",
+   "params": {}
+  },
+  {
+   "id": "p",
+   "type": "prompt",
+   "params": {
+    "budget": 400,
+    "consigne": null,
+    "outils": false
+   }
+  },
+  {
+   "id": "llm",
+   "type": "llm",
+   "params": {
+    "max": 128,
+    "sample": false
+   }
+  },
+  {
+   "id": "out",
+   "type": "sortie",
+   "params": {}
+  }
+ ],
+ "links": [
+  [
+   "q.question",
+   "p.question"
+  ],
+  [
+   "p.prompt",
+   "llm.prompt"
+  ],
+  [
+   "llm.reponse",
+   "out.reponse"
+  ]
+ ],
+ "limits": {
+  "maxSteps": 10,
+  "maxLLM": 1,
+  "maxTokens": 512
+ }
+}

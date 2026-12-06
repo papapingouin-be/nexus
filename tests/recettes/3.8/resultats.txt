@@ -1,0 +1,22 @@
+PASS AVANT-3.7 clic PDF → change de vue · {"boutons":["● Texte saisi [allumé]","Fichiers texte · JSON (vue Index)","PDF (vue Index)","Images · OCR : outil non chargé","DOCX : non implémenté"],"vue_apres_clic":"index"}
+PASS AVANT-3.7 aucune erreur JavaScript · []
+PASS A-01 outil PDF non chargé : grisé, le clic mène à Téléchargement → Outils · ["● Texte saisi [allumé]","Fichiers texte · JSON (vue Index)","PDF : outil non chargé","Images · OCR : outil non chargé","DOCX : non implémenté"]
+PASS A-02 outils actifs : sources « PDF » et « Images · OCR », « Texte saisi » allumé · ["● Texte saisi [allumé]","Fichiers texte · JSON (vue Index)","PDF","Images · OCR","DOCX : non implémenté"]
+PASS B-01 clic PDF : sélecteur de fichier PDF, on reste dans Embedding · {"accept":".pdf,application/pdf","vue":"embed"}
+PASS B-02 texte du PDF dans « Textes à encoder » · Station Borealis : le relais R17 coupe le chauffage a 22 degres.
+Page 1 du guide de test NEXUS.
+Page 2 : la serre Lumen est arrosee chaque matin a 6 h.
+PASS B-03 source allumée « ● PDF · texte.pdf », « Texte saisi » éteint · ["Texte saisi","Fichiers texte · JSON (vue Index)","● PDF · texte.pdf [allumé]","Images · OCR","DOCX : non implémenté"]
+PASS B-04 message d'une ligne avec la méthode d'extraction · texte.pdf lu : PDF · pdf.js 4.10.38 · 2 page(s) · 3 passage(s) sur 3 copiés dans « Textes à encoder »
+PASS B-05 overlay des échanges : lecture du fichier · ÉCHANGES EN COURS / hors session / Embedding · source texte.pdf · PDF · pdf.js 4.10.38 · 2 page(s) · 3 passage(s) sur 3 / texte.pdf · source → textes
+PASS C-01 image : texte lu par OCR dans « Textes à encoder » · {"r2":{"textes":"The relay R17 switches off the heater at 22 degrees in Station Borealis.","hint":"scan.png lu : OCR · Tesseract.js 5.1.1 · eng+fra · confiance 95 % · 1 passage(s) sur 1 copiés dans « Textes à encoder »"},"s3":["Texte saisi","Fichiers texte · JSON (vue Index)","PDF","● Image · scan.png [allumé]","DOCX : non implémenté"]}
+PASS D-01 texte modifié à la main : la source repasse à « ● Texte saisi » · ["● Texte saisi [allumé]","Fichiers texte · JSON (vue Index)","PDF","Images · OCR","DOCX : non implémenté"]
+PASS D-02 aucune requête réseau · []
+PASS D-03 aucun chevauchement (vue Embedding) · []
+PASS D-04 aucune erreur JavaScript · []
+PASS tel-390 E-01 aucun chevauchement après lecture du PDF · []
+PASS tel-390 E-03 aucune erreur JavaScript · []
+PASS en-GB E-01 aucun chevauchement après lecture du PDF · []
+PASS en-GB E-02 textes en anglais · {"src":"Typed text / Text files · JSON (Index view) / ● PDF · texte.pdf / Images · OCR: tool not loaded / DOCX: not implemented","hint":"texte.pdf read: PDF · pdf.js 4.10.38 · 2 page(s) · 3 passage(s) out of 3 copied into “Texts to encode”"}
+PASS en-GB E-03 aucune erreur JavaScript · []
+19/19 PASS

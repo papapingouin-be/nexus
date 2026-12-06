@@ -1,0 +1,91 @@
+{
+ "format": "nexus-circuit",
+ "version": 1,
+ "id": "deux-passes",
+ "name": "Deux passes",
+ "description": "Un premier LLM répond, un gabarit transforme la réponse en nouvelle demande, un second appel la résume.",
+ "nodes": [
+  {
+   "id": "q",
+   "type": "entree",
+   "params": {}
+  },
+  {
+   "id": "p1",
+   "type": "prompt",
+   "params": {
+    "budget": 400,
+    "consigne": null,
+    "outils": false
+   }
+  },
+  {
+   "id": "brouillon",
+   "type": "llm",
+   "params": {
+    "max": 96,
+    "sample": false
+   }
+  },
+  {
+   "id": "g",
+   "type": "gabarit",
+   "params": {
+    "modele": "Summarize the following answer in one sentence:\n\n{texte}"
+   }
+  },
+  {
+   "id": "p2",
+   "type": "prompt",
+   "params": {
+    "budget": 400,
+    "consigne": null,
+    "outils": false
+   }
+  },
+  {
+   "id": "resume",
+   "type": "llm",
+   "params": {
+    "max": 48,
+    "sample": false
+   }
+  },
+  {
+   "id": "out",
+   "type": "sortie",
+   "params": {}
+  }
+ ],
+ "links": [
+  [
+   "q.question",
+   "p1.question"
+  ],
+  [
+   "p1.prompt",
+   "brouillon.prompt"
+  ],
+  [
+   "brouillon.reponse",
+   "g.texte"
+  ],
+  [
+   "g.texte",
+   "p2.question"
+  ],
+  [
+   "p2.prompt",
+   "resume.prompt"
+  ],
+  [
+   "resume.reponse",
+   "out.reponse"
+  ]
+ ],
+ "limits": {
+  "maxSteps": 12,
+  "maxLLM": 2,
+  "maxTokens": 512
+ }
+}

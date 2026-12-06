@@ -1,0 +1,9 @@
+Lumen greenhouse — irrigation schedule.
+
+The Lumen greenhouse grows tomatoes, basil and dwarf lemon trees. Tomatoes are watered every morning at 6:30 with 2 litres per plant. Basil is watered every second day at 18:00.
+
+The lemon trees are watered only when the soil moisture sensor reads below 35 percent.
+
+In July and August, the morning watering of the tomatoes is moved to 5:45 because of the heat. The irrigation pump P-2 is serviced every March by the technician Mara Ellison.
+
+The rainwater tank holds 4,000 litres. When the tank is empty, the system switches automatically to the city water supply.

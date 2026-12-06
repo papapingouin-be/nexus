@@ -1,0 +1,90 @@
+{
+ "avant_destination": [
+  "● Similarité (cette page) [allumé]",
+  "IndexedDB (vue Index)",
+  "Base vectorielle externe : non implémenté [grisé]"
+ ],
+ "avant_inference_ragDocs": "documents : — (ajouter dans Index)",
+ "avant_inference_ragEnc": "encodeur : — (MiniLM, à charger dans Embedding)",
+ "apres_destination": [
+  "● Similarité (cette page) [allumé]",
+  "Index · RAG (IndexedDB)",
+  "Base vectorielle externe : non implémenté [grisé]"
+ ],
+ "apres_destination_index": [
+  "Similarité (cette page)",
+  "● Index · RAG (IndexedDB) [allumé]",
+  "Base vectorielle externe : non implémenté [grisé]"
+ ],
+ "apres_bouton": "▶ Encoder et indexer",
+ "apres_pendant": "texte.pdf indexé : 1 passage(s) → disponible pour le RAG (Inférence)",
+ "apres_note_indexation": "texte.pdf indexé : 1 passage(s) → disponible pour le RAG (Inférence)",
+ "apres_recherche_rag_1_document": {
+  "blocker": null,
+  "classement": [
+   "texte.pdf #0 · cos 0.672 · candidat"
+  ]
+ },
+ "apres_documents_bouton": {
+  "btn": "⇢ Indexer pour le RAG",
+  "dis": false
+ },
+ "apres_documents_note": "notes.txt indexé : 1 passage(s) → disponible pour le RAG (Inférence)",
+ "apres_index_bouton_avant": {
+  "t": "＋ Depuis Documents (2)",
+  "dis": false,
+  "title": "Indexer : page.html, data.json"
+ },
+ "apres_index_bouton_apres": {
+  "t": "＋ Depuis Documents",
+  "dis": true,
+  "docs": [
+   "texte.pdf",
+   "notes.txt",
+   "page.html",
+   "data.json"
+  ],
+  "hint": "2 document(s) indexé(s). "
+ },
+ "apres_inference": {
+  "ragState": "état : désactivé",
+  "ragDocs": "Index RAG : 4 document(s) · texte.pdf, notes.txt, page.html, data.json",
+  "ragChunks": "passages : 4 (mesuré)",
+  "ragVec": "vecteurs : 4 × dimension de l'encodeur (mesuré)",
+  "ragDB": "base vectorielle : IndexedDB, origine de la page",
+  "ragEnc": "encodeur : MiniLM-L6 v2 chargé",
+  "ragQuery": "requête : — (après une question)",
+  "ragFound": "passages retrouvés : —",
+  "ragBudget": "budget de tokens : —",
+  "ragExp": "export / import JSON : disponible dans Index",
+  "ragFiles": "fichiers locaux (HDD/SSD/USB) : non implémenté",
+  "ragExt": "base vectorielle externe : non implémenté",
+  "ragOCR": "extraction PDF / OCR : PDF actif · OCR non chargé"
+ },
+ "apres_recherche_rag_4_documents": [
+  "page.html #0 · cos 0.617 · candidat",
+  "notes.txt #0 · cos 0.436 · candidat",
+  "texte.pdf #0 · cos 0.372 · candidat",
+  "data.json #0 · cos 0.087 · hors top-k"
+ ],
+ "en_GB_documents": "notes.txt / ⇢ Use in Embedding / ◆ Indexed for RAG / Its 2 first passage(s) fill “Texts to encode”. / notes.txt indexed: 1 passage(s) → available for RAG (Inference) / Embedding: SOURCE column of the “Chain” card. A ready document appears there; the others are greyed with their state. / Documents stay in the page: they are lost on reload.",
+ "en_GB_embedding": {
+  "dst": "Similarity (this page) / ● Index · RAG (IndexedDB) / External vector database: not implemented",
+  "run": "▶ Encode and index"
+ },
+ "en_GB_inference": {
+  "ragState": "state: disabled",
+  "ragDocs": "RAG index: 1 document(s) · notes.txt",
+  "ragChunks": "passages:  1  (measured)",
+  "ragVec": "vectors:  1  × encoder dimension (measured)",
+  "ragDB": "vector store: IndexedDB, page origin",
+  "ragEnc": "encoder: MiniLM-L6 v2 loaded",
+  "ragQuery": "query: — (after a question)",
+  "ragFound": "passages retrieved: —",
+  "ragBudget": "token budget: —",
+  "ragExp": "JSON export / import: available in Index",
+  "ragFiles": "local files (HDD/SSD/USB): not implemented",
+  "ragExt": "external vector store: not implemented",
+  "ragOCR": "PDF extraction / OCR: PDF not loaded · OCR not loaded"
+ }
+}

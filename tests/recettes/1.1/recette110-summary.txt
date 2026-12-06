@@ -1,0 +1,1 @@
+recette110.js (NEXUS 1.1, navigateur A sans WebGPU + navigateur B avec WebGPU logiciel) : 17 PASS, 0 FAIL, 2 NON EXÉCUTÉ (SmolLM2 réel ; GPU matériel)

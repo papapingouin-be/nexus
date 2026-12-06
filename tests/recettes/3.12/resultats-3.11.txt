@@ -1,0 +1,30 @@
+PASS AVANT-3.10 pas de chemin des flux ni de choix CPU/GPU pour l'encodeur · ⇢ CHAÎNE · SOURCE → OUTIL → DESTINATION | SOURCE | ● Texte saisi | Documents : aucun texte prêt | → | OUTIL | ● MiniLM-L6 v2 · EN RAM | E5-small multilingue · absent | → | DESTINATION | ● Similarité (cette page) | Index · RAG (IndexedDB) | Base vectorielle externe : non implémenté | Encodeur chargé : MiniLM-L6 v2 · RAG indisponible : index vide (vue Index)
+PASS AVANT-3.10 aucune erreur JavaScript · []
+PASS A-01 avant chargement : chemin à « — », étape en attente, mode CPU par défaut · {"path":"① SOURCE | — | nom, caractères | → | ② TEXTE | — | découpage en passages | → | ③ VECTEURS | — | encodeur · appareil | → | ④ DESTINATION | Similarité (cette page) | en mémoire de la page, non conservé","etape":"Étape : en attente · ▶ Encoder","calcul":"CALCUL ● CPU GPU mode choisi : CPU · appareil : — (encodeur non chargé)","titre_cpu":"▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread"}
+PASS A-02 mode GPU choisi : annoncé avec le repli sur CPU, mémorisé · CALCUL CPU ● GPU mode choisi : GPU · appareil : — (encodeur non chargé) · repli sur CPU si le GPU est indisponible
+PASS A-03 GPU demandé, aucun adaptateur : repli CPU avec la raison exacte · {"path":"① SOURCE | — | nom, caractères | → | ② TEXTE | — | découpage en passages | → | ③ VECTEURS | — | encodeur · appareil | → | ④ DESTINATION | Similarité (cette page) | en mémoire de la page, non conservé","etape":"Étape : en attente · ▶ Encoder","calcul":"CALCUL CPU ● GPU mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS","titre_cpu":"▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread"}
+PASS B-01 étape terminée : passages, dimension et temps mesurés (= E.last) · {"etape":"Terminé : 3 passage(s) · 384 dimensions · 164 ms · CPU · WASM OBS","mesure_ms":164.29999999998836}
+PASS B-02 chemin : Texte saisi → 3 passage(s) → 3 × 384 → Similarité (cette page) · ① SOURCE | Texte saisi | 137 caractères | → | ② TEXTE | 3 passage(s) | une ligne = un passage (8 au plus) | → | ③ VECTEURS | 3 × 384 | encodage 164 ms · 55 ms / passage · CPU · WASM | → | ④ DESTINATION | Similarité (cette page) | matrice de similarité calculée, non conservée
+PASS B-03 aucun chevauchement (bureau 1366 × 900) · []
+PASS C-01 pendant l'indexation : étape en cours « ③ VECTEURS · encodage k / n » allumée · Étape en cours : ③ VECTEURS · encodage 1 / 15
+PASS C-02 après : chemin long.txt → n passages (découpage de l'Index) → n × 384 → IndexedDB (+1 document, stockage mesuré) · {"path":"① SOURCE | long.txt | 5 630 caractères | → | ② TEXTE | 15 passage(s) | découpage de l'Index : phrases · 500 · 0,6 ms | → | ③ VECTEURS | 15 × 384 | encodage 2 940 ms · 196 ms / passage · CPU · WASM | → | ④ DESTINATION | IndexedDB | +1 document · 15 passage(s) · stockage 4,9 ms · index : 1 doc / 15 pass.","J":{"n":15,"enc":2940.2999999999884,"store":4.900000000023283,"docs":1,"chunks":15}}
+PASS C-03 étape terminée avec le temps d'encodage de l'indexation · Terminé : 15 passage(s) · 384 dimensions · 2 940 ms · CPU · WASM OBS
+PASS C-04 aucun chevauchement (destination Index) · []
+PASS D-01 mode changé encodeur chargé : appliqué au prochain chargement, annoncé · CALCUL ● CPU GPU mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {"powerPreference":"high-performance"} → null ; {"powerPreference":"low-power"} → null OBS · prochain chargement : CPU (Décharger puis Charger)
+PASS D-02 aucune requête réseau · []
+PASS D-03 aucune erreur JavaScript · []
+PASS E-01 mode GPU : session WebGPU créée, adaptateur affiché comme LOGICIEL (pas un vrai GPU) · CALCUL CPU ● GPU mode : GPU · appareil utilisé : GPU · WebGPU · google swiftshader (adaptateur logiciel, pas un vrai GPU) OBS
+PASS E-02 carte de calcul en mode GPU (titre et couleur) · ◆ GPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WebGPU
+PASS E-03 vecteurs GPU = vecteurs CPU (écart max < 1e-5) · {"ecart_max":1.3597309589385986e-7}
+PASS E-04 étape terminée : appareil GPU · WebGPU, temps mesuré · Terminé : 3 passage(s) · 384 dimensions · 5 543 ms · GPU · WebGPU OBS
+PASS E-05 aucun chevauchement (mode GPU) · []
+PASS E-06 aucune erreur JavaScript · []
+PASS tel-390 F-01 aucun chevauchement · []
+PASS tel-390 F-02 boutons CPU / GPU ≥ 44 px · 0
+PASS tel-390 F-04 aucune erreur JavaScript · []
+PASS en-GB F-01 aucun chevauchement · []
+PASS en-GB F-03 carte en anglais · {"path":"① SOURCE | Typed text | 137 characters | → | ② TEXT | 3 passage(s) | one line = one passage (8 at most) | → | ③ VECTORS | 3 × 384 | encoding 243 ms · 81 ms / passage · CPU · WASM | → | ④ DESTINATION | Similarity (this page) | similarity matrix computed, not kept","etape":"Done: 3 passage(s) · 384 dimensions · 243 ms · CPU · WASM OBS","calcul":"COMPUTE CPU ● GPU mode: GPU · device used: CPU · WASM · 1 thread · fallback: no WebGPU adapter provided by the browser · attempts: sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → nul
+PASS en-GB F-04 aucune erreur JavaScript · []
+PASS bureau-1366x768 F-01 aucun chevauchement · []
+PASS bureau-1366x768 F-04 aucune erreur JavaScript · []
+29/29 PASS

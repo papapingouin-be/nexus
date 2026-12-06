@@ -1,0 +1,2552 @@
+0	use strict
+1	Go
+2	Mo
+3	Ko
+4	o
+5	Observé : mesuré ou lu tel quel
+6	Estimé : calculé à partir d'hypothèses déclarées
+7	Illustratif : schéma pédagogique, pas une donnée du moteur
+8	Non disponible dans ce navigateur
+9	tirage · T
+10	· top-k
+11	· top-p
+12	· pén.
+13	· max
+14	· graine
+15	SmolLM2 135M · Q4
+16	Transformers.js 3.8.1
+17	Runtime
+18	SmolLM2 360M · Q4
+19	a produit du texte sur des versions antérieures (captures), non revalidé
+20	Qwen2.5 0.5B · Q4
+21	FR / EN
+22	jamais validé dans NEXUS
+23	SmolLM2 1.7B · Q4
+24	HuggingFaceTB/SmolLM2-1.7B-Instruct
+25	URL et données externes ONNX à vérifier
+26	MiniLM-L6 v2
+27	Xenova/all-MiniLM-L6-v2
+28	encodeur 384 dim · vecteurs vérifiés sur poids réels FP32
+29	Apache-2.0
+30	carte : 256 word pieces, moyenne, L2
+31	vecteurs testés sur les poids réels (FP32) ; fichier INT8 du dépôt non testé ici
+32	E5-small multilingue
+33	Xenova/multilingual-e5-small
+34	encodeur 384 dim · préfixes query/passage · non testé sur poids réels
+35	query:
+36	passage:
+37	MIT (modèle de base ; pas de licence affichée sur le dépôt Xenova)
+38	carte : 512 tokens, moyenne, L2, préfixes
+39	chemin testé sur un pack de test ; poids réels NON EXÉCUTÉ
+40	Sélection de dossier indisponible dans ce navigateur : utilisez « Importer un dossier existant ».
+41	Dossier autorisé ·
+42	AbortError
+43	Import ·
+44	fichier(s) reconnu(s)
+45	ignoré(s)
+46	Fichiers ignorés :
+47	HTTP
+48	octets reçus,
+49	attendus pour la version 3.8.1
+50	: transfert incomplet (
+51	octets)
+52	octets annoncés (transfert compressé),
+53	reçus après décompression
+54	taille écrite incorrecte
+55	Téléchargé ·
+56	échec
+57	Acquisition terminée.
+58	Interrompu
+59	Bloqué
+60	. Le fichier partiel est abandonné ; relancer pour le retélécharger, ou utiliser le lien manuel.
+61	Sources:
+62	Sources: none found.
+63	Question:
+64	Worker : arrêt coopératif reçu après
+65	ID(s)
+66	Accès réseau interdit :
+67	Worker : lecture config
+68	WASM invalide
+69	Worker : import JS
+70	Worker : JS prêt
+71	Worker : création session ONNX
+72	API WebGPU absente dans le worker
+73	délai
+74	requestAdapter sans réponse en 4 s
+75	aucun adaptateur WebGPU (pilote, liste de blocage ou option du navigateur)
+76	Worker : WebGPU indisponible (
+77	) → repli sur WASM
+78	création de la session WebGPU impossible :
+79	Worker :
+80	→ repli sur WASM
+81	Reprise : séquence (
+82	tokens) + sortie max (
+83	) > fenêtre de contexte (
+84	Entrée (
+85	[Erreur]
+86	Erreur :
+87	PRÊT · demande refusée
+88	[Demande non exécutée]
+89	demande refusée
+90	Initialisation du worker et lecture locale des fichiers…
+91	erreur sans détail (origine file:// ou initialisation)
+92	Worker : transfert des fichiers impossible
+93	Initialisation > 180 s
+94	DÉCHARGÉ · worker terminé
+95	Modèle déchargé : le worker et sa mémoire WASM ont été libérés.
+96	Worker démarré
+97	Lecture locale ·
+98	Transformers.js ·
+99	PRÊT
+100	Session prête en
+101	s ·
+102	(repli :
+103	GPU demandé mais indisponible : calcul sur CPU (
+104	Session prête (
+105	s,
+106	). Écrire une demande puis ▶.
+107	Note du pack :
+108	Un circuit est en cours d'exécution (vue Circuits).
+109	Demande vide : rien à envoyer au modèle.
+110	Outils activés mais aucun outil autorisé (vue Outils → politique).
+111	RAG impossible :
+112	. Désactiver le RAG ou compléter la chaîne.
+113	nouveau run manuel
+114	RAG : encodage de la requête et recherche dans l'index…
+115	requête
+116	Recherche impossible :
+117	RAG : composition du prompt (budget compté par le tokenizer du LLM), puis tokenisation…
+118	Gabarit de conversation appliqué, tokenisation en cours…
+119	Run n°
+120	(circuit)
+121	aucun run
+122	circuit en cours
+123	session non prête
+124	le modèle a été rechargé depuis ce run
+125	arrêt
+126	le modèle a terminé (EOS)
+127	run terminé par «
+128	en cours
+129	aucun ID produit : relancer plutôt que reprendre
+130	prompt non observé
+131	fenêtre de contexte insuffisante (
+132	Reprise impossible :
+133	reprise manuelle
+134	Reprise du run n°
+135	: prefill sur
+136	IDs (prompt
+137	+ réponse
+138	), puis decode.
+139	(reprise du run n°
+140	· reprise du run n°
+141	Premier ID ·
+142	s après ▶
+143	DECODE · pas
+144	Contrôle :
+145	IDs annoncés par le worker,
+146	reçus par la page.
+147	Contrôle : texte final de la bibliothèque différent du décodage incrémental (affiché : décodage incrémental).
+148	TERMINÉ ·
+149	Fin par le token spécial de fin (EOS) : le modèle a « choisi » de s'arrêter.
+150	Fin par la limite de tokens (réglable dans ⚙) : ⏵ Reprendre continue la réponse.
+151	Arrêt coopératif après
+152	ID(s) : le modèle reste chargé ; ⏵ Reprendre continue la réponse.
+153	Génération terminée.
+154	[Arrêt demandé après
+155	ID(s) · ⏵ Reprendre pour continuer]
+156	[Limite de
+157	tokens · ⏵ Reprendre pour continuer]
+158	TERMINÉ · arrêt
+159	Arrêt pendant la recherche : rien n'a été envoyé au modèle.
+160	[Arrêt pendant la recherche RAG]
+161	arrêt demandé
+162	ARRÊT…
+163	Arrêt demandé : fin après le pas en cours…
+164	arrêt forcé
+165	ARRÊT FORCÉ · modèle déchargé
+166	[Arrêt forcé : le worker a été terminé, le modèle est déchargé. Recharger depuis STOCKAGE.]
+167	Le calcul ne répondait pas : worker terminé, modèle déchargé.
+168	Effacé. L'historique de conversation est vidé.
+169	La réponse s'affichera ici, fragment par fragment, à partir des IDs réellement choisis.
+170	Aucune session : choisir un dossier puis charger un modèle depuis STOCKAGE.
+171	prev chainp
+172	Échanges précédents de cette question (réponses du modèle et appels d'outils)
+173	Texte produit par le run n°
+174	(avant la reprise)
+175	Fichiers importés
+176	connus
+177	EN RAM
+178	Runtime 3.8.1
+179	Décharger
+180	Manquant :
+181	stockage → RAM
+182	session prête
+183	Envoi de la demande au worker
+184	clic ▶ (page) → réception par le worker
+185	Gabarit et tokenisation
+186	worker : réception → IDs du prompt prêts
+187	Préparation des tenseurs
+188	worker : IDs prêts → début de forward() (bibliothèque)
+189	Passage prefill (calcul)
+190	worker : durée de forward()
+191	Sélection, décodage, envoi
+192	fin de forward() (worker) → 1er ID reçu par la page
+193	ms
+194	Session
+195	Modèle en RAM
+196	pack chargé par l'utilisateur
+197	Chargement (Charger → prêt)
+198	s
+199	clic Charger → message « ready »
+200	Backend
+201	ONNX Runtime WebGPU · GPU
+202	ONNX Runtime WASM · CPU · 1 thread
+203	session créée avec device « webgpu » (opérations non prises en charge par WebGPU : exécutées sur CPU par ONNX Runtime)
+204	configuration envoyée au runtime (numThreads = 1)
+205	Backend demandé
+206	→ repli :
+207	choix de l'utilisateur au chargement, repli signalé par le worker
+208	Adaptateur WebGPU
+209	· shader-f16
+210	GPUAdapter.info lu dans le worker
+211	: adaptateur LOGICIEL, sans valeur pour juger un vrai GPU
+212	Mémoire du GPU
+213	aucune API de mesure de la mémoire GPU dans le navigateur
+214	Paramètres
+215	formule sur config.json (architecture de type Llama)
+216	Mémoire allouée
+217	Capacité WASM du worker (actuelle)
+218	WebAssembly.Memory.buffer.byteLength,
+219	mémoire(s)
+220	Capacité WASM à la fin du chargement
+221	idem, au message « ready »
+222	Heap JS de la page
+223	performance.memory.usedJSHeapSize (Chromium, non standard, page seule)
+224	Heap JS du worker
+225	performance.memory dans le worker
+226	performance.memory absent dans le worker
+227	Mesure détaillée par contexte
+228	measureUserAgentSpecificMemory exige crossOriginIsolated
+229	RAM physique du système
+230	inaccessible depuis une page web
+231	Données identifiées
+232	Poids (fichiers ONNX)
+233	File.size sur disque, pas la représentation en RAM
+234	Cache K/V (sur le GPU)
+235	Cache K/V observé
+236	tenseurs present.* restés dans la mémoire du GPU : dimensions observées × taille du type, non relus
+237	somme des tenseurs present.* du dernier passage
+238	, situés dans la mémoire WASM
+239	, tableaux JS hors mémoire WASM
+240	Cache K/V estimé
+241	2 × B × L × Hkv × D × T × S, config.json, T = positions en cache
+242	Pic K/V du run
+243	maximum des tenseurs present.* observés pendant le run
+244	IDs du contexte
+245	nombre d'IDs × 8 octets (int64)
+246	Activations, buffers
+247	non exposés par ONNX Runtime Web
+248	IDs du prompt (gabarit inclus)
+249	tenseur input_ids du premier passage
+250	IDs générés
+251	IDs reçus par la page
+252	IDs déjà produits)
+253	Arrêt : demande → accusé du worker
+254	IDs
+255	clic ■ (page) → message stopAck (horloge du worker alignée) ; IDs reçus au clic puis au total
+256	page + worker
+257	Paramètres et graine
+258	(graine tirée pour ce run)
+259	valeurs figées au lancement et envoyées au worker
+260	Délai au 1er ID (TTFT)
+261	clic ▶ → 1er ID reçu
+262	page + worker (timeOrigin)
+263	Passage prefill
+264	positions
+265	forward() mesuré dans le worker
+266	Débit prefill
+267	pos/s
+268	positions / durée du passage prefill
+269	Passage decode (médiane)
+270	passages
+271	Intervalle entre IDs (médiane)
+272	écart entre deux IDs reçus par la page
+273	Débit decode moyen
+274	tok/s
+275	(n − 1) / (dernier ID − premier ID)
+276	Débit glissant 8 s (dernier)
+277	IDs reçus dans les 8 dernières secondes
+278	Capacité WASM début → pic → fin
+279	relevés du worker : début, chaque ID, chaque seconde, fin
+280	Durée du run
+281	clic ▶ → fin
+282	Encodeur
+283	Encodeur en RAM
+284	session encodeur indépendante (autre worker)
+285	clic Charger → message « ready » du worker encodeur
+286	Capacité WASM du worker encodeur
+287	WebAssembly.Memory.buffer.byteLength du worker encodeur (distincte de celle du LLM)
+288	Paramètres de l'encodeur
+289	formule BERT sur config.json, sans pooler
+290	Dernier encodage
+291	texte(s) ·
+292	clic ▶ Encoder → dernier vecteur reçu
+293	Passage du texte sélectionné
+294	ms ·
+295	durée de model(…) dans le worker encodeur
+296	Documents / passages
+297	index en mémoire de la page, copie de IndexedDB
+298	base « nexus-index » de l'origine de la page
+299	Usage / quota de l'origine
+300	navigator.storage.estimate() : tout le stockage de l'origine, pas seulement l'index
+301	RAG n°
+302	Encodage de la requête
+303	tokens encodeur
+304	encEmbed (worker encodeur) mesuré par la page
+305	Recherche
+306	produits scalaires dans la page (force brute)
+307	Passages injectés
+308	candidats
+309	composition dans le worker LLM
+310	Tokens de passages / budget
+311	différence de longueur du prompt gabarisé avec et sans passages (tokenizer du LLM)
+312	Outils n°
+313	Consigne des outils
+314	caractères (
+315	outils)
+316	message système ajouté au prompt (compté dans les IDs du prompt)
+317	Proposition analysée
+318	balise
+319	dans la réponse, JSON, schéma, politique
+320	Exécution de l'outil
+321	fonction locale mesurée par la page
+322	Appels dans la chaîne
+323	max
+324	limite de boucle par question
+325	Circuit
+326	Dernière exécution
+327	réponse obtenue
+328	moteur de circuits (page)
+329	Étapes / appels LLM / tokens générés
+330	compteurs bornés par les limites du circuit (
+331	Durée totale
+332	clic ▶ Exécuter → fin
+333	Matériel
+334	Charge CPU, GPU, température, énergie
+335	aucune API dans le navigateur
+336	Alloué · WASM du worker :
+337	· encodeur (autre worker) :
+338	· Système : inconnu
+339	Heap JS de la page (Chromium, non standard) :
+340	Poids (fichier ONNX)
+341	repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)
+342	Cache K/V (observé)
+343	IDs du contexte (int64)
+344	" title="
+345	capacité WASM
+346	fine : alloué (WASM) · épaisse : données identifiées · non additionnées
+347	fichier · paramètres estimés (config) · ≈
+348	bits/param.
+349	taille du fichier, pas l'occupation RAM
+350	formule
+351	(EST) ·
+352	pos.
+353	· libération non observée
+354	0 position
+355	par position (EST, fp32)
+356	rempli au prefill, +1 position par pas
+357	prompt
+358	+ générés
+359	· en cache K/V :
+360	· IDs ≈
+361	sp
+362	G
+363	M
+364	k
+365	Paramètres appris, lus en RAM à chaque passage
+366	Table d'embedding :
+367	paramètres (estimés depuis config.json). Un passage n'en lit que les lignes des IDs traités.
+368	W_q, W_k, W_v, W_o :
+369	par couche ×
+370	couches (estimé)
+371	MLP (porte, montée, descente) :
+372	W = emb
+373	Tête de sortie partagée avec la table d'embedding (tie_word_embeddings) : aucun paramètre en plus, la même matrice est relue
+374	Matrice de sortie :
+375	paramètres (estimé)
+376	couches · d=
+377	· vocab
+378	Aucun modèle en RAM
+379	· calcul sur GPU :
+380	· GPU demandé, repli CPU
+381	· GPU non utilisé
+382	▦ GPU · ONNX Runtime WebGPU
+383	table
+384	(config) · valeurs non lues
+385	scores
+386	À chaque pas : les 8 candidats les plus probables selon le modèle, avec leur probabilité brute puis après filtres. Données réelles.
+387	PREFILL : positions 0…
+388	en un seul passage
+389	ID
+390	DECODE : 1 nouvel ID, position
+391	positions déjà en cache
+392	PREFILL ·
+393	logits [
+394	· seul le dernier vecteur sert au choix
+395	· passage
+396	tirage · T=
+397	· top-k=
+398	· top-p=
+399	greedy (argmax)
+400	· pénalité
+401	entropie du modèle
+402	bits · gardés
+403	% de la masse brute)
+404	excl
+405	" title="rang
+406	· ID
+407	· p modèle
+408	% · p après filtres
+409	token spécial
+410	morceau de texte associé à cet ID
+411	p tirage
+412	· modèle
+413	rang
+414	du modèle
+415	· u =
+416	· spécial
+417	aucun caractère (token spécial
+418	de fin
+419	octets en attente (caractère incomplet)
+420	aucun caractère
+421	tokens réellement envoyés au moteur
+422	· dont
+423	spéciaux · gabarit inclus — cliquer pour tout voir
+424	caractères →
+425	(dont
+426	de passages RAG)
+427	run n°
+428	(reprise du n°
+429	terminé ·
+430	génération
+431	caractères
+432	· greedy
+433	Paramètres du run n°
+434	Continuer le run n°
+435	IDs puis
+436	tokens au plus
+437	, même graine (
+438	Prochain run :
+439	(graine nouvelle à chaque run, affichée ensuite)
+440	— cliquer pour modifier
+441	Étape 1 : STOCKAGE → Gérer → choisir ou importer le dossier des modèles.
+442	Pack incomplet · manquant :
+443	Étape 2 : STOCKAGE → Charger
+444	ex. : (
+445	· W ne change pas
+446	" y="
+447	" width="
+448	" height="
+449	" fill="
+450	" stroke="
+451	positions : clés (colonnes) × requêtes (lignes)
+452	prefill :
+453	requêtes à la fois, masque causal ; K/V écrits
+454	decode : 1 requête,
+455	K/V relus du cache + 1 écrit
+456	Soumission du texte
+457	Gabarit appliqué
+458	IDs du prompt (tenseur input_ids)
+459	Début de passage
+460	Fin de passage
+461	Sélection
+462	ID choisi
+463	Fragment décodé
+464	Aucun caractère décodé
+465	Fin de génération
+466	tokens après gabarit
+467	position(s) nouvelle(s) ·
+468	en cache
+469	ms · logits [
+470	] · K/V
+471	pos.)
+472	· p
+473	· rang
+474	· noyau
+475	· EOS
+476	caractère incomplet, octets en attente
+477	animations désactivées
+478	↻ RELECTURE du pas
+479	· événements enregistrés, moteur inactif
+480	animation :
+481	pas regroupés (moteur plus rapide que l'œil) · compteurs exacts
+482	animation : suit les événements réels
+483	Les paquets rejouent, dans l'ordre, les événements réellement reçus du worker. Leur durée est fixe et ne mesure rien.
+484	gabarit appliqué :
+485	tokens · conversion en IDs…
+486	IDs · pos. 0…
+487	· pos.
+488	W_emb ·
+489	lignes
+490	ligne
+491	W_q,k,v,o ×
+492	K/V lus ·
+493	K/V écrits +
+494	W_mlp ×
+495	W_emb (partagée)
+496	W_tête
+497	logits
+498	EOS
+499	pas · IDs
+500	K/V +
+501	W ×
+502	FIN · EOS choisi par le modèle
+503	FIN · limite de tokens
+504	FIN · arrêt demandé
+505	DEMANDE REFUSÉE
+506	Relecture du pas
+507	à vitesse réduite, à partir des événements enregistrés. Le moteur ne recalcule rien.
+508	terminée. Les zones affichent de nouveau le dernier pas.
+509	Événements
+510	Aucun événement : lancer une génération.
+511	title="
+512	· prefill
+513	Événements réels de la dernière génération
+514	Chaque ligne est un message reçu du worker
+515	, horodaté depuis le clic ▶. Les paquets animés rejouent exactement cette suite. Ordre d'un pas : début de passage → fin de passage → sélection → ID choisi → fragment décodé.
+516	Relecture d'un pas (lente, visuelle)
+517	Rejoue les événements enregistrés d'un pas. Ce n'est pas une pause du moteur : rien n'est recalculé.
+518	Journal (
+519	événements
+520	, 400 derniers affichés
+521	t (ms)
+522	événement
+523	charge utile
+524	partiel · manque
+525	⚠ non vérifié
+526	● actif
+527	Sélectionner
+528	● encodeur actif
+529	">Télécharger…
+530	Stockage
+531	Dossier :
+532	aucun dossier autorisé
+533	de fichiers connus
+534	. Capacité et type du volume : inconnus
+535	>▱ Choisir le dossier
+536	>＋ Importer un dossier
+537	>⏏ Décharger
+538	>▶ Charger
+539	Pack
+540	État
+541	Taille
+542	Disposition attendue : runtime et SmolLM2 135M à la racine du dossier ; autres packs dans un sous-dossier nommé par leur identifiant (smol360, qwen05, minilm, e5small…). Un encodeur accepte
+543	(INT8, catalogue) ou
+544	(FP32) du même dépôt. Un fichier présent n'est pas un modèle chargé ; le changement de modèle impose de décharger le précédent.
+545	Essayer le tokenizer
+546	Charger un modèle pour tokeniser un texte libre.
+547	Essayer le tokenizer du modèle chargé
+548	Texte à tokeniser
+549	disabled title="Disponible hors génération"
+550	Texte brut, sans gabarit ni token spécial ajouté. Comparer une phrase française et sa traduction anglaise.
+551	Vocabulaire :
+552	(config.json)
+553	· tokens spéciaux :
+554	tokenisation…
+555	Enter
+556	octets UTF-8) →
+557	caractères par token · décodage des IDs = texte d'origine :
+558	" title="ID
+559	Tokenizer
+560	Aucune tokenisation de prompt observée pour l'instant. Lancer une génération : NEXUS affichera le texte réellement envoyé (avec le gabarit de conversation) et chaque token avec son ID.
+561	Tokenizer · ce que le modèle reçoit vraiment
+562	Votre texte :
+563	caractères. Texte formaté par le
+564	gabarit de conversation
+565	tokens transmis au moteur
+566	(lus dans le tenseur
+567	du premier passage). Encadrés en tirets : tokens spéciaux. ␣ = espace, ⏎ = retour à la ligne.
+568	À retenir
+569	Un token n'est pas un mot : c'est une unité du vocabulaire appris (sous-mots BPE). Les mots fréquents tiennent en un token, les mots rares ou non anglais en plusieurs.
+570	Le gabarit ajoute des balises (
+571	…) et, pour SmolLM2, un message système implicite. Ces tokens comptent dans le contexte.
+572	Seuls les IDs entrent dans le modèle ; le texte n'existe plus à l'intérieur.
+573	Contexte et cache K/V
+574	Aucune génération observée.
+575	Grandeur
+576	Valeur
+577	Nature
+578	Contexte logique
+579	(limite : config.json)
+580	Positions présentes dans le cache K/V
+581	Le dernier ID choisi est dans le contexte mais pas encore dans le cache : il sera traité au passage suivant. C'est pourquoi le cache a une position de moins que le contexte pendant la génération (et l'ID final n'y entre jamais).
+582	Tous les IDs
+583	Historique de conversation :
+584	activé — les échanges précédents sont renvoyés comme texte dans le prompt ; c'est la seule « mémoire » du modèle.
+585	désactivé — chaque demande est indépendante ; le modèle ne se souvient de rien.
+586	Pendant chaque passage, chaque couche calcule des clés (K) et des valeurs (V) pour les positions traitées. Le cache les conserve pour ne pas recalculer tout le contexte à chaque nouveau token : c'est ce qui rend le decode rapide.
+587	Observé
+588	Tenseurs
+589	couches × (K, V) renvoyés par ONNX Runtime (
+590	Forme d'un tenseur
+591	] = [batch, têtes K/V, positions, dimension]
+592	Type
+593	Taille totale
+594	Rien d'observé pour l'instant (aucun passage).
+595	Formule
+596	M = 2 × B × L × Hkv × D × T × S
+597	avec L=
+598	, Hkv=
+599	(num_key_value_heads), D=
+600	, B=1, T=
+601	positions.
+602	FP32 (S=4) :
+603	· FP16 (S=2) :
+604	L'observation (
+605	coïncide avec la formule.
+606	diffère de la formule : architecture atypique ?
+607	Estimé et observé, passage par passage
+608	T (positions)
+609	observé
+610	écart
+611	Pic du run :
+612	. Emplacement des tenseurs :
+613	inconnu
+614	dans la mémoire WASM
+615	tableaux JavaScript du worker, hors mémoire WASM
+616	: ONNX Runtime Web recopie les sorties hors de sa mémoire, puis les recopie en entrée au passage suivant. Le cache n'est donc pas « dans » la capacité WASM affichée.
+617	Cache estimé ≠ mémoire allouée
+618	La formule donne la taille
+619	des données
+620	du cache. La mémoire allouée (capacité WASM, heap JS) est une réservation globale : elle contient d'autres choses (poids, buffers), peut contenir plusieurs copies, et ne rétrécit pas quand le cache est abandonné. On ne peut pas lire la part du cache dans la mémoire allouée.
+621	Limites : la taille observée est celle des tenseurs logiques ; la réservation par l'allocateur, les copies et la durée de conservation ne sont pas observées. La quantification Q4 concerne les poids, pas le cache. Après la fin, NEXUS affiche la dernière taille observée sans affirmer que la mémoire est libérée.
+622	Poids du modèle
+623	Fichier ONNX :
+624	(taille sur disque).
+625	Les poids sont les nombres appris pendant l'entraînement. Ils sont
+626	à chaque passage (embedding, projections Q/K/V/O, MLP, tête de sortie) et
+627	ne changent jamais
+628	pendant l'inférence : utiliser le modèle ne l'entraîne pas.
+629	couches, dimension
+630	têtes d'attention dont
+631	têtes K/V (GQA), MLP
+632	, vocabulaire
+633	, embedding et tête de sortie partagés
+634	Où sont utilisés les poids
+635	Dépendance
+636	Part
+637	Lecture pendant un passage
+638	Embedding (table V × d)
+639	seulement les lignes des IDs traités (N au prefill, 1 en decode)
+640	; relue en entier par la tête de sortie
+641	Attention W_q, W_k, W_v, W_o
+642	en entier,
+643	couches, à chaque passage
+644	MLP (porte, montée, descente)
+645	Normalisations
+646	en entier, à chaque passage
+647	Tête de sortie
+648	0 (partagée)
+649	réutilise la table d'embedding : V × d valeurs lues à chaque passage
+650	Tête de sortie (V × d)
+651	Total estimé
+652	bits par paramètre dans le fichier (
+653	Comptage calculé à partir de config.json pour une architecture de type Llama (attention groupée, MLP à porte), sans lire le fichier ONNX. Pour SmolLM2 135M, il doit donner 134 515 008. Un pack d'architecture différente (comme le pack de test de la recette) peut s'en écarter.
+654	Comptage des paramètres indisponible pour ce type de modèle.
+655	La taille du fichier n'est pas l'occupation en RAM : ONNX Runtime peut dé-quantifier, copier ou réorganiser les données. La mémoire WASM observée englobe poids, cache et buffers sans détail.
+656	après pénalité/T)
+657	Relecture visuelle de ce pas
+658	Sélection du prochain token
+659	La tête de sortie donne un score (logit) à chacun des
+660	tokens du vocabulaire. Les logits ne sont pas des probabilités : la fonction softmax les transforme en une distribution qui somme à 1. Puis une
+661	règle de choix
+662	désigne le prochain ID.
+663	Pénalité de répétition
+664	) : réduit le score des tokens déjà présents dans la séquence, prompt compris.
+665	Température
+666	) : divise les logits ; < 1 concentre, > 1 aplatit.
+667	Top-k
+668	) : ne garde que les k plus probables.
+669	Top-p
+670	) : garde le plus petit ensemble dont la probabilité cumulée atteint p.
+671	Tirage
+672	au hasard parmi les survivants, selon leur probabilité renormalisée. En mode greedy : le plus probable, sans hasard.
+673	Paramètres du run affiché :
+674	Mode actuel :
+675	échantillonnage
+676	. NEXUS exécute lui-même les étapes 1 à 5 sur les logits réels (Transformers.js 3.8.1 ignore top-p). Le tirage utilise un nombre u ∈ [0, 1[ calculé à partir de la graine et de l'index du pas : on prend le premier candidat (par probabilité décroissante) dont la probabilité cumulée dépasse u. Barre fine : probabilité du modèle brut (T=1, sans pénalité). Barre épaisse : probabilité après filtres. Barré : exclu par les filtres.
+677	Derniers pas
+678	p modèle
+679	p après filtres
+680	entropie (bits)
+681	passage (ms)
+682	Le hasard est reproductible : même graine, même prompt, mêmes paramètres → mêmes IDs (graine du run :
+683	). Une probabilité élevée ne garantit pas l'exactitude : le modèle prédit un texte plausible, il ne vérifie pas les faits.
+684	spécial — rien
+685	rien (en attente)
+686	Décodeur
+687	Le décodeur convertit les IDs choisis en texte, avec le même vocabulaire que le tokenizer. NEXUS décode la séquence générée à chaque pas et affiche exactement le fragment ajouté par le nouvel ID
+688	. Un ID peut ne produire aucun caractère (token spécial de fin, ou morceau d'un caractère accentué codé sur plusieurs tokens) ; un autre peut en produire plusieurs.
+689	fragment ajouté
+690	Aucun ID généré.
+691	Le décodeur ne nourrit ni le modèle ni le cache : seul l'ID retourne dans le contexte.
+692	Entrée du passage
+693	Le modèle traite des IDs, pas du texte. Au
+694	, tout le prompt entre en un seul passage (calcul parallèle sur
+695	positions). Ensuite, en
+696	, chaque passage ne reçoit qu'un ID — le dernier choisi — et sa position ; le reste du contexte est déjà résumé dans le cache K/V.
+697	Prefill observé :
+698	positions en
+699	Embedding interne
+700	L'ID sert d'index dans une table apprise de
+701	lignes ×
+702	colonnes
+703	V lignes × d colonnes
+704	: on en extrait un vecteur.
+705	Les barres affichées montrent la forme d'un vecteur, pas les valeurs réelles, que le runtime n'expose pas.
+706	À ne pas confondre avec un modèle d'embedding documentaire (RAG, V0.5x), qui est un autre réseau.
+707	Blocs Transformer
+708	blocs identiques en structure (poids différents), appliqués l'un après l'autre. Chacun : normalisation →
+709	attention causale
+710	(projections Q, K, V ; chaque position ne regarde que les positions précédentes) → ajout résiduel → normalisation →
+711	(projections et non-linéarité) → ajout résiduel.
+712	Ici
+713	têtes de requête partagent
+714	têtes K/V (attention groupée, GQA), ce qui réduit le cache.
+715	Le balayage des couches, le masque et la multiplication 3×3 sont des schémas synchronisés avec le début et la fin du passage réel ; les couches ne sont pas instrumentées une à une. Exemple vérifiable : W=[[2,−1,1],[0,2,−1],[1,1,0]], x=[1,2,3] → y=[3,1,3].
+716	Le dernier vecteur est projeté sur le vocabulaire : un logit par token.
+717	Forme observée du tenseur : [
+718	Au prefill, le modèle calcule des logits pour toutes les positions, mais seul le dernier sert à choisir le prochain token.
+719	Trace mémoire : aucun relevé de run pour l'instant.
+720	" stroke-width="1.6"
+721	stroke-dasharray="4 3"
+722	Trace du run n°
+723	relevés
+724	capacité WASM allouée (haut =
+725	cache K/V observé, tirets (haut =
+726	deux échelles distinctes : comparer les formes, pas les hauteurs
+727	Mémoire · alloué, observé, estimé
+728	Trois questions différentes, à ne pas confondre :
+729	combien le navigateur a réservé
+730	(mémoire allouée),
+731	quelles données on sait identifier
+732	(poids, cache, IDs) et
+733	ce qu'on ne peut pas voir
+734	poids (fichier)
+735	K/V observé
+736	alloué : capacité WASM
+737	poids
+738	K/V
+739	même échelle, non additionnées
+740	1 · Mémoire allouée
+741	Source
+742	Capacité WASM du worker
+743	mémoire
+744	WebAssembly.Memory.buffer.byteLength
+745	… à la fin du chargement
+746	relevé au message « ready »
+747	… run n°
+748	: début → pic → fin
+749	relevés du worker
+750	indisponible
+751	performance.memory (Chromium, non standard) ; n'inclut pas le worker
+752	: absent
+753	measureUserAgentSpecificMemory exige une page isolée (crossOriginIsolated
+754	), impossible en file://
+755	La capacité WASM est une réservation : elle grandit par paliers et ne rétrécit jamais pendant la vie du worker. Une valeur stable après un run ne prouve ni une fuite ni une libération ; seul le déchargement (fin du worker) la rend au système.
+756	2 · Données identifiées
+757	Limite
+758	taille du fichier ONNX, pas la représentation en RAM
+759	tenseurs present.* du dernier passage
+760	; tableaux JS du worker, hors mémoire WASM
+761	formule 2×B×L×Hkv×D×T×S (config.json)
+762	IDs × 8 octets (int64)
+763	3 · Non disponible
+764	Activations et buffers temporaires du runtime, occupation physique réelle, RAM totale et libre du système, mémoire des autres onglets. Aucune de ces valeurs n'est remplacée par zéro ni déduite par soustraction.
+765	Architecture
+766	Aucun modèle chargé.
+767	tenseurs de cache (
+768	Architecture ·
+769	Graphe ONNX réellement chargé
+770	Entrées
+771	Sorties
+772	Le modèle ne garde rien entre deux appels : le cache entre par
+773	et ressort, agrandi, par
+774	. C'est la bibliothèque qui le renvoie à chaque pas.
+775	Noms d'entrées et sorties non exposés par la session.
+776	Structure d'un passage
+777	Déduite de config.json pour une architecture de type
+778	(Llama : normalisation RMS, attention groupée, MLP à porte). Les formes sont celles des matrices, pas des valeurs lues.
+779	: table
+780	→ un vecteur de
+781	nombres par ID.
+782	blocs
+783	, chacun : RMSNorm → attention (Q :
+784	; K et V :
+785	; sortie
+786	) → résiduel → RMSNorm → MLP (porte et montée
+787	, descente
+788	) → résiduel.
+789	Normalisation finale
+790	puis
+791	tête
+792	(matrice partagée avec l'embedding)
+793	Grandeurs dérivées
+794	Calcul
+795	Dimension par tête D
+796	head_dim (config.json)
+797	hidden_size / num_attention_heads
+798	Têtes K/V (GQA)
+799	pour
+800	têtes de requête (1 pour
+801	Cache K/V par position
+802	o en fp32 ·
+803	o en fp16
+804	2 × L × Hkv × D × S = 2 ×
+805	× S
+806	Cache K/V à pleine fenêtre
+807	(fp32,
+808	positions)
+809	même formule, T = max_position_embeddings
+810	Économie due au GQA
+811	cache
+812	× plus petit qu'avec
+813	têtes K/V
+814	H / Hkv
+815	embedding +
+816	× (attention + MLP + normes) + tête
+817	type d'architecture non pris en charge par l'estimation
+818	Chaque valeur de NEXUS porte sa nature :
+819	: mesuré ou lu tel quel (IDs, logits, probabilités, tenseurs K/V, durées des passages, tailles de fichiers, mémoire WASM).
+820	Estimé
+821	: calculé à partir d'hypothèses écrites (formule du cache, octets des IDs).
+822	: schéma pédagogique synchronisé avec un événement réel, sans prétendre montrer l'intérieur du runtime (vecteur d'embedding, balayage des couches, matrice 3×3, masque d'attention, paquets animés).
+823	Non disponible
+824	: inaccessible depuis le navigateur (RAM système, charge CPU, températures, activations). Une valeur inconnue n'est jamais affichée comme zéro.
+825	Les paquets animés partent à la réception d'un événement réel du worker (lecture de fichier, tokenisation, début de passage, ID choisi, fragment décodé). Leur durée est fixe et ne représente pas un débit. À haut débit, ils sont agrégés ; les compteurs restent exacts.
+826	Comprendre : du texte au texte
+827	Gabarit
+828	— votre message est inséré dans un format de conversation appris par le modèle (balises de rôle, message système).
+829	— le texte devient une suite d'IDs entiers (sous-mots).
+830	Prefill
+831	— tout le prompt passe dans le réseau en une fois ; chaque couche mémorise ses clés et valeurs dans le cache K/V.
+832	— chaque ID devient un vecteur de
+833	nombres.
+834	Blocs
+835	fois : attention causale (chaque position combine les informations des positions précédentes) puis MLP.
+836	Logits
+837	— le dernier vecteur donne un score à chaque token du vocabulaire.
+838	— softmax, filtres (pénalité, température, top-k, top-p) puis choix d'un ID. C'est ici qu'intervient le hasard.
+839	Boucle
+840	— l'ID choisi rejoint le contexte et repasse dans le réseau (decode), seul, grâce au cache. Arrêt : token de fin (EOS), limite ou demande.
+841	— les IDs choisis redeviennent du texte, fragment par fragment.
+842	Deux « embeddings » différents
+843	embedding interne
+844	du LLM est une table : un ID → une ligne de
+845	nombres, à l'entrée du réseau. L'
+846	embedding documentaire
+847	(vue Embedding) est le résultat d'un autre modèle, un encodeur : un texte entier → un seul vecteur, comparable par similarité cosinus. Les deux n'ont ni les mêmes poids, ni le même tokenizer.
+848	Graine, arrêt et reprise
+849	Le « hasard » du tirage vient d'une
+850	: avec la même graine, le même prompt et les mêmes paramètres, le modèle produit exactement les mêmes IDs. ■ Arrêter interrompt après le pas en cours sans décharger le modèle ; ⏵ Reprendre renvoie au modèle le prompt et les IDs déjà produits, qui sont relus d'un coup (nouveau prefill), puis la génération continue.
+851	RAG (bouton « RAG »)
+852	Avant la génération, la question est encodée par l'encodeur documentaire, comparée aux passages de l'index, et les plus proches sont
+853	recopiés dans le prompt
+854	. Le modèle ne « consulte » rien : il lit un prompt plus long. Ses poids ne changent pas.
+855	Outils (bouton « Outils », vue Outils)
+856	Le modèle ne peut que
+857	un appel, sous forme de texte. NEXUS le valide, applique la politique, exécute une fonction locale écrite dans NEXUS et renvoie le résultat au modèle dans un nouveau message. Aucun code écrit par le modèle n'est exécuté.
+858	Circuits (vue Circuits)
+859	Un circuit assemble les composants (encodeur, recherche, prompt, LLM, outils) par des liens typés. NEXUS vérifie le circuit avant de l'exécuter, n'active que des composants opérationnels, borne les boucles, et enregistre une trace exportable et rejouable.
+860	Ce qui ne se passe pas
+861	Les poids ne changent pas : le modèle n'apprend rien en vous répondant.
+862	Il n'a pas de mémoire entre deux demandes, sauf si l'historique est renvoyé (option ⚙).
+863	Il ne consulte aucune source : il produit la suite la plus plausible selon son entraînement. Un petit modèle (135 M paramètres, surtout entraîné en anglais) se trompe souvent.
+864	Références
+865	Vaswani et al.,
+866	Attention Is All You Need
+867	, 2017 — arXiv:1706.03762
+868	Sennrich et al.,
+869	Subword Units
+870	(BPE), 2016 — arXiv:1508.07909
+871	Ainslie et al.,
+872	, 2023 — arXiv:2305.13245
+873	Holtzman et al.,
+874	Neural Text Degeneration
+875	(top-p), 2020 — arXiv:1904.09751
+876	Kwon et al.,
+877	PagedAttention
+878	, 2023 — arXiv:2309.06180 (NEXUS ne l'implémente pas)
+879	Allal et al.,
+880	SmolLM2
+881	, 2025 — arXiv:2502.02737
+882	Hugging Face, Transformers.js et « Cache explanation » ; ONNX Runtime Web
+883	Liste de travail reprise du dossier de référence, non revérifiée en ligne pour cette version.
+884	" type="number" min="
+885	" max="
+886	" step="
+887	" value="
+888	Appliqués à la prochaine génération. Tous sont exécutés réellement et affichés dans la zone SÉLECTION.
+889	Mode
+890	>échantillonnage
+891	greedy : toujours le plus probable (déterministe)
+892	Tokens max
+893	limite de génération (≠ fenêtre de contexte)
+894	SmolLM2 recommande 0,2
+895	0 = désactivé
+896	1 = désactivé
+897	1 = aucune
+898	nouvelle à chaque run
+899	Graine du tirage
+900	vide = graine nouvelle à chaque run (affichée sous la réponse). Même graine + même prompt + mêmes paramètres = mêmes IDs
+901	Reprendre la graine du run n°
+902	Historique
+903	>désactivé
+904	>renvoyer les échanges
+905	montre que la « mémoire » n'est que du texte renvoyé
+906	Paquets animés
+907	>activés
+908	>désactivés
+909	sans effet sur les mesures
+910	Appliquer
+911	Valeurs par défaut
+912	Les paramètres sont figés au lancement de chaque run et affichés avec lui (sortie, ⌁ Mesures). ⏵ Reprendre utilise les réglages actuels et la graine du run repris.
+913	Backend : ONNX Runtime WASM, CPU, 1 thread. Accélération GPU et multithread : jalon V0.4x.
+914	Paramètres :
+915	Durée de chaque passage decode selon la longueur du cache
+916	" cy="
+917	ms · positions en cache
+918	Chaque point est un passage réel. L'attention relit tout le cache : sur un vrai modèle, le coût d'un pas tend à croître avec la longueur du contexte ; les poids, eux, sont relus en entier à chaque pas quelle que soit la longueur.
+919	Worker démarré, lecture locale
+920	config.json lu
+921	binaire WASM validé
+922	runtime JS importé
+923	session ONNX créée (poids lus)
+924	Prêt (message reçu par la page)
+925	Mesures, provenance et performances
+926	Chaque chronomètre a un point de départ écrit et une horloge :
+927	(l'interface),
+928	(là où le modèle calcule) ou les deux, alignées par
+929	(précision de l'ordre de la milliseconde). Les compteurs du run sont remis à zéro à chaque ▶ et gelés à la fin.
+930	Aucun run pour l'instant.
+931	Délai au premier ID :
+932	, décomposé :
+933	Segment
+934	Durée
+935	Mesuré entre
+936	Decode
+937	Série (ms)
+938	médiane
+939	Passage forward() · worker
+940	Intervalle entre IDs · page
+941	Débit decode moyen :
+942	. L'écart entre l'intervalle et le passage (médianes :
+943	ms) correspond au travail hors réseau de neurones : sélection sur
+944	logits, tirage, décodage, messages entre worker et page.
+945	Chargement de la session (horloge page + worker)
+946	Étape
+947	depuis Charger
+948	durée
+949	Runs de cette page
+950	modèle
+951	générés
+952	K/V pic
+953	WASM fin
+954	paramètres
+955	Pour comparer deux runs, garder le même modèle, le même prompt et les mêmes paramètres, et écarter le premier run après chargement (démarrage à froid). La vitesse ne dit rien de la justesse des réponses.
+956	Toutes les valeurs et leur provenance
+957	Groupe
+958	Source / méthode
+959	Horloge
+960	Journal
+961	" data-pk="
+962	référence
+963	non vérifié
+964	Aucun dossier autorisé
+965	fichiers ·
+966	· à la racine
+967	· sous-dossier
+968	présent ·
+969	Téléchargement manuel
+970	Worker encodeur :
+971	session encodeur fermée
+972	Encodeur ·
+973	Encodeur :
+974	Encodeur : worker indépendant, lecture locale des fichiers…
+975	erreur sans détail
+976	Initialisation de l'encodeur > 180 s
+977	DÉCHARGÉ
+978	Encodeur déchargé : worker et mémoire WASM libérés. Les vecteurs déjà calculés restent affichés.
+979	Worker encodeur démarré
+980	Encodeur · lecture locale ·
+981	Encodeur prêt en
+982	s. Écrire des textes (un par ligne) puis ▶ Encoder.
+983	aucun encodeur chargé
+984	A relay is an electrically operated switch.
+985	An electromagnet pulls a contact to open or close a circuit.
+986	The cat is sleeping on the sofa.
+987	Un relais est un interrupteur commandé électriquement.
+988	Paris is the capital of France.
+989	Aucun texte : écrire au moins une ligne.
+990	texte(s)
+991	Encodage
+992	vecteur(s) de
+993	dimensions en
+994	ms. Cliquer une ligne de la matrice pour suivre ce texte dans la chaîne.
+995	Encodage impossible :
+996	dim
+997	sans préfixe
+998	(aucun préfixe)
+999	Étape 1 : STOCKAGE → Gérer → importer le dossier (runtime à la racine, encodeur dans le sous-dossier minilm/ ou e5small/).
+1000	incomplet · manquant :
+1001	Étape 2 : Charger
+1002	(session indépendante du LLM).
+1003	complet ·
+1004	Alloué · WASM de l'encodeur :
+1005	· LLM (autre worker) :
+1006	× 4 o (float32), en mémoire de la page
+1007	moyenne masquée · L2
+1008	tokens ·
+1009	préfixes « query: » / « passage: »
+1010	pooling, normalisation
+1011	Vecteurs (page)
+1012	· session indépendante du LLM
+1013	texte → tokens du vocabulaire de l'encodeur → IDs
+1014	un vecteur par token (contextualisé)
+1015	moyenne des vecteurs, masque d'attention appliqué
+1016	division par la norme L2
+1017	préfixe «
+1018	» inclus ·
+1019	spéciaux
+1020	tronqué :
+1021	Valeurs réelles de last_hidden_state :
+1022	premiers tokens ×
+1023	premières dimensions (sur
+1024	). Orange positif, cyan négatif, échelle ±
+1025	sortie
+1026	tok ×
+1027	dim affichés · passage
+1028	Σ /
+1029	positions (masque = 1) · |v| =
+1030	v /
+1031	→ |v| =
+1032	float32 ·
+1033	écart bibliothèque
+1034	chaque token voit tous les autres (
+1035	) · 1 seul passage · pas de cache K/V
+1036	attention bidirectionnelle : pas de masque causal
+1037	Les similarités cosinus entre les vecteurs calculés s'afficheront ici. Une valeur ne dit rien seule : on compare des classements. Pour E5, la carte du modèle indique que les scores se concentrent entre 0,7 et 1.
+1038	" data-row="
+1039	" title="cos(
+1040	Plus proches de
+1041	· cos = a·b / (|a|·|b|) ·
+1042	Aucun vecteur calculé.
+1043	Vecteurs · texte
+1044	Texte envoyé à l'encodeur
+1045	Tokens réels
+1046	· type
+1047	· norme du vecteur de sortie
+1048	Mesures
+1049	Tokens (après troncature)
+1050	(texte complet :
+1051	Sortie de l'encodeur
+1052	Durée tokenisation
+1053	Durée du passage (forward)
+1054	Durée pooling + normalisation
+1055	Norme avant normalisation
+1056	Norme après
+1057	Écart max. avec mean_pooling + normalize de la bibliothèque
+1058	Contrôles sur les
+1059	vecteurs
+1060	Propriété
+1061	Écart max.
+1062	|v| = 1
+1063	cos(a, a) = 1
+1064	cos(a, b) = cos(b, a)
+1065	a·b = cos(a, b) (vecteurs normalisés)
+1066	accord avec la bibliothèque
+1067	Vecteur complet (
+1068	valeurs, float32)
+1069	Toutes ces valeurs sont lues dans les tenseurs réels du worker encodeur. Rien n'est tiré de l'embedding interne du LLM.
+1070	) · classe
+1071	· tokenizer
+1072	SHA-256 des poids
+1073	Graphe ONNX
+1074	Entrées :
+1075	Sorties :
+1076	Configuration
+1077	Couches
+1078	Dimension d
+1079	Têtes
+1080	Vocabulaire (config / tokenizer)
+1081	Positions max (config)
+1082	Tokens max utilisés
+1083	embeddings
+1084	× (attention
+1085	+ MLP
+1086	(sans couche « pooler », non utilisée ici)
+1087	Différences avec le LLM
+1088	Attention
+1089	: chaque token voit toute la phrase. Pas de masque causal.
+1090	Un seul passage par texte,
+1091	aucun cache K/V
+1092	, aucune boucle de génération.
+1093	Sortie : un vecteur par token. NEXUS en fait la moyenne (pooling), puis le normalise.
+1094	Le tokenizer et le vocabulaire sont propres à l'encodeur : les IDs ne sont pas ceux de SmolLM2.
+1095	Tokens spéciaux
+1096	moyenne masquée, L2, max
+1097	, « query: » / « passage: »
+1098	Encodeurs du catalogue
+1099	Licence
+1100	Modèle de base
+1101	Usage (carte du modèle)
+1102	État dans NEXUS
+1103	URL, licences et réglages vérifiés en ligne le 4 décembre 2026 sur les pages Hugging Face des dépôts (Xenova/…) et des modèles de base. Le dépôt Xenova/all-MiniLM-L6-v2 et le dépôt Xenova/multilingual-e5-small ne contiennent pas le dossier
+1104	: le pooling est donc fixé par NEXUS d'après la carte du modèle de base.
+1105	Maintenance manual — Relay R-17, Atelier Nord. The R-17 is a 24-volt control relay installed in cabinet B3 of Atelier Nord. Its coil resistance is 380 ohms. The contacts are rated for 8 amperes at 230 volts. Inspection: the R-17 must be inspected every 90 days. The inspector checks contact wear, coil temperature and the click sound when the coil is energized. Replacement: replace the relay after 200,000 switching cycles, or earlier if the contact resistance exceeds 50 milliohms. The spare part reference is RL-24-17B. Spare relays are stored in drawer 4 of the tool room. Safety: always cut power at breaker Q12 before opening cabinet B3. Only staff with a yellow badge may work inside the cabinet.
+1106	Lumen greenhouse — irrigation schedule. The Lumen greenhouse grows tomatoes, basil and dwarf lemon trees. Tomatoes are watered every morning at 6:30 with 2 litres per plant. Basil is watered every second day at 18:00. The lemon trees are watered only when the soil moisture sensor reads below 35 percent. In July and August, the morning watering of the tomatoes is moved to 5:45 because of the heat. The irrigation pump P-2 is serviced every March by the technician Mara Ellison. The rainwater tank holds 4,000 litres. When the tank is empty, the system switches automatically to the city water supply.
+1107	Station Borealis — staff handbook. Station Borealis is a research station with twelve permanent staff members. The station chief is Dr. Ilan Varga. Meals are served at 7:00, 12:30 and 19:00 in the common room. New staff receive a blue badge on their first day. The supply plane lands every second Thursday, weather permitting. Personal parcels must weigh less than 5 kilograms. The emergency radio frequency is 121.5 megahertz. In case of fire, everyone gathers at muster point C, next to the generator hall. Internet access is limited to 30 minutes per person per day.
+1108	transaction annulée
+1109	IndexedDB absent de ce navigateur
+1110	base bloquée par un autre onglet
+1111	Index rechargé depuis IndexedDB :
+1112	document(s),
+1113	passage(s) en
+1114	Persistance indisponible :
+1115	. Export/import par fichier seulement.
+1116	Index ·
+1117	index produit par
+1118	un encodeur inconnu
+1119	, encodeur chargé :
+1120	…). Réindexer ou charger le même encodeur.
+1121	extraction non disponible dans le navigateur pour « .
+1122	» (PDF, DOCX… exigent une bibliothèque non incluse) : convertir en texte
+1123	texte UTF-8 (File.text)
+1124	HTML → texte (DOMParser, scripts et styles retirés)
+1125	caractère(s) illisible(s) : le fichier n'est peut-être pas en UTF-8
+1126	Charger d'abord un encodeur (vue Embedding) : les passages doivent être encodés.
+1127	Index incompatible :
+1128	texte collé
+1129	Refusé ·
+1130	: aucun texte extrait
+1131	Doublon ignoré ·
+1132	a le même contenu (SHA-256) que
+1133	découpage
+1134	car.
+1135	Interrompu pendant
+1136	: rien n'est enregistré pour ce document
+1137	Indexé ·
+1138	car. →
+1139	passages · encodage
+1140	ms · stockage
+1141	passage(s) tronqué(s) par l'encodeur
+1142	document(s) indexé(s).
+1143	doublon(s) ignoré(s) :
+1144	Refusé :
+1145	Interrompu.
+1146	Suppression impossible :
+1147	Supprimé ·
+1148	et ses
+1149	Effacement impossible :
+1150	Index vidé (
+1151	document(s))
+1152	Index vidé :
+1153	document(s) et leurs passages effacés.
+1154	Charger un encodeur avant de réindexer.
+1155	Réindexation de
+1156	document(s) avec
+1157	· découpage
+1158	Exporté ·
+1159	passages,
+1160	, somme de contrôle des vecteurs
+1161	ce fichier n'est pas un index NEXUS
+1162	version de format
+1163	non prise en charge (attendu
+1164	signature d'encodeur absente
+1165	encodeur différent de celui de l'index actuel (
+1166	…) : choisir « Remplacer » ou réindexer
+1167	vecteur de
+1168	valeurs pour une dimension
+1169	somme de contrôle des vecteurs différente (
+1170	Importé :
+1171	doublon(s) ignoré(s)
+1172	document(s) rejeté(s) (texte altéré : SHA-256 différent)
+1173	· somme de contrôle
+1174	· encodeur
+1175	Import refusé :
+1176	Index vide.
+1177	requête ·
+1178	" data-doc="
+1179	au moins un passage dépasse la limite de l'encodeur
+1180	Supprimer ce document et ses passages
+1181	Aucun document. Importer des fichiers texte (.txt, .md, .csv, .json, .html) ou coller un texte. Rien n'est envoyé à l'extérieur : tout reste dans ce navigateur.
+1182	document(s) ·
+1183	de texte
+1184	doc. ·
+1185	× 4 o (float32)
+1186	SHA-256
+1187	= encodeur chargé
+1188	≠ encodeur chargé
+1189	encodeur non chargé
+1190	origine :
+1191	/ quota
+1192	quota inconnu
+1193	effaçable par le navigateur
+1194	car. · chevauchement
+1195	index vide
+1196	tok
+1197	(tronqué,
+1198	· chevauche
+1199	Choisir un document pour voir ses passages, leurs positions exactes dans le texte, leur nombre de tokens et le chevauchement (souligné).
+1200	tokens → vecteur
+1201	dim · encodage
+1202	ms · comparaison à
+1203	passages en
+1204	Recherche d'essai : la requête est encodée par le même encodeur
+1205	(préfixe «
+1206	, puis comparée à chaque passage (produit scalaire de vecteurs normalisés = cosinus). Les meilleurs passages s'affichent avec leur score et leur position.
+1207	Étape 1 : charger un encodeur dans la vue Embedding. Étape 2 : importer des documents.
+1208	Index prêt :
+1209	passages. Essayer une recherche à droite.
+1210	Importer des fichiers texte, coller un texte ou charger le corpus d'exemple.
+1211	UTF-8 ·
+1212	· SHA-256 du texte = identifiant
+1213	fichier → texte normalisé (NFC, fins de ligne) → SHA-256
+1214	stratégie «
+1215	» · cible
+1216	· préfixe «
+1217	IndexedDB « nexus-index »
+1218	mémoire de la page seulement
+1219	· écriture
+1220	document
+1221	dernier :
+1222	nom du document
+1223	Indexer ce texte
+1224	Index · détails
+1225	Vecteurs (float32)
+1226	dim · préfixe passage «
+1227	» · SHA-256
+1228	Découpage
+1229	IndexedDB (stockage du navigateur pour l'origine de la page)
+1230	indisponible :
+1231	Rechargement au démarrage
+1232	Stockage persistant accordé
+1233	non (le navigateur peut l'effacer en cas de manque de place)
+1234	Somme de contrôle des vecteurs
+1235	À savoir
+1236	IndexedDB est le stockage
+1237	du navigateur
+1238	pour l'origine de cette page (en file://, toutes les pages locales peuvent partager la même origine selon le navigateur). Ce n'est pas le dossier des modèles.
+1239	Effacer les données du site efface l'index :
+1240	pour garder une copie (fichier JSON avec textes, positions, vecteurs et signature de l'encodeur).
+1241	Un index ne sert qu'avec
+1242	le même encodeur
+1243	(même fichier de poids, même préfixe) : sinon les vecteurs ne sont pas comparables.
+1244	Les documents ne quittent jamais ce navigateur.
+1245	Journal de l'index
+1246	Answer the question using only the sources below. Cite the source numbers like [1]. If the sources do not contain the answer, say that you do not know.
+1247	aucun encodeur chargé (vue Embedding)
+1248	encodeur occupé
+1249	index vide (vue Index)
+1250	hors top-k
+1251	sous le seuil
+1252	injecté
+1253	dépasse le budget
+1254	passage(s) ·
+1255	RAG activé — cliquer pour désactiver
+1256	Activer la recherche dans l'index avant la génération
+1257	Comparaison impossible :
+1258	Même question, sans puis avec RAG, en greedy
+1259	tok →
+1260	dim ·
+1261	passages comparés ·
+1262	injecté(s),
+1263	hors budget
+1264	— cliquer pour le détail
+1265	recherche…
+1266	encodage de la requête et recherche dans l'index
+1267	prêt
+1268	RAG indisponible :
+1269	· seuil
+1270	· budget
+1271	passages indexés (
+1272	génération sans documents : le modèle ne dispose que de ses poids
+1273	Sources injectées
+1274	aucune (rien au-dessus du seuil ou du budget) : le modèle a reçu « Sources: none found. »
+1275	Réglages
+1276	Activer le RAG
+1277	encodeur et index compatibles
+1278	Passages candidats (top-k)
+1279	les k passages les plus proches de la requête
+1280	Seuil de similarité
+1281	en dessous, un passage n'est pas proposé. Un score ne prouve pas que la réponse est dans le passage.
+1282	Budget de contexte (tokens)
+1283	tokens du LLM réservés aux passages, comptés par son tokenizer ; réduit si la fenêtre de contexte l'exige
+1284	Consigne placée avant les sources (anglais : SmolLM2 est un modèle anglophone) :
+1285	Enregistrer
+1286	RAG · génération augmentée par recherche
+1287	Aucun run avec RAG pour l'instant.
+1288	RAG · run n°
+1289	1. Requête
+1290	tokens de l'encodeur → vecteur
+1291	dim (
+1292	) · encodage
+1293	2. Recherche
+1294	Produit scalaire avec
+1295	passages (vecteurs normalisés : = cosinus) en
+1296	ms · top-
+1297	tokens LLM
+1298	état
+1299	3. Budget de contexte
+1300	Consigne et question :
+1301	tokens (gabarit inclus) · passages injectés :
+1302	/ budget
+1303	(réduit de
+1304	pour tenir dans la fenêtre :
+1305	sortie max −
+1306	· prompt total :
+1307	/ fenêtre
+1308	consigne, question, gabarit
+1309	tokens">
+1310	4. Message envoyé au LLM
+1311	Texte complet après gabarit (
+1312	tokens)
+1313	Composition en cours…
+1314	Le RAG ne modifie pas le modèle : il
+1315	ajoute du texte
+1316	au prompt. Le LLM lit les passages comme le reste de sa demande.
+1317	La recherche compare des vecteurs produits par un
+1318	autre modèle
+1319	(l'encodeur). Un bon score signifie « sens proche », pas « contient la réponse ».
+1320	Les passages consomment des tokens : moins de place pour la question, la réponse, et un prefill plus long.
+1321	Le RAG
+1322	ne garantit pas
+1323	l'absence d'hallucination : le modèle peut ignorer, mal lire ou mélanger les sources. Vérifier avec « ⇄ Comparer » et les sources affichées.
+1324	Réglages RAG enregistrés.
+1325	Demande vide.
+1326	Comparaison : 1/2 sans RAG (greedy)…
+1327	terminé par «
+1328	Comparaison : 2/2 avec RAG (greedy)…
+1329	Comparaison terminée : sans RAG
+1330	IDs, avec RAG
+1331	IDs.
+1332	Comparaison interrompue :
+1333	Comparaison
+1334	Aucune comparaison terminée.
+1335	· prompt
+1336	(dont passages
+1337	IDs générés · fin «
+1338	» · TTFT
+1339	Sources :
+1340	Avec ou sans RAG · «
+1341	Même modèle, même session, même question, sélection
+1342	(déterministe) pour les deux runs
+1343	. Seul le prompt change.
+1344	Sans RAG
+1345	Avec RAG
+1346	À vérifier par vous : la réponse avec RAG est-elle soutenue par les sources citées ? Une réponse fausse peut citer une source ; une question sans réponse dans le corpus doit conduire à « je ne sais pas ». NEXUS ne juge pas l'exactitude.
+1347	expression : texte attendu
+1348	expression trop longue (
+1349	> 200 caractères)
+1350	caractère inattendu «
+1351	» en position
+1352	expression vide
+1353	» attendu
+1354	en position
+1355	en fin d'expression
+1356	division par zéro (position
+1357	expression incomplète
+1358	expression trop imbriquée
+1359	nom inconnu «
+1360	» (fonctions :
+1361	; constantes : pi, e)
+1362	attend
+1363	argument(s),
+1364	reçu(s)
+1365	» inattendu en position
+1366	résultat non fini (
+1367	unités incompatibles :
+1368	température
+1369	température sous le zéro absolu
+1370	: date inexistante (
+1371	Calculatrice
+1372	Evaluate an arithmetic expression. Operators: + - * / % ^ and parentheses. Functions: sqrt, abs, round, floor, ceil, ln, log10, min, max. Constants: pi, e.
+1373	arithmetic expression, e.g. (12 + 3) * 4
+1374	Conversion d'unités
+1375	Convert a value between units of the same kind: length (mm, cm, m, km, in, ft, yd, mi), mass (mg, g, kg, t, oz, lb), volume (ml, cl, l, m3, gal) or temperature (C, F, K).
+1376	value to convert
+1377	Jours entre deux dates
+1378	Number of days from start date to end date (calendar days, UTC). Dates as YYYY-MM-DD.
+1379	Statistiques de texte
+1380	Count characters, words, sentences and lines of a text.
+1381	A relay is a switch. It is operated by a coil.
+1382	arguments : objet JSON attendu,
+1383	reçu
+1384	» manquant (obligatoire)
+1385	» : argument inconnu
+1386	attendu,
+1387	reçu (
+1388	» : valeur «
+1389	» hors liste (
+1390	» : au moins
+1391	caractère(s)
+1392	caractères >
+1393	» : format attendu
+1394	non refermée (réponse tronquée ?)
+1395	JSON invalide :
+1396	objet {"name", "arguments"} attendu
+1397	champ « name » manquant
+1398	arguments : chaîne JSON invalide
+1399	exécuter sans demander
+1400	demander à chaque appel
+1401	désactivé (jamais proposé ni exécuté)
+1402	You are a helpful assistant. You can call tools. To call a tool, reply with only:
+1403	{"name": "TOOL_NAME", "arguments": {...}}
+1404	Then wait for the tool result, and use it to answer. If no tool is needed, answer normally. Available tools:
+1405	exécuté
+1406	Outil n°
+1407	non exécuté
+1408	outil inconnu «
+1409	» (outils :
+1410	arguments non conformes au schéma :
+1411	refusé
+1412	outil désactivé par la politique
+1413	autorisé par l'utilisateur
+1414	refusé par l'utilisateur
+1415	appel refusé par l'utilisateur
+1416	autorisé (politique : exécuter sans demander)
+1417	exécution
+1418	erreur contrôlée de l'outil :
+1419	résultat
+1420	Autoriser l'appel d'outil ?
+1421	Le modèle (run n°
+1422	) propose
+1423	Proposition saisie à la main
+1424	Outil local et déterministe, sans accès réseau. Arguments validés par le schéma.
+1425	Autoriser cet appel
+1426	Refuser
+1427	interrompue (
+1428	limite de
+1429	appel(s) par question atteinte
+1430	réponse finale après
+1431	appel(s)
+1432	aucun appel proposé
+1433	arrêtée :
+1434	Outils :
+1435	. Chaîne arrêtée.
+1436	tool ·
+1437	Outil
+1438	→ résultat réinjecté, nouvelle génération (
+1439	aucun appel proposé par le modèle
+1440	en attente de la réponse…
+1441	proposition initiale saisie à la main
+1442	Outils proposés au modèle (
+1443	) — cliquer pour désactiver
+1444	autorisés
+1445	arguments (schéma)
+1446	pas de balise
+1447	erreur(s)
+1448	types, obligatoires, bornes, formats
+1449	en attente
+1450	autorisé
+1451	fonction locale
+1452	message « tool » :
+1453	appel n°
+1454	en attente d'autorisation
+1455	résultat ou erreur
+1456	modèle · run
+1457	Aucun appel. Essayer un outil à gauche, ou activer « Outils » dans la vue Inférence.
+1458	Charger un LLM (Inférence) pour réinjecter
+1459	Relancer le LLM avec cette proposition et son résultat (message « tool »)
+1460	Let me compute this.
+1461	{"name": "
+1462	", "arguments":
+1463	{"name":
+1464	, "arguments":
+1465	Appel n°
+1466	Écrire d'abord une question dans la vue Inférence.
+1467	[proposition saisie à la main]
+1468	Journal exporté (
+1469	appel(s)).
+1470	Outils : ce qui se passe vraiment
+1471	NEXUS ajoute au prompt une
+1472	consigne système
+1473	qui décrit les outils (nom, rôle, schéma des arguments) et le format d'appel.
+1474	Le modèle génère du texte, comme toujours. S'il écrit
+1475	<tool_call>{…}</tool_call>
+1476	, c'est une
+1477	, rien de plus.
+1478	NEXUS analyse le JSON,
+1479	les arguments contre le schéma, applique la
+1480	(exécuter, demander, désactivé), puis
+1481	exécute
+1482	une fonction écrite dans NEXUS.
+1483	Le résultat (ou l'erreur) est
+1484	réinjecté
+1485	comme message de rôle « tool », et le modèle génère à nouveau. Le nombre d'appels par question est limité.
+1486	Le modèle n'exécute rien lui-même et ne voit que du texte. Un petit modèle comme SmolLM2-135M n'a pas été validé pour l'appel d'outils : il peut ne jamais en proposer, ou proposer un JSON invalide. NEXUS le montre au lieu de le cacher.
+1487	vecteur de l'encodeur
+1488	passages classés et leur provenance
+1489	description du prompt à composer
+1490	réponse du LLM (texte, IDs, messages envoyés)
+1491	Reponse
+1492	Réponse
+1493	Texte
+1494	aucun LLM chargé (vue Inférence)
+1495	LLM occupé
+1496	ENTRÉE
+1497	La question saisie sous le synoptique.
+1498	Encodeur documentaire chargé (vue Embedding), rôle « query ».
+1499	Vecteur
+1500	encodeur indisponible
+1501	Similarité avec tous les passages de l'index, top-k et seuil.
+1502	Passages
+1503	Décrit le prompt : question, passages éventuels (budget compté par le tokenizer du LLM), consigne des outils.
+1504	Passages?
+1505	Prompt
+1506	outils demandés mais aucun autorisé (vue Outils)
+1507	Le LLM chargé (vue Inférence). Paramètres de génération propres au composant.
+1508	Prompt*
+1509	appel(s) LLM par exécution atteinte
+1510	tokens générés par exécution atteinte
+1511	arrêt demandé pendant le run n°
+1512	Cherche une proposition
+1513	dans la réponse. Appel exécuté (ou erreur) → « suite » vers le LLM ; sinon → « finale ».
+1514	aucun outil autorisé (vue Outils)
+1515	appel(s) du composant
+1516	atteinte
+1517	Construit un texte à partir d'un modèle contenant {texte}.
+1518	le modèle doit contenir {texte}
+1519	Réponse finale du circuit.
+1520	LLM seul
+1521	La question va directement au LLM.
+1522	Question encodée, passages retrouvés dans l'index, recopiés dans le prompt.
+1523	LLM + outils
+1524	Le LLM peut proposer un appel d'outil ; le résultat lui est renvoyé (boucle bornée).
+1525	RAG + outils
+1526	Passages de l'index et outils dans le même circuit.
+1527	Deux passes
+1528	Un premier LLM répond, un gabarit transforme la réponse en nouvelle demande, un second appel la résume.
+1529	Summarize the following answer in one sentence: {texte}
+1530	format attendu : « nexus-circuit »
+1531	version
+1532	non prise en charge (1 attendue)
+1533	« nodes » et « links » doivent être des listes
+1534	identifiant de composant invalide :
+1535	identifiant en double :
+1536	: type de composant inconnu «
+1537	il faut exactement une ENTRÉE (
+1538	il faut au moins une SORTIE
+1539	lien
+1540	: [« composant.port », « composant.port »] attendu
+1541	: composant inconnu
+1542	n'a pas de sortie «
+1543	n'a pas d'entrée «
+1544	: type
+1545	incompatible avec
+1546	entrée
+1547	reliée
+1548	fois (une seule source permise)
+1549	: entrée obligatoire «
+1550	) non reliée
+1551	boucle sans composant OUTILS :
+1552	(non bornée)
+1553	boucle
+1554	bornée par OUTILS (max
+1555	: inaccessible depuis l'entrée
+1556	limite
+1557	invalide :
+1558	candidat(s) /
+1559	· top
+1560	passage(s)
+1561	+ outils
+1562	messages (dont « tool »)
+1563	IDs ·
+1564	run refusé :
+1565	Circuit invalide :
+1566	Composant non opérationnel :
+1567	Question vide.
+1568	Exécution de «
+1569	début
+1570	étapes atteinte
+1571	début composant
+1572	fin composant
+1573	terminé sans réponse
+1574	Circuit terminé :
+1575	étapes,
+1576	appel(s) LLM,
+1577	tokens générés,
+1578	s.
+1579	Circuit arrêté :
+1580	Circuit «
+1581	étapes
+1582	Arrêt demandé : fin après le composant en cours…
+1583	Transformers.js 3.8.1 · ONNX Runtime Web
+1584	WebGPU
+1585	WASM · 1 thread
+1586	" d="
+1587	stroke-dasharray="5 3"
+1588	" x="
+1589	" id="cn-
+1590	" data-node="
+1591	Non opérationnel :
+1592	" r="3.5" fill="
+1593	circuits
+1594	" class="
+1595	✓ exécutable
+1596	valide, non exécutable
+1597	valide, exécutable
+1598	structure :
+1599	composants,
+1600	liens, types compatibles, entrées obligatoires reliées
+1601	opérationnel
+1602	limites :
+1603	tokens générés
+1604	↻ RELECTURE · événements enregistrés, aucun calcul
+1605	exécution · étape
+1606	appel(s) LLM
+1607	· run n°
+1608	pas
+1609	meta replay
+1610	Impossible :
+1611	Exécuter le circuit avec la question ci-dessous
+1612	Le résultat du circuit s'affichera ici. Chaque composant appelle le vrai moteur ; la trace liste chaque étape et chaque transfert.
+1613	étapes ·
+1614	LLM ·
+1615	[run n°
+1616	IDs · fin
+1617	· sources :
+1618	exécution en cours…
+1619	aucune réponse
+1620	détail
+1621	plusieurs sources (boucle)
+1622	Composant
+1623	État :
+1624	non opérationnel —
+1625	Relecture terminée :
+1626	événements enregistrés rejoués, sans recalcul.
+1627	Configuration exportée : nexus-circuit-
+1628	Trace exportée (
+1629	événements, configuration, environnement et versions).
+1630	et vérifié.
+1631	Import refusé : JSON illisible (
+1632	importé
+1633	Circuit refusé
+1634	Le fichier ne passe pas la vérification :
+1635	» · JSON
+1636	Composants :
+1637	. Types compatibles : identiques, ou Réponse → Texte. Les boucles doivent passer par « outils ».
+1638	Vérifier
+1639	Enregistrer comme circuit personnel
+1640	JSON illisible :
+1641	✓ valide
+1642	enregistré
+1643	Circuits : ce qui est réel
+1644	Chaque composant appelle le vrai moteur : encodeur, index, LLM, outils. Les valeurs qui circulent sur les liens sont les données réelles (texte, vecteur, passages, réponse).
+1645	Un lien relie une sortie à une entrée du même type (une Réponse peut servir de Texte). Une boucle doit passer par OUTILS et reste bornée par des limites (étapes, appels LLM, tokens).
+1646	Un composant non opérationnel (modèle non chargé, index vide ou d'un autre encodeur) bloque l'exécution : rien n'est simulé.
+1647	La relecture rejoue la trace enregistrée, sans recalcul. L'export de la trace contient la configuration, les versions, l'empreinte de l'index et la graine : de quoi refaire la même exécution.
+1648	socle technique file://, worker, chargement local
+1649	téléchargement contrôlé par tailles exactes
+1650	animations par événements réels, poids visibles
+1651	mesures avec provenance, mémoire, inspecteurs
+1652	encodeur documentaire (MiniLM, E5)
+1653	index local IndexedDB, export, import
+1654	RAG : top-k, budget exact, sources
+1655	jalon 0.34 : graine, paramètres visibles, reprise exacte
+1656	outils locaux, schémas, autorisations
+1657	circuits orchestrés, trace, relecture
+1658	recette globale, guide, données, traçabilité
+1659	Paramètres de génération (⚙)
+1660	Découpage des documents (vue Index)
+1661	Réglages RAG (top-k, seuil, budget, consigne)
+1662	Outils : activation, limite, politiques
+1663	Circuits créés ou importés
+1664	Circuit sélectionné
+1665	Backend de calcul préféré (CPU ou GPU)
+1666	Exercices personnels (créés ou importés)
+1667	Exercices : progression, prédictions, réponses, derniers résultats
+1668	Exercice sélectionné
+1669	pas de réponse en 1,5 s
+1670	adaptateur disponible
+1671	aucun adaptateur
+1672	erreur :
+1673	Un fichier ne peut pas contenir sa propre empreinte : celle de cette version figure dans son rapport de recette.
+1674	">Aller à la vue
+1675	NEXUS montre ce qui se passe réellement dans un petit modèle de langage exécuté sur cette machine. Tout fonctionne hors ligne une fois les fichiers présents. Chaque valeur affichée porte son statut :
+1676	observée,
+1677	estimée,
+1678	illustrative,
+1679	indisponible.
+1680	1. Charger un modèle
+1681	Vue Téléchargement : choisir un dossier, télécharger SmolLM2-135M (une seule fois) — ou vue Inférence :
+1682	Fichiers…
+1683	si vous les avez déjà.
+1684	Charger. La carte du modèle affiche son architecture réelle (couches, dimension, vocabulaire).
+1685	2. Une génération, pas à pas
+1686	Vue Inférence : écrire une demande, ▶.
+1687	Suivre les paquets : gabarit → tokenizer → prefill → boucle de decode → décodeur.
+1688	⌁ Mesures : TTFT découpé en segments, débit, mémoire. ■ arrête, ⏵ Reprendre continue exactement.
+1689	⚙ : température, top-k, top-p, graine. Même graine + mêmes paramètres = même texte.
+1690	3. Du texte au vecteur
+1691	Vue Embedding : charger MiniLM ou E5, encoder deux phrases.
+1692	Comparer : IDs, vecteur de dimension réelle, similarité cosinus.
+1693	4. Un index local
+1694	Vue Index : ajouter des fichiers texte (exemple : dossier
+1695	Observer le découpage, l'encodage de chaque passage, le stockage IndexedDB. Exporter, réimporter.
+1696	5. RAG
+1697	Vue Inférence, ● RAG : poser une question du corpus, puis une question hors corpus.
+1698	Voir les passages classés, ceux retenus dans le budget exact, les sources. Comparer avec et sans RAG.
+1699	6. Outils
+1700	Vue Outils : essayer la calculatrice à la main, voir validation, autorisation, exécution.
+1701	● Outils en Inférence : le modèle peut proposer un appel ; NEXUS l'analyse, le valide et ne l'exécute que si la politique le permet.
+1702	7. Circuits
+1703	Vue Circuits : choisir « RAG » ou « LLM + outils », vérifier, ▶.
+1704	Suivre les transferts typés, puis ↻ Rejouer la trace (aucun calcul). Exporter la trace.
+1705	8. Exercices
+1706	Vue Exercices : choisir un exercice (rangés par module du cours), lire l'objectif et la consigne.
+1707	Écrire sa consigne et sa prédiction, ▶ Lancer : le vrai moteur tourne avec les réglages imposés.
+1708	Comparer critère par critère au résultat attendu (MÉCANISME, MODÈLE ou MESURE). Exporter ses résultats.
+1709	9. CPU ou GPU
+1710	Vue Inférence, STOCKAGE : choisir CPU ou GPU avant Charger. Sans WebGPU, NEXUS repasse sur CPU et le dit.
+1711	⚖ GPU : banc de mesure (chauffe + 3 runs par backend), valeurs observées sur cette machine uniquement.
+1712	⏏ Décharger
+1713	chargé
+1714	Mémoire de travail (cette page)
+1715	Moteur
+1716	— chargé dans un worker
+1717	non chargé
+1718	Décharger termine le worker : sa mémoire WASM est rendue au navigateur. Les fichiers de modèles ne sont jamais copiés par NEXUS dans le stockage du navigateur ; ils restent dans votre dossier.
+1719	Stockage persistant du navigateur (origine file://)
+1720	Clé
+1721	IndexedDB nexus-index
+1722	Index :
+1723	passage(s) avec vecteurs
+1724	— persistance indisponible
+1725	Taille IndexedDB : occupation totale de l'origine selon
+1726	(quota
+1727	. Stockage persistant demandé :
+1728	. Aucune donnée n'est envoyée à l'extérieur.
+1729	Confirmer : tout effacer
+1730	Tout effacer (réglages, circuits, index)
+1731	Cette version
+1732	NEXUS
+1733	· Transformers.js 3.8.1 · ONNX Runtime Web (WASM, CPU, 1 thread ; ou WebGPU pour le LLM). Un fichier ne peut pas contenir sa propre empreinte : celle de ce fichier figure dans son rapport de recette (
+1734	Versions précédentes (SHA-256 des fichiers livrés)
+1735	Version
+1736	Octets
+1737	Apport
+1738	fichiers
+1739	· SHA
+1740	doc.,
+1741	· empreinte
+1742	Outils autorisés
+1743	Calcul du LLM
+1744	(GPU demandé, repli :
+1745	Navigateur et matériel
+1746	Protocole
+1747	Cœurs logiques
+1748	Mémoire de l'appareil (arrondie)
+1749	WebAssembly / SIMD
+1750	Isolation cross-origin
+1751	→ threads WASM indisponibles en file://
+1752	utilisé par le LLM :
+1753	non utilisé par la session en cours
+1754	Navigateur
+1755	Lecture en cours…
+1756	⇣ Exporter la fiche de traçabilité (JSON)
+1757	Modèles validés
+1758	SmolLM2-135M-Instruct q4 est le modèle de référence. Les modèles plus grands (360M) et multilingues n'ont pas été validés dans NEXUS.
+1759	CPU par défaut (ONNX Runtime WASM, 1 thread : en file:// la page n'est pas isolée, donc pas de threads WASM). GPU (WebGPU) au choix pour le LLM seulement, avec repli CPU signalé. WebGPU testé uniquement sur un adaptateur logiciel (SwiftShader) avec un pack de test : aucun gain de vitesse n'est établi, à mesurer sur votre machine (⚖ GPU). L'encodeur reste sur CPU.
+1760	Les résultats attendus de type MODÈLE n'ont pas été vérifiés avec SmolLM2 réel. Les critères ne jugent pas le sens d'une réponse : seulement des faits observés (IDs, fin, tokens, sources, mesures).
+1761	Mémoire
+1762	La mémoire WASM est observée ; le cache K/V est estimé (tenseurs JS du worker, hors mémoire WASM ; sur GPU, calculé depuis les dimensions) ; mémoire du GPU, activations et buffers internes : non exposés (N.D.).
+1763	Qualité
+1764	Un modèle de 135 M de paramètres se trompe souvent, surtout en français. NEXUS montre le mécanisme, pas une réponse fiable.
+1765	Le RAG ne supprime pas les hallucinations. Le budget de passages est exact pour le tokenizer du LLM, mais la pertinence dépend de l'encodeur.
+1766	Documents
+1767	Extraction : texte, Markdown, CSV, JSON, HTML. PDF et DOCX ne sont pas lus dans le navigateur : convertir en texte.
+1768	SmolLM2-135M n'est pas entraîné de façon fiable à l'appel d'outils : il propose rarement un appel valide. NEXUS le montre sans le corriger. Aucun code produit par le modèle n'est exécuté.
+1769	Composants fixes (8 types). Pas d'exécution parallèle : un seul LLM et un seul encodeur à la fois.
+1770	Le stockage du navigateur pour file:// dépend du navigateur : vérifié sous Chromium (Chrome), non testé ailleurs. Effacer les données du navigateur efface l'index et les circuits : les exporter pour les conserver.
+1771	Reproductibilité
+1772	Une même graine donne le même texte sur la même machine et la même version. Entre machines, des écarts infimes de calcul flottant restent possibles (non mesuré).
+1773	Recette
+1774	La recette automatique utilise des packs de test à poids aléatoires et MiniLM réel. SmolLM2 et E5 réels n'ont pas pu être exécutés dans l'environnement de recette : à valider sur votre machine.
+1775	Le critère de réussite est de pouvoir utiliser et comprendre les mécanismes, pas le nombre de fonctionnalités.
+1776	Guide
+1777	Données et mémoire
+1778	Traçabilité
+1779	Limites connues
+1780	À propos de NEXUS
+1781	effacé ; valeurs par défaut rétablies.
+1782	Impossible : un calcul est en cours.
+1783	Réglages, circuits et index effacés. Les fichiers de modèles de votre dossier ne sont pas touchés.
+1784	banc CPU/GPU
+1785	MÉCANISME
+1786	vrai quel que soit le modèle : vérifiable sur votre machine comme dans la recette
+1787	MODÈLE
+1788	dépend des fichiers du modèle (tokenizer, poids) : indicatif, non vérifié sur SmolLM2 réel
+1789	dépend de la machine et du moment : à observer, jamais garanti
+1790	A relay is an electrically operated switch. It has a coil, an armature, a spring and one or more sets of contacts. When a current flows through the coil, it creates a magnetic field that pulls the armature and closes or opens the contacts. When the current stops, the spring brings the armature back. Relays let a small control signal switch a much larger load, and they isolate the control circuit from the power circuit. Explain this in two sentences.
+1791	Votre première consigne
+1792	Voir qu'une génération s'arrête soit par le token de fin, soit par la limite de tokens.
+1793	Écrivez une consigne courte (en anglais, langue de SmolLM2). Prédisez comment la réponse se terminera, puis lancez.
+1794	Write one sentence about the sea.
+1795	Au plus 40 tokens. Fin par EOS (le modèle « choisit » de s'arrêter) ou par la limite. Le contenu, lui, n'est pas jugé.
+1796	La réponse est-elle vraie ? Comment le sauriez-vous ?
+1797	NEXUS ne juge pas la vérité : il montre le mécanisme. Un modèle de 135 M de paramètres compose un texte plausible, pas une réponse vérifiée. Pour juger, il faut une source (module 10, RAG).
+1798	Le français coûte-t-il plus cher ?
+1799	Comparer le nombre de tokens d'une phrase anglaise et de sa traduction française.
+1800	Une phrase par ligne. Prédisez laquelle produit le plus de tokens, puis lancez.
+1801	The cat sleeps on the sofa. Le chat dort sur le canapé.
+1802	La ligne 1 (anglais) compte moins de tokens que la ligne 2 (français) : le tokenizer de SmolLM2 a été appris surtout sur de l'anglais. Le décodage des IDs redonne exactement le texte.
+1803	Pourquoi une phrase plus longue en tokens coûte-t-elle plus cher ?
+1804	Chaque token est une position de plus à calculer (prefill, cache K/V) et occupe la fenêtre de contexte. À sens égal, une langue mal couverte par le vocabulaire coûte plus de calcul et de mémoire.
+1805	Majuscule et espace changent les IDs
+1806	Voir que « Hello », « hello » et « hello » (espace devant) sont des suites d'IDs différentes.
+1807	Une forme par ligne (la troisième commence par une espace). Prédisez lesquelles ont les mêmes IDs.
+1808	Hello hello hello
+1809	Trois suites d'IDs différentes : un tokenizer BPE au niveau octet (comme celui de SmolLM2) distingue la casse et l'espace initiale.
+1810	Qu'en déduire pour un texte saisi avec des majuscules ou des espaces inhabituelles ?
+1811	Le modèle voit d'autres IDs, donc d'autres lignes de la table d'embedding : la même idée écrite autrement est un autre point de départ du calcul.
+1812	Ce que le gabarit ajoute
+1813	Mesurer combien de tokens le gabarit de conversation ajoute à votre question.
+1814	Écrivez une question. NEXUS compte les tokens de la question seule, puis ceux du prompt réellement envoyé (gabarit compris).
+1815	What is a token?
+1816	Le prompt envoyé compte plus de tokens que la question seule : rôles, balises spéciales et retour à la ligne ajoutés par le gabarit.
+1817	Quels tokens spéciaux le gabarit ajoute-t-il ? (Inférence → barre TOKENIZER)
+1818	Pour SmolLM2 : <|im_start|> et <|im_end|> autour de chaque message, les rôles (system, user, assistant) et, selon le gabarit, une consigne système par défaut. Tout cela occupe la fenêtre de contexte.
+1819	La réponse courte est le début de la longue
+1820	Vérifier que la limite de tokens coupe la génération sans la changer.
+1821	Même demande, mêmes réglages (glouton), limite 16 puis 48. Prédisez la relation entre les deux sorties.
+1822	max 16
+1823	max 48
+1824	Les IDs du run « max 16 » sont exactement le début des IDs du run « max 48 ». Chaque pas ne dépend que du contexte précédent.
+1825	Serait-ce encore vrai avec un tirage aléatoire ?
+1826	Oui si la graine et les réglages sont identiques : NEXUS tire le pas i avec u = H(graine, i). Sans graine fixe, non.
+1827	Le cache K/V grandit d'une position par pas
+1828	Observer le prefill, puis une position de plus dans le cache à chaque pas de decode.
+1829	Lancez, puis ouvrez Inférence → cellule Cache K/V pour voir la courbe.
+1830	Après le prefill, le nombre de positions en cache augmente exactement de 1 à chaque pas. Sur CPU, la taille observée des tenseurs present.* est égale à la formule 2 × couches × têtes K/V × dimension × positions × octets.
+1831	Que deviendrait la mémoire du cache pour 8 000 positions ?
+1832	Elle croît linéairement : multipliez la taille par position (cellule Cache K/V, EST) par 8 000. C'est le prix de ne pas recalculer tout le contexte à chaque pas.
+1833	Même graine, même texte
+1834	Vérifier la reproductibilité d'un tirage aléatoire à graine fixe.
+1835	Trois runs avec tirage (T = 0,7, top-k 50, top-p 0,9) : graine 42, graine 42 encore, puis graine 43.
+1836	Write a short poem about the sea.
+1837	graine 42
+1838	graine 42 (bis)
+1839	graine 43
+1840	Les deux runs à graine 42 donnent exactement les mêmes IDs. La graine 43 donne très probablement une autre suite (pas garanti : si le modèle est très sûr de lui, les tirages peuvent coïncider).
+1841	Pourquoi le hasard peut-il être reproductible ?
+1842	Le « hasard » est un nombre u calculé à partir de la graine et du numéro du pas. Mêmes logits + même u = même token. Entre deux machines, de minuscules écarts de calcul flottant peuvent toutefois changer un choix serré.
+1843	top-k = 1 revient au choix glouton
+1844	Comprendre que top-k = 1 supprime le hasard, quelles que soient la température et la graine.
+1845	Trois runs : tirage T = 1,5 et top-k = 1 avec la graine 1, puis la graine 2, puis le mode glouton.
+1846	k=1 · graine 1
+1847	k=1 · graine 2
+1848	Les trois runs donnent les mêmes IDs : avec un seul candidat gardé, le tirage n'a pas le choix, et ce candidat est celui du mode glouton.
+1849	Pourquoi la température ne change-t-elle rien ici ?
+1850	Diviser les logits par T ne change pas leur ordre : le premier reste premier. top-k = 1 ne garde que lui.
+1851	La température élargit le choix
+1852	Voir que top-p garde plus de candidats quand la température monte.
+1853	Même graine, top-p 0,9 : T = 0,2 puis T = 1,5. Comparez le nombre de candidats gardés au premier pas (Inférence → SÉLECTION).
+1854	T 0,2
+1855	T 1,5
+1856	Au premier pas (même contexte), T = 1,5 garde au moins autant de candidats que T = 0,2 : une température haute aplatit les probabilités, il faut plus de tokens pour atteindre 90 % de la masse.
+1857	Calculez à la main : logits 2, 1, 0 à T = 1 puis T = 0,5.
+1858	T = 1 : 66,5 %, 24,5 %, 9,0 %. T = 0,5 (logits 4, 2, 0) : 86,7 %, 11,7 %, 1,6 %. Le premier gagne le plus quand T baisse.
+1859	La pénalité casse les répétitions
+1860	Comparer la diversité des tokens sans et avec pénalité de répétition.
+1861	Glouton, 64 tokens : pénalité 1 puis 1,5. Comparez la proportion de tokens distincts.
+1862	List the days of the week again and again.
+1863	pénalité 1
+1864	pénalité 1,5
+1865	Tendance attendue : avec la pénalité, la part de tokens distincts est plus grande (moins de boucles). Pas garanti : cela dépend du modèle et de la consigne.
+1866	Pourquoi une pénalité trop forte nuit-elle ?
+1867	Elle pénalise aussi les mots utiles qu'il faut répéter (articles, noms du sujet) : le texte devient bizarre.
+1868	Le prefill et un pas de decode
+1869	Comparer la durée du passage prefill (tout le prompt) et d'un passage decode (1 position).
+1870	Lancez avec un paragraphe. Les durées sont mesurées dans le worker (⌁ Mesures).
+1871	Sur CPU, le prefill (des dizaines de positions) prend plus longtemps qu'un pas de decode (une position). Sur GPU, l'écart peut se réduire : le GPU traite les positions en parallèle.
+1872	Pourquoi le prefill traite-t-il plus de positions par seconde que le decode ?
+1873	Il calcule toutes les positions du prompt en un seul passage (produits de matrices), alors que le decode refait un passage complet pour une seule position.
+1874	Un prompt long retarde le premier token
+1875	Relier la longueur du prompt au délai avant le premier token (TTFT).
+1876	Deux runs : une question très courte, puis un paragraphe. Comparez le TTFT et le prefill.
+1877	Hi.
+1878	Le prompt long a plus de tokens (certain). Son prefill et son TTFT sont en général plus longs (mesure : à observer).
+1879	Quel segment du TTFT grandit le plus ? (⌁ Mesures)
+1880	Le passage prefill : son coût croît avec le nombre de positions du prompt. Les autres segments (envoi, gabarit) restent petits.
+1881	CPU ou GPU ?
+1882	Mesurer la même génération sur CPU (WASM) puis sur GPU (WebGPU), et comparer.
+1883	Le banc décharge le modèle, le recharge sur CPU puis sur GPU, fait 1 run de chauffe et 3 runs mesurés par backend (glouton, 24 tokens). Prédisez lequel sera le plus rapide.
+1884	Chaque backend est déterministe d'un run à l'autre. Le GPU n'est pas forcément plus rapide pour un modèle de 135 M à un seul flux : à vous de le mesurer. Les IDs CPU et GPU peuvent différer par les arrondis.
+1885	Pourquoi un GPU peut-il être plus lent qu'un CPU ici ?
+1886	Un seul flux (batch 1), un petit modèle, des poids q4 à dépaqueter, le lancement de nombreux petits noyaux et les copies entre GPU et mémoire du navigateur : le parallélisme du GPU est peu exploité. Il gagne surtout sur les gros modèles et le prefill de longs prompts.
+1887	Le sens en vecteurs
+1888	Voir que deux phrases de même sens ont des vecteurs plus proches qu'une phrase sans rapport.
+1889	Ligne 1 : la référence. Ligne 2 : même sens, autres mots. Ligne 3 : sans rapport. Chargez un encodeur (vue Embedding).
+1890	How do I restart the relay? Procedure to reset the R-17 relay The greenhouse plants need water
+1891	cos(1, 2) > cos(1, 3). Vérifié dans la recette avec MiniLM-L6 v2 réel ; E5 non testé.
+1892	Pourquoi la ligne 2 est-elle proche alors qu'elle partage peu de mots avec la ligne 1 ?
+1893	L'encodeur a appris à placer les phrases de même sens au même endroit de l'espace, au-delà des mots exacts. C'est ce qui permet la recherche sémantique (module 9).
+1894	Le RAG retrouve la bonne source
+1895	Vérifier que la recherche injecte le bon document, dans le budget de tokens.
+1896	Prérequis : encodeur chargé et corpus-rag indexé (vue Index), LLM chargé. Lancez la question Q1 du corpus.
+1897	avec RAG
+1898	Passages injectés de atelier-nord-relais-R17.txt, tokens de passages ≤ budget. La réponse devrait citer « 90 days » (dépend du modèle, non vérifié sur SmolLM2 réel).
+1899	Si la réponse ne cite pas 90 jours alors que le bon passage est injecté, qui s'est trompé ?
+1900	Le LLM : la recherche a fait son travail. Le RAG fournit la source, il ne garantit pas que le modèle la lise correctement.
+1901	Écrire un appel d'outil
+1902	Écrire vous-même l'appel que le modèle devrait proposer, et le faire exécuter.
+1903	Complétez l'expression pour calculer la surface d'une pièce de 12,5 m sur 4 m. NEXUS analyse, valide puis exécute la calculatrice locale.
+1904	{"name": "calculator", "arguments": {"expression": "..."}}
+1905	Appel exécuté, résultat 50.
+1906	Pourquoi NEXUS n'exécute-t-il jamais un texte libre du modèle comme du code ?
+1907	Un modèle peut produire n'importe quoi. NEXUS n'accepte qu'un appel structuré vers une fonction connue, avec des arguments validés par un schéma.
+1908	Un appel refusé par le schéma
+1909	Voir qu'un argument du mauvais type est refusé, sans conversion implicite.
+1910	Lancez tel quel : la valeur est une chaîne "5". Puis corrigez-la (nombre 5) et relancez : le critère passe alors en échec, c'est attendu.
+1911	{"name": "convert_units", "arguments": {"value": "5", "from": "km", "to": "mi"}}
+1912	Appel « invalide » : value doit être un nombre. Rien n'est exécuté.
+1913	Pourquoi ne pas convertir "5" en 5 automatiquement ?
+1914	Une conversion implicite cache les erreurs du modèle et peut changer le sens (par exemple "5,2" ou "5 km"). Refuser et renvoyer l'erreur au modèle est plus sûr et plus instructif.
+1915	Run
+1916	: au plus
+1917	: au moins
+1918	: fin par
+1919	ou
+1920	fin «
+1921	: la sortie contient «
+1922	sortie vide
+1923	: la sortie ne contient pas «
+1924	: la sortie correspond au motif /
+1925	motif invalide :
+1926	motif testé sur
+1927	: sortie identique au texte attendu
+1928	diffère dès le caractère
+1929	: mêmes IDs que le run de référence (
+1930	IDs)
+1931	premier écart au pas
+1932	Runs
+1933	et
+1934	: IDs identiques
+1935	IDs identiques
+1936	: IDs différents
+1937	les deux suites sont identiques
+1938	IDs du run
+1939	= début des IDs du run
+1940	premiers IDs identiques (
+1941	écart au pas
+1942	Le gabarit ajoute au moins
+1943	token(s) à la question
+1944	question seule
+1945	tokens · prompt envoyé
+1946	tokens · gabarit +
+1947	Cache K/V : +1 position à chaque pas de decode
+1948	en
+1949	· saut au pas
+1950	Cache K/V observé = formule (CPU)
+1951	sur GPU, les tenseurs present.* restent dans la mémoire du GPU : taille calculée depuis leurs dimensions (EST), pas comparable
+1952	· formule
+1953	Pas
+1954	: candidats gardés run
+1955	run
+1956	(sur
+1957	tokens du vocabulaire)
+1958	Part de tokens distincts : run
+1959	Durées prefill et decode mesurées
+1960	· decode (médiane)
+1961	Le prefill dure plus qu'un pas de decode
+1962	ms (
+1963	positions) vs
+1964	ms (1 position)
+1965	: prompt plus long que le run
+1966	du run
+1967	plus long que celui du run
+1968	ms →
+1969	RAG : passages injectés de
+1970	aucun passage injecté (RAG inactif ou refusé)
+1971	injectés :
+1972	RAG : tokens de passages ≤ budget
+1973	aucune composition RAG
+1974	Ligne
+1975	: moins de tokens que la ligne
+1976	vs
+1977	Lignes
+1978	] vs [
+1979	Décoder les IDs redonne exactement chaque ligne
+1980	lignes identiques après décodage
+1981	) > cos(
+1982	Outil : état «
+1983	Outil : résultat =
+1984	Le GPU (WebGPU) a réellement fait le calcul
+1985	chargement GPU impossible :
+1986	repli sur CPU :
+1987	adaptateur
+1988	Chaque backend redonne les mêmes IDs d'un run à l'autre
+1989	différents
+1990	CPU et GPU produisent les mêmes IDs
+1991	comparaison impossible (un backend manque ou a replié sur CPU)
+1992	(arrondis de calcul différents)
+1993	critère inconnu
+1994	évaluation impossible :
+1995	non évalué :
+1996	donnée non observée
+1997	réussi
+1998	✓ RÉUSSI
+1999	✗ ÉCHEC
+2000	◐ NON ÉVALUÉ
+2001	un exercice est déjà en cours
+2002	un circuit est en cours (vue Circuits)
+2003	le banc CPU/GPU est en cours
+2004	aucun LLM chargé : vue Inférence → Charger
+2005	LLM occupé (
+2006	aucun encodeur chargé : vue Embedding → Charger
+2007	au moins deux lignes de texte
+2008	aucun texte à tokeniser
+2009	consigne vide
+2010	fichiers du LLM ou du runtime manquants (vue Inférence → STOCKAGE)
+2011	LLM chargé
+2012	Fichiers du LLM présents
+2013	Encodeur chargé
+2014	Index compatible et non vide
+2015	Outils locaux (aucun modèle nécessaire)
+2016	aucun LLM chargé
+2017	tokenizer : pas de réponse en 20 s
+2018	Impossible de lancer :
+2019	Exercice en cours…
+2020	arrêté
+2021	banc interrompu :
+2022	Exercice réussi : tous les critères obligatoires sont vérifiés sur les données observées.
+2023	Écart avec le résultat attendu : voir le détail des critères.
+2024	Certains critères n'ont pas pu être évalués
+2025	Arrêt demandé : fin après l'étape en cours.
+2026	réussis
+2027	Module
+2028	Sans module
+2029	sel
+2030	" data-ex="
+2031	· perso
+2032	Réglages imposés pour ce run
+2033	· graine auto
+2034	· RAG
+2035	· texte imposé
+2036	module
+2037	· intégré
+2038	· personnel
+2039	Objectif.
+2040	Consigne.
+2041	Votre appel d'outil
+2042	Vos textes (une ligne par texte)
+2043	Demande utilisée par le banc
+2044	Votre consigne au modèle
+2045	(imposée)
+2046	↺ texte d'origine
+2047	Ce que vous pensez observer…
+2048	Votre prédiction, avant de lancer
+2049	IDs de prompt ·
+2050	générés · fin «
+2051	· TTFT
+2052	RAG :
+2053	aucun passage
+2054	· en cours
+2055	Similarité cosinus
+2056	dimensions
+2057	Appel :
+2058	étape atteinte :
+2059	(aucun appel reconnu)
+2060	Banc en cours
+2061	dernier résultat enregistré ·
+2062	pas encore lancé
+2063	Résultat attendu
+2064	Obtenu
+2065	Sorties non conservées entre deux sessions : seul le résultat des critères est enregistré. Relancez pour revoir la sortie.
+2066	✓ vérifié · ✗ écart · ◐ non évalué (donnée non observée). Seuls les critères obligatoires décident du verdict ; les critères indicatifs sont à interpréter.
+2067	En cours…
+2068	Questions d'observation
+2069	Votre réponse
+2070	Corrigé
+2071	Prérequis :
+2072	Lancer l'exercice avec les réglages imposés
+2073	Reproduire :
+2074	Retrouver exactement la sortie du run n°
+2075	(même demande, mêmes réglages, même graine).
+2076	Lancez sans rien changer : la sortie doit être identique. Puis modifiez la consigne et observez l'écart.
+2077	Sortie du run n°
+2078	, NEXUS
+2079	). Identique attendu sur la même machine et la même version.
+2080	Exercice créé depuis le run n°
+2081	: résultat attendu = sa sortie exacte (
+2082	IDs).
+2083	exercice
+2084	: pas un objet
+2085	: id manquant ou invalide (lettres, chiffres, - _ .)
+2086	: titre manquant
+2087	: type «
+2088	» inconnu (
+2089	: runs : 1 à 6 runs
+2090	: max entre 1 et 512
+2091	: réglage inconnu «
+2092	: input.text manquant
+2093	: au moins un critère
+2094	: critère «
+2095	» inconnu
+2096	: expected.kind doit être mecanisme, modele ou mesure
+2097	Import refusé : fichier non reconnu (format «
+2098	» attendu).
+2099	Import refusé : version
+2100	(attendu
+2101	Import d'exercices refusé
+2102	erreur(s), rien n'a été importé :
+2103	exercice(s) importé(s)
+2104	remplacé(s)
+2105	depuis
+2106	exercice(s) exporté(s)
+2107	(exercices personnels)
+2108	(exercice affiché : aucun exercice personnel)
+2109	Le principe
+2110	Vous écrivez ce que vous envoyez au moteur : une demande, des textes à tokeniser ou à encoder, un appel d'outil.
+2111	Prédiction.
+2112	Notez ce que vous pensez observer : c'est là qu'on apprend.
+2113	Observation.
+2114	▶ lance le vrai moteur avec les réglages imposés (affichés en tête). « Voir dans Inférence » ouvre le détail du dernier run.
+2115	Comparaison.
+2116	Chaque critère est vérifié sur des données observées : ✓ vérifié, ✗ écart, ◐ non évalué si la donnée manque. Rien n'est jugé « à l'œil ».
+2117	Trois sortes de résultats attendus
+2118	vrai quel que soit le modèle (déterminisme, limites, cache, budget, schémas).
+2119	dépend des fichiers du modèle : indicatif. Les exercices intégrés n'ont pas été vérifiés avec SmolLM2 réel.
+2120	dépend de la machine : à observer, jamais garanti.
+2121	Vos propres exercices
+2122	« ＋ Depuis le dernier run » crée un exercice dont le résultat attendu est la sortie exacte d'un run (mêmes IDs). Le format
+2123	v1 s'exporte et s'importe : un formateur peut préparer une série et la donner aux apprenants. Les exercices, la progression, les prédictions et les réponses restent dans ce navigateur (ⓘ → Données).
+2124	Types de critères
+2125	GPU · WebGPU
+2126	CPU · WASM
+2127	(adaptateur logiciel de repli)
+2128	sans description
+2129	délai dépassé (
+2130	s)
+2131	banc impossible : modèle occupé ou fichiers manquants
+2132	greedy · max
+2133	Banc CPU/GPU ·
+2134	chargement
+2135	erreur de chargement
+2136	· run mesuré
+2137	· run de chauffe
+2138	Banc CPU/GPU terminé
+2139	: ⚖ GPU pour le détail.
+2140	runs mesurés (médiane [min – max])
+2141	CPU demandé
+2142	GPU demandé
+2143	Backend réellement utilisé
+2144	repli :
+2145	Adaptateur
+2146	Chargement
+2147	Débit decode
+2148	IDs identiques d'un run à l'autre
+2149	aucune API
+2150	Comparaison CPU/GPU impossible : un des deux backends n'a pas tourné comme demandé.
+2151	IDs CPU et GPU :
+2152	différents dès le pas
+2153	Rapport GPU/CPU du débit decode :
+2154	; prefill : ×
+2155	; TTFT : ×
+2156	(rapports de médianes observées, cette machine, cette demande ; > 1 = GPU plus rapide)
+2157	Adaptateur logiciel de repli (calcul WebGPU émulé sur le CPU) : ces chiffres ne disent rien d'un vrai GPU.
+2158	Banc interrompu :
+2159	CPU ou GPU ? Banc de mesure
+2160	Le banc décharge le modèle, le charge sur
+2161	CPU (WASM, 1 thread)
+2162	puis sur
+2163	GPU (WebGPU)
+2164	, fait un run de chauffe puis 3 runs mesurés par backend (glouton, 24 tokens, même demande), et compare uniquement des valeurs observées sur cette machine. Préférence actuelle :
+2165	WebGPU dans ce navigateur :
+2166	API présente
+2167	API absente
+2168	⇣ Exporter le banc (JSON)
+2169	Aucun banc lancé dans cette session.
+2170	>▶ Lancer le banc
+2171	Prompt : celui de la vue Inférence.
+2172	Fichiers du LLM ou du runtime manquants.
+2173	Le GPU n'accélère que s'il a assez de travail parallèle : gros modèles, longs prompts. Un modèle de 135 M à un seul flux peut aller plus vite sur CPU.
+2174	Les IDs peuvent différer entre CPU et GPU : l'ordre des additions flottantes change les arrondis, et un choix serré peut basculer.
+2175	La mémoire du GPU n'est pas mesurable depuis une page web (N.D.). Le cache K/V reste sur le GPU : sa taille est calculée à partir des dimensions des tenseurs (EST).
+2176	Calcul en cours de session :
+2177	. Décharger pour changer.
+2178	Backend du prochain chargement : CPU (WASM, 1 thread) ou GPU (WebGPU, repli automatique sur CPU si indisponible)
+2179	Exercice personnel supprimé.
+2180	Prochain chargement :
+2181	(repli automatique sur CPU si WebGPU est indisponible).
+2182	Circuit personnel «
+2183	» supprimé.
+2184	· cadre gris pointillé : non opérationnel · ambre : en calcul · vert : fait · rouge : erreur · lien pointillé : boucle
+2185	Outils proposés au modèle :
+2186	(consigne système ajoutée au prompt).
+2187	Outils désactivés.
+2188	Consigne système envoyée au modèle
+2189	RAG activé mais indisponible :
+2190	RAG activé : la question sera d'abord cherchée dans l'index.
+2191	RAG désactivé.
+2192	corpus d'exemple intégré (fictif)
+2193	Interruption demandée : fin après le lot en cours.
+2194	Exemples chargés : deux définitions proches, une phrase sans rapport, une traduction française, un fait. ▶ Encoder.
+2195	· moteur local · page
+2196	Moteur d'exécution
+2197	Que signifient OBS, EST, ILL, N.D. ?
+2198	Parcours pédagogique
+2199	Paramètres de génération
+2200	Guide, données et mémoire, traçabilité, limites connues
+2201	Ouvrir le gestionnaire de stockage
+2202	Backend de calcul
+2203	Barre fine : mémoire allouée (capacité WASM). Barre épaisse : données identifiées. Même échelle en octets, non additionnées.
+2204	Ce qui entre dans le passage
+2205	Table d'embedding (paramètres appris)
+2206	Illustratif
+2207	Projections W_q, W_k, W_v, W_o de toutes les couches
+2208	Masque d'attention causale
+2209	Projections du MLP de toutes les couches
+2210	Matrice de sortie vers le vocabulaire
+2211	Probabilités calculées sur les logits réels
+2212	RAG : requête, passages retrouvés, budget, prompt final
+2213	Inspecter la tokenisation
+2214	Paramètres de génération du prochain run (cliquer pour modifier)
+2215	Inspecter le décodage
+2216	Sources injectées : cliquer pour le détail
+2217	Appels d'outils de cette question : cliquer pour le détail (vue Outils)
+2218	Tokens générés / limite
+2219	Délai entre ▶ et le premier ID reçu (inclut tokenisation et prefill)
+2220	Passage prefill : positions traitées / durée du passage mesurée dans le worker
+2221	Débit decode : (n−1) tokens / temps écoulé depuis le 1er token
+2222	Motif de fin
+2223	Débit glissant sur 8 s, recalculé chaque seconde à partir des horodatages des IDs du run courant
+2224	Continuer la réponse interrompue (arrêt ou limite) : mêmes IDs, nouveau prefill
+2225	Activer ou non la recherche dans l'index avant la génération
+2226	Proposer les outils locaux au modèle
+2227	Même question, sans puis avec RAG
+2228	CPU ou GPU : banc de mesure sur cette machine
+2229	Journal des événements réels et relecture d'un pas
+2230	Architecture lue dans config.json et dans le graphe ONNX
+2231	Mesures, provenance et performances du run
+2232	Barre fine : capacité WASM du worker encodeur. Barre épaisse : données identifiées. Même échelle en octets, non additionnées.
+2233	Paramètres appris de l'encodeur (distincts de ceux du LLM)
+2234	Licences, URL et réglages des encodeurs
+2235	Vecteur complet et contrôles numériques
+2236	Architecture de l'encodeur
+2237	Fichiers texte : .txt .md .csv .json .html
+2238	Trois documents fictifs en anglais, avec des faits inventés, pour tester le RAG
+2239	Fichier JSON : textes, positions, vecteurs, signature de l'encodeur
+2240	Fusionner un index exporté (même encodeur)
+2241	Redécouper et réencoder tous les documents avec l'encodeur chargé
+2242	Poids de l'encodeur documentaire
+2243	question ou mots-clés
+2244	Fichier JSON : propositions, validations, décisions, résultats
+2245	Voir, modifier et vérifier la configuration JSON
+2246	Configuration du circuit (composants, liens, paramètres, limites)
+2247	Supprimer ce circuit personnel
+2248	Synoptique du circuit
+2249	Rejouer visuellement la dernière trace enregistrée, sans recalcul
+2250	Trace JSON : configuration, environnement, versions, événements, résultat
+2251	Importer un fichier d'exercices nexus-exercises (JSON)
+2252	Exporter les exercices personnels (ou l'exercice affiché)
+2253	Créer un exercice à partir du dernier run de la vue Inférence : même demande, mêmes réglages, sortie obtenue = résultat attendu
+2254	Supprimer cet exercice personnel
+2255	Ouvrir la vue Inférence pour inspecter le dernier run (sélection, mesures, événements)
+2256	Fichier JSON : progression, résultats de chaque critère, environnement
+2257	Fermer
+2258	◈ NEXUS
+2259	Inférence
+2260	Embedding
+2261	Index
+2262	Outils
+2263	Circuits
+2264	Exercices
+2265	Téléchargement
+2266	MOTEUR RÉEL · local
+2267	● VEILLE
+2268	Contrat de mesure
+2269	? Comprendre
+2270	▱ STOCKAGE
+2271	Aucun dossier
+2272	Charger
+2273	Gérer
+2274	CPU
+2275	GPU
+2276	lecture
+2277	hors session
+2278	▥ RAM
+2279	IA (WASM) : — · Système : inconnu
+2280	Aucune donnée IA chargée
+2281	Tailles connues · échelle commune en octets
+2282	Poids
+2283	taille des fichiers ONNX
+2284	Cache K/V
+2285	tenseurs present.* observés
+2286	Contexte
+2287	positions logiques (IDs)
+2288	Activations
+2289	non mesuré
+2290	N.D.
+2291	tenseurs temporaires du runtime
+2292	▦ CPU · ONNX Runtime WASM · 1 thread
+2293	Aucun modèle en RAM · GPU non utilisé
+2294	ENTRÉE DU PASSAGE
+2295	IDs lus dans le contexte
+2296	EMBEDDING
+2297	W
+2298	ILL
+2299	ID → ligne d'une table apprise
+2300	BLOCS ×
+2301	L
+2302	ATTENTION CAUSALE · Q·Kᵀ → ·V
+2303	K/V lus et écrits dans le cache
+2304	MLP · W fixes × x
+2305	exemple 3×3 calculé, pas un extrait ONNX
+2306	TÊTE → LOGITS
+2307	un score par token du vocabulaire
+2308	SÉLECTION
+2309	OBS
+2310	barre fine : modèle brut (T=1) · barre épaisse : après filtres · barré : exclu
+2311	ID CHOISI
+2312	contexte ⟵
+2313	⟵ l'ID choisi est ajouté au contexte et devient l'entrée du passage suivant (decode)
+2314	⌨ ENTRÉE
+2315	texte
+2316	RAG
+2317	désactivé
+2318	génération sans documents
+2319	TOKENIZER
+2320	gabarit de conversation + texte → tokens → IDs
+2321	Explain how a relay works in three simple sentences.
+2322	▷ SORTIE
+2323	DÉCODEUR
+2324	ID → fragment de texte
+2325	tokens
+2326	1er token
+2327	prefill
+2328	decode
+2329	fin
+2330	glissant 8 s
+2331	▶ Générer
+2332	■ Arrêter
+2333	⏵ Reprendre
+2334	↺ Effacer
+2335	○ RAG
+2336	○ Outils
+2337	⇄ Comparer
+2338	⚖ GPU
+2339	◷ Événements
+2340	◫ Architecture
+2341	⌁ Mesures
+2342	▱ STOCKAGE · ENCODEURS
+2343	▥ RAM · ENCODEUR
+2344	Aucun encodeur chargé
+2345	Poids de l'encodeur
+2346	fichier ONNX de l'encodeur
+2347	Vecteurs
+2348	vecteurs calculés (page)
+2349	Pooling et normalisation
+2350	d'après la carte du modèle
+2351	▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread
+2352	Aucun encodeur en RAM
+2353	texte → tokens de l'encodeur → IDs
+2354	ENCODEUR ×
+2355	attention bidirectionnelle
+2356	SORTIE PAR TOKEN
+2357	un vecteur par token
+2358	POOLING
+2359	moyenne masquée
+2360	NORMALISATION L2
+2361	division par la norme
+2362	VECTEUR
+2363	vecteur final
+2364	⌨ TEXTES À ENCODER
+2365	un texte par ligne · 8 au plus
+2366	Préfixe
+2367	query
+2368	passage
+2369	aucun
+2370	Exemples
+2371	Catalogue encodeurs
+2372	A relay is an electrically operated switch. An electromagnet pulls a contact to open or close a circuit. The cat is sleeping on the sofa.
+2373	≈ SIMILARITÉ COSINUS
+2374	▶ Encoder
+2375	⌁ Vecteurs
+2376	▤ DOCUMENTS
+2377	＋ Fichiers texte
+2378	Coller un texte
+2379	Corpus d'exemple
+2380	▥ INDEX VECTORIEL LOCAL
+2381	Contenu
+2382	textes et positions conservés
+2383	vecteurs float32
+2384	Encodeur de l'index
+2385	empreinte de l'encodeur
+2386	Persistance
+2387	stockage du navigateur
+2388	⇣ Exporter
+2389	⇡ Importer un index
+2390	↻ Réindexer
+2391	Vider l'index
+2392	Détails
+2393	▦ INDEXATION · document → passages → vecteurs → stockage
+2394	au repos
+2395	EXTRACTION
+2396	fichier → texte
+2397	DÉCOUPAGE
+2398	phrases
+2399	fenêtre fixe
+2400	cible
+2401	chev.
+2402	ENCODAGE
+2403	encodeur
+2404	STOCKAGE
+2405	IndexedDB
+2406	¶ PASSAGES DU DOCUMENT
+2407	⌕ RECHERCHE D'ESSAI
+2408	top 5 · cosinus
+2409	Chercher
+2410	■ Interrompre
+2411	⚒ OUTILS LOCAUX
+2412	⚖ RÈGLES
+2413	politique et limites
+2414	proposer les outils au modèle (vue Inférence)
+2415	appels max par question
+2416	Comment ça marche
+2417	Fonctions JavaScript écrites dans NEXUS, locales et déterministes. Aucun accès réseau, aucun fichier.
+2418	Le modèle ne fait que
+2419	proposer
+2420	un appel (texte). Aucun code produit par le modèle n'est exécuté.
+2421	Arguments validés contre le schéma, sans conversion implicite. Erreurs renvoyées au modèle, en nombre limité.
+2422	Consigne système ajoutée au prompt
+2423	▦ APPEL D'OUTIL · proposition → analyse → validation → autorisation → exécution → réinjection
+2424	aucun appel
+2425	PROPOSITION
+2426	texte du modèle ou saisi
+2427	ANALYSE
+2428	balise <tool_call> puis JSON
+2429	VALIDATION
+2430	schéma de l'outil
+2431	AUTORISATION
+2432	politique de l'outil
+2433	EXÉCUTION
+2434	fonction JavaScript locale
+2435	RÉSULTAT → « tool »
+2436	message réinjecté
+2437	⌨ ESSAI À LA MAIN
+2438	pas produit par le modèle
+2439	arguments JSON
+2440	réponse de modèle (texte)
+2441	Exemple
+2442	{"expression": "(12 + 3) * 4"}
+2443	▶ Analyser et appeler
+2444	↪ Réinjecter dans le LLM
+2445	≡ JOURNAL DES APPELS
+2446	⇣ Exporter le journal
+2447	⧉ CIRCUITS
+2448	✎ JSON
+2449	⇡ Importer
+2450	Supprimer
+2451	✓ VÉRIFICATION
+2452	▦ SYNOPTIQUE · composants, ports typés, flux réels
+2453	⌨ QUESTION
+2454	entrée du circuit
+2455	How often must the R-17 relay be inspected?
+2456	≡ RÉSULTAT ET TRACE
+2457	▶ Exécuter le circuit
+2458	↻ Rejouer la trace
+2459	⇣ Exporter la trace
+2460	✎ EXERCICES
+2461	＋ Depuis le dernier run
+2462	⌨ CONSIGNE
+2463	⚖ ATTENDU / OBTENU
+2464	▶ Lancer l'exercice
+2465	Voir dans Inférence
+2466	⇣ Mes résultats
+2467	◉ CATALOGUE
+2468	SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent
+2469	non vérifiés
+2470	⇣ FICHIERS DU PACK
+2471	⇣ Télécharger les manquants
+2472	Chaque lien ouvre le fichier sur Hugging Face pour un téléchargement manuel si l'écriture directe est bloquée (CORS, permission). Déposez ensuite les fichiers dans le dossier et importez-le.
+2473	▱ STOCKAGE LOCAL
+2474	▱ Choisir le dossier (lecture/écriture)
+2475	＋ Importer un dossier existant
+2476	＋ Importer des fichiers
+2477	▶ Charger en RAM
+2478	Le navigateur n'accède qu'au dossier que vous autorisez. NEXUS ne parcourt pas le disque.
+2479	LOCAL · NEXUS 1.1
+2480	Transformers.js 3.8.1 · ONNX Runtime Web (WASM ou WebGPU)
+2481	Aucun appel réseau hors téléchargement explicite
+2482	connexion
+2483	transfert
+2484	erreur
+2485	refus
+2486	complet
+2487	partiel
+2488	absent
+2489	oui
+2490	non
+2491	lus
+2492	graine
+2493	moyenne
+2494	bidirectionnelle
+2495	fixe
+2496	extraction
+2497	encodage
+2498	stockage
+2499	taille
+2500	persistant
+2501	exporter
+2502	candidat
+2503	aucune
+2504	tableau
+2505	proposition
+2506	analyse
+2507	invalide
+2508	validation
+2509	autorisation
+2510	outil
+2511	politique
+2512	saisie
+2513	illisible
+2514	conforme
+2515	origine
+2516	appel
+2517	manuel
+2518	valide
+2519	recherche
+2520	brouillon
+2521	gabarit
+2522	attente
+2523	flux
+2524	calcul
+2525	fait
+2526	consigne
+2527	circuit
+2528	composants
+2529	facultative
+2530	obligatoire
+2531	sens
+2532	contenu
+2533	perso
+2534	glouton
+2535	mesure
+2536	court
+2537	jamais
+2538	identique
+2539	identiques
+2540	incomplet
+2541	RECHERCHE
+2542	ENCODEUR
+2543	OUTILS
+2544	GABARIT
+2545	SORTIE
+2546	FIN
+2547	MESURE
+2548	(perso)
+2549	(indicatif)
+2550	pass.
+2551	enc.

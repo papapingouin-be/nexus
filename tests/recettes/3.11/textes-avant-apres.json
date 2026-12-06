@@ -1,0 +1,67 @@
+{
+ "avant_carte_chaine": "⇢ CHAÎNE · SOURCE → OUTIL → DESTINATION | SOURCE | ● Texte saisi | Documents : aucun texte prêt | → | OUTIL | ● MiniLM-L6 v2 · EN RAM | E5-small multilingue · absent | → | DESTINATION | ● Similarité (cette page) | Index · RAG (IndexedDB) | Base vectorielle externe : non implémenté | Encodeur chargé : MiniLM-L6 v2 · RAG indisponible : index vide (vue Index)",
+ "avant_titre_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread",
+ "apres_avant_chargement": {
+  "path": "① SOURCE | — | nom, caractères | → | ② TEXTE | — | découpage en passages | → | ③ VECTEURS | — | encodeur · appareil | → | ④ DESTINATION | Similarité (cette page) | en mémoire de la page, non conservé",
+  "etape": "Étape : en attente · ▶ Encoder",
+  "calcul": "CALCUL ● CPU GPU mode choisi : CPU · appareil : — (encodeur non chargé)",
+  "titre_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread"
+ },
+ "apres_gpu_choisi": "CALCUL CPU ● GPU mode choisi : GPU · appareil : — (encodeur non chargé) · repli sur CPU si le GPU est indisponible",
+ "apres_gpu_repli": {
+  "path": "① SOURCE | — | nom, caractères | → | ② TEXTE | — | découpage en passages | → | ③ VECTEURS | — | encodeur · appareil | → | ④ DESTINATION | Similarité (cette page) | en mémoire de la page, non conservé",
+  "etape": "Étape : en attente · ▶ Encoder",
+  "calcul": "CALCUL CPU ● GPU mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS",
+  "titre_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread"
+ },
+ "apres_encodage_similarite": {
+  "path": "① SOURCE | Texte saisi | 137 caractères | → | ② TEXTE | 3 passage(s) | une ligne = un passage (8 au plus) | → | ③ VECTEURS | 3 × 384 | encodage 208 ms · 69 ms / passage · CPU · WASM | → | ④ DESTINATION | Similarité (cette page) | matrice de similarité calculée, non conservée",
+  "etape": "Terminé : 3 passage(s) · 384 dimensions · 208 ms · CPU · WASM OBS",
+  "calcul": "CALCUL CPU ● GPU mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS",
+  "titre_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread"
+ },
+ "apres_index_en_cours": {
+  "path": "① SOURCE | long.txt | 5 630 caractères | → | ② TEXTE | 15 passage(s) | découpage de l'Index : phrases · 500 | → | ③ VECTEURS | 1 / 15 | CPU · WASM | → | ④ DESTINATION | IndexedDB | en attente du stockage",
+  "etape": "Étape en cours : ③ VECTEURS · encodage 1 / 15",
+  "calcul": "CALCUL CPU ● GPU mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS",
+  "titre_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread"
+ },
+ "apres_index_termine": {
+  "path": "① SOURCE | long.txt | 5 630 caractères | → | ② TEXTE | 15 passage(s) | découpage de l'Index : phrases · 500 · 1,5 ms | → | ③ VECTEURS | 15 × 384 | encodage 2 874 ms · 192 ms / passage · CPU · WASM | → | ④ DESTINATION | IndexedDB | +1 document · 15 passage(s) · stockage 2,8 ms · index : 1 doc / 15 pass.",
+  "etape": "Terminé : 15 passage(s) · 384 dimensions · 2 874 ms · CPU · WASM OBS",
+  "calcul": "CALCUL CPU ● GPU mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS",
+  "titre_cpu": "▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread"
+ },
+ "apres_index_mesures": {
+  "n": 15,
+  "enc": 2874,
+  "store": 2.7999999999883585,
+  "docs": 1,
+  "chunks": 15
+ },
+ "apres_changement_mode": "CALCUL ● CPU GPU mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS · prochain chargement : CPU (Décharger puis Charger)",
+ "apres_gpu_logiciel": {
+  "path": "① SOURCE | Texte saisi | 137 caractères | → | ② TEXTE | 3 passage(s) | une ligne = un passage (8 au plus) | → | ③ VECTEURS | 3 × 384 | encodage 5 129 ms · 1 710 ms / passage · GPU · WebGPU | → | ④ DESTINATION | Similarité (cette page) | matrice de similarité calculée, non conservée",
+  "etape": "Terminé : 3 passage(s) · 384 dimensions · 5 129 ms · GPU · WebGPU OBS",
+  "calcul": "CALCUL CPU ● GPU mode : GPU · appareil utilisé : GPU · WebGPU · google swiftshader (adaptateur logiciel, pas un vrai GPU) OBS",
+  "titre_cpu": "◆ GPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WebGPU",
+  "dev": {
+   "requested": "webgpu",
+   "used": "webgpu",
+   "fallback": null,
+   "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "description": "",
+    "fallback": true
+   }
+  }
+ },
+ "ecart_vecteurs_gpu_cpu": 1.3597309589385986e-7,
+ "en_GB": {
+  "path": "① SOURCE | Typed text | 137 characters | → | ② TEXT | 3 passage(s) | one line = one passage (8 at most) | → | ③ VECTORS | 3 × 384 | encoding 161 ms · 54 ms / passage · CPU · WASM | → | ④ DESTINATION | Similarity (this page) | similarity matrix computed, not kept",
+  "etape": "Done: 3 passage(s) · 384 dimensions · 161 ms · CPU · WASM OBS",
+  "calcul": "COMPUTE CPU ● GPU mode: GPU · device used: CPU · WASM · 1 thread · fallback: no WebGPU adapter provided by the browser · attempts: sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS",
+  "titre_cpu": "▦ CPU · DOCUMENT ENCODER · ONNX Runtime WASM · 1 thread"
+ }
+}

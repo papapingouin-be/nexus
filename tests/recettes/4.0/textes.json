@@ -1,0 +1,234 @@
+{
+ "avant_carte_rag": "INDEX · RAG\nmesures réelles ou étiquetées\ndocuments\n—\npassages\n—\nvecteurs\nà charger\nIndexedDB\nIndexedDB\nRAG\ndésactivé\n○ RAG\nétat : désactivé (index non prêt)\ndocuments : — (ajouter dans Index)\npassages : —\nvecteurs : — (encodeur MiniLM à charger)\nbase vectorielle : IndexedDB, origine de la page\nencodeur : MiniLM-L6 v2 chargé\nrequête : — (après une question)\npassages retrouvés : —\nbudget de tokens : —\nexport / import JSON : disponible dans Index\nfichiers locaux (HDD/SSD/USB) : non implémenté\nbase vectorielle externe : non implémenté\nextraction PDF / OCR : PDF non chargé · OCR non chargé\nOuvrir le RAG ↗",
+ "avant_menu": [
+  "Inférence",
+  "Documents",
+  "Embedding",
+  "Index",
+  "Outils",
+  "Circuits",
+  "Exercices",
+  "Téléchargement"
+ ],
+ "migration": {
+  "dbs": [
+   "nexus-index v2",
+   "nexus-index-sauvegarde-v1 v1",
+   "nexus-library v1"
+  ],
+  "bak": {
+   "k": "info",
+   "date": "2026-12-05T22:34:16.872Z",
+   "from": "nexus-index v1",
+   "nexus": "2.6",
+   "docs": 3,
+   "chunks": 6,
+   "checksum": "60d27347",
+   "encoder": {
+    "pack": "minilm",
+    "name": "MiniLM-L6 v2",
+    "weight": "model.onnx",
+    "dtype": "fp32",
+    "sha": "4f148ba8ae9c2c7fbee4af2b132db8d06c6a6545b47fc83bbb98c3d22b8393e6",
+    "dim": 384,
+    "pooling": "mean",
+    "normalize": true,
+    "maxTokens": 256,
+    "prefixPassage": "",
+    "prefixQuery": ""
+   }
+  },
+  "migr": {
+   "from": 1,
+   "to": 2,
+   "date": "2026-12-05T22:34:16.889Z",
+   "docs": 3,
+   "chunks": 6,
+   "checksum": "60d27347"
+  },
+  "cols": [
+   {
+    "id": "default",
+    "name": "Par défaut",
+    "migrated": {
+     "from": 1,
+     "to": 2,
+     "date": "2026-12-05T22:34:16.889Z",
+     "docs": 3,
+     "chunks": 6,
+     "checksum": "60d27347"
+    }
+   }
+  ],
+  "docs": [
+   {
+    "id": "default:55e9b55096af3a7aac6da34c429425a1610ddd0c20458fba6f755b8a16724267",
+    "sha": "55e9b55096af3a7aac6da34c429425a1610ddd0c20458fba6f755b8a16724267",
+    "col": "default"
+   },
+   {
+    "id": "default:1a289571431185c4d4c129a82060e8e0c6f04fc372b371c42a640584d91b5093",
+    "sha": "1a289571431185c4d4c129a82060e8e0c6f04fc372b371c42a640584d91b5093",
+    "col": "default"
+   },
+   {
+    "id": "default:987a0d0a0c36e4cfe4b14194abb0b9639f558689831e9b3221975002fcaa5633",
+    "sha": "987a0d0a0c36e4cfe4b14194abb0b9639f558689831e9b3221975002fcaa5633",
+    "col": "default"
+   }
+  ],
+  "chunks": 6,
+  "ids": [
+   "default/1a289571431185c4:0-482",
+   "default/1a289571431185c4:403-606",
+   "default/55e9b55096af3a7a:0-486",
+   "default/55e9b55096af3a7a:487-707",
+   "default/987a0d0a0c36e4cf:0-430",
+   "default/987a0d0a0c36e4cf:381-573"
+  ],
+  "sum": "60d27347",
+  "log": [
+   "22:34:16 · Base vectorielle rechargée : 1 collection(s), 3 document(s), 6 passage(s) en 57 ms",
+   "22:34:16 · Migration v1 → v2 : 3 document(s) et 6 passage(s) placés dans « Par défaut » · somme 60d27347 = sauvegarde",
+   "22:34:16 · Sauvegarde v1 vérifiée : 3 document(s), 6 passage(s), somme de contrôle 60d27347 (base « nexus-index-sauvegarde-v1 »)",
+   "22:34:16 · Base v1 trouvée : sauvegarde complète avant la migration v1 → v2…"
+  ]
+ },
+ "menu": [
+  "Inférence",
+  "Documents",
+  "Embedding",
+  "Outils",
+  "Circuits",
+  "Exercices",
+  "Téléchargement"
+ ],
+ "confirmation_suppression": "Supprimer la collection\n\nRestauration v1 · 2026-12-05 22:34:17\n\n3 document(s) · 6 passage(s) · 6 vecteur(s) · 11,11 Ko\n\nLes textes, passages et vecteurs de cette collection seront effacés de la base vectorielle. La bibliothèque de textes (onglet Documents) n'est pas touchée.\n\nSupprimer définitivement Annuler",
+ "documents_pdf": {
+  "id": "tmxazpfim1",
+  "how": "PDF · pdf.js 4.10.38 · 3 page(s)",
+  "chars": 1340,
+  "path": "pdf",
+  "pg": {
+   "k": 3,
+   "n": 3,
+   "ocr": 0
+  },
+  "br": [
+   "on : PDF (texte) → pdf.js · extraction",
+   "off : page PDF sans texte → OCR · Tesseract.js",
+   "off : Image → OCR · Tesseract.js",
+   "off : HTML → DOMParser · extraction",
+   "off : TXT · MD · CSV · JSON → lecture directe UTF-8"
+  ],
+  "start": "Cours d'électrotechnique — chapitre 1 : le relais\nUn relais est un interrupteur "
+ },
+ "decoupage_avant": {
+  "band": 4,
+  "ov": 3,
+  "note": "cours-electrotechnique.pdf · 1 340 car. → 4 passage(s) · chevauchement moyen 63 car. · calculé par chunkText() OBS",
+  "run": "▶ Indexer dans Électrotechnique"
+ },
+ "indexation_en_cours": {
+  "feed": "INDEXATION cours-electrotechnique.pdf → Électrotechnique · passages encodés 1 / 4 OBS\n« Une diode de roue libre est placée en parallèle de la bobine pour absorber la surtension produite à la coupure du courant. Chapitre 2 : la … »",
+  "path": "① SOURCE | 1 documents | 1 340 caractères | → | ② DÉCOUPAGE | 4 passage(s) | phrases · 500 car. · chev. 100 | → | ③ VECTORISATION | 1 / 4 | CPU · WASM | → | ④ INDEXATION | texte + vecteur + métadonnées | IndexedDB | → | ⑤ DESTINATION | Électrotechnique | 0 doc · 0 pass.",
+  "cur": 1
+ },
+ "indexation_fin": {
+  "docs": [
+   "cours-electrotechnique.pdf"
+  ],
+  "n": 4,
+  "ids": [
+   "cmxazpg78kf3m/9576e134ef79e502:0-478",
+   "cmxazpg78kf3m/9576e134ef79e502:381-814"
+  ],
+  "path": "① SOURCE | 1 documents | 1 340 caractères | → | ② DÉCOUPAGE | 4 passage(s) | phrases · 500 car. · chev. 100 · 0,1 ms | → | ③ VECTORISATION | 4 × 384 | encodage 479 ms · 120 ms / passage · CPU · WASM | → | ④ INDEXATION | 4 enregistrement(s) | stockage 3,9 ms | → | ⑤ DESTINATION | Électrotechnique | +1 document(s) · +4 passage(s)",
+  "rec": "④ INDEXATION dernier enregistrement écrit OBS : {id: \"cmxazpg78kf3m/9576e134ef79e502:1204-1340\", collection: \"Électrotechnique\", n: 3, [1204–1340[, tokens: 41, vec: Float32Array(384) [-0.045, -0.018, -0.017, …]} « des relais. Son rapport de transformation est d'environ 9,6. Le secondaire du tr… »",
+  "step": "Terminé : 4 passage(s) · 384 dimensions · 479 ms · CPU · WASM OBS"
+ },
+ "question_1": {
+  "injText": [
+   "La bobine du relais R-40 dissipe donc environ 1,4 watt en\nfo"
+  ],
+  "sentAll": "Answer the question using only the sources below. Cite the source numbers like [1]. If the sources do not contain the answer, say that you do not know.\n\nSources:\n\n[1] (cours-electrotechnique.pdf §2)\nLa bobine du relais R-40 dissipe donc environ 1,4 watt en\nfonctionnement continu.\nAvant toute intervention, il faut consigner l'armoire : couper le sectionneur général Q1, poser le\ncadenas et vérifier l'absence de tension.\n\nChapitre 3 : le transformateur\nUn transformateur abaisse ou élève une tension alternative grâce à deux bobinages couplés par\nun circuit magnétique.\nLe transformateur T3 de l'atelier Volta convertit 230 volts en 24 volts pour alimenter les bobines\ndes relais.\n\nQuestion: Quelle est la résistance de la bobine du relais R-40 ?",
+  "cols": [
+   "Électrotechnique"
+  ],
+  "inj": [
+   "Électrotechnique · cours-electrotechnique.pdf §2 · 0.600 · La bobine du relais R-40 dissipe donc environ 1,4 watt en\nfonctionneme"
+  ],
+  "ranked": [
+   "Électrotechnique",
+   "Électrotechnique",
+   "Électrotechnique",
+   "Électrotechnique"
+  ],
+  "sent": "Answer the question using only the sources below. Cite the source numbers like [1]. If the sources do not contain the answer, say that you do not know.\n\nSources:\n\n[1] (cours-electrotechnique.pdf §2)\nLa bobine du relais R-40 dissipe donc environ 1,4 watt en\nfonctionnement continu.\nAvant toute intervention, il faut consigner l'armoire : couper le sectionneur général Q1, poser le\ncadenas et vérifier l'absence de tension.\n\nChapitre 3 : le transformateur\nUn transformateur abaisse ou élève une tension alternative grâce à deux bobinages couplés par\nun circuit magnétique.\nLe transformateur T3 de l'atelier Volta convertit 230 volts en 24 volts pour alimenter les bobines\ndes relais.\n\nQuestion: Quelle est la résistance de la bobine du relais R-40 ?",
+  "rf": [
+   "done : question 54 car.",
+   "done : encodeur doc. 18 tok · 23 ms",
+   "done : vecteur 384 dim",
+   "done : collections actives Électrotechnique",
+   "done : recherche · classement 4 pass. · 0,2 ms",
+   "done : passages retenus 1 / 3",
+   "done : contexte du LLM 348 / 400 tok"
+  ],
+  "src": "Sources injectées OBS : [1] cours-electrotechnique.pdf §2 (0.60)",
+  "passage_410_ohms": {
+   "rang": 2,
+   "etat": "dépasse le budget",
+   "score": "0.588"
+  }
+ },
+ "flux_outils": {
+  "flow": [
+   "done : LLM run n°5",
+   "done : proposition d'appel convert_units",
+   "done : validation · autorisation autorisé",
+   "done : outil local convert_units() · 0,1 ms",
+   "done : résultat {\"value\":91.44,\"unit\":\"cm\",\"ca",
+   "done : retour au contexte message « tool »"
+  ],
+  "sent": "system,user,assistant,tool"
+ },
+ "popup_outil": "Outil · convert_units\n\nproposé au modèle · simulation MCP : fonction JavaScript locale, sans réseau ; NEXUS reprend seulement la forme d'un appel d'outil (nom, schéma JSON, arguments, résultat). Ce n'est pas un serveur MCP.\n\nFonction\n\nconvert_units() · Conversion d'unités\n\nConvert a value between units of the same kind: length (mm, cm, m, km, in, ft, yd, mi), mass (mg, g, kg, t, oz, lb), volume (ml, cl, l, m3, gal) or temperature (C, F, K).\nSchéma d'entrée\n{\n \"type\": \"object\",\n \"properties\": {\n  \"value\": {\n   \"type\": \"number\",\n   \"description\": \"value to convert\"\n  },\n  \"from\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"mm\",\n    \"cm\",\n    \"m\",\n    \"km\",\n    \"in\",\n    \"ft\",\n    \"yd\",\n    \"mi\",\n    \"mg\",\n    \"g\",\n    \"kg\",\n    \"t\",\n    \"oz\",\n    \"lb\",\n    \"ml\",\n    \"cl\",\n    \"l\",\n    \"m3\",\n    \"gal\",\n    \"C\",\n    \"F\",\n    \"K\"\n   ]\n  },\n  \"to\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"mm\",\n    \"cm\",\n    \"m\",\n    \"km\",\n    \"in\",\n    \"ft\",\n    \"yd\",\n    \"mi\",\n    \"mg\",\n    \"g\",\n    \"kg\",\n    \"t\",\n    \"oz\",\n    \"lb\",\n    \"ml\",\n    \"cl\",\n    \"l\",\n    \"m3\",\n    \"gal\",\n    \"C\",\n    \"F\",\n    \"K\"\n   ]\n  }\n },\n \"required\": [\n  \"value\",\n  \"from\",\n  \"to\"\n ],\n \"additionalProperties\": false\n}\nArguments d'exemple\n{\"value\":12,\"from\":\"in\",\"to\":\"cm\"}\nRègle d'autorisation\n\nexécuter sans demander · limite : 3 appel(s) par question · à changer dans la vue Outils\n\nHistorique d'exécution OBS\nn°\torigine\targuments\tétat\trésultat ou erreur\tms\n4\tmanuel\t{\"value\":3,\"from\":\"ft\",\"to\":\"cm\"}\texécuté\t{\"value\":91.4",
+ "popup_collection": "Collection · Électrotechnique\n\nprêt cochée ; encodeur et LLM prêts : interrogée à la prochaine question\n\nGrandeur\tValeur\tNature\nDocuments\t1\tOBS\nPassages\t4\tOBS\nVecteurs\t4 × 384 × 4 o (float32) = 6,14 Ko\tOBS\nTexte conservé\t1,37 Ko\tOBS\nEncodeur (commun à la base)\tMiniLM-L6 v2 · model.onnx · 384 dim · SHA-256 4f148ba8ae9c…\tOBS\nIdentifiant\tcmxazpg78kf3m\tOBS\nCréée\t2026-12-05 22:34\tOBS\nModifiée\t2026-12-05 22:34\tOBS\nDocuments\ndocument\tcar.\tpass.\tprovenance\tsource\ncours-electrotechnique.pdf\t1 340\t4\tPDF · pdf.js 4.10.38 · 3 page(s) · bibliothèque\tbibliothèque : présent\nDernière recherche RAG dans cette collection OBS\n\nAucune.\n\nGérer dans Embedding",
+ "persistance": {
+  "avant": {
+   "lib": [
+    "cours-electrotechnique.pdf:ready"
+   ],
+   "cols": [
+    "Par défaut:6",
+    "Électrotechnique:4"
+   ],
+   "rsel": [
+    "cmxazpg78kf3m"
+   ],
+   "tools": [
+    "convert_units"
+   ],
+   "embcol": "cmxazpg78kf3m"
+  },
+  "apres": {
+   "lib": [
+    "cours-electrotechnique.pdf:ready"
+   ],
+   "cols": [
+    "Par défaut:6",
+    "Électrotechnique:4"
+   ],
+   "rsel": [
+    "cmxazpg78kf3m"
+   ],
+   "tools": [
+    "convert_units"
+   ],
+   "embcol": "cmxazpg78kf3m",
+   "checked": [
+    "cmxazpg78kf3m"
+   ]
+  }
+ }
+}

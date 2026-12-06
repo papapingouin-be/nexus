@@ -1,0 +1,29 @@
+PASS AVANT-3.11 mode GPU : même carte qu'en CPU (seul le titre change) · ◆ GPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WebGPU | MiniLM-L6 v2 · FP32 · 6 couches · d=384 · vocab 30 522 · session indépendante du LLM | TOKENIZER | OBS | 10 IDs | [CLS]101 | a1037 | relay8846 | is2003 | an2019 | electrically29103 | operated3498 | switch6942 | .1012 | [SEP]102 | 2 spéciaux OBS |
+PASS AVANT-3.11 aucune erreur JavaScript · []
+PASS A-01 mode GPU : bloc mécanisme visible, carte en mode GPU · box gpumode gpu
+PASS A-02 adaptateur WebGPU nommé et signalé logiciel · Adaptateur WebGPU : google · swiftshader · adaptateur logiciel : le CPU imite un GPU, les temps ne représentent pas un vrai GPU
+PASS A-03 la sortie de l'encodeur reste sur le GPU puis est copiée (gpu-buffer → CPU) · {"loc":"gpu-buffer","ms":{"tok":2.2999999999883585,"fwd":120.29999999998836,"dl":3452.8000000000466,"pool":0.5999999999767169}}
+PASS A-04 ① CPU : tokens + tenseurs, temps = mesure du worker · {"texte":"① CPU | découpage en tokens + tenseurs int64 | 2,3 ms | 10 IDs","ms":2.2999999999883585}
+PASS A-05 ② CPU → GPU : envoi + lancement, temps mesuré, taille des tenseurs d'entrée (3 × T × 8 o) · {"texte":"② CPU → GPU | envoi des tenseurs + lancement du calcul | 120 ms | 240 o (IDs, masque, types)","octets":240}
+PASS A-06 ③ GPU : couches de l'encodeur, temps seul non mesuré (dit tel quel) · ③ GPU | 6 couches de l'encodeur (attention + MLP) | non mesuré seul | compris dans ② et ④
+PASS A-07 ④ GPU → CPU : attente + copie, temps mesuré, taille T × 384 × 4 o · {"texte":"④ GPU → CPU | attente de fin du calcul + copie du résultat | 3 453 ms | [1×10×384] float32 · 15,36 Ko","octets":15360}
+PASS A-08 ⑤ CPU : pooling + L2, temps mesuré · {"texte":"⑤ CPU | pooling + normalisation L2 | 0,6 ms | 384 dim","ms":0.5999999999767169}
+PASS A-09 répartition du temps : 4 parts, total ≈ 100 %, barre proportionnelle · {"legende":"Répartition (texte 1) : ① 2,3 ms (0,1 %) · ② 120,3 ms (3,4 %) · ④ 3 452,8 ms (96,6 %) · ⑤ 0,6 ms (0 %) · total 3 576 ms OBS","somme":100.1,"barre":["cpu 0.6%","up 3.36%","down 96.55%","cpu2 0.6%"]}
+PASS A-10 temps par texte affichés (le 1er inclut la première exécution) · Par texte, ① · ② · ④ · ⑤ : n°1 2,3 · 120,3 · 3 452,8 · 0,6 ms ; n°2 0,3 · 25,3 · 1 184,7 · 0,4 ms ; n°3 0,1 · 36,5 · 1 052 · 0,3 ms · le 1er passage inclut la première exécution sur le GPU
+PASS A-11 aucun chevauchement, rien de coupé (1366 × 900) · {"o":[],"c":[]}
+PASS A-12 choix d'un autre texte dans la matrice : répartition de ce texte · {"sel":1,"leg":"Répartition (texte 2) : ① 0,3 ms (0 %) · ② 25,3 ms (2,1 %) · ④ 1 184,7 ms (97,9 %) · ⑤ 0,4 ms (0 %) · total 1 210,7 ms OBS"}
+PASS A-13 aucune requête réseau · []
+PASS A-14 aucune erreur JavaScript · []
+PASS bureau-1366x768 B-01 aucun chevauchement, rien de coupé · {"o":[],"c":[]}
+PASS bureau-1366x768 B-03 aucune erreur JavaScript · []
+PASS en-GB B-01 aucun chevauchement, rien de coupé · {"o":[],"c":[]}
+PASS en-GB B-02 mécanisme en anglais · WebGPU adapter: google · swiftshader · software adapter: the CPU imitates a GPU, the times do not represent a real GPU | ① CPU | tokenization + int64 tensors | 2,4 ms | 10 IDs | → | ② CPU → GPU | tensor upload + compute launch | 192 ms | 240 B (IDs, mask, types) | → | ③ GPU | 6 encoder layers (attention + MLP) | not measured alone | included in ② and ④ | → | ④ GPU → CPU | wait for compute end + result copy | 3 204 ms | [1×10×384] float32 · 15,36 kB | → | ⑤ CPU | pooling + L2 normalisation | 0,6 ms | 384 dim | Split (text 1): ① 2,4 ms (0,1 %) · ② 192,1 ms (5,7 %) · ④ 3 203,6 ms (94,3 %) · ⑤ 0,6
+PASS en-GB B-03 aucune erreur JavaScript · []
+PASS tel-390 B-01 aucun chevauchement, rien de coupé · {"o":[],"c":[]}
+PASS tel-390 B-03 aucune erreur JavaScript · []
+PASS C-01 mode CPU : carte identique à la 3.11 (mêmes textes, chiffres mis à part) · {"avant":"▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · #thread | MiniLM-L#v#· FP#· #couches · d=#· vocab # #· session indépendante du LLM | TOKENIZER | OBS | #IDs | [CLS]#| a#| relay#| is#| an#| electric","apres":"▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · #thread | MiniLM-L#v#· FP#· #couches · d=#· vocab # #· session indépendante du LLM | TOKENIZER | OBS | #IDs | [CLS]#| a#| relay#| is#| an#| electric"}
+PASS C-02 vecteurs GPU (logiciel) = vecteurs CPU, écart < 1e-5 · {"ecart_max":1.3597309589385986e-7}
+PASS C-03 aucune erreur JavaScript (CPU) · []
+PASS C-04 GPU demandé sans adaptateur : repli CPU, la carte reste en affichage CPU · {"used":"wasm","hidden":true,"dev":"mode : GPU · appareil utilisé : CPU · WASM · 1 thread · repli : aucun adaptateur WebGPU fourni par le navigateur · essais : sans option → null ; {\"powerPreference\":\"high-performance\"} → null ; {\"powerPreference\":\"low-power\"} → null OBS"}
+PASS C-05 aucune erreur JavaScript (repli) · []
+28/28 PASS

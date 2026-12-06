@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>NEXUS 4.1 · maquette du cockpit d'inférence (statique, non fonctionnelle)</title>
+<style>
+:root{--bg:#030a13;--line:#28546a;--txt:#c7e4ee;--dim:#86a6b6;--faint:#5d7484;
+--cfg:#ffd34d;--mem:#b98cff;--cap:#4f9dff;--ins:#ff9a3c;--eng:#39dcff;--kv:#9af6ff;--io:#42eab0;--mag:#ff6fd8;
+--mono:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 35%,#102334,#030912 75%);color:var(--txt);font:12px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{height:40px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #1a3a4c}
+header .logo{font:bold 19px var(--mono);letter-spacing:5px;color:var(--eng);margin-right:4px}header .logo small{font-size:11px;letter-spacing:0;color:var(--dim)}
+.tab{border:1px solid #28647d;border-radius:4px;padding:3px 8px;font-size:13px;background:#0a1e2d}.tab.on{border-color:var(--eng);color:var(--eng);box-shadow:0 0 8px #00cfff40}
+.chip0{font:11px var(--mono);border:1px solid #2a6;color:#7fe;padding:2px 6px;border-radius:3px;margin-left:8px}
+main{flex:1;display:grid;grid-template-rows:auto 1fr auto auto;gap:9px;padding:12px 10px 4px;min-height:0}
+.box{position:relative;border:1px solid var(--line);border-radius:4px;background:linear-gradient(145deg,#102334ee,#07121e);padding:12px 7px 6px;min-width:0}
+.box>.ttl{position:absolute;top:-8px;left:8px;padding:0 6px;background:#081521;font:bold 11px var(--mono);letter-spacing:1px;white-space:nowrap}
+.box>.meta{position:absolute;top:-8px;right:8px;padding:0 6px;background:#081521;font:10px var(--mono);color:var(--dim);white-space:nowrap}
+/* familles : bordure + titre + liseré, fond à peine teinté */
+.f-cfg{border-color:#ffd34d66;background:linear-gradient(145deg,#1d1c12ee,#07121e)}.f-cfg>.ttl{color:var(--cfg)}
+.f-mem{border-color:#b98cff70;background:linear-gradient(145deg,#1a1630ee,#07121e)}.f-mem>.ttl{color:var(--mem)}
+.f-cap{border-color:#4f9dff70;background:linear-gradient(145deg,#0f1c33ee,#07121e)}.f-cap>.ttl{color:var(--cap)}
+.f-ins{border-color:#ff9a3c70;background:linear-gradient(145deg,#22180fee,#07121e)}.f-ins>.ttl{color:var(--ins)}
+.f-eng{border-color:#39dcff88}.f-eng>.ttl{color:var(--eng)}
+.f-io{border-color:#42eab070;background:linear-gradient(145deg,#0d2422ee,#07121e)}.f-io>.ttl{color:var(--io)}
+.band1{display:grid;grid-template-columns:12.5fr 14fr 27fr 23fr 23.5fr;gap:8px;height:262px}
+.band3{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:104px}
+button.b{background:#0a1e2d;border:1px solid #28647d;border-radius:4px;padding:3px 6px;font-size:11.5px;color:var(--txt);width:100%;margin:2px 0}
+.f-cfg button.b{border-color:#ffd34d55}
+.pgl{display:block;font:bold 9.5px var(--mono);letter-spacing:1px;color:#c9b76a;margin:5px 0 1px}
+.ln{font:11px var(--mono);color:var(--dim);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln b{color:var(--txt);font-weight:normal}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+/* arbre */
+.tree{font:11px var(--mono);line-height:1.5}
+.tree .h{font-weight:bold;letter-spacing:.5px;margin-top:2px}
+.f-mem .tree .h{color:#d4bbff}.f-cap .tree .h{color:#9cc6ff}.f-ins .tree .h{color:#ffc58a}
+.tree .i{padding-left:12px;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.tree .i.i2{padding-left:24px}
+.tree .i span.n{flex:1;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:9.5px;border:1px solid;border-radius:8px;padding:0 5px;line-height:13px}
+.st.on{color:var(--io);border-color:#42eab088}.st.ok{color:#9fe;border-color:#4aa}.st.av{color:var(--dim);border-color:#3a5a6a}.st.sel{color:#9cc6ff;border-color:#4f9dff99}
+.cb{display:inline-block;width:10px;height:10px;border:1px solid #6b8;border-radius:2px;flex:none}.cb.x{background:#42eab0aa}
+/* 3 états graphiques */
+.act{} .ina{opacity:.62}
+.ni{color:#5d7484!important;opacity:.85}.ni .cb{border-style:dashed;border-color:#4a5a66}
+.ni .n::after{content:"";}
+.nibox{border:1px dashed #3d4f5c;border-radius:3px;color:#5d7484;padding:0 4px;font:10px var(--mono)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.d-on{background:var(--io);box-shadow:0 0 6px var(--io)}.d-in{border:1px solid #6b8a99}.d-ni{border:1px dashed #4a5a66}
+.ico{font-size:10px;color:var(--dim);cursor:help}
+.t{font:9px var(--mono);border:1px solid;border-radius:2px;padding:0 2px;font-style:normal}.t.obs{color:#9fe;border-color:#4aa}.t.est{color:#fd6;border-color:#a93}.t.nd{color:#789;border-color:#456}.t.ill{color:#c9f;border-color:#86a}
+.stgi{display:inline-flex;flex-direction:column;align-items:center;border:1px dashed #3d4f5c;border-radius:3px;padding:2px 3px;font:9px var(--mono);color:#6f8796;width:23%}
+.bar{height:5px;background:#0b2230;border:1px solid #234;border-radius:2px;margin:2px 0}.bar i{display:block;height:100%;width:3%;background:var(--cfg)}
+/* bande 2 */
+.eng{display:flex;flex-direction:column;gap:6px;min-height:0}
+.asm{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;border:1px solid #39dcff44;border-radius:3px;padding:5px 7px;background:#06131d}
+.asm .lab{font:bold 10px var(--mono);color:var(--eng);letter-spacing:.5px}
+.seg{display:flex;height:16px;border-radius:2px;overflow:hidden;font:9.5px var(--mono);color:#031}
+.seg i{display:flex;align-items:center;justify-content:center;font-style:normal;white-space:nowrap;overflow:hidden}
+.toks{display:flex;gap:2px}.toks span{font:9.5px var(--mono);border:1px solid #39dcff55;border-radius:2px;padding:0 3px;color:#bff}
+.ram{display:grid;grid-template-columns:1.2fr 1fr 1.5fr 1fr;gap:6px}
+.cell{border:1px solid #28546a;border-radius:3px;padding:3px 6px;font:11px var(--mono);background:#071722}
+.cell b{display:block;font-size:10.5px}.cell small{color:var(--dim);font-size:9.5px}
+.pipe{flex:1;display:grid;grid-template-columns:1fr 1fr 2.3fr 1fr 2.3fr 1fr;gap:16px;min-height:0}
+.st2{border:1px solid #28546a;border-radius:3px;padding:5px 7px;font:10.5px var(--mono);background:#071722;position:relative}
+.st2 b{color:var(--eng);font-size:10px;letter-spacing:.5px}
+.st2.ch{border-color:#ff6fd866;background:#1a0b1c}.st2.ch b{color:var(--mag)}
+.loop{font:10px var(--mono);color:var(--mag);display:flex;align-items:center;gap:6px}.loop i{flex:1;border-top:1px dashed #ff6fd888}
+.eqline{font:10px var(--mono);color:var(--dim)}
+/* bande 3 */
+.mods{display:flex;gap:4px;margin-bottom:4px}.mod{font:10px var(--mono);border:1px solid #42eab088;border-radius:3px;padding:1px 6px;color:var(--io)}
+.mod.ni{border:1px dashed #3d4f5c;color:#5d7484}
+.ta{border:1px solid #28546a;border-radius:3px;background:#041019;font:12px var(--mono);padding:4px 6px;height:34px;color:var(--txt)}
+.metrics{display:flex;gap:10px;font:10px var(--mono);color:var(--dim);margin-top:4px}.metrics b{color:var(--txt);font-weight:normal}
+.actbar{flex:none;height:32px;display:flex;align-items:center;gap:6px;padding:0 10px;border-top:1px solid #1a3a4c;font-size:12px}
+.actbar span.b2{border:1px solid #28647d;border-radius:4px;padding:3px 8px;background:#0a1e2d}
+.legend{font:10px var(--mono);color:var(--dim);display:flex;gap:10px;align-items:center;margin-left:auto}
+/* flux illustrés */
+#flows{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;display:none;z-index:2}
+body.flows #flows{display:block}
+.note{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#081521;border:1px solid #ff6b6b88;color:#fbb;font:11px var(--mono);padding:2px 8px;border-radius:3px;display:none;z-index:3}
+
+.pop{position:absolute;z-index:4;background:#06111b;border:1px solid #b98cff;border-radius:4px;padding:7px 9px;font:11px var(--mono);width:300px;box-shadow:0 6px 24px #000a;display:none}
+body.showpop .pop{display:block}body.flows #flowLeg{display:block!important}
+</style></head>
+<body>
+<header><span class="logo">◈ NEXUS <small>4.1</small></span>
+<span class="tab on">Inférence</span><span class="tab">Documents</span><span class="tab">Embedding</span><span class="tab">Outils</span><span class="tab">Circuits</span><span class="tab">Exercices</span><span class="tab">Téléchargement</span>
+<span class="chip0">CPU · WASM</span><span class="chip0">● TERMINÉ</span><span style="margin-left:auto;font:10px var(--mono);color:#fbb">MAQUETTE STATIQUE · valeurs d'exemple</span>
+</header>
+<div id="flowLeg" class="pop" style="position:fixed;display:none;width:auto;border-color:#39dcff;z-index:3;line-height:1.55"><b style="color:var(--eng)">TRAJETS (un seul à la fois, pendant un traitement réel)</b><br><span style="color:#ffd34d">① Stockage → Poids (RAM/VRAM) : chargement des fichiers ONNX</span><br><span style="color:#b98cff">② Mémoire non paramétrique → Assemblage : passages récupérés</span><br><span style="color:#ff9a3c">③ Instructions → Assemblage : texte injecté (system / user)</span><br><span style="color:#42eab0">④ Entrée → Assemblage : demande utilisateur</span><br><span style="color:#4f9dff">⑤a Sortie → Capacités : demande d'appel → autorisation → outil</span><br><span style="color:#4f9dff">⑤b Capacités → Assemblage : résultat (message rôle tool) → nouveau passage</span><br><span style="color:#42eab0">⑥ ID choisi → Décodeur → Sortie : tokens générés</span><br><span style="color:#ff6fd8">⑦ ID choisi → Contexte : boucle autorégressive</span></div>
+<div class="note">ILLUSTRATION DES TRAJETS · dans NEXUS ils n'apparaissent que pendant un traitement réel, un à la fois</div>
+<main>
+<!-- ============ BANDE 1 ============ -->
+<div class="band1">
+ <section class="box f-cfg" id="b-cfg"><span class="ttl">⚙ PARAMÈTRES NEXUS</span>
+  <span class="pgl">MODÈLE LLM</span>
+  <div class="ln">▸ <b>SmolLM2 135M · Q4</b></div>
+  <div class="ln">EN RAM · Runtime 3.8.1</div>
+  <div class="g2"><button class="b">Décharger</button><button class="b">Gérer</button></div>
+  <button class="b">Téléchargement</button>
+  <span class="pgl">CALCUL</span>
+  <button class="b" style="text-align:left">CPU ▾ <span style="color:var(--dim)">(WASM)</span></button>
+  <span class="pgl">APPLICATION</span>
+  <div class="g2"><button class="b">Pref</button><button class="b">Assistant</button></div>
+ </section>
+
+ <section class="box f-cfg" id="b-sto"><span class="ttl">▱ STOCKAGE</span>
+  <div style="display:flex;gap:3px;justify-content:space-between"><span class="stgi">HDD<i class="t nd">N.D.</i></span><span class="stgi">SSD<i class="t nd">N.D.</i></span><span class="stgi">USB<i class="t nd">N.D.</i></span><span class="stgi">RAMDISK<i class="t nd">N.D.</i></span></div>
+  <span class="pgl">NAVIGATEUR · IndexedDB</span>
+  <div class="ln"><b>183 Ko</b> / 10,7 Go <i class="t obs">OBS</i></div>
+  <div class="bar"><i></i></div>
+  <div class="ln">├ bases vectorielles <i class="t est">EST</i></div>
+  <div class="ln">└ textes (bibliothèque) <i class="t est">EST</i></div>
+  <span class="pgl">DOSSIER DES MODÈLES</span>
+  <div class="ln"><b>models/</b> · 2 modèles</div>
+  <div class="ln">vitesse <i class="t nd">N.D.</i></div>
+  <button class="b">Dir/Files</button>
+ </section>
+
+ <section class="box f-mem" id="b-mem"><span class="ttl">◈ MÉMOIRE IA</span><span class="meta">1 coll. active</span>
+  <div class="tree">
+   <div class="h">▾ PARAMÉTRIQUE <span class="ico" title="connaissances dans les poids">ⓘ</span></div>
+   <div class="i"><i class="dot d-on"></i><span class="n">Modèle préentraîné · SmolLM2-135M-Instruct</span><span class="ico">ⓘ</span></div>
+   <div class="i ni"><i class="dot d-ni"></i><span class="n">Fine-tuning · LoRA (dans NEXUS)</span><span class="nibox">non impl.</span></div>
+   <div class="h">▾ NON PARAMÉTRIQUE</div>
+   <div class="i"><i class="dot d-on"></i><span class="n">Base vectorielle · encodeur MiniLM</span><span class="st ok">prêt</span><span class="ico">⚙</span></div>
+   <div class="i i2"><span class="cb x"></span><span class="n">Électrotechnique · 1 doc · 4 pass. · 4 vec</span><span class="st on">prêt</span><span class="ico">ⓘ</span></div>
+   <div class="i i2 ina"><span class="cb"></span><span class="n">Par défaut · 3 doc · 6 pass. · 6 vec</span><span class="st av">disponible</span><span class="ico">ⓘ</span></div>
+   <div class="i ni"><i class="dot d-ni"></i><span class="n">Relationnelle · Lexicale · Graphe</span><span class="nibox">non impl.</span></div>
+   <div class="h">▸ PERSISTANTE <span class="nibox" style="font-weight:normal">4 · non impl.</span></div>
+   <div class="h">▾ DE TRAVAIL</div>
+   <div class="i"><i class="dot d-on"></i><span class="n">Contexte actif · 605 / 4096 IDs</span><i class="t obs">OBS</i><span class="ico">⌕</span></div>
+   <div class="i ina"><i class="dot d-in"></i><span class="n">Historique actif · désactivé</span><span class="ico">⚙</span></div>
+  </div>
+  <div class="pop" style="left:6px;top:150px">
+   <b style="color:var(--mem)">Électrotechnique</b> · collection de la base vectorielle<br>
+   1 document · 4 passages · 4 vecteurs × 384<br>encodeur : MiniLM-L6 v2 (commun à la base) · <span style="color:var(--io)">compatible</span><br>
+   sources : cours-electrotechnique.pdf ▸<br>[ Recherche d'essai ] [ Ouvrir dans Embedding ]<br>
+   <span style="color:var(--dim)">Le RAG récupère des passages et les injecte dans le contexte. Il ne stocke rien lui-même.</span>
+  </div>
+ </section>
+
+ <section class="box f-cap" id="b-cap"><span class="ttl">⌬ CAPACITÉS EXTERNES</span><span class="meta">1 proposée</span>
+  <div class="tree">
+   <div class="h">▾ FONCTIONS LOCALES · JavaScript</div>
+   <div class="i"><span class="cb x"></span><span class="n">calculator</span><span class="st sel">proposée</span><span class="ico">ⓘ</span></div>
+   <div class="i ina"><span class="cb"></span><span class="n">convert_units</span><span class="st av">non proposée</span><span class="ico">ⓘ</span></div>
+   <div class="i ina"><span class="cb"></span><span class="n">days_between</span><span class="st av">non proposée</span><span class="ico">ⓘ</span></div>
+   <div class="i ina"><span class="cb"></span><span class="n">text_stats</span><span class="st av">non proposée</span><span class="ico">ⓘ</span></div>
+   <div class="i"><span class="n" style="color:var(--dim)">autorisation : demander à chaque appel</span><span class="ico">⚙</span></div>
+   <div class="h">▾ MCP</div>
+   <div class="i"><i class="dot d-on"></i><span class="n">Simulation pédagogique (format JSON)</span><span class="ico">ⓘ</span></div>
+   <div class="i ni"><i class="dot d-ni"></i><span class="n">Client MCP réel · Tools · Resources · Prompts</span></div>
+   <div class="i ni" style="flex-wrap:wrap;white-space:normal;gap:3px;padding-top:2px"><span class="nibox">API</span><span class="nibox">Code</span><span class="nibox">Web</span><span class="nibox">Capteurs</span><span class="nibox">Actionneurs</span></div>
+  </div>
+ </section>
+
+ <section class="box f-ins" id="b-ins"><span class="ttl">✎ INSTRUCTIONS</span><span class="meta">rôles : system · user</span>
+  <div class="tree">
+   <div class="h">▾ SYSTEM PROMPT <span style="font-weight:normal;color:var(--dim)">· rôle system</span></div>
+   <div class="i"><i class="dot d-on"></i><span class="n">consigne des outils (auto, anglais)</span><i class="t obs">142 tok</i><span class="ico">⌕</span></div>
+   <div class="i ina"><i class="dot d-in"></i><span class="n">texte libre · Merlin.md</span><span class="ico">✎</span></div>
+   <div class="h">▾ PERSONNALITÉ</div>
+   <div class="i ina"><i class="dot d-in"></i><span class="n">Identité · Rôle · Style</span><span class="ico">✎</span></div>
+   <div class="h">▾ RÈGLES</div>
+   <div class="i"><i class="dot d-on"></i><span class="n">Contraintes · consigne RAG (rôle user)</span><span class="ico">⚙</span></div>
+   <div class="i ni"><i class="dot d-ni"></i><span class="n">Autorisations</span><span class="nibox">non impl.</span></div>
+   <div class="i ina"><i class="dot d-in"></i><span class="n">Objectifs</span><span class="ico">✎</span></div>
+   <div class="i ni"><i class="dot d-ni"></i><span class="n">Exemples few-shot</span><span class="nibox">non impl.</span></div>
+   <div class="i"><i class="dot d-on"></i><span class="n">Format de sortie · citer [n]</span><span class="ico">⚙</span></div>
+  </div>
+ </section>
+</div>
+
+<!-- ============ BANDE 2 ============ -->
+<section class="box f-eng eng" id="b-eng"><span class="ttl">▦ CPU · ONNX Runtime WASM · 1 thread</span><span class="meta">SmolLM2 135M · Q4 · 30 couches · d=576 · vocab 49152 · GPU non utilisé</span>
+ <div class="asm" id="b-asm"><span class="lab">ASSEMBLAGE DU CONTEXTE</span>
+  <div class="seg" title="chaque segment = une source, longueur = tokens">
+   <i style="width:9%;background:#5d7484;color:#012">gabarit 18</i><i style="width:24%;background:#ff9a3c">instructions 142</i><i style="width:56%;background:#b98cff">passages RAG 348</i><i style="width:3%;background:#4f9dff"></i><i style="width:8%;background:#42eab0">user 19</i>
+  </div>
+  <span class="lab" style="color:var(--dim)">→ TOKENIZER</span>
+  <div class="toks"><span>&lt;|im_start|&gt;</span><span>system</span><span>You</span><span>…</span><span>379</span><b style="font:10px var(--mono);color:var(--eng)">→ 593 IDs</b></div>
+ </div>
+ <div class="ram" id="b-ram">
+  <div class="cell" id="c-w"><b style="color:var(--mem)">▮ Poids</b>taille ONNX <i class="t obs">OBS</i> · paramètres <i class="t est">EST</i><br><small>mémoire paramétrique, forme physique</small></div>
+  <div class="cell"><b style="color:var(--kv)">▮ Cache K/V</b>309 Ko <i class="t est">EST</i><br><small>optimisation de l'attention</small></div>
+  <div class="cell" id="c-ctx"><b style="color:var(--eng)">▮ Contexte 605 / 4096</b><div class="seg" style="height:9px;margin:3px 0"><i style="width:3%;background:#5d7484"></i><i style="width:23%;background:#ff9a3c"></i><i style="width:57%;background:#b98cff"></i><i style="width:3%;background:#42eab0"></i><i style="width:14%;background:#ff6fd8"></i></div><small>prompt 593 + générés 12</small></div>
+  <div class="cell"><b style="color:var(--dim)">▮ Activations</b>non mesuré <i class="t nd">N.D.</i><br><small>tenseurs temporaires</small></div>
+ </div>
+ <div class="pipe">
+  <div class="st2" id="s-in"><b>ENTRÉE DU PASSAGE</b><br>ID 340<br><span style="color:var(--dim)">position 603</span></div>
+  <div class="st2"><b>EMBEDDING INTERNE</b> <i class="t ill">ILL</i><br>ID → vecteur<br><span style="color:var(--dim)">table W_emb du LLM (≠ encodeur RAG)</span></div>
+  <div class="st2"><b>COUCHES ×30</b> <i class="t ill">ILL</i><br><br><span style="display:inline-block;width:45%;border:1px solid #28546a;padding:4px">ATTENTION<br>Q·Kᵀ → ·V</span> <span style="display:inline-block;width:45%;border:1px solid #28546a;padding:4px">MLP<br>W fixes</span></div>
+  <div class="st2"><b>TÊTE → LOGITS</b><br>49 152 scores</div>
+  <div class="st2" id="s-sel"><b>SAMPLING</b> <i class="t obs">OBS</i><br>T=0.2 · top-k 50 · top-p 0.9<br><span style="color:var(--dim)">8 candidats · probabilités brutes → filtrées</span></div>
+  <div class="st2 ch" id="s-ch"><b>ID CHOISI</b><br><span style="font-size:22px;color:var(--mag)">379</span><br>␣K</div>
+ </div>
+ <div class="loop" id="b-loop">contexte ← <i></i> boucle autorégressive : l'ID choisi est ajouté au contexte ←</div>
+</section>
+
+<!-- ============ BANDE 3 ============ -->
+<div class="band3">
+ <section class="box f-io" id="b-in"><span class="ttl">⌨ ENTRÉE</span><span class="meta">54 caractères → 19 tokens</span>
+  <div class="mods"><span class="mod">● Texte</span><span class="mod ni">Documents joints</span><span class="mod ni">Images</span><span class="mod ni">Audio</span><span class="mod ni">Vidéo</span><span style="font:10px var(--mono);color:var(--dim);margin-left:auto">documents indexés → Mémoire IA</span></div>
+  <div class="ta">Quelle est la résistance de la bobine du relais R-40 ?</div>
+  <div class="metrics"><span>⚙ T 0.2 · top-k 50 · max 128</span><span style="margin-left:auto;border:1px solid var(--io);color:var(--io);padding:1px 8px;border-radius:3px">▶ Générer</span></div>
+ </section>
+ <section class="box f-io" id="b-out"><span class="ttl">▷ SORTIE</span><span class="meta">run n°3 · fin : limite</span>
+  <div class="mods"><span class="mod">● Texte</span><span class="mod">● Appel d'outil (JSON)</span><span class="mod ni">Données structurées</span><span class="mod ni">Audio</span><span class="mod ni">Images</span><span class="mod ni">Actions externes</span></div>
+  <div class="ta" style="height:30px"><span style="color:var(--dim)">DÉCODEUR 379 → ␣K ·</span> The coil resistance of relay R-40 is…</div>
+  <div class="metrics"><span>tokens <b>12 / 128</b></span><span>1er token <b>842 ms</b></span><span>prefill <b>593 pos.</b></span><span>decode <b>9,4 tok/s</b></span><span>fin <b>limite</b></span></div>
+ </section>
+</div>
+</main>
+<div class="actbar"><span class="b2">■ Arrêter</span><span class="b2">⏵ Reprendre</span><span class="b2">↺ Effacer</span><span class="b2">⇄ Comparer</span><span style="flex:1"></span><span class="legend"><span><i class="dot d-on"></i> actif</span><span><i class="dot d-in"></i> inactif</span><span><i class="dot d-ni"></i> non implémenté</span><span><i class="t nd">N.D.</i> mesure indisponible</span></span>
+<span style="font:10px var(--mono);color:var(--dim)">animation : suit les événements réels</span><span class="b2">⚖ GPU</span><span class="b2">◷ Événements</span><span class="b2">◫ Architecture</span><span class="b2">⌁ Mesures</span></div>
+<svg id="flows"><defs>
+ <marker id="m-cfg" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#ffd34d"/></marker>
+ <marker id="m-mem" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#b98cff"/></marker>
+ <marker id="m-cap" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#4f9dff"/></marker>
+ <marker id="m-ins" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#ff9a3c"/></marker>
+ <marker id="m-io" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#42eab0"/></marker>
+ <marker id="m-mag" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#ff6fd8"/></marker>
+</defs><g id="paths" fill="none" stroke-width="2" stroke-dasharray="5 4"></g><g id="labels" font-family="monospace" font-size="10"></g></svg>
+<script>
+if (location.hash.includes('flows')) document.body.classList.add('flows');
+if (location.hash.includes('pop')) document.body.classList.add('showpop');
+const R = id => document.getElementById(id).getBoundingClientRect();
+const P = document.getElementById('paths'), L = document.getElementById('labels');
+function arrow(a, b, col, mk, lab, dx = 0, lx = 0, ly = 0) {
+ const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+ p.setAttribute('d', `M${a[0]},${a[1]} C${a[0] + dx},${(a[1] + b[1]) / 2} ${b[0] - dx},${(a[1] + b[1]) / 2} ${b[0]},${b[1]}`);
+ p.setAttribute('stroke', col); p.setAttribute('marker-end', 'url(#' + mk + ')'); P.appendChild(p);
+ const mx = (a[0] + b[0]) / 2 + lx, my = (a[1] + b[1]) / 2 + ly;
+ const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', mx); c.setAttribute('cy', my); c.setAttribute('r', 8); c.setAttribute('fill', '#030a13'); c.setAttribute('stroke', col); L.appendChild(c);
+ const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.textContent = lab; t.setAttribute('fill', col); t.setAttribute('text-anchor', 'middle');
+ t.setAttribute('x', mx); t.setAttribute('y', my + 3.5); t.setAttribute('font-size', '10'); t.setAttribute('font-weight', 'bold'); L.appendChild(t);
+}
+function draw() {
+ const sto = R('b-sto'), mem = R('b-mem'), cap = R('b-cap'), ins = R('b-ins'), asm = R('b-asm'), w = R('c-w'), ctx = R('c-ctx'), inp = R('b-in'), out = R('b-out'), ch = R('s-ch');
+ arrow([sto.left + sto.width * .5, sto.bottom], [w.left + 230, w.top], '#ffd34d', 'm-cfg', '1', 0, 0, 0);
+ arrow([mem.left + mem.width * .5, mem.bottom], [asm.left + asm.width * .48, asm.top + 4], '#b98cff', 'm-mem', '2');
+ arrow([ins.left + ins.width * .3, ins.bottom], [asm.left + asm.width * .30, asm.top + 4], '#ff9a3c', 'm-ins', '3');
+ arrow([inp.left + inp.width * .55, inp.top], [asm.left + asm.width * .62, asm.bottom - 4], '#42eab0', 'm-io', '4', 0, 0, 60);
+ arrow([out.left + 60, out.top], [cap.left + cap.width * .45, cap.bottom], '#4f9dff', 'm-cap', '5a', 0, 0, 60);
+ arrow([cap.left + cap.width * .8, cap.bottom], [asm.left + asm.width * .655, asm.top + 4], '#4f9dff', 'm-cap', '5b');
+ arrow([ch.left + ch.width * .5, ch.bottom], [out.left + out.width * .75, out.top], '#42eab0', 'm-io', '6');
+ arrow([ch.left, ch.bottom - 10], [ctx.right - 30, ctx.bottom], '#ff6fd8', 'm-mag', '7', 0, 0, 30);
+ const lg = document.getElementById('flowLeg'), pp = R('s-in'), ly = R('b-loop');
+ lg.style.left = (pp.left + 6) + 'px'; lg.style.top = (pp.top + 80) + 'px';
+}
+if (document.body.classList.contains('flows')) requestAnimationFrame(draw);
+</script>
+</body></html>

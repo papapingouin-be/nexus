@@ -1,0 +1,13 @@
+{
+ "format": "nexus-circuit", "version": 1, "id": "consigne-fr", "name": "Consigne en français",
+ "description": "Un gabarit ajoute une consigne à la question avant le LLM : on voit que la consigne n'est que du texte en plus dans le prompt.",
+ "nodes": [
+  {"id": "q", "type": "entree"},
+  {"id": "g", "type": "gabarit", "params": {"modele": "Réponds en français, en deux phrases au plus.\n\n{texte}"}},
+  {"id": "p", "type": "prompt"},
+  {"id": "llm", "type": "llm", "params": {"max": 96, "sample": false}},
+  {"id": "out", "type": "sortie"}
+ ],
+ "links": [["q.question", "g.texte"], ["g.texte", "p.question"], ["p.prompt", "llm.prompt"], ["llm.reponse", "out.reponse"]],
+ "limits": {"maxSteps": 8, "maxLLM": 1, "maxTokens": 128}
+}

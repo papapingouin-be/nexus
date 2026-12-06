@@ -1,33 +1,74 @@
 # NEXUS
 
-NEXUS est un cours local sur le fonctionnement des modèles de langage. Il explique les transformers, les tokens, l’attention, les logits et l’échantillonnage à l’aide d’un petit modèle qui s’exécute sur votre machine.
+NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
-![Interface de NEXUS 1.2 : une passe d’inférence, les logits et le choix du token suivant](nexus.png)
+Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun serveur ni compte n'est nécessaire.
+
+![Interface de NEXUS 1.2 : une passe d'inférence, les logits et le choix du token suivant](docs/medias/NEXUS.png)
 
 ## Principes
 
-- **Local d’abord** : le modèle s’exécute sur votre machine, sans serveur ni compte.
-- **Mesures transparentes** : chaque valeur affichée indique si elle est mesurée, simulée ou non exécutée.
-- **Apprendre en pratiquant** : chaque module présente un mécanisme et propose des exercices courts en Python, SQL ou MCP.
-
-## Contenu
-
-Le cours comprend dix modules, de la prédiction du prochain token jusqu’à la génération augmentée par récupération (RAG). Le contenu pédagogique est en français. L’application propose une interface en français et en anglais britannique.
+- **Local d'abord** : le modèle et les documents restent sur votre machine.
+- **Mesures transparentes** : chaque valeur indique si elle est observée (OBS), estimée (EST), illustrative (ILL) ou non disponible (N.D.).
+- **Rien de simulé** : une fonction non implémentée reste grisée, sans animation ni commande d'exécution.
 
 ## Utilisation
 
-Ouvrez `nexus-v1.2.html` dans un navigateur récent. L’application et le modèle fonctionnent localement.
+Version livrable : `dist/nexus-v4.1.html`. Ouvrez ce fichier unique dans un navigateur récent (Chromium ou Firefox récent). Les fichiers de langue sont inclus.
 
-## Version 1.2
+## Arborescence
 
-L’application est `nexus-v1.2.html`. Les fichiers de langue sont `fr.json` et `en-GB.json`. Le rapport de recette est disponible dans `rapport-nexus-v1.2.md`.
+```
+dist/        livrable généré : nexus-v4.1.html (HTML unique, à ouvrir directement)
+src/         sources de la version courante, découpées par domaine
+  index.html gabarit du document (lignes « @@include » remplacées au build)
+  css/       feuilles de style, dans l'ordre de cascade
+  js/        code, un fichier par section (coeur, packs, worker, rendu, embedding, documents, RAG, outils, circuits, cockpit 4.1…)
+build/       build.py : fusion de src/ en un seul HTML
+i18n/        traductions fr et en-GB de la version 4.1
+tests/
+  recettes/  recettes par version (scripts Playwright ou Node). 4.1 : recette40-v41.js, recette312-v41.js, ui41.js
+  diagnostics/ page de diagnostic GPU
+versions/
+  html/      toutes les versions HTML livrées, de 0.12 à 4.1 (aucune n'a été écrasée)
+  i18n-1.2/  traductions de la version 1.2
+docs/
+  rapports/  rapports de recette par version
+  guide/     guide utilisateur, documentation technique, limites connues, traçabilité
+  passation/ notes de passation et plans de réorganisation
+  maquettes/ maquettes statiques (non moteur)
+  medias/    images, animations, manuel 1.1
+samples/     corpus RAG et exemples de circuits
+outils/      fichiers d'outils documentaires 3.7 (PDF, OCR) et sources du manuel 1.1
+```
 
-![Animation de NEXUS 1.2 en fonctionnement](Video%20Project%201.gif)
+## Comment construire
 
-![Animation de NEXUS 1.2 en fonctionnement](NEXUS.png)
+Prérequis : Python 3.8 ou plus récent. Aucune dépendance.
 
-SHA-256 de `nexus-v1.2.html` : `2750fb6608fb654499619a8f735f093d9b74f68cd407046e84383f80c1c2c4d0`.
+```bash
+python3 build/build.py                      # écrit dist/nexus-v4.1.html
+python3 build/build.py /tmp/nexus.html      # autre destination
+```
+
+Le build ne transforme rien : il remplace chaque ligne `@@include chemin` par le contenu exact du fichier. Pour vérifier qu'une modification n'a rien changé ailleurs, comparez deux sorties avec `cmp`.
+
+## Comment tester
+
+Les recettes sont des scripts Node.js qui pilotent Chromium via Playwright. Elles attendent des chemins en arguments et des ressources externes (runtime Transformers.js 3.8.1, encodeur MiniLM-L6-v2, pack de test) placées sous `/root/` : voir l'en-tête de chaque script.
+
+```bash
+node tests/recettes/4.1/recette40-v41.js  <base-3.12.html> dist/nexus-v4.1.html <dossier-sortie>
+node tests/recettes/4.1/recette312-v41.js <base-3.12.html> dist/nexus-v4.1.html <dossier-sortie>
+node tests/recettes/4.1/ui41.js           dist/nexus-v4.1.html <profil> <dossier-sortie>
+```
+
+Résultats de la dernière exécution : voir `CHANGELOG.md`, section 4.1.
+
+## Limites
+
+Voir `docs/guide/LIMITES-CONNUES.md`. En bref : la génération avec SmolLM2 réel n'est pas validée par les recettes (elles utilisent un pack de test à poids aléatoires) ; le GPU testé est logiciel (SwiftShader) ; les téléphones réels ne sont pas testés.
 
 ## Licence
 
-Ce projet est distribué sous licence MIT. Vous pouvez le réutiliser et le modifier en conservant la notice de licence et en créditant le projet d’origine : `papapingouin-be/nexus`.
+MIT. Voir `LICENSE`. Créditez le projet d'origine `papapingouin-be/nexus`.

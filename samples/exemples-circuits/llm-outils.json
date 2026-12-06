@@ -1,0 +1,70 @@
+{
+ "format": "nexus-circuit",
+ "version": 1,
+ "id": "outils",
+ "name": "LLM + outils",
+ "description": "Le LLM peut proposer un appel d'outil ; le résultat lui est renvoyé (boucle bornée).",
+ "nodes": [
+  {
+   "id": "q",
+   "type": "entree",
+   "params": {}
+  },
+  {
+   "id": "p",
+   "type": "prompt",
+   "params": {
+    "budget": 400,
+    "consigne": null,
+    "outils": true
+   }
+  },
+  {
+   "id": "llm",
+   "type": "llm",
+   "params": {
+    "max": 128,
+    "sample": false
+   }
+  },
+  {
+   "id": "tools",
+   "type": "outils",
+   "params": {
+    "max": 3
+   }
+  },
+  {
+   "id": "out",
+   "type": "sortie",
+   "params": {}
+  }
+ ],
+ "links": [
+  [
+   "q.question",
+   "p.question"
+  ],
+  [
+   "p.prompt",
+   "llm.prompt"
+  ],
+  [
+   "llm.reponse",
+   "tools.reponse"
+  ],
+  [
+   "tools.suite",
+   "llm.prompt"
+  ],
+  [
+   "tools.finale",
+   "out.reponse"
+  ]
+ ],
+ "limits": {
+  "maxSteps": 20,
+  "maxLLM": 4,
+  "maxTokens": 1024
+ }
+}

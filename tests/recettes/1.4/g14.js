@@ -1,0 +1,33 @@
+const { chromium } = require('playwright'); const path = require('path');
+const DIR = process.env.HOME + '/work/r'; const M = p => path.join(DIR, 'modelsdir', p);
+const LLM = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'].map(M).concat(['config.json', 'tokenizer.json', 'tokenizer_config.json', 'generation_config.json', 'onnx/model_q4.onnx'].map(f => path.join(DIR, 'testpack_long', f)));
+const HTML = process.argv[2], FLAG = process.argv[3] === 'flag';
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: FLAG ? ['--enable-unsafe-webgpu'] : [] });
+  const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/VerifyEach|onnxruntime/.test(m.text())) errs.push(m.text()); });
+  const net = []; b.contexts()[0].on('request', r => { if (!/^(file|blob|data):/.test(r.url())) net.push(r.url()); });
+  await p.goto('file://' + HTML); await p.waitForFunction(() => X.persist !== null);
+  const ev = f => p.evaluate(f);
+  const f0 = await ev(() => { window.__f0 = window.fetch; return String(window.fetch).slice(0, 30); });
+  await p.selectOption('#devSel', 'webgpu'); await p.setInputFiles('#fileInput', LLM); await p.click('#btnLoad');
+  await p.waitForFunction(() => /PRÊT|ERREUR/.test(document.getElementById('phase').textContent), null, { timeout: 240000 });
+  const st = await ev(() => ({ phase: document.getElementById('phase').textContent, dev: S.device, fetchRestored: window.fetch === window.__f0, hint: document.getElementById('hint').textContent, ttl: document.getElementById('cpuTtl').textContent }));
+  console.log('LOAD', JSON.stringify(st));
+  if (!/PRÊT/.test(st.phase)) { await b.close(); return; }
+  await ev(() => { Object.assign(gen, { sample: false, max: 40 }); saveGen(); renderAll(); });
+  await p.fill('#prompt', 'Explain how a relay works.');
+  await p.click('#run'); await p.waitForTimeout(400); await p.click('#stop');
+  await p.waitForFunction(() => /TERMINÉ/.test(document.getElementById('phase').textContent), null, { timeout: 120000 });
+  const a = await ev(() => ({ end: R.end, n: R.outIds.length, text: R.text }));
+  console.log('STOP', JSON.stringify(a));
+  await p.click('#resume'); await p.waitForFunction(() => /TERMINÉ/.test(document.getElementById('phase').textContent), null, { timeout: 120000 });
+  const r = await ev(() => ({ end: R.end, n: R.outIds.length, text: R.text, kvloc: R.kv && R.kv.loc, kv: R.kv && R.kv.bytes }));
+  console.log('RESUME', JSON.stringify({ end: r.end, n: r.n, kvloc: r.kvloc, kv: r.kv }));
+  const ms = await ev(() => measures().filter(x => /Cache K\/V|Backend|Adaptateur/.test(x.name)).map(x => x.name + '=' + x.v + '/' + x.nat));
+  console.log('MES', JSON.stringify(ms));
+  await p.click('#btnLoad'); await p.waitForFunction(() => /DÉCHARGÉ/.test(document.getElementById('phase').textContent), null, { timeout: 30000 });
+  console.log('UNLOAD', await ev(() => JSON.stringify({ fetchRestored: window.fetch === window.__f0, mem: WebAssembly.Memory === (window.__memOrig || WebAssembly.Memory), timers: 0 })));
+  console.log('ERRS', JSON.stringify(errs.slice(0, 5)), 'NET', JSON.stringify(net.slice(0, 5)));
+  await b.close();
+})().catch(e => { console.log('SCRIPT ERR', e.message.slice(0, 400)); process.exit(1); });

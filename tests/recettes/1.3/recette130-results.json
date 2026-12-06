@@ -1,0 +1,67 @@
+[
+ {
+  "id": "M-01 (aucun défilement horizontal)",
+  "status": "PASS",
+  "proof": "7 vues × 360, 390, 430 px (émulation téléphone) : largeur de page > écran 0 fois ; éléments sortant de l'écran hors cadres à défilement interne : 0"
+ },
+ {
+  "id": "M-02 (cibles tactiles ≥ 44 px)",
+  "status": "PASS",
+  "proof": "585 boutons, listes et champs visibles mesurés ; plus petits que 44 × 44 px : 0"
+ },
+ {
+  "id": "M-03 (texte lisible)",
+  "status": "PASS",
+  "proof": "1920 textes visibles mesurés ; plus petit corps : 10 px (étiquettes OBS/EST/ILL/W : 10 px, le reste ≥ 11,5 px) ; textes sous ce seuil : 0 ; cadres superposés : 0"
+ },
+ {
+  "id": "M-04 (menu ☰ repliable)",
+  "status": "PASS",
+  "proof": "fermé : en-tête 114 px, 4 boutons masqués ; ouvert (aria-expanded=true) : Contrat, Comprendre, ⚙, ⓘ hauts de 48/48/48/49 px + badge moteur, en-tête 375 px ; Échap referme : true ; ⚙ ouvre les paramètres plein écran (0, 0, 390, 844), menu refermé : true, défilement interne horizontal : non ; choisir une vue referme le menu : true (vue index)"
+ },
+ {
+  "id": "M-05 (cadres repliables)",
+  "status": "PASS",
+  "proof": "vue Inférence, 5 cadres : storage 174→59 px, ramBox 343→79 px, cpuBox 1126→79 px, inBox 395→61 px, outBox 432→61 px ; seuls titre et résumé restent ; le ▾ de STOCKAGE n'ouvre pas le gestionnaire : true ; dépliés : hauteurs retrouvées à 2 px près : true"
+ },
+ {
+  "id": "M-06 (barre d'actions en bas, ⋯ repliable)",
+  "status": "PASS",
+  "proof": "infer : collée en bas oui, 101 px, visibles run stop, ⋯ → 9 de plus (361 px) | embed : collée en bas oui, 118 px, visibles eRun, ⋯ → 2 de plus (170 px) | index : collée en bas oui, 101 px, visibles xStop | tools : collée en bas oui, 61 px, visibles tExport | circuits : collée en bas oui, 61 px, visibles cRun cStop, ⋯ → 2 de plus (165 px) | exercises : collée en bas oui, 61 px, visibles exRun exStop, ⋯ → 3 de plus (165 px)"
+ },
+ {
+  "id": "M-07 (parcours complet sur téléphone)",
+  "status": "PASS",
+  "proof": "LLM (pack de test) chargé, 24 IDs générés (fin : limite), puce « ▦ CPU » ; 7 inspecteurs et 4 onglets ⓘ en plein écran ; MiniLM réel chargé et calculé ; index de 3 documents, recherche ; génération avec RAG ; appel d'outil ; circuit « rag » exécuté (6 composants faits) ; synoptique à l'échelle 1 (1296 px, viewBox 0 0 1296 124) dans un cadre de 360 px qui défile ; exercice choisi dans la liste : « m05-cache-kv » choisi d'un doigt, sa consigne amenée en haut de l'écran (0 px) ; « m02 » exécuté ; contrôles de géométrie (débordement, cibles, texte, chevauchement) à chaque étape : aucun défaut"
+ },
+ {
+  "id": "M-08 (téléphone en anglais)",
+  "status": "PASS",
+  "proof": "7 vues + menu en en-GB à 390 px : aucun défaut de géométrie ; textes propres à la 1.3 : ☰ « Show or hide the menu (contract, guide, settings, about) », ▾ « Collapse or expand this panel », ⋯ « More actions in this view », puce « LLM computed on the processor (CPU, WASM, 1 thread) », ⚙ dans le menu \"  Generation parameters\""
+ },
+ {
+  "id": "OFF-01 (hors ligne)",
+  "status": "PASS",
+  "proof": "requêtes non locales pendant le parcours : 0"
+ },
+ {
+  "id": "ERR (erreurs console)",
+  "status": "PASS",
+  "proof": "0 erreur"
+ },
+ {
+  "id": "M-09 (GPU et CPU distincts sur téléphone)",
+  "status": "PASS",
+  "proof": "avant chargement, GPU choisi : « ○ GPU » (pointillé) ; sans WebGPU : « ▦ CPU · repli », cadre rgb(255, 179, 71), titre « ▦ CPU · GPU demandé, repli (voir ⌁ Mesures) » ; CPU : « ▦ CPU », cadre rgb(50, 127, 151) ; WebGPU : « ◆ GPU · logiciel » (adaptateur google · swiftshader (logiciel)), cadre rgb(194, 79, 168), titre « ◆ GPU · ONNX Runtime WebGPU », 12 IDs générés ; 3 couleurs de cadre distinctes : true, 3 puces distinctes : true"
+ },
+ {
+  "id": "M-10 (affichage ordinateur inchangé)",
+  "status": "PASS",
+  "proof": "1.2 et 1.3 ouvertes côte à côte, 7 vues × 1366, 1700, 900 et 700 px : position et taille de 9328 éléments comparées ; différences : aucune ; éléments de la 1.3 visibles au-dessus de 640 px : 0"
+ },
+ {
+  "id": "M-11 (fichiers de langue)",
+  "status": "PASS",
+  "proof": "fr.json / en-GB.json 1.3 identiques aux langues intégrées : true ; 2224 clés dont 15 ajoutées par la 1.3 ; fichier fait pour la 1.2 (sans les clés 1.3) : accepté, textes 1.3 affichés en français ; fichier 1.2 incomplet : refusé (« 1 clé(s) manquante(s) : ui.1_memoire_allouee ») ; fichier 1.3 sans une clé 1.3 : refusé (« 1 clé(s) manquante(s) : ui.afficher_ou_masquer_le_menu_contrat »)"
+ }
+]

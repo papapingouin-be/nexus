@@ -1,0 +1,10 @@
+recette-nr : 45 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette050 : 19 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette060-attente : 21 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette070-v11 : 21 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette071 : 15 PASS, 1 FAIL, 0 non exécuté, 0 échec script → relancée deux fois seule : 16 PASS, 0 FAIL (GEN-05 : accusé du worker horodaté une fraction de ms avant le clic, « -0 ms » ; course de mesure)
+recette080 : 18 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette090 : 18 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette100-v13 : 12 PASS, 0 FAIL, 0 non exécuté, 0 échec script
+recette110-v13 : 17 PASS, 0 FAIL, 2 NON EXÉCUTÉ (SmolLM2 réel, GPU matériel ; le compteur grep en voit 3 car le résumé final contient aussi le mot), 0 échec script
+recette120-v13 : 11 PASS, 0 FAIL, 0 non exécuté, 0 échec script

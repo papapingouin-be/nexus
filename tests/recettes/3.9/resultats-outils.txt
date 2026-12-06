@@ -1,0 +1,47 @@
+PASS O-01 aucune requête réseau à l'ouverture (4 vues parcourues) · []
+PASS O-02 outils « non chargé » à l'ouverture · ["pdf:absent « ● non chargé »","ocr:absent « ● non chargé »"]
+PASS O-03 PDF et image refusés tant que l'outil n'est pas chargé · {"a.pdf":"outil PDF non chargé (Téléchargement → Outils documentaires)","b.png":"outil OCR non chargé (Téléchargement → Outils documentaires)"}
+FAIL O-04 Embedding : PDF et OCR grisés « outil non chargé » · ["● Texte saisi","Documents : aucun texte prêt [grisé]"]
+PASS O-05 aucune erreur JavaScript · []
+PASS N-01 téléchargement réel impossible ici : état « erreur », rien d'activé · {"state":"error","err":"pdf.min.mjs : réseau inaccessible (Failed to fetch). Vérifier la connexion, ou importer les fichiers à la main","mem":true,"ok":0}
+PASS N-02 seule requête : cdn.jsdelivr.net, après le clic · ["https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs"]
+PASS N-03 aucune erreur JavaScript · []
+PASS D-01 progression réelle pendant le téléchargement · {"state":"download","got":190419,"prog":"190,42 Ko / 7,79 Mo · worker.min.js","ring":"2 %"}
+PASS D-02 les deux outils « vérifié » (taille + SHA-256), pas encore actifs · {"pdf":{"state":"verified","err":"","mem":false,"ok":2},"ocr":{"state":"verified","err":"","mem":false,"ok":5}}
+PASS D-03 fichiers rangés dans le dossier choisi, sous-dossier outils/ · ["eng.traineddata.gz 2952873","fra.traineddata.gz 707406","pdf.min.mjs 352645","pdf.worker.min.mjs 1375838","tesseract-core-simd-lstm.wasm.js 3938657","tesseract.min.js 66695","worker.min.js 123724"]
+PASS D-04 activation : les deux outils « actif » · {"pdf":{"state":"active","err":"","mem":false,"ok":2},"ocr":{"state":"active","err":"","mem":false,"ok":5}}
+PASS E-01 PDF texte : texte réel extrait (2 pages) · {"text":"Station Borealis : le relais R17 coupe le chauffage a 22 degres. Page 1 du guide de test NEXUS. Page 2 : la serre Lumen est arrosee chaque matin a 6 h.","how":"PDF · pdf.js 4.10.38 · 2 page(s)","warn":null}
+PASS E-02 image PNG : texte lu par OCR · {"text":"The relay R17 switches off the heater at 22 degrees in Station Borealis.","how":"OCR · Tesseract.js 5.1.1 · eng+fra · confiance 95 %","warn":null}
+PASS E-03 PDF scanné : page sans texte lue par OCR · {"text":"The relay R17 switches off the heater at 22 degrees in Station Borealis.","how":"PDF · pdf.js 4.10.38 · 1 page(s) · 1 par OCR","warn":null}
+FAIL E-04 Embedding : PDF et OCR actifs dans la source · ["● Texte saisi","Documents : aucun texte prêt"]
+PASS E-05 zone RAG : état réel des outils · extraction PDF / OCR : PDF actif · OCR actif
+PASS E-06 requêtes : uniquement les 7 fichiers jsDelivr, après clic ; aucune pendant l'activation ni l'OCR · ["tesseract.js@5.1.1/dist/tesseract.min.js","tesseract.js@5.1.1/dist/worker.min.js","tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js","@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz","@tesseract.js-data/fra@1.0.0/4.0.0_best_int/fra.traineddata.gz","pdfjs-dist@4.10.38/build/pdf.min.mjs","pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"]
+PASS E-07 aucune erreur JavaScript · []
+PASS I-01 fichier altéré (1 octet) : refusé, outil non activable · {"state":"error","err":"pdf.worker.min.mjs : empreinte SHA-256 différente de celle attendue","mem":true,"ok":1}
+PASS I-02 aucune erreur JavaScript · []
+PASS M-01 import manuel : vérifié, sans réseau · {"s":{"state":"verified","err":"","mem":false,"ok":2},"net":[]}
+PASS M-02 aucune erreur JavaScript · []
+PASS bureau-1366 C-01 vue Téléchargement sans chevauchement · []
+PASS bureau-1366 C-02 vue Embedding sans chevauchement · []
+PASS bureau-1366 C-03 aucune erreur JavaScript · []
+PASS bureau-1700 C-01 vue Téléchargement sans chevauchement · []
+PASS bureau-1700 C-02 vue Embedding sans chevauchement · []
+PASS bureau-1700 C-03 aucune erreur JavaScript · []
+PASS tel-390 C-01 vue Téléchargement sans chevauchement · []
+PASS tel-390 C-02 vue Embedding sans chevauchement · []
+PASS tel-390 C-03 aucune erreur JavaScript · []
+PASS en-GB C-01 vue Téléchargement sans chevauchement · []
+PASS en-GB C-02 vue Embedding sans chevauchement · []
+PASS L-01 panneau en anglais · ◈ DOCUMENT TOOLS · OPTIONAL
+no download without a click
+
+These libraries are not included in NEXUS. Before any download: size, source and licence of each file. Each file is checked (exact size and SHA-256) before activation.
+
+0 %
+PDF extraction
+pdf.js 4.10.38 · Mozilla
+● NOT LOADED
+
+text of PDFs (pa
+PASS en-GB C-03 aucune erreur JavaScript · []
+34/36 PASS

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS · 1.4</title>
+<style>
+@@include css/01-socle-et-moteur.css
+@@include css/02-embedding-index-rag-outils-circuits.css
+@@include css/03-exercices-gpu-et-retouches-2-3.css
+@@include css/04-versions-3-4-a-3-12.css
+@@include css/05-version-4-0.css
+@@include css/06-cockpit-4-1.css
+</style>
+</head>
+<body>
+<header>
+ <span class="brand">◈ NEXUS <small style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)">2.6</small></span>
+ <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="acquire">Téléchargement</button></nav>
+ <span class="spacer"></span>
+ <span class="badge" id="engineBadge" title="Moteur d'exécution">MOTEUR RÉEL · local</span>
+ <span id="phase">● VEILLE</span>
+ <button id="btnContract" title="Que signifient OBS, EST, ILL, N.D. ?">Contrat de mesure</button>
+    <button id="btnHw" title="Matériel lu par le navigateur, sans rien inventer">Matériel</button>
+ <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
+ <button id="btnSettings" title="Paramètres de génération">⚙</button>
+ <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
+</header>
+
+<main id="viewInfer"><svg id="flows" aria-hidden="true"><defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffb347"/></marker></defs></svg>
+ <div class="top" id="topInf">
+  <section class="box" id="prefsBox"><span class="ttl">⚙ PARAMÈTRES NEXUS</span>
+   <small class="pgl">MODÈLE</small>
+   <div class="prefgrid pg2"><button id="btnLoad" disabled>Charger</button><button id="btnManage">Gérer</button></div>
+   <div id="packLines"></div>
+   <div class="prefgrid"><button type="button" onclick="document.querySelector('[data-mode=acquire]').click()">Téléchargement</button></div>
+   <small class="pgl">Calcul</small>
+   <div class="prefgrid"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
+   <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
+   <div class="prefgrid pg2 pgsep"><button type="button" onclick="$('btnSettings').click()">Pref</button><button id="btnWizard" type="button" title="Assistant de démarrage pas à pas">Assistant</button></div>
+  </section>
+  <div class="topr">
+  <section class="box" id="storage" title="Stockages : taille et vitesse seulement si le navigateur les donne">
+   <span class="ttl">▱ STOCKAGE</span><span class="meta" id="diskMeta">—</span>
+   <div class="stgcards">
+    <div class="stgicons"><div class="stgi na" title="taille et vitesse : non accessible depuis le navigateur"><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="3" y="2" width="22" height="16" rx="2"/><circle cx="12" cy="10" r="5"/><circle cx="12" cy="10" r="1"/><path d="M20 15h2"/></svg><b>HDD</b><i class="t nd">N.D.</i></div><div class="stgi na" title="taille et vitesse : non accessible depuis le navigateur"><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="3" y="3" width="22" height="14" rx="2"/><rect x="7" y="6" width="6" height="8"/><rect x="15" y="6" width="6" height="8"/></svg><b>SSD</b><i class="t nd">N.D.</i></div><div class="stgi na" title="taille et vitesse : non accessible depuis le navigateur"><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="2" y="6" width="17" height="9" rx="2"/><path d="M19 8h6v5h-6"/><path d="M21 10h1M23 10h1"/></svg><b>USB</b><i class="t nd">N.D.</i></div><div class="stgi na" title="taille et vitesse : non accessible depuis le navigateur"><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="2" y="5" width="24" height="9" rx="1"/><path d="M5 14v3M9 14v3M13 14v3M17 14v3M21 14v3"/><rect x="5" y="7.5" width="4" height="4"/><rect x="12" y="7.5" width="4" height="4"/><rect x="19" y="7.5" width="4" height="4"/></svg><b>RAMDISK</b><i class="t nd">N.D.</i></div></div>
+    <small class="stgicap">HDD · SSD · USB · RAMDISK : taille et vitesse : non accessible depuis le navigateur</small>
+    <div class="stgc on"><b>▱ Navigateur (IndexedDB)</b><small id="stgOrig">taille : non mesuré</small><div class="stgbar"><i id="stgUse"></i></div><small>vitesse : non accessible depuis le navigateur</small></div>
+    <div class="stgc"><b>▱ Dossier des modèles</b><small id="folderName">Aucun dossier</small><small>vitesse : non accessible depuis le navigateur</small></div>
+   </div>
+   <div class="prefgrid"><button type="button" onclick="$('btnManage').click()">Dir/Files</button></div>
+  </section>
+  <section class="box" id="memBox"><span class="ttl">◈ MÉMOIRE IA</span><span class="meta" id="resMeta">—</span>
+   <div class="ctree" id="memTree">
+    <details open><summary>PARAMÉTRIQUE <small>· dans les poids</small></summary><div id="memParam"></div></details>
+    <details open><summary>NON PARAMÉTRIQUE</summary>
+     <div class="crow chd"><b>Base vectorielle</b><span class="cn"><span>· collections</span></span><button type="button" id="ragLink" title="Réglages RAG, passages retrouvés et injectés">⚙</button></div>
+     <div class="rtree" id="resCols"></div>
+     <div id="memNP"></div>
+     <div class="rflow" id="rfRag" hidden></div>
+    </details>
+    <details><summary>PERSISTANTE</summary><div id="memPers"></div></details>
+    <details open><summary>DE TRAVAIL</summary><div id="memWork"></div></details>
+   </div>
+   <div class="rleg" id="resLeg"></div>
+   <button id="ragToggle" type="button" hidden>○ RAG</button>
+  </section>
+  <section class="box" id="capBox"><span class="ttl">⌬ CAPACITÉS EXTERNES</span><span class="meta" id="capMeta">—</span>
+   <div class="ctree">
+    <details open><summary>FONCTIONS LOCALES · JavaScript</summary>
+     <div class="crow chd"><span class="cn"><span>exécutées dans la page · cocher = proposé au modèle</span></span><button type="button" id="resToolLink" title="Atelier des outils (vue Outils)">⚙</button></div>
+     <div class="rtree" id="resTools"></div>
+     <div class="rflow" id="rfTool" hidden></div>
+    </details>
+    <details open><summary>MCP</summary><div id="capMcp"></div></details>
+    <div class="crow nirow" id="capMore"></div>
+   </div>
+  </section>
+  <section class="box" id="insBox"><span class="ttl">✎ INSTRUCTIONS</span><span class="meta" id="insMeta">—</span>
+   <div class="ctree">
+    <details open><summary>SYSTEM PROMPT <small>· rôle system</small></summary><div id="insSys"></div></details>
+    <details open><summary>PERSONNALITÉ</summary><div id="insPerso"></div></details>
+    <details open><summary>RÈGLES</summary><div id="insRules"></div></details>
+    <details open><summary>FORMAT DE SORTIE</summary><div id="insFmt"></div></details>
+    <div class="crow nirow" id="insMore"></div>
+   </div>
+  </section>
+  </div>
+
+ </div>
+
+ <section class="box" id="cpuBox">
+  <span class="ttl" id="cpuTtl">▦ CPU · ONNX Runtime WASM · 1 thread</span>
+  <small class="hwl">Cœurs logiques : <b id="hwCores">—</b> · navigator.hardwareConcurrency · caches CPU : <b>non accessible depuis le navigateur</b></small>
+  <span class="meta" id="cpuMeta">Aucun modèle en RAM · GPU non utilisé</span>
+  <div class="asm" id="asmRow"><div class="asmh"><b>⇢ ASSEMBLAGE DU CONTEXTE</b><span class="asrcs" id="asmSrc"></span><button type="button" class="ri" id="asmInfo" title="Messages réellement envoyés au modèle">⌕</button></div>
+   <div class="asmb">
+   <div class="tokbar off" id="ragBar" title="RAG : requête, passages retrouvés, budget, prompt final"><b>RAG</b><div class="strip" id="ragBody"><span class="chip ghost">désactivé</span></div><small id="ragNote">génération sans documents</small></div>
+   <div class="tokbar" id="tokBar" title="Inspecter la tokenisation"><b>TOKENIZER</b><div class="strip" id="tokStrip"><span class="chip ghost">—</span></div><small id="tokNote">gabarit de conversation + texte → tokens → IDs</small></div>
+   </div></div>
+  <div class="sched" id="sched" aria-label="Schéma pédagogique CPU et GPU">
+   <div class="split">
+    <section class="box mem" id="ramBox">
+   <span class="ttl">▥ RAM</span>
+   <small class="hwl">RAM totale : <b>non accessible depuis le navigateur</b> · mémoire déclarée : <b id="hwMem">—</b> (navigator.deviceMemory, arrondi) · stockage du navigateur : <b id="hwStore">—</b> (navigator.storage.estimate, approximatif)</small>
+   <small class="memnote">taille non représentée, non mesurée</small>
+   <span class="meta" id="ramMeta">IA (WASM) : — · Système : inconnu</span>
+   <div class="scale" id="scale" title="Barre fine : mémoire allouée (capacité WASM). Barre épaisse : données identifiées. Même échelle en octets, non additionnées."><div class="frame" id="scaleWasm" hidden><span></span></div><div class="segs" id="scaleSegs"></div><div class="empty" id="scaleEmpty">Aucune donnée IA chargée</div></div>
+   <div class="scalecap"><span id="scaleCap">Tailles connues · échelle commune en octets</span><span id="heapCap"></span></div>
+   <div class="cells">
+    <button class="cell" id="cellW"><b><i class="sw"></i>Poids</b><span class="v" id="vW">—</span><small id="nW">taille des fichiers ONNX</small></button>
+    <button class="cell" id="cellKV"><b><i class="sw"></i>Cache K/V</b><span class="v" id="vKV">—</span><small id="nKV">tenseurs present.* observés</small></button>
+    <div class="cell" id="cellCtx" role="button" tabindex="0"><b><i class="sw"></i>Contexte <span id="vCtx" style="color:#ffd08a;font-weight:normal">— / —</span></b><div class="gauge" id="ctxGauge"><i></i><u></u></div><div class="strip" id="ctxStrip"></div><small id="nCtx">positions logiques (IDs)</small></div>
+    <button class="cell" id="cellBuf"><b><i class="sw"></i>Activations</b><span class="v">non mesuré <i class="t nd">N.D.</i></span><small id="nBuf">tenseurs temporaires du runtime</small></button>
+   </div>
+  </section>
+    <div class="memgap"></div>
+    <section class="box mem" id="vramBox" hidden>
+   <span class="ttl">▥ VRAM · mémoire du GPU</span>
+   <small class="memnote">taille non représentée, non mesurée</small>
+   <span class="meta"><b id="vramState">inactive en CPU</b> · Adaptateur : <b id="hwAdapter">—</b> · maxBufferSize <b id="hwMax">—</b> (limite, pas capacité) · VRAM : <b>non accessible depuis le navigateur</b></span>
+   <div class="cells">
+    <div class="cell"><b><i class="sw"></i>Poids</b><span class="v">non vérifié <i class="t nd">N.D.</i></span></div>
+    <div class="cell"><b><i class="sw"></i>Cache K/V</b><span class="v">gpu-buffer <i class="t obs">OBS</i></span><small>vérifié : K/V en gpu-buffer</small></div>
+    <div class="cell"><b><i class="sw"></i>Activations</b><span class="v">non vérifié <i class="t nd">N.D.</i></span></div>
+    <div class="cell"><b><i class="sw"></i>Logits</b><span class="v">copie → RAM</span><small>relus pour la sélection</small></div>
+   </div>
+  </section>
+    <div class="zone cpuz" id="laneCpu"><b>▦ CPU · mémoire RAM</b>
+     <div class="seq"><i>tâche 1</i><i>tâche 2</i><i>…</i></div>
+     </div>
+    <div class="link"><span data-s="2">IDs →</span><span data-s="4">← logits</span></div>
+    <div class="zone gpuz" id="laneGpu"><b>◆ GPU · mémoire du GPU</b>
+     <div class="unit"><span>même instruction « × 2 » dans chaque unité, en même temps <i class="t ill">ILL</i></span><div class="blocks" id="gpuBlocks" data-s="3"></div></div><div class="kv"><b>cache K/V · reste sur le GPU entre les mots</b><div class="seq"><i>couche 1</i><i>couche 2</i><i>…</i><i>couche L</i></div><small>vérifié : K/V en gpu-buffer (runtime 3.8.1)</small></div><small class="nv">poids, activations : non vérifié</small></div>
+   </div>
+   <p class="mini nv">Parcours pédagogique : ordre du code, rythme non mesuré, copies déduites de la configuration du runtime.</p>
+   <ol class="steps" aria-label="Étapes réelles d'un mot">
+    <li data-s="1">1 · CPU prépare le mot</li><li data-s="2">2 · copie des IDs vers le GPU</li><li data-s="3">3 · calcul GPU</li><li data-s="4">4 · copie des logits vers le CPU</li><li data-s="5">5 · CPU choisit le mot</li><li data-s="6">6 · mot suivant, on recommence</li>
+   </ol>
+   
+   <p class="mini">Schéma pédagogique : n est illustratif, rien n’est mesuré ici.</p>
+  </div>
+  <div class="pipe">
+   <div class="stg" id="stIn" title="Ce qui entre dans le passage"><h4>ENTRÉE DU PASSAGE</h4><div class="big" id="inBig">—</div><div class="strip" id="inStrip"></div><small id="inNote">IDs lus dans le contexte</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stEmb"><h4><span>EMBEDDING<i class="wb" id="wbEmb" title="Table d'embedding (paramètres appris)">W</i></span><i class="t ill" title="Illustratif">ILL</i></h4><div class="vec" id="embVec"></div><small id="embNote">ID → ligne d'une table apprise</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stBlk"><h4><span>COUCHES ×<span id="nL">L</span></span><span><i class="t ill">ILL</i></span></h4>
+    <div class="layers" id="layers"></div>
+    <div class="blkgrid">
+     <div id="att"><b>ATTENTION CAUSALE · Q·Kᵀ → ·V<i class="wb" id="wbAtt" title="Projections W_q, W_k, W_v, W_o de toutes les couches">W</i></b><svg id="attSvg" viewBox="0 0 132 92" preserveAspectRatio="xMidYMid meet" aria-label="Masque d'attention causale"></svg><small id="attNote">K/V lus et écrits dans le cache</small></div>
+     <div id="mlp"><b>MLP · W fixes × x<i class="wb" id="wbMlp" title="Projections du MLP de toutes les couches">W</i></b><div class="mm" id="mm"><div class="col x" id="mmX"></div><span>×</span><div class="mat" id="mmW"></div><span>=</span><div class="col y" id="mmY"></div></div><small id="mmNote">exemple 3×3 calculé, pas un extrait ONNX</small></div>
+    </div>
+   </div>
+   <div class="ar">→</div>
+   <div class="stg" id="stHead"><h4><span>TÊTE → LOGITS<i class="wb" id="wbHead" title="Matrice de sortie vers le vocabulaire">W</i></span></h4><div class="big" id="headBig">—</div><small id="headNote">un score par token du vocabulaire</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stSel"><h4><span>SÉLECTION</span><i class="t obs" title="Probabilités calculées sur les logits réels">OBS</i></h4><div class="selcfg" id="selCfg"></div><div class="cands" id="cands"></div><small id="selNote">barre fine : modèle brut (T=1) · barre épaisse : après filtres · barré : exclu</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="stOut"><h4>ID CHOISI</h4><div class="bigid" id="bigId">—</div><div class="bigpiece" id="bigPiece">·</div><small id="bigP">—</small></div>
+  </div>
+  <div class="loopline" id="loopline"><span>contexte ⟵</span><i class="wire" id="wireLoop"></i><span>⟵ l'ID choisi est ajouté au contexte et devient l'entrée du passage suivant (decode)</span></div>
+ </section>
+
+
+ <div class="io">
+  <section class="box" id="inBox">
+   <button class="go" id="run" disabled>▶ Générer</button>
+   <span class="ttl">⌨ ENTRÉE</span><span class="meta" id="inMeta">texte</span>
+   <div class="mods" id="inMods"></div>
+   <textarea id="prompt" spellcheck="false">Explain how a relay works in three simple sentences.</textarea>
+   <button id="genLine" title="Paramètres de génération du prochain run (cliquer pour modifier)">⚙ —</button>
+  </section>
+  <section class="box" id="outBox">
+   <span class="ttl">▷ SORTIE</span><span class="meta" id="outMeta">—</span>
+   <div class="mods" id="outMods"></div>
+   <div class="tokbar" id="decBar" title="Inspecter le décodage"><b>DÉCODEUR</b><div id="decBody">ID → fragment de texte</div></div>
+   <div class="out" id="output" aria-live="polite"></div>
+   <div class="srcline" id="srcLine" hidden title="Sources injectées : cliquer pour le détail"></div>
+   <div class="srcline toolline" id="toolLine" hidden title="Appels d'outils de cette question : cliquer pour le détail (vue Outils)"></div>
+   <div class="metrics" id="metrics">
+    <div id="mTok" title="Tokens générés / limite"><span>tokens</span><b>0 / 128</b></div>
+    <div id="mTtft" title="Délai entre ▶ et le premier ID reçu (inclut tokenisation et prefill)"><span>1er token</span><b>—</b></div>
+    <div id="mPre" title="Passage prefill : positions traitées / durée du passage mesurée dans le worker"><span>prefill</span><b>—</b></div>
+    <div id="mDec" title="Débit decode : (n−1) tokens / temps écoulé depuis le 1er token"><span>decode</span><b>—</b></div>
+    <div id="mEnd" title="Motif de fin"><span>fin</span><b>—</b></div>
+    <div id="mRate" title="Débit glissant sur 8 s, recalculé chaque seconde à partir des horodatages des IDs du run courant"><span>glissant 8 s</span><svg id="rateSvg" viewBox="0 0 120 20" preserveAspectRatio="none"></svg></div>
+   </div>
+  </section>
+ </div>
+
+ <div class="xchg" id="xchg" hidden aria-live="off"><div class="xh"><b>ÉCHANGES EN COURS</b><small id="transferStatus">hors session</small></div><i class="wire" id="wireLoad"></i><ol id="xchgList"></ol></div>
+ <div class="bar">
+  <button id="stop" disabled>■ Arrêter</button>
+  <button id="resume" disabled title="Continuer la réponse interrompue (arrêt ou limite) : mêmes IDs, nouveau prefill">⏵ Reprendre</button>
+  <button id="clear">↺ Effacer</button>
+  
+  
+  <button id="ragCompare" title="Même question, sans puis avec RAG">⇄ Comparer</button>
+  <span id="hint"></span>
+  <span class="spacer"></span>
+  <span id="animState"></span>
+  <button id="btnBench" title="CPU ou GPU : banc de mesure sur cette machine">⚖ GPU</button>
+  <button id="btnEvents" title="Journal des événements réels et relecture d'un pas">◷ Événements</button>
+  <button id="btnArch" title="Architecture lue dans config.json et dans le graphe ONNX">◫ Architecture</button>
+  <button id="btnTelemetry" title="Mesures, provenance et performances du run">⌁ Mesures</button>
+ </div>
+</main>
+
+<main id="viewDoc" class="view" hidden>
+ <div class="top xtop">
+  <section class="box" id="dSrcBox">
+   <span class="ttl">⇲ SOURCES · ce qui peut devenir du texte</span><span class="meta" id="dSrcMeta">—</span>
+   <div class="dsrc" id="dSrc"></div>
+  </section>
+  <section class="box" id="dListBox">
+   <span class="ttl">▤ BIBLIOTHÈQUE DE TEXTES · persistante</span><span class="meta" id="dListMeta">—</span>
+   <div class="dleg" id="dLeg"></div>
+   <div id="dList" class="xlist"></div>
+  </section>
+ </div>
+ <section class="box" id="dPipeBox">
+  <span class="ttl">▦ TRAITEMENT · fichier → conversion → texte → bibliothèque</span><span class="meta" id="dJob">au repos</span>
+  <div class="pipe dpipe">
+   <div class="stg" id="dS1"><h4><span>1 · FICHIER</span><i class="t obs">OBS</i></h4><div class="big" id="dV1">—</div><small id="dN1">nom, type, taille</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="dS2"><h4><span>2 · CONVERSION</span><i class="t obs">OBS</i></h4><div class="big" id="dV2">—</div><div id="dBr"></div><small id="dN2">branche réellement prise</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="dS3"><h4><span>3 · TEXTE</span><i class="t obs">OBS</i></h4><div class="big" id="dV3">—</div><small id="dN3">caractères et lignes</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="dS4"><h4><span>4 · BIBLIOTHÈQUE</span></h4><div class="big" id="dV4">—</div><small id="dN4">IndexedDB · visible dans Embedding</small></div>
+  </div>
+ </section>
+ <div class="io">
+  <section class="box" id="dPrevBox"><span class="ttl">¶ TEXTE EXTRAIT</span><span class="meta" id="dPrevMeta">—</span><pre id="dPrev" class="dprev"></pre></section>
+  <section class="box" id="dUseBox"><span class="ttl">ⓘ MÉTADONNÉES · UTILISATION</span><span class="meta" id="dUseMeta">—</span><div id="dUse" class="duse"></div></section>
+ </div>
+ <div class="bar">
+  <button class="go" id="dRun" disabled>▶ Traiter</button>
+  <button id="dStop" disabled>■ Interrompre</button>
+  <span id="dHint"></span>
+  <span class="spacer"></span>
+  <button id="dClear">Vider la bibliothèque</button>
+ </div>
+</main>
+<input hidden id="dFileInput" type="file" multiple>
+
+<main id="viewEmb" class="view" hidden>
+ <div class="top">
+  <section class="box" id="eStorage" title="Ouvrir le gestionnaire de stockage">
+   <span class="ttl">▱ STOCKAGE · ENCODEURS</span><span class="meta" id="eDiskMeta">—</span>
+   <div class="folder"><span>▱</span><span id="eFolder">Aucun dossier</span></div>
+   <div id="ePackLines"></div>
+   <div class="actions"><button id="eBtnLoad" disabled>Charger</button><button id="eBtnManage">Gérer</button></div>
+  </section>
+  <section class="box" id="eRam">
+   <span class="ttl">▥ RAM · ENCODEUR</span>
+   <span class="meta" id="eRamMeta">—</span>
+   <div class="scale" id="eScale" title="Barre fine : capacité WASM du worker encodeur. Barre épaisse : données identifiées. Même échelle en octets, non additionnées."><div class="frame" id="eScaleWasm" hidden><span></span></div><div class="segs" id="eScaleSegs"></div><div class="empty" id="eScaleEmpty">Aucun encodeur chargé</div></div>
+   <div class="cells ecells">
+    <button class="cell" id="eCellW"><b><i class="sw"></i>Poids de l'encodeur</b><span class="v" id="eVW">—</span><small id="eNW">fichier ONNX de l'encodeur</small></button>
+    <button class="cell" id="eCellVec"><b><i class="sw"></i>Vecteurs</b><span class="v" id="eVVec">—</span><small id="eNVec">vecteurs calculés (page)</small></button>
+    <button class="cell" id="eCellCfg"><b><i class="sw"></i>Pooling et normalisation</b><span class="v" id="eVCfg">—</span><small id="eNCfg">d'après la carte du modèle</small></button>
+    <button class="cell" id="eCellBuf"><b><i class="sw"></i>Activations</b><span class="v">non mesuré <i class="t nd">N.D.</i></span><small>tenseurs temporaires du runtime</small></button>
+   </div>
+  </section>
+ </div>
+ <section class="box" id="eFlow"><span class="ttl">⇢ CHAÎNE · ① SOURCE → ② DÉCOUPAGE → ③ VECTORISATION → ④ INDEXATION → ⑤ DESTINATION</span>
+  <div class="emode" id="eMode"></div>
+  <div class="eflow">
+   <div class="efg"><b>① SOURCE · bibliothèque de textes</b><div class="efo" id="efSrc"></div></div><span class="efa">→</span>
+   <div class="efg"><b>⑤ DESTINATION</b><div class="efo" id="efDst"></div></div>
+  </div>
+  <div class="epath" id="ePath"></div>
+  <div class="eres"><b>③ MOTEUR · ressources</b><span class="erl">ENCODEUR</span><span class="efo" id="efTool"></span><span class="erl">CALCUL</span><span class="edevb" id="eDevBtns"></span><span id="eDev">—</span></div>
+  <div class="estep" id="eStep">—</div>
+  <div class="esrcnote" id="eSrcNote" hidden></div>
+  <div class="echain" id="eChain">—</div>
+ </section>
+ <section class="box" id="eCpu">
+  <span class="ttl" id="eCpuTtl">▦ CPU · ENCODEUR DOCUMENTAIRE · ONNX Runtime WASM · 1 thread</span>
+  <span class="meta" id="eCpuMeta">Aucun encodeur en RAM</span>
+  <small class="ehw" id="eHw">③ MOTEUR DE VECTORISATION · RAM : carte ▥ RAM · ENCODEUR · VRAM : <b>non mesurable dans le navigateur</b> <i class="t nd">N.D.</i></small>
+  <div class="efeed" id="eFeed" hidden></div>
+  <div class="egpu" id="eGpuMech" hidden></div>
+  <div class="pipe epipe">
+   <div class="stg" id="eTokSt"><h4><span>TOKENIZER</span><i class="t obs">OBS</i></h4><div class="big" id="eTokBig">—</div><div class="strip wrap" id="eTokStrip"></div><small id="eTokNote">texte → tokens de l'encodeur → IDs</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="eEncSt"><h4><span>ENCODEUR ×<span id="eNL">L</span><i class="wb" title="Paramètres appris de l'encodeur (distincts de ceux du LLM)">W</i></span><i class="t ill">ILL</i></h4><svg id="eMaskSvg" viewBox="0 0 110 92" preserveAspectRatio="xMidYMid meet"></svg><small id="eEncNote">attention bidirectionnelle</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="eHidSt"><h4><span>SORTIE PAR TOKEN</span><i class="t obs">OBS</i></h4><div class="big" id="eHidBig">—</div><div class="heat" id="eHeat"></div><small id="eHidNote">un vecteur par token</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="ePoolSt"><h4><span>POOLING</span><i class="t obs">OBS</i></h4><div class="vbars" id="ePoolBars"></div><small id="ePoolNote">moyenne masquée</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="eNormSt"><h4><span>NORMALISATION L2</span><i class="t obs">OBS</i></h4><div class="vbars" id="eNormBars"></div><small id="eNormNote">division par la norme</small></div>
+   <div class="ar">→</div>
+   <div class="stg" id="eVecSt"><h4>VECTEUR</h4><div class="bigid" id="eVecBig" style="color:var(--green)">—</div><small id="eVecNote">vecteur final</small></div>
+  </div>
+ </section>
+ <div class="io eio3">
+  <section class="box" id="eChk"><span class="ttl">✂ ② DÉCOUPAGE · avant la vectorisation</span><span class="meta" id="eChkMeta">—</span>
+   <div class="erow mini"><label>méthode <select id="xMode"><option value="phrases">phrases</option><option value="fixe">fenêtre fixe</option></select></label><label>taille <input id="xSize" type="number" min="50" max="4000" step="50"></label><label>chevauchement <input id="xOverlap" type="number" min="0" max="1000" step="10"></label><span class="dim">unité : caractères</span></div>
+   <div class="eband" id="eBand"></div>
+   <small id="eChkNote">—</small>
+   <div id="xPassMeta">—</div>
+   <div id="xPass" class="xlist"></div>
+  </section>
+  <section class="box" id="eDst"><span class="ttl">⛁ ④ INDEXATION · ⑤ DESTINATION · base vectorielle</span><span class="meta" id="xIdxMeta">—</span>
+   <div class="erow"><input id="eColName" maxlength="60" placeholder="nom de la nouvelle collection"><button id="eColNew">＋ Créer la collection</button><button id="xImportIdx" title="Importer un fichier JSON (format v1 ou v2) comme nouvelle collection">⇡ Importer</button></div>
+   <div class="etree" id="eTree"></div>
+   <div class="erec" id="eRec"></div>
+   <div class="cells xcells">
+    <div class="cell"><b><i class="sw" style="background:var(--amber)"></i>Contenu</b><span class="v" id="xVDocs">—</span><small>textes et positions conservés</small></div>
+    <div class="cell"><b><i class="sw" style="background:var(--green)"></i>Vecteurs</b><span class="v" id="xVVec">—</span><small id="xNVec">vecteurs float32</small></div>
+    <div class="cell"><b><i class="sw" style="background:var(--purple)"></i>Encodeur de la base</b><span class="v" id="xVEnc">—</span><small id="xNEnc">un seul encodeur pour toute la base</small></div>
+    <button class="cell" id="xCellStore"><b><i class="sw" style="background:var(--cyan)"></i>Persistance</b><span class="v" id="xVStore">—</span><small id="xNStore">stockage du navigateur</small></button>
+   </div>
+   <div class="erow"><button id="xExport" title="Exporter la collection de destination (fichier JSON : textes, positions, vecteurs, signature de l'encodeur)">⇣ Exporter la destination</button><button id="xReindex" title="Redécouper et réencoder toute la base avec l'encodeur chargé">↻ Tout réindexer</button><button id="xClear">Vider la base</button><button id="xDetails">Détails</button></div>
+   <div class="ebak" id="eBak"></div>
+   <span id="xHint"></span>
+  </section>
+ </div>
+ <div class="io eio4">
+  <section class="box" id="eInBox">
+   <span class="ttl">⌨ TEXTES À ENCODER</span><span class="meta">un texte par ligne · 8 au plus</span>
+   <div class="erow"><label class="mini">Préfixe <select id="eRole"><option value="query">query</option><option value="passage">passage</option><option value="none">aucun</option></select></label><button id="eExamples">Exemples</button><button id="eCard" title="Licences, URL et réglages des encodeurs">Catalogue encodeurs</button></div>
+   <textarea id="eTexts" spellcheck="false">A relay is an electrically operated switch.
+An electromagnet pulls a contact to open or close a circuit.
+The cat is sleeping on the sofa.</textarea>
+  </section>
+  <section class="box" id="eSimBox">
+   <span class="ttl">≈ SIMILARITÉ COSINUS</span><span class="meta" id="eSimMeta">—</span>
+   <div id="eSim" class="esim"></div>
+  </section>
+  <section class="box" id="xQueryBox"><span class="ttl">⌕ RECHERCHE D'ESSAI</span><span class="meta">top 5 · cosinus · rien n'est envoyé au LLM</span>
+   <div class="erow"><select id="xScope" title="Portée de la recherche"></select><input id="xQuery" placeholder="question ou mots-clés" style="flex:1;min-width:0;background:#06111b;border:1px solid #2b5870;padding:4px 6px"><button id="xSearch">Chercher</button></div>
+   <div id="xResults" class="xlist"></div></section>
+ </div>
+ <div class="xchg" id="eXchg" hidden aria-live="off"><div class="xh"><b>ÉCHANGES EN COURS</b><small id="eTransfer">hors session</small></div><i class="wire" id="eWireLoad"></i><ol id="eXchgList"></ol></div>
+ <div class="bar">
+  <button class="go" id="eRun" disabled>▶ Encoder</button>
+  <button id="xStop" disabled>■ Interrompre</button>
+  <span id="ePhase">● VEILLE</span>
+  <span id="eHint"></span>
+  <span class="spacer"></span>
+  <button id="eBtnVec" title="Vecteur complet et contrôles numériques">⌁ Vecteurs</button>
+  <button id="eBtnArch" title="Architecture de l'encodeur">◫ Architecture</button>
+ </div>
+</main>
+
+<input hidden id="eDocInput" type="file">
+<input hidden id="toolInput" type="file" multiple accept=".js,.mjs,.gz">
+<input hidden id="xIdxInput" type="file" accept=".json,application/json">
+
+<main id="viewTools" class="view" hidden>
+ <div class="top xtop">
+  <section class="box" id="tCat">
+   <span class="ttl">⚒ OUTILS LOCAUX</span><span class="meta" id="tCatMeta">—</span>
+   <div id="tList" class="xlist"></div>
+  </section>
+  <section class="box" id="tPol">
+   <span class="ttl">⚖ RÈGLES</span><span class="meta">politique et limites</span>
+   <div class="erow"><label class="mini"><input type="checkbox" id="tOn"> proposer les outils au modèle (vue Inférence)</label><label class="mini">appels max par question <input id="tMax" type="number" min="1" max="5" step="1"></label><button id="tLearn">Comment ça marche</button></div>
+   <ul class="mini tRules"><li>Fonctions JavaScript écrites dans NEXUS, locales et déterministes. Aucun accès réseau, aucun fichier.</li><li>Le modèle ne fait que <b>proposer</b> un appel (texte). Aucun code produit par le modèle n'est exécuté.</li><li>Arguments validés contre le schéma, sans conversion implicite. Erreurs renvoyées au modèle, en nombre limité.</li></ul>
+   <details class="mini"><summary>Consigne système ajoutée au prompt</summary><pre id="tSys"></pre></details>
+  </section>
+ </div>
+ <section class="box" id="tCpu">
+  <span class="ttl">▦ APPEL D'OUTIL · proposition → analyse → validation → autorisation → exécution → réinjection</span><span class="meta" id="tJob">aucun appel</span>
+  <div class="pipe tpipe">
+   <div class="stg idle" id="tP" data-n="texte du modèle ou saisi"><h4><span>PROPOSITION</span><i class="t obs">OBS</i></h4><div class="big">—</div><small>texte du modèle ou saisi</small></div>
+   <div class="ar">→</div>
+   <div class="stg idle" id="tA" data-n="balise &lt;tool_call&gt; puis JSON"><h4><span>ANALYSE</span></h4><div class="big">—</div><small>balise &lt;tool_call&gt; puis JSON</small></div>
+   <div class="ar">→</div>
+   <div class="stg idle" id="tV" data-n="schéma de l'outil"><h4><span>VALIDATION</span></h4><div class="big">—</div><small>schéma de l'outil</small></div>
+   <div class="ar">→</div>
+   <div class="stg idle" id="tAu" data-n="politique de l'outil"><h4><span>AUTORISATION</span></h4><div class="big">—</div><small>politique de l'outil</small></div>
+   <div class="ar">→</div>
+   <div class="stg idle" id="tE" data-n="fonction JavaScript locale"><h4><span>EXÉCUTION</span><i class="t obs">OBS</i></h4><div class="big">—</div><small>fonction JavaScript locale</small></div>
+   <div class="ar">→</div>
+   <div class="stg idle" id="tR" data-n="message réinjecté"><h4><span>RÉSULTAT → « tool »</span></h4><div class="big">—</div><small>message réinjecté</small></div>
+  </div>
+ </section>
+ <div class="io">
+  <section class="box" id="tTry">
+   <span class="ttl">⌨ ESSAI À LA MAIN</span><span class="meta">pas produit par le modèle</span>
+   <div class="erow"><select id="tMode"><option value="args">arguments JSON</option><option value="text">réponse de modèle (texte)</option></select><select id="tTool"></select><button id="tFill">Exemple</button></div>
+   <textarea id="tArgs" spellcheck="false">{"expression": "(12 + 3) * 4"}</textarea>
+   <div class="erow"><button class="go" id="tCall">▶ Analyser et appeler</button><button id="tInject" disabled>↪ Réinjecter dans le LLM</button></div>
+  </section>
+  <section class="box" id="tLogBox"><span class="ttl">≡ JOURNAL DES APPELS</span><span class="meta" id="tLogMeta">—</span><div id="tLog" class="xlist"></div></section>
+ </div>
+ <div class="bar"><span id="tHint"></span><span class="spacer"></span><button id="tExport" title="Fichier JSON : propositions, validations, décisions, résultats">⇣ Exporter le journal</button></div>
+</main>
+
+<main id="viewCir" class="view" hidden>
+ <div class="top xtop">
+  <section class="box" id="cList">
+   <span class="ttl">⧉ CIRCUITS</span><span class="meta" id="cListMeta">—</span>
+   <div id="cCircuits" class="xlist"></div>
+   <div class="erow"><button id="cEdit" title="Voir, modifier et vérifier la configuration JSON">✎ JSON</button><button id="cImport">⇡ Importer</button><button id="cExport" title="Configuration du circuit (composants, liens, paramètres, limites)">⇣ Exporter</button><button id="cDelete" title="Supprimer ce circuit personnel">Supprimer</button><button id="cLearn">Comment ça marche</button></div>
+  </section>
+  <section class="box" id="cCheck"><span class="ttl">✓ VÉRIFICATION</span><span class="meta" id="cCheckMeta">—</span><div id="cChecks" class="xlist"></div></section>
+ </div>
+ <section class="box" id="cMap">
+  <span class="ttl">▦ SYNOPTIQUE · composants, ports typés, flux réels</span><span class="meta" id="cJob">—</span>
+  <svg id="cSvg" preserveAspectRatio="xMidYMid meet" aria-label="Synoptique du circuit"></svg>
+  <div class="clegend" id="cLegend"></div>
+ </section>
+ <div class="io">
+  <section class="box" id="cQBox"><span class="ttl">⌨ QUESTION</span><span class="meta">entrée du circuit</span><textarea id="cQ" spellcheck="false">How often must the R-17 relay be inspected?</textarea></section>
+  <section class="box" id="cTrBox"><span class="ttl">≡ RÉSULTAT ET TRACE</span><span class="meta" id="cTrMeta">—</span><div id="cOut" class="out"></div><div id="cTrace" class="xlist"></div></section>
+ </div>
+ <div class="bar"><button class="go" id="cRun">▶ Exécuter le circuit</button><button id="cStop" disabled>■ Arrêter</button><button id="cReplay" title="Rejouer visuellement la dernière trace enregistrée, sans recalcul">↻ Rejouer la trace</button><span id="cHint"></span><span class="spacer"></span><button id="cTraceExp" title="Trace JSON : configuration, environnement, versions, événements, résultat">⇣ Exporter la trace</button></div>
+</main>
+<input hidden id="cFileInput" type="file" accept=".json,application/json">
+<main id="viewEx" class="view" hidden>
+ <section class="box" id="exCat">
+  <span class="ttl">✎ EXERCICES</span><span class="meta" id="exCatMeta">—</span>
+  <div id="exList" class="xlist"></div>
+  <div class="erow"><button id="exImport" title="Importer un fichier d'exercices nexus-exercises (JSON)">⇡ Importer</button><button id="exExport" title="Exporter les exercices personnels (ou l'exercice affiché)">⇣ Exporter</button><button id="exFromRun" title="Créer un exercice à partir du dernier run de la vue Inférence : même demande, mêmes réglages, sortie obtenue = résultat attendu">＋ Depuis le dernier run</button><button id="exDelete" title="Supprimer cet exercice personnel">Supprimer</button></div>
+ </section>
+ <section class="box" id="exCard">
+  <span class="ttl">⌨ CONSIGNE</span><span class="meta" id="exCardMeta">—</span>
+  <div id="exBody" class="xlist"></div>
+ </section>
+ <section class="box" id="exRes">
+  <span class="ttl">⚖ ATTENDU / OBTENU</span><span class="meta" id="exResMeta">—</span>
+  <div id="exCmp" class="xlist"></div>
+ </section>
+ <div class="bar"><button class="go" id="exRun">▶ Lancer l'exercice</button><button id="exStop" disabled>■ Arrêter</button><button id="exInfer" title="Ouvrir la vue Inférence pour inspecter le dernier run (sélection, mesures, événements)">Voir dans Inférence</button><span id="exHint"></span><span class="spacer"></span><button id="exResults" title="Fichier JSON : progression, résultats de chaque critère, environnement">⇣ Mes résultats</button><button id="exLearn">Comment ça marche</button></div>
+</main>
+<input hidden id="exFileInput" type="file" accept=".json,application/json">
+
+
+<main id="viewAcq" hidden>
+ <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p></section>
+ <section class="box"><span class="ttl">⇣ FICHIERS DU PACK</span><span class="meta" id="acqMeta"></span><div id="acqFiles"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="dlGo">⇣ Télécharger les manquants</button><button id="dlStop" disabled>■ Interrompre</button></div><div class="mini" id="dlMsg"></div><p class="mini">Chaque lien ouvre le fichier sur Hugging Face pour un téléchargement manuel si l'écriture directe est bloquée (CORS, permission). Déposez ensuite les fichiers dans le dossier et importez-le.</p></section>
+ <section class="box"><span class="ttl">▱ STOCKAGE LOCAL</span><button id="acqDest">▱ Choisir le dossier (lecture/écriture)</button><button id="acqImport">＋ Importer un dossier existant</button><button id="acqFilesBtn">＋ Importer des fichiers</button><div class="mini" id="acqDisk"></div><button id="acqLoad">▶ Charger en RAM</button><p class="mini">Le navigateur n'accède qu'au dossier que vous autorisez. NEXUS ne parcourt pas le disque.</p></section>
+ <section class="box" id="toolBox"><span class="ttl">◈ OUTILS DOCUMENTAIRES · OPTIONNELS</span><span class="meta">aucun téléchargement sans clic</span>
+  <p class="mini">Ces bibliothèques ne sont pas incluses dans NEXUS. Avant tout téléchargement : taille, source et licence de chaque fichier. Chaque fichier est contrôlé (taille exacte et SHA-256) avant activation.</p>
+  <div class="tcards" id="toolCards"></div>
+ </section>
+</main>
+
+<footer><span style="color:var(--green)">●</span><span>LOCAL · NEXUS 2.6</span><a class="srcl" href="https://github.com/papapingouin-be/nexus" target="_blank" rel="noopener noreferrer" title="Code source de NEXUS sur GitHub">GitHub</a><select id="langSel" aria-label="Langue de l'interface"><option value="fr">FR · Français</option></select><input hidden id="langFile" type="file" accept=".json,application/json"><span>Transformers.js 3.8.1 · ONNX Runtime Web (WASM ou WebGPU)</span><span class="spacer"></span><span id="footState">Aucun appel réseau hors téléchargement explicite</span></footer>
+
+<dialog id="modal"><button class="close" id="modalClose" aria-label="Fermer">×</button><div id="modalBody"></div></dialog>
+<div id="anim" aria-hidden="true"></div>
+<input hidden id="fileInput" type="file" multiple>
+<input hidden id="folderInput" type="file" multiple webkitdirectory>
+
+<dialog id="wizard" aria-labelledby="wzTitle"><div id="wzBody"></div></dialog>
+<script>
+@@include js/01-coeur.js
+@@include js/02-packs-stockage.js
+@@include js/03-session-execution.js
+@@include js/04-worker-inference.js
+@@include js/05-rendu.js
+@@include js/06-paquets-animes.js
+@@include js/07-journal-evenements.js
+@@include js/08-animateur.js
+@@include js/09-fenetres.js
+@@include js/10-vue-telechargement.js
+@@include js/11-embedding.js
+@@include js/12-embedding-flux-metriques.js
+@@include js/13-documents.js
+@@include js/14-indexation.js
+@@include js/15-reorganisation-4-0.js
+@@include js/16-cockpit-4-1.js
+@@include js/17-outils-documentaires.js
+@@include js/18-rag.js
+@@include js/19-outils.js
+@@include js/20-circuits.js
+@@include js/21-a-propos.js
+@@include js/22-exercices.js
+@@include js/23-gpu.js
+@@include js/24-liaisons.js
+@@include js/25-telephone-1-3.js
+@@include js/26-langues-et-demarrage.js
+</script>
+</body>
+</html>

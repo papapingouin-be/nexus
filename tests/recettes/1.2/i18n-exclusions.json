@@ -1,0 +1,21 @@
+{
+ "description": "Textes français présents dans le code de NEXUS 1.2 et volontairement non traduits, avec leur motif. Tout autre texte français doit avoir une clé.",
+ "texts": {
+  "Un relais est un interrupteur commandé électriquement.": "donnée : exemple de texte à encoder (vue Embedding), traduction française voulue",
+  "The cat sleeps on the sofa. Le chat dort sur le canapé.": "donnée : texte envoyé au tokenizer par l'exercice « Le français coûte-t-il plus cher ? »",
+  "Vaswani et al.,": "référence bibliographique (noms d'auteurs)",
+  "Sennrich et al.,": "référence bibliographique (noms d'auteurs)",
+  "Ainslie et al.,": "référence bibliographique (noms d'auteurs)",
+  "Holtzman et al.,": "référence bibliographique (noms d'auteurs)",
+  "Kwon et al.,": "référence bibliographique (noms d'auteurs)",
+  "Allal et al.,": "référence bibliographique (noms d'auteurs)",
+  "est": "code interne de nature de mesure (EST), pas un texte affiché",
+  "FR · Français": "libellé du sélecteur de langue : chaque langue s'affiche dans sa propre langue",
+  "Français": "nom de la langue dans son fichier (fr.json)",
+  "disabled title=\"Disponible hors génération\"": "artefact d'extraction ; le texte « Disponible hors génération » a sa clé"
+ },
+ "patterns": {
+  "^[0-9a-f]{64}$": "empreintes SHA-256",
+  "^js:NEXUS_LANGS$": "contenu des fichiers de langue eux-mêmes"
+ }
+}

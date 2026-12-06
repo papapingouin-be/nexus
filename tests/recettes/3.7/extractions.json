@@ -1,0 +1,17 @@
+{
+ "texte.pdf": {
+  "text": "Station Borealis : le relais R17 coupe le chauffage a 22 degres. Page 1 du guide de test NEXUS. Page 2 : la serre Lumen est arrosee chaque matin a 6 h.",
+  "how": "PDF · pdf.js 4.10.38 · 2 page(s)",
+  "warn": null
+ },
+ "scan.png": {
+  "text": "The relay R17 switches off the heater at 22 degrees in Station Borealis.",
+  "how": "OCR · Tesseract.js 5.1.1 · eng+fra · confiance 95 %",
+  "warn": null
+ },
+ "scan.pdf": {
+  "text": "The relay R17 switches off the heater at 22 degrees in Station Borealis.",
+  "how": "PDF · pdf.js 4.10.38 · 1 page(s) · 1 par OCR",
+  "warn": null
+ }
+}
