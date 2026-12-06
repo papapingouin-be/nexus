@@ -12,7 +12,7 @@ function showOutput(text, tail = '') {
   if (tail) { const s = document.createElement('span'); s.className = 'end'; s.textContent = tail; o.append(s); }
   o.scrollTop = o.scrollHeight;
 }
-function renderAll() { renderAssembler(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); }
+function renderAll() { renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); }
 function renderHeader() {
   document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running; });
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
@@ -314,6 +314,49 @@ function renderAssembler() {
     + '<p class="meta">Avant tokenisation : ' + msgs.length + ' message(s), ' + (sysC + histC + promptC) + ' caractères (hors gabarit). Après : ' + (real ? real + ' tokens réels, gabarit inclus' : 'pas encore tokenisé') + '.</p>';
   $('asmMeta').textContent = total + ' tok utilisés' + (win ? ' / ' + win : '');
 }
+/* Historique actif (phase 3, passation §12) : choix des messages transmis, limite par nombre ou par budget,
+   suppression, nouvelle conversation, mémorisation explicite. Limite EST (caractères / 4) pour le budget. */
+let histCfg = {mode: 'none', n: 6, budget: 512};
+try { Object.assign(histCfg, JSON.parse(localStorage.getItem('nexus.histcfg') || '{}')); } catch {}
+const saveHistCfg = () => { try { localStorage.setItem('nexus.histcfg', JSON.stringify(histCfg)); } catch {} };
+/* Messages d'historique réellement transmis au prochain run (hors message utilisateur courant). */
+function histPrepared() {
+  const sys = S.history.filter(m => m.role === 'system');
+  let arr = S.history.filter(m => m.role !== 'system' && !m.off);
+  if (histCfg.mode === 'count') arr = arr.slice(-Math.max(0, histCfg.n | 0));
+  if (histCfg.mode === 'budget') { let tot = 0; const keep = []; for (let i = arr.length - 1; i >= 0; i--) { const t = Math.ceil(String(arr[i].content ?? '').length / 4); if (tot + t > histCfg.budget) break; tot += t; keep.unshift(arr[i]); } arr = keep; }
+  return [...sys, ...arr].map(({role, content}) => ({role, content}));
+}
+function renderHistory() {
+  const box = $('histPanel'); if (!box) return;
+  const busy = isBusy(), h = S.history, sent = histPrepared().filter(m => m.role !== 'system').length;
+  $('histMeta').textContent = h.length ? h.length + ' message(s) · ' + (gen.history ? sent + ' transmis' : 'historique désactivé') : '—';
+  const rows = h.map((m, i) => '<div style="display:flex;gap:6px;align-items:baseline;margin:2px 0"><input type="checkbox" data-hsend="' + i + '"' + (m.off ? '' : ' checked') + (busy ? ' disabled' : '') + '><span style="min-width:72px">' + esc(m.role) + '</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(String(m.content ?? '').slice(0, 90)) + '</span><button data-hdel="' + i + '" type="button"' + (busy ? ' disabled' : '') + '>supprimer</button></div>').join('');
+  let memoN = 0; try { memoN = JSON.parse(localStorage.getItem('nexus.memo') || '[]').length; } catch {}
+  box.innerHTML = '<p class="meta">Limite : <select id="hMode"' + (busy ? ' disabled' : '') + '><option value="none">aucune</option><option value="count">N derniers messages</option><option value="budget">budget en tokens (EST)</option></select> <input id="hVal" type="number" min="0" value="' + (histCfg.mode === 'budget' ? histCfg.budget : histCfg.n) + '" style="width:70px"' + (busy ? ' disabled' : '') + '> <button id="hNew" type="button"' + (busy ? ' disabled' : '') + '>Nouvelle conversation</button> <button id="hMem" type="button"' + (busy || !h.length ? ' disabled' : '') + '>Mémoriser cette conversation</button></p>'
+    + (rows || '<p class="meta">Aucun échange. Activez l\'historique dans Inférence pour le constituer.</p>')
+    + '<p class="meta">Mémorisées : ' + memoN + ' conversation(s) (stockage local, à migrer vers la mémoire épisodique).</p>';
+  $('hMode').value = histCfg.mode;
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'hMode') { histCfg.mode = t.value; saveHistCfg(); renderHistory(); }
+  else if (t.id === 'hVal') { const v = Math.max(0, parseInt(t.value, 10) || 0); if (histCfg.mode === 'budget') histCfg.budget = v; else histCfg.n = v; saveHistCfg(); renderHistory(); }
+  else if (t.dataset.hsend != null) { const m = S.history[+t.dataset.hsend]; if (m) m.off = !t.checked; renderHistory(); }
+});
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.hdel != null) { if (isBusy()) return; S.history.splice(+t.dataset.hdel, 1); renderAll(); }
+  else if (t.id === 'hNew') { if (isBusy()) return; S.history = []; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
+  else if (t.id === 'hMem') {
+    if (isBusy() || !S.history.length) return;
+    let list = []; try { list = JSON.parse(localStorage.getItem('nexus.memo') || '[]'); } catch {}
+    list.push({t: new Date().toISOString(), msgs: S.history.map(({role, content}) => ({role, content}))});
+    if (list.length > 20) list = list.slice(-20);
+    try { localStorage.setItem('nexus.memo', JSON.stringify(list)); hint('Conversation mémorisée (' + list.length + ' au total, stockage local).'); } catch { hint('Mémorisation impossible : stockage local plein.', 'err'); }
+    renderHistory();
+  }
+});
 function renderMetrics() {
   const n = R ? R.outIds.length : 0;
   $('mTok').querySelector('b').textContent = n + ' / ' + (R?.gen ? R.gen.max : gen.max) + (R?.resume ? ' (+' + R.resume.n0 + ')' : '');
