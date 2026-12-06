@@ -102,6 +102,8 @@ function drawFlows() {
 }
 
 $('harnessToggle').onclick = () => { if (isBusy()) return; setHarness(!harnessOn()); renderAll(); hint('Harnais ' + (harnessOn() ? 'ON : profil, RAG et outils actifs.' : 'OFF : la demande seule, sans message système, sans RAG ni outils.'), harnessOn() ? '' : 'warn'); };
+$('constrainToggle').onclick = () => { if (isBusy()) return; setConstrain(!constrainOn()); renderAll(); hint('Contrainte des noms d\'outils ' + (constrainOn() ? 'ON (non validée sur SmolLM2).' : 'OFF.'), ''); };
+$('compareHarness').onclick = () => compareHarness();
 $('btnHw').onclick = () => openHardware(); $('btnTelemetry').onclick = openTelemetry;
 $('tokBar').onclick = openTokenizer; $('decBar').onclick = openDecoder;
 $('cellW').onclick = openWeights; $('cellKV').onclick = openKV; $('cellBuf').onclick = openRamScale; $('scale').onclick = openRamScale;

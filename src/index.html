@@ -167,6 +167,8 @@
   <section class="box" id="inBox">
    <button class="go" id="run" disabled>▶ Générer</button>
    <button id="harnessToggle" type="button" title="Harnais : ON = profil, RAG et outils ; OFF = la demande seule, sans message système">Harnais · ON</button>
+   <button id="constrainToggle" type="button" title="Contrainte outils : le nom d'outil ne peut être qu'un nom proposé. NON VALIDÉ sur SmolLM2.">Contrainte · OFF</button>
+   <button id="compareHarness" type="button" title="Lance la même demande harnais OFF puis ON, même graine, et journalise les deux sorties">Comparer OFF/ON</button>
    <span class="ttl">⌨ ENTRÉE</span><span class="meta" id="inMeta">texte</span>
    <div class="mods" id="inMods"></div>
    <textarea id="prompt" spellcheck="false">Explain how a relay works in three simple sentences.</textarea>
