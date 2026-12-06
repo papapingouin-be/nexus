@@ -92,7 +92,10 @@ const server = http.createServer((req, res) => {
   const proofPath = path.join(outPath, download.suggestedFilename());
   await download.saveAs(proofPath);
   const proof = JSON.parse(fs.readFileSync(proofPath, 'utf8'));
-  const failed = proof.status !== 'fait' || proof.steps.some(s => s.status !== 'fait') || !/^[a-f0-9]{64}$/.test(proof.htmlSha256 || '') || proof.nexusVersion?.value !== expectedVersion || proof.nexusVersion?.source !== 'VERSION';
+  // Empreinte du fichier HTML testé, calculée ici (la page ne peut pas hacher son propre fichier).
+  proof.htmlFileSha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.resolve(htmlArg))).digest('hex');
+  fs.writeFileSync(proofPath, JSON.stringify(proof, null, 2) + '\n');
+  const failed = proof.status !== 'fait' || proof.steps.some(s => s.status !== 'fait') || !/^[a-f0-9]{64}$/.test(proof.htmlFileSha256 || '') || proof.nexusVersion?.value !== expectedVersion || proof.nexusVersion?.source !== 'VERSION';
   if (failed) throw new Error('Preuve du scénario non conforme : ' + JSON.stringify({status: proof.status, steps: proof.steps.map(s => s.status), version: proof.nexusVersion, sha256: proof.htmlSha256}));
   if (errors.length) throw new Error('Erreurs JavaScript : ' + errors.join(' | '));
   if (externalRequests.length) throw new Error('Accès réseau externe bloqué : ' + externalRequests.join(', '));

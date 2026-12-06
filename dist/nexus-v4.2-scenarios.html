@@ -6919,12 +6919,6 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
     if (!el) throw new Error('élément introuvable : #' + id);
     return el;
   };
-  const sha256 = async text => {
-    if (!crypto?.subtle) throw new Error('Web Crypto indisponible : empreinte SHA-256 non calculée');
-    const bytes = new TextEncoder().encode(text);
-    const digest = await crypto.subtle.digest('SHA-256', bytes);
-    return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, '0')).join('');
-  };
   const emitProof = result => {
     proof = result;
     const json = JSON.stringify(result, null, 2);
@@ -6941,7 +6935,7 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
     if (!value || value.format !== 'nexus-scenario' || value.version !== 1 || !Array.isArray(value.steps) || !value.steps.length) {
       throw new Error('Format attendu : nexus-scenario, version 1, avec un tableau steps non vide.');
     }
-    const allowed = new Set(['openTab', 'select', 'type', 'click', 'waitFor', 'readText', 'assertEquals', 'assertPresent']);
+    const allowed = new Set(['openTab', 'select', 'focus', 'type', 'click', 'waitFor', 'readText', 'assertEquals', 'assertPresent']);
     for (const [i, step] of value.steps.entries()) {
       if (!step || !allowed.has(step.action)) throw new Error('Étape ' + (i + 1) + ' : action absente ou inconnue.');
       if (step.action !== 'openTab' && !step.id) throw new Error('Étape ' + (i + 1) + ' : id requis.');
@@ -6990,15 +6984,16 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
     let el = step.action === 'waitFor' ? tab.document.getElementById(step.id) : byId(tab, step.id);
     const beforeText = exactText(el);
     if (step.action === 'select') {
-      if (step.value === undefined) {
-        el.focus();
-      } else {
+      if (step.value === undefined) throw new Error('select exige une valeur ; utiliser focus pour seulement donner le focus');
+      {
         if (!(el instanceof tab.HTMLSelectElement)) throw new Error('#' + step.id + ' n’est pas une liste select');
         el.value = String(step.value);
         if (el.value !== String(step.value)) throw new Error('option indisponible : ' + String(step.value));
         el.dispatchEvent(new tab.Event('input', {bubbles: true}));
         el.dispatchEvent(new tab.Event('change', {bubbles: true}));
       }
+    } else if (step.action === 'focus') {
+      el.focus();
     } else if (step.action === 'type') {
       if (el instanceof tab.HTMLInputElement || el instanceof tab.HTMLTextAreaElement) {
         el.value = String(step.text ?? '');
@@ -7053,14 +7048,14 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
         try { item.afterText = item.id ? exactText(tab.document.getElementById(item.id)) : (tab.document.body?.textContent ?? ''); } catch {}
       }
     }
-    let htmlSha256 = null;
-    try { htmlSha256 = await sha256(tab.document.documentElement.outerHTML); }
-    catch (error) { failed = true; if (!steps.some(s => s.status === 'échec')) steps.push({index: steps.length + 1, action: 'sha256', id: null, status: 'échec', beforeText: null, afterText: null, cause: String(error?.message || error)}); }
+    const htmlSha256 = null;
+    const htmlSha256Note = 'non calculé par la page : le navigateur ne peut pas hacher son propre fichier ; empreinte du fichier calculée par le script de recette';
     const result = {
       format: 'nexus-scenario-proof', version: 1,
       timestamp: new Date().toISOString(),
       nexusVersion: {source: 'VERSION', value: SCENARIOS_VERSION},
       htmlSha256,
+      htmlSha256Note,
       browser: navigator.userAgent,
       scenario: scenario.name || 'Sans nom',
       status: failed ? 'échec' : 'fait',
