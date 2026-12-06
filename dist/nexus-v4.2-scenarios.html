@@ -1532,7 +1532,7 @@ The cat is sleeping on the sofa.</textarea>
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '4.2';   /* source unique : synchronisée avec VERSION */
+const VERSION = '4.2';   /* lu depuis le fichier VERSION par build.py */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (n, d = 2) => Number(n).toLocaleString('fr-BE', {maximumFractionDigits: d});
@@ -6858,6 +6858,7 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
    ===================================================================== */
 (() => {
   'use strict';
+  const SCENARIOS_VERSION = '4.2';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -7058,7 +7059,7 @@ if (!wzShown) setTimeout(() => { if (!$('wizard').open) openWizard(); }, 400);
     const result = {
       format: 'nexus-scenario-proof', version: 1,
       timestamp: new Date().toISOString(),
-      nexusVersion: {source: 'VERSION', value: VERSION},
+      nexusVersion: {source: 'VERSION', value: SCENARIOS_VERSION},
       htmlSha256,
       browser: navigator.userAgent,
       scenario: scenario.name || 'Sans nom',
