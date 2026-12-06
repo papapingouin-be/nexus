@@ -173,15 +173,18 @@
     run.disabled = true;
     $s('Status').textContent = 'Exécution réelle en cours…';
     // L’ouverture immédiate garde l’activation utilisateur et évite un résultat simulé.
-    const popup = window.open('about:blank', 'nexus-scenario-target');
+    const popup = scenario.steps.some(step => step.action === 'openTab') ? window.open('about:blank', 'nexus-scenario-target') : null;
     let tab = window;
     const steps = scenario.steps.map((step, index) => ({index: index + 1, action: step.action, id: step.id ?? null, status: 'non exécuté', beforeText: null, afterText: null, cause: null}));
     let failed = false;
     for (let i = 0; i < scenario.steps.length; i++) {
       if (failed) continue;
       const item = steps[i];
+      const step = scenario.steps[i];
+      let before = '';
+      try { before = step.action === 'openTab' ? (tab.document.body?.textContent ?? '') : exactText(tab.document.getElementById(step.id)); } catch {}
       try {
-        const out = await perform(tab, scenario.steps[i], popup);
+        const out = await perform(tab, step, popup);
         tab = out.tab;
         activeTab = tab;
         item.beforeText = out.beforeText;
@@ -189,6 +192,7 @@
         item.status = 'fait';
       } catch (error) {
         item.status = 'échec';
+        item.beforeText = before;
         item.cause = String(error?.message || error);
         failed = true;
         try { item.afterText = item.id ? exactText(tab.document.getElementById(item.id)) : (tab.document.body?.textContent ?? ''); } catch {}
