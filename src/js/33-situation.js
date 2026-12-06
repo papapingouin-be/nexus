@@ -39,16 +39,16 @@ function situApply(n) {
 function renderSituation() {
   const box = $('situBox'); if (!box) return;
   const cur = situLevel(), busy = isBusy();
-  const btn = n => {
-    const ok = n <= 5, c = ok ? '#2fbf71' : '#e5484d', on = cur === n;
-    return '<button type="button" data-situ="' + n + '"' + (busy ? ' disabled' : '') + ' title="' + (ok ? 'Appliquer la position ' + n + ' : ' + SITU_POS[n].label : 'Position non conforme') + '" style="width:30px;height:30px;padding:0;border-radius:50%;border:2px solid ' + c + ';background:' + (on ? c : 'transparent') + ';color:' + (on ? '#06111b' : c) + ';font-weight:700;box-shadow:' + (on ? '0 0 10px ' + c : 'none') + '">' + n + '</button>';
+  const ok = cur <= 5, c = ok ? '#2fbf71' : '#e5484d';
+  const pill = '<span title="Position actuelle" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid ' + c + ';background:' + c + ';color:#06111b;font-weight:700;box-shadow:0 0 10px ' + c + '">' + cur + '</span>';
+  const help = '<button type="button" data-situhelp="1" title="Aide et sélection" style="width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #6aa3c9;color:#6aa3c9">?</button>';
+  const link = n => {
+    const k = n <= 5 ? '#2fbf71' : '#e5484d', on = cur === n;
+    return '<button type="button" data-situ="' + n + '"' + (busy ? ' disabled' : '') + ' style="display:block;width:100%;text-align:left;margin:2px 0;padding:4px 6px;border-radius:6px;border:1px solid ' + k + ';background:' + (on ? k + '33' : 'transparent') + ';color:#e8f4fa;font:12px system-ui">'
+      + '<b style="color:' + k + '">' + n + '</b> · ' + (n <= 5 ? SITU_POS[n].label : 'position non conforme (historique avec RAG ou outils)') + (on ? ' · actuelle' : '') + '</button>';
   };
-  const help = '<button type="button" data-situhelp="1" title="Aide" style="width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #6aa3c9;color:#6aa3c9">?</button>';
-  const rows = Object.keys(SITU_POS).map(k => '<li><b>' + k + '</b> · ' + SITU_POS[k].label + '</li>').join('');
-  const helpText = situHelp ? '<div class="mini" style="border:1px dashed #4a6a7a;border-radius:8px;padding:8px;margin:6px 0;color:#9fb8c6">Cliquer sur un numéro applique cette configuration. Vert 1 à 5 : position reconnue ; rouge 6 : position non conforme (combinaison hors recette). Positions :<ul style="margin:4px 0 0 16px;padding:0">' + rows + '</ul></div>' : '';
-  box.innerHTML = '<div class="mini" style="margin:8px 0 4px;color:#9fb8c6">Situation</div>'
-    + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + [1, 2, 3, 4, 5, 6].map(btn).join('') + help + '</div>'
-    + '<div class="mini" style="margin-top:4px">' + (cur === 6 ? 'Position actuelle : non conforme' : 'Position actuelle : ' + cur + ' · ' + SITU_POS[cur].label) + '</div>' + helpText;
+  const table = situHelp ? '<div class="mini" style="border:1px dashed #4a6a7a;border-radius:8px;padding:6px;margin:6px 0;color:#9fb8c6">Cliquer sur une position applique la configuration correspondante.' + [1, 2, 3, 4, 5, 6].map(link).join('') + '</div>' : '';
+  box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span class="mini" style="color:#9fb8c6">Situation</span>' + pill + help + '</div>' + table;
 }
 document.addEventListener('click', e => {
   const t = e.target;
