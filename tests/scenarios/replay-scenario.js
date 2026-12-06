@@ -17,6 +17,7 @@ if (!htmlArg || !packArg) {
   process.exit(2);
 }
 const htmlPath = path.resolve(htmlArg), packPath = path.resolve(packArg), scenarioPath = path.resolve(scenarioArg), outPath = path.resolve(outArg), runtimePath = path.resolve(runtimeArg);
+const versionPath = path.join(path.dirname(htmlPath), '..', 'VERSION');
 for (const p of [htmlPath, scenarioPath]) if (!fs.existsSync(p)) throw new Error('Fichier absent : ' + p);
 if (!fs.statSync(packPath).isDirectory()) throw new Error('Dossier du pack de test absent : ' + packPath);
 if (!fs.statSync(runtimePath).isDirectory()) throw new Error('Dossier du runtime absent : ' + runtimePath);
@@ -38,6 +39,7 @@ const requiredRuntime = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs
 const missingRuntime = requiredRuntime.filter(name => !runtimeNames.has(name));
 if (missingRuntime.length) throw new Error('Runtime local incomplet : ' + missingRuntime.join(', '));
 const uploadPaths = [...packPaths, ...runtimePaths];
+const expectedVersion = fs.readFileSync(versionPath, 'utf8').trim();
 
 fs.mkdirSync(outPath, {recursive: true});
 const html = fs.readFileSync(htmlPath);
@@ -90,7 +92,7 @@ const server = http.createServer((req, res) => {
   const proofPath = path.join(outPath, download.suggestedFilename());
   await download.saveAs(proofPath);
   const proof = JSON.parse(fs.readFileSync(proofPath, 'utf8'));
-  const failed = proof.status !== 'fait' || proof.steps.some(s => s.status !== 'fait') || !/^[a-f0-9]{64}$/.test(proof.htmlSha256 || '') || proof.nexusVersion?.value !== '4.2';
+  const failed = proof.status !== 'fait' || proof.steps.some(s => s.status !== 'fait') || !/^[a-f0-9]{64}$/.test(proof.htmlSha256 || '') || proof.nexusVersion?.value !== expectedVersion || proof.nexusVersion?.source !== 'VERSION';
   if (failed) throw new Error('Preuve du scénario non conforme : ' + JSON.stringify({status: proof.status, steps: proof.steps.map(s => s.status), version: proof.nexusVersion, sha256: proof.htmlSha256}));
   if (errors.length) throw new Error('Erreurs JavaScript : ' + errors.join(' | '));
   if (externalRequests.length) throw new Error('Accès réseau externe bloqué : ' + externalRequests.join(', '));
