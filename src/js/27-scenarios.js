@@ -4,6 +4,7 @@
    ===================================================================== */
 (() => {
   'use strict';
+  const SCENARIOS_VERSION = '__NEXUS_VERSION__';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -204,7 +205,7 @@
     const result = {
       format: 'nexus-scenario-proof', version: 1,
       timestamp: new Date().toISOString(),
-      nexusVersion: {source: 'VERSION', value: VERSION},
+      nexusVersion: {source: 'VERSION', value: SCENARIOS_VERSION},
       htmlSha256,
       browser: navigator.userAgent,
       scenario: scenario.name || 'Sans nom',
