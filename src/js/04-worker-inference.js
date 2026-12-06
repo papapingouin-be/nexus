@@ -443,6 +443,8 @@ async function startRun(opt = {}) {
   R = newRun(text); R.messages = messages; R.no = ++S.runNo; R.model = packById(S.loaded)?.name || '?'; R.cmp = !!opt.cmp; R.session = S.sessionNo; R.gen = runGen(opt.seed, opt.gen ? {...gen, ...opt.gen} : gen);
   R.circuit = !!opt.circuit; R.exercise = !!opt.exercise; R.onEnd = opt.onEnd || null;
   R.sent = messages; R.tools = useTools; R.toolSys = toolSys;
+  /* Compteur réel : messages d'historique effectivement envoyés (hors message système et question courante). */
+  R.injN = messages.filter(m => m.role === 'user' || m.role === 'assistant').length - 1; lastInjN = R.injN;
   R.epi = epis.map(e => ({id: e.id, titre: e.titre, date: e.date}));
   if (useTools && constrainOn()) R.gen = {...R.gen, toolNames: offeredTools().map(t => t.name)};
   if (S.view === 'infer') { if (toolSys && messages[0]?.role === 'system') fly('system · ' + toolSys.length + ' car.', 'insBox', 'tokBar', 'ins', 600); const nh = messages.filter(x => x.role === 'assistant').length; if (nh && !useTools) fly('historique · ' + nh + ' rép.', 'memBox', 'tokBar', 'mem', 600); } R.chain = useTools ? (opt.chain || {calls: [], end: null}) : null; R.chainPrefix = opt.prefix || '';

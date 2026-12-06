@@ -322,21 +322,29 @@ let histHelp = false;   /* explication repliée : visible seulement sur « ? » 
 try { Object.assign(histCfg, JSON.parse(localStorage.getItem('nexus.histcfg') || '{}')); } catch {}
 const saveHistCfg = () => { try { localStorage.setItem('nexus.histcfg', JSON.stringify(histCfg)); } catch {} };
 /* Messages d'historique réellement transmis au prochain run (hors message utilisateur courant). */
-function histPrepared() {
-  if (!histCfg.inject) return [];   /* enregistrement conservé, injection désactivée */
+/* Sélection : messages retenus par la limite (nombre ou budget), avant l'interrupteur d'injection. */
+function histSelect() {
   const sys = S.history.filter(m => m.role === 'system');
   let arr = S.history.filter(m => m.role !== 'system' && !m.off);
   if (histCfg.mode === 'count') arr = arr.slice(-Math.max(0, histCfg.n | 0));
   if (histCfg.mode === 'budget') { let tot = 0; const keep = []; for (let i = arr.length - 1; i >= 0; i--) { const t = Math.ceil(String(arr[i].content ?? '').length / 4); if (tot + t > histCfg.budget) break; tot += t; keep.unshift(arr[i]); } arr = keep; }
   return [...sys, ...arr].map(({role, content}) => ({role, content}));
 }
+/* Injection : ce qui part réellement dans le prochain prompt (interrupteur et outils pris en compte). */
+function histPrepared() {
+  if (!histCfg.inject || !gen.history || (harnessOn() && offeredTools().length > 0)) return [];
+  return histSelect();
+}
+/* Dernier run : nombre de messages d'historique réellement envoyés (null avant tout run ou après « Nouvelle conversation »). */
+let lastInjN = null;
 function renderHistory() {
   const box = $('histPanel'); if (!box) return;
   const busy = isBusy(), h = S.history, sentArr = histPrepared().filter(m => m.role !== 'system');
+  const recN = h.filter(m => m.role !== 'system').length, selN = gen.history ? histSelect().filter(m => m.role !== 'system').length : 0;
   const toks = h.map(m => Math.ceil(String(m.content ?? '').length / 4)), maxT = Math.max(1, ...toks);
   const sentTok = sentArr.reduce((a, m) => a + Math.ceil(String(m.content ?? '').length / 4), 0);
   let memoN = 0; try { memoN = JSON.parse(localStorage.getItem('nexus.memo') || '[]').length; } catch {}
-  $('histMeta').textContent = h.length ? (gen.history ? sentArr.length + ' transmis · ' + sentTok + ' tok (EST)' : 'historique désactivé') : '—';
+  $('histMeta').textContent = h.length ? (gen.history ? 'enregistrés ' + recN + ' · sélectionnés ' + selN + ' · injectés ' + (lastInjN == null ? '—' : lastInjN) + ' (dernier run) · ' + sentTok + ' tok (EST)' : 'historique désactivé') : '—';
   const cyan = '#6aa3c9', dim = '#4a6a7a', green = '#6cc46c';
   const chip = (k, label) => '<button type="button" data-hmode="' + k + '"' + (busy ? ' disabled' : '') + ' style="border-radius:999px;padding:3px 10px;margin-right:4px;border:1px solid ' + (histCfg.mode === k ? cyan : dim) + ';background:' + (histCfg.mode === k ? cyan + '33' : 'transparent') + ';color:' + (histCfg.mode === k ? '#e8f4fa' : '#9fb8c6') + ';box-shadow:' + (histCfg.mode === k ? '0 0 10px ' + cyan + '88' : 'none') + '">' + label + '</button>';
   const help = '<button type="button" data-hhelp="1" title="Explication" style="border-radius:999px;width:26px;height:26px;padding:0;border:1px solid ' + cyan + ';color:' + cyan + '">?</button>';
@@ -350,7 +358,7 @@ function renderHistory() {
   const qPct = userSent ? Math.round(100 * pairs / userSent) : 0, qtyPct = win ? 100 * sentTok / win : 0;
   const bar = (pct, c) => '<div style="height:8px;background:#0a1620;border-radius:4px;overflow:hidden;border:1px solid ' + dim + '"><i style="display:block;height:100%;width:' + Math.min(100, pct).toFixed(1) + '%;background:' + c + ';box-shadow:0 0 8px ' + c + '"></i></div>';
   const gauge = h.length ? '<div style="border:1px solid ' + dim + ';border-radius:8px;padding:8px;margin:6px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px">'
-    + '<div><div class="mini" style="color:#9fb8c6">Quantité transmise</div>' + bar(qtyPct, cyan) + '<div class="mini">' + sentTok + ' tok (EST)' + (win ? ' sur ' + win + ' · ' + qtyPct.toFixed(1) + ' %' : '') + '</div></div>'
+    + '<div><div class="mini" style="color:#9fb8c6">Quantité prévue au prochain envoi</div>' + bar(qtyPct, cyan) + '<div class="mini">' + sentTok + ' tok (EST)' + (win ? ' sur ' + win + ' · ' + qtyPct.toFixed(1) + ' %' : '') + '</div></div>'
     + '<div><div class="mini" style="color:#9fb8c6">Qualité : échanges complets</div>' + bar(qPct, green) + '<div class="mini">' + pairs + ' sur ' + userSent + ' demande(s) suivies d\'une réponse · ' + qPct + ' %</div></div></div>' : '';
   const actions = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center">'
     + '<button id="hNew" type="button"' + (busy ? ' disabled' : '') + '>↺ Nouvelle conversation</button>'
@@ -386,7 +394,7 @@ document.addEventListener('click', e => {
   if (t.dataset.hhelp != null) { histHelp = !histHelp; renderHistory(); return; }
   if (t.dataset.hmode != null) { if (isBusy()) return; histCfg.mode = t.dataset.hmode; saveHistCfg(); renderHistory(); return; }
   if (t.dataset.hdel != null) { if (isBusy()) return; S.history.splice(+t.dataset.hdel, 1); renderAll(); }
-  else if (t.id === 'hNew') { if (isBusy()) return; S.history = []; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
+  else if (t.id === 'hNew') { if (isBusy()) return; S.history = []; lastInjN = null; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
   else if (t.id === 'hMem') {
     if (isBusy() || !S.history.length) return;
     let list = []; try { list = JSON.parse(localStorage.getItem('nexus.memo') || '[]'); } catch {}
