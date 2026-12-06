@@ -1,0 +1,94 @@
+{
+  "format": "nexus-tool-proof",
+  "version": "4.1",
+  "created": "2026-12-06T14:47:08.363Z",
+  "htmlSha256": "b9964cad29241b10a87715ca9164e531c6c3c618c0bee8034e6dd985652944f7",
+  "mode": "ORCHESTRATEUR",
+  "execution": "fait",
+  "beforeExact": "{\"expression\":\"(12 + 3) * 4\"}",
+  "proposalExact": "<tool_call>{\"name\": \"calculator\", \"arguments\": {\"expression\":\"(12 + 3) * 4\"}}</tool_call>",
+  "afterExact": "{\"value\":60}",
+  "reinjectedExact": null,
+  "imposedBy": "application / NEXUS",
+  "trace": [
+    {
+      "stage": "outil disponible",
+      "status": "fait",
+      "avant": "calculator",
+      "après": {
+        "name": "calculator",
+        "policy": "auto"
+      },
+      "cause": null
+    },
+    {
+      "stage": "outil proposé",
+      "status": "fait",
+      "avant": "{\"expression\":\"(12 + 3) * 4\"}",
+      "après": "<tool_call>{\"name\": \"calculator\", \"arguments\": {\"expression\":\"(12 + 3) * 4\"}}</tool_call>",
+      "cause": "proposition construite et imposée par NEXUS"
+    },
+    {
+      "stage": "instructions injectées",
+      "status": "non exécuté",
+      "avant": null,
+      "après": null,
+      "cause": "non requis pour ce mode"
+    },
+    {
+      "stage": "appel généré",
+      "status": "fait",
+      "avant": "application",
+      "après": "<tool_call>{\"name\": \"calculator\", \"arguments\": {\"expression\":\"(12 + 3) * 4\"}}</tool_call>",
+      "cause": "appel imposé par NEXUS"
+    },
+    {
+      "stage": "analyse",
+      "status": "fait",
+      "avant": "<tool_call>{\"name\": \"calculator\", \"arguments\": {\"expression\":\"(12 + 3) * 4\"}}</tool_call>",
+      "après": "{\"name\":\"calculator\",\"arguments\":{\"expression\":\"(12 + 3) * 4\"}}",
+      "cause": null
+    },
+    {
+      "stage": "validation",
+      "status": "fait",
+      "avant": {
+        "expression": "(12 + 3) * 4"
+      },
+      "après": "arguments conformes au schéma",
+      "cause": null
+    },
+    {
+      "stage": "autorisation",
+      "status": "fait",
+      "avant": "auto",
+      "après": "autorisé (politique : exécuter sans demander)",
+      "cause": null
+    },
+    {
+      "stage": "exécution",
+      "status": "fait",
+      "avant": {
+        "expression": "(12 + 3) * 4"
+      },
+      "après": {
+        "value": 60
+      },
+      "cause": null
+    },
+    {
+      "stage": "résultat réinjecté",
+      "status": "non exécuté",
+      "avant": null,
+      "après": null,
+      "cause": "non requis pour ce mode"
+    },
+    {
+      "stage": "réponse finale",
+      "status": "non exécuté",
+      "avant": null,
+      "après": null,
+      "cause": "non requis pour ce mode"
+    }
+  ]
+}

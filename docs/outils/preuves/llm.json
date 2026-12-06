@@ -1,0 +1,13 @@
+{
+  "format": "nexus-tool-proof",
+  "version": "4.1",
+  "created": "2026-12-06T14:47:08.363Z",
+  "htmlSha256": "b9964cad29241b10a87715ca9164e531c6c3c618c0bee8034e6dd985652944f7",
+  "mode": "LLM",
+  "execution": "non exécuté",
+  "modelGeneration": "non testée",
+  "reason": "Modèle réel SmolLM2 et pack de test indisponibles dans cet environnement ; aucun appel ni résultat de génération n’a été simulé.",
+  "beforeExact": null,
+  "afterExact": null,
+  "trace": []
+}
