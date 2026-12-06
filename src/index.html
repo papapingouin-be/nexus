@@ -16,7 +16,7 @@
 <body>
 <header>
  <span class="brand">◈ NEXUS <small data-nexus-version style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)"></small></span>
- <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="memory">Mémoire</button><button data-mode="acquire">Téléchargement</button></nav>
+ <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="memory">Mémoire</button><button data-mode="scenarios">Scénarios</button><button data-mode="acquire">Téléchargement</button></nav>
  <span class="spacer"></span>
  <span class="badge" id="engineBadge" title="Moteur d'exécution">MOTEUR RÉEL · local</span>
  <span id="phase">● VEILLE</span>
@@ -77,6 +77,9 @@
    </div>
   </section>
   <section class="box" id="insBox"><span class="ttl">✎ INSTRUCTIONS</span><span class="meta" id="insMeta">—</span>
+   <div class="erow"><span class="mini">Harnais : OFF n'envoie ni instructions, ni RAG, ni outils. Le modèle reçoit seulement la demande.</span>
+    <button id="harnessToggle" type="button" title="Harnais : ON = profil, RAG et outils ; OFF = la demande seule">Harnais · ON</button>
+    <button id="compareHarness" type="button" title="Lance la même demande harnais OFF puis ON, même graine, et journalise les deux sorties">Comparer OFF/ON</button></div>
    <div class="ctree">
     <details open><summary>SYSTEM PROMPT <small>· rôle system</small></summary><div id="insSys"></div></details>
     <details open><summary>PERSONNALITÉ</summary><div id="insPerso"></div></details>
@@ -168,9 +171,6 @@
  <div class="io">
   <section class="box" id="inBox">
    <button class="go" id="run" disabled>▶ Générer</button>
-   <button id="harnessToggle" type="button" title="Harnais : ON = profil, RAG et outils ; OFF = la demande seule, sans message système">Harnais · ON</button>
-   <button id="constrainToggle" type="button" title="Contrainte outils : le nom d'outil ne peut être qu'un nom proposé. NON VALIDÉ sur SmolLM2.">Contrainte · OFF</button>
-   <button id="compareHarness" type="button" title="Lance la même demande harnais OFF puis ON, même graine, et journalise les deux sorties">Comparer OFF/ON</button>
    <span class="ttl">⌨ ENTRÉE</span><span class="meta" id="inMeta">texte</span>
    <div class="mods" id="inMods"></div>
    <textarea id="prompt" spellcheck="false">Explain how a relay works in three simple sentences.</textarea>
@@ -365,6 +365,7 @@ The cat is sleeping on the sofa.</textarea>
   </section>
   <section class="box" id="tPol">
    <span class="ttl">⚖ RÈGLES</span><span class="meta">politique et limites</span>
+   <div class="erow"><span class="mini">Contrainte : le nom d'outil écrit par le modèle ne peut être qu'un nom proposé. NON VALIDÉ sur SmolLM2.</span> <button id="constrainToggle" type="button" title="Contrainte des noms d'outils, OFF par défaut">Contrainte · OFF</button></div>
    <div class="erow"><label class="mini"><input type="checkbox" id="tOn"> LLM · proposer les outils au modèle (vue Inférence)</label><label class="mini">appels max par question <input id="tMax" type="number" min="1" max="5" step="1"></label><button id="tLearn">Comment ça marche</button></div>
    <ul class="mini tRules"><li>Fonctions JavaScript écrites dans NEXUS, locales et déterministes. Aucun accès réseau, aucun fichier.</li><li>Le modèle ne fait que <b>proposer</b> un appel (texte). Aucun code produit par le modèle n'est exécuté.</li><li>Arguments validés contre le schéma, sans conversion implicite. Erreurs renvoyées au modèle, en nombre limité.</li></ul>
    <details class="mini"><summary>Consigne système ajoutée au prompt</summary><pre id="tSys"></pre></details>
@@ -438,10 +439,52 @@ The cat is sleeping on the sofa.</textarea>
 <input hidden id="exFileInput" type="file" accept=".json,application/json">
 
 
-<main id="viewMem" class="view" hidden><section class="box" id="epiBox"><span class="ttl">MÉMOIRE ÉPISODIQUE</span><span class="meta" id="epiMeta">—</span><label style="margin:4px 0;display:block"><input type="checkbox" id="epiInfOn"> Récupérer les épisodes pendant l'inférence (validés seulement, injectés dans le message système)</label><div id="epiPanel"></div></section>
-<section class="box" id="semBox"><span class="ttl">MÉMOIRE SÉMANTIQUE</span><span class="meta" id="semMeta">—</span><div id="semPanel"></div></section>
-<section class="box" id="procBox"><span class="ttl">MÉMOIRE PROCÉDURALE</span><span class="meta" id="procMeta">—</span><div id="procPanel"></div></section>
-<section class="box" id="consBox"><span class="ttl">CONSOLIDATION</span><span class="meta">manuel</span><div id="consPanel"></div></section></main>
+<main id="viewMem" class="view" hidden>
+ <section class="box"><span class="ttl">◈ MÉMOIRE</span><span class="meta">quatre types, quatre rôles : choisir un type</span>
+  <nav class="mini" id="memTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+   <button type="button" data-memtab="epi" class="on">Épisodique · événements</button>
+   <button type="button" data-memtab="sem">Sémantique · faits</button>
+   <button type="button" data-memtab="proc">Procédurale · étapes</button>
+   <button type="button" data-memtab="cons">Consolidation · passage en mémoire</button>
+  </nav>
+ </section>
+ <div class="io" data-memsec="epi">
+  <section class="box"><span class="ttl">QU'EST-CE QUE C'EST</span>
+   <p class="mini">Un souvenir daté : ce qui s'est passé, quand, avec quel résultat. Exemple illustratif, non réel : « 12 déc., recette de salade sans sucre, validée ».</p>
+   <p class="mini"><b>Ce que NEXUS fait :</b> stocke, cherche, exporte et importe vos épisodes dans ce navigateur (IndexedDB, base « nexus-memoire »). Avec la case ci-dessous, seuls les épisodes validés et pertinents entrent dans le message système, trois au plus.</p>
+   <p class="mini"><b>Ce que NEXUS ne fait pas :</b> il n'invente aucun souvenir, et la recherche porte sur les mots, pas sur le sens.</p>
+  </section>
+  <section class="box" id="epiBox"><span class="ttl">ÉPISODES</span><span class="meta" id="epiMeta">—</span>
+   <label class="mini" style="display:block;margin:4px 0"><input type="checkbox" id="epiInfOn"> Récupérer les épisodes validés pendant l'inférence</label>
+   <div id="epiPanel"></div>
+  </section>
+ </div>
+ <div class="io" data-memsec="sem" hidden>
+  <section class="box"><span class="ttl">QU'EST-CE QUE C'EST</span>
+   <p class="mini">Un fait durable : un sujet, une information, sa provenance. Exemple illustratif, non réel : « Chat · il miaule · document ».</p>
+   <p class="mini"><b>Règle :</b> une réponse du modèle n'est jamais un fait validé. Elle reste « à valider » jusqu'à votre validation.</p>
+   <p class="mini"><b>Ce que NEXUS détecte :</b> les doublons (même sujet, même information) et les contradictions (même sujet, informations différentes).</p>
+  </section>
+  <section class="box" id="semBox"><span class="ttl">FAITS</span><span class="meta" id="semMeta">—</span><div id="semPanel"></div></section>
+ </div>
+ <div class="io" data-memsec="proc" hidden>
+  <section class="box"><span class="ttl">QU'EST-CE QUE C'EST</span>
+   <p class="mini">Une suite d'étapes pour faire quelque chose. Exemple illustratif, non réel : « Faire du café : remplir, allumer, servir ».</p>
+   <p class="mini"><b>Règle :</b> une procédure décrit, elle ne s'exécute pas. NEXUS ne lance aucune étape.</p>
+   <p class="mini">Chaque enregistrement modifié augmente la version.</p>
+  </section>
+  <section class="box" id="procBox"><span class="ttl">PROCÉDURES</span><span class="meta" id="procMeta">—</span><div id="procPanel"></div></section>
+ </div>
+ <div class="io" data-memsec="cons" hidden>
+  <section class="box"><span class="ttl">QU'EST-CE QUE C'EST</span>
+   <p class="mini">Le passage d'un contenu brut (conversation, texte) vers une mémoire, après votre relecture.</p>
+   <p class="mini"><b>Chaîne :</b> source, extraction, classification, validation, stockage. Rien n'est stocké sans votre case de validation.</p>
+   <p class="mini"><b>Modes :</b> manuel actif. Assisté et automatique sont grisés : le modèle ne propose pas encore de contenu, et l'automatisme n'est pas démontré fiable.</p>
+  </section>
+  <section class="box" id="consBox"><span class="ttl">CONSOLIDATION</span><span class="meta">manuel</span><div id="consPanel"></div></section>
+ </div>
+</main>
+<main id="viewScen" class="view" hidden></main>
 <main id="viewAcq" hidden>
  <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p></section>
  <section class="box"><span class="ttl">⇣ FICHIERS DU PACK</span><span class="meta" id="acqMeta"></span><div id="acqFiles"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="dlGo">⇣ Télécharger les manquants</button><button id="dlStop" disabled>■ Interrompre</button></div><div class="mini" id="dlMsg"></div><p class="mini">Chaque lien ouvre le fichier sur Hugging Face pour un téléchargement manuel si l'écriture directe est bloquée (CORS, permission). Déposez ensuite les fichiers dans le dossier et importez-le.</p></section>

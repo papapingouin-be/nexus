@@ -48,3 +48,11 @@ document.addEventListener('click', async e => {
     hint('Consolidation : stocké comme ' + type + ' (validé par vous).');
   } catch (err) { hint('Consolidation : ' + (err.message || err), 'err'); }
 });
+
+/* Onglets de la vue Mémoire : un type à la fois, même disposition à deux colonnes que les autres vues. */
+function setMemTab(k) {
+  document.querySelectorAll('[data-memsec]').forEach(el => { el.style.display = el.dataset.memsec === k ? '' : 'none'; });
+  document.querySelectorAll('[data-memtab]').forEach(b => b.classList.toggle('on', b.dataset.memtab === k));
+  if (k === 'epi') renderEpisodes(); else if (k === 'sem') renderFacts(); else if (k === 'proc') renderProcedures(); else if (k === 'cons') renderConsolidation();
+}
+document.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.memtab; if (k) setMemTab(k); });
