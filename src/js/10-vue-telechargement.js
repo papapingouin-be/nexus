@@ -5,7 +5,8 @@ function switchView(v) {
   if (isBusy() || dl.busy || encBusy() || X.busy || CIR.running || ((EXS.running || GB.running) && v !== 'exercises')) return;
   if (CIR.replaying && v !== 'circuits') CIR.replaying = false;
   S.view = v; cancelFlow();
-  $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises';
+  $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises';
+  if (v === 'memory') renderEpisodes();
   if (v === 'acquire') { const p = packById(selectedAcq); if (p) scanPack(p).then(renderAcq); }
   renderAll();
 }
