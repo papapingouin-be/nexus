@@ -40,7 +40,7 @@ function renderCockpit() {
   const m = $('memTree'); if (!m) return;
   const busy = isBusy(), pk = typeof packById === 'function' ? packById(S.loaded) : null;
   /* ---------- MÉMOIRE IA ---------- */
-  $('memParam').innerHTML = '<div class="crow">' + cdot_(S.loaded ? 'on' : 'in') + '<span class="cn">Modèle préentraîné · <code>' + esc(pk?.name || (S.loaded ? S.loaded : 'aucun modèle chargé')) + '</code></span>' +
+  $('memParam').innerHTML = '<div class="crow">' + cdot_(S.loaded ? 'on' : 'in') + '<span class="cn">Modèle préentraîné · ' + (pk?.name || S.loaded ? '<code>' + esc(pk?.name || S.loaded) + '</code>' : '<span data-i18n>aucun modèle chargé</span>') + '</span>' +
     '<button type="button" class="ri" id="memArch" title="Architecture lue dans config.json et le graphe ONNX"' + (S.loaded ? '' : ' disabled') + '>ⓘ</button></div>' +
     '<div class="crow nirow">' + ni('ft', 'Fine-tuning') + ni('lora', 'LoRA') + '</div>';
   $('memNP').innerHTML = '<div class="crow nirow">' + ni('rel', 'Relationnelle') + ni('lex', 'Lexicale') + ni('graph', 'Graphe') + '</div>';
