@@ -25,6 +25,29 @@ button.mod:disabled{cursor:default}
 #imgGallery figcaption{font:11px var(--mono);color:var(--dim)}
 #imgInfo{font:11px var(--mono);color:var(--dim);margin-top:4px}
 #imgInfo.err{color:#e0a060}
+/* 4.40 · un modèle par type (PARAMÈTRES) et états réels : absent, téléchargé, chargé, en cours, déchargé, erreur */
+#modSlots{display:flex;flex-direction:column;gap:4px;margin-bottom:4px}
+.msl{display:flex;flex-direction:column;gap:2px;font:10px var(--mono);color:var(--dim);min-width:0}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}
+.msl small{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msl select{font:11px var(--mono);min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
+.mstate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstate{font-style:normal;display:inline-flex;align-items:center;gap:4px;color:#61798a}
+.mstate::before{content:'';width:7px;height:7px;border-radius:50%;background:#3a4c58;display:inline-block;flex:none}
+.mstate[data-st="en mémoire"]{color:var(--green)}
+.mstate[data-st="en mémoire"]::before{background:var(--green)}
+.mstate[data-st="calcul"]{color:#ffb347}
+.mstate[data-st="calcul"]::before{background:#ffb347;animation:nxpulse 1s ease-in-out infinite}
+.mstate[data-st="chargement"]{color:#ffb347}
+.mstate[data-st="chargement"]::before{background:#ffb347;animation:nxpulse 1.6s ease-in-out infinite}
+.mstate[data-st="stocké"],.mstate[data-st="déchargé"]{color:#8fb3a0}
+.mstate[data-st="stocké"]::before,.mstate[data-st="déchargé"]::before{background:#42eab0aa}
+.mstate[data-st="erreur"]{color:#e0a060}
+.mstate[data-st="erreur"]::before{background:#e0a060}
+.modcard.dl{border-color:#42eab055;color:#8fb3a0}
+.modcard.run{border-style:solid;border-color:#ffb347aa;color:#ffb347}
+.modcard.run b{color:#ffb347}
+@keyframes nxpulse{50%{opacity:.25}}
 .modsum{grid-column:1 / -1;font:11px var(--mono);color:var(--dim);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
 /* 4.38 · sortie Image : boutons de mode, rendu SVG et code (sorties séparées : pixels ou code) */
 button.mod[data-outmode],button.mod[data-outsub]{cursor:pointer}

@@ -83,7 +83,8 @@ function imgState() {
   if (!p || !runtimeReady() || !isComplete(p)) return {code: 'absent', text: (p ? p.name : 'Janus-Pro-1B') + ' · non téléchargé'};
   if (IMG.phase === 'loading') return {code: 'chargement', text: 'chargement en cours'};
   if (IMG.phase === 'error') return {code: 'erreur', text: 'erreur : ' + IMG.err};
-  if (IMG.phase === 'ready' || IMG.phase === 'busy') return {code: 'en mémoire', text: p.name + ' · WebGPU'};
+  if (IMG.phase === 'busy') return {code: 'calcul', text: p.name + ' · génération en cours'};
+  if (IMG.phase === 'ready') return {code: 'en mémoire', text: p.name + ' · WebGPU'};
   return {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
 }
 
