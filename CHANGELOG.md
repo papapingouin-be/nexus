@@ -2,6 +2,11 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.45 : MODÈLE sans liste, les modèles restent dans MODALITÉS
+
+- PARAMÈTRES › MODÈLE n'affiche plus la liste des modèles ni la ligne Runtime : ces informations sont dans MODALITÉS.
+- Charger et Gérer restent : Charger lance ou libère le LLM actif, Gérer ouvre le stockage.
+
 ## 4.44 : Modalités compactes (icônes, clic pour changer)
 
 - Les listes déroulantes de PARAMÈTRES › Modalités sont remplacées par une ligne par type : icône, nom court du modèle, état réel.
