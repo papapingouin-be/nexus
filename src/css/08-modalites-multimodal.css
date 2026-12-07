@@ -18,4 +18,11 @@ button.mod:disabled{cursor:default}
 .modthumb{width:56px;height:56px;object-fit:cover;border:1px solid #3a5a6a;border-radius:3px}
 #ttsPlayer{margin-top:6px;display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--dim)}
 #ttsPlayer audio{height:30px}
+/* 4.37 · phase 6 : galerie des images générées (uniquement des sorties réelles du modèle) */
+#imgGallery{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+#imgGallery figure{margin:0;display:flex;flex-direction:column;gap:3px}
+#imgGallery img{max-width:384px;width:100%;height:auto;border:1px solid #3a5a6a;border-radius:3px}
+#imgGallery figcaption{font:11px var(--mono);color:var(--dim)}
+#imgInfo{font:11px var(--mono);color:var(--dim);margin-top:4px}
+#imgInfo.err{color:#e0a060}
 .modsum{grid-column:1 / -1;font:11px var(--mono);color:var(--dim);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
