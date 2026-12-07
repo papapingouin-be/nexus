@@ -109,6 +109,14 @@ function modLoadedList() {
   return out;
 }
 
+/* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
+function specRamNote() {
+  const parts = [];
+  if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) parts.push('encodeur (WASM, CPU)');
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) parts.push(SPEC_NAME[k] + ' (WASM, CPU)');
+  if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) parts.push('Janus-Pro-1B (WebGPU, GPU)');
+  return parts.length ? ' · modèles spécialisés en mémoire : ' + parts.join(', ') : '';
+}
 /* Une modalité dans la boîte ENTRÉE ou SORTIE : grisée tant que le pack ou le runtime manque, sinon chargeable ou active. */
 function specItem(mid) {
   if (mid === 'img') return imgItem();   // phase 6 : grisée sans WebGPU (38-sortie-image.js)
@@ -239,17 +247,22 @@ async function ttsReadLast() {
   const txt = (document.getElementById('output')?.textContent || '').trim();
   if (!txt) return specInfo('Aucune réponse à lire.', 'err');
   try {
+    fly(txt.length + ' car. → voix (CPU, WASM)', 'output', 'ramBox', 'ctx', 600);   // 4.55 : même chemin que le texte, sur le CPU (WASM)
     const d = await specRun('tts', {text: txt.slice(0, 1000)}, []);
-    fly(txt.length + ' car. → son', 'output', 'ms-tts', 'out', 700);   // 4.51 : texte de la sortie envoyé à la voix
+    fly((d.audio.length / d.sr).toFixed(1) + ' s d\'audio', 'ramBox', 'output', 'out', 600);   // 4.55 : durée réelle renvoyée par le worker
     const out = document.getElementById('output'); let pl = document.getElementById('ttsPlayer');
     if (!pl) { pl = document.createElement('div'); pl.id = 'ttsPlayer'; out.after(pl); }
     pl.replaceChildren();
     const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(wavBlob(d.audio, d.sr));
+    au.autoplay = true; au.play().catch(() => specInfo('Lecture automatique bloquée par le navigateur : utiliser ▷ du lecteur.', ''));   // 4.55 : lecture dès que le son est prêt
     const small = document.createElement('small'); small.textContent = ' ' + (d.audio.length / d.sr).toFixed(1) + ' s d\'audio · ' + Math.round(d.ms) + ' ms de calcul';
     pl.append(au, small);
   } catch (e) { specInfo('Lecture impossible : ' + e.message, 'err'); }
   renderAll();
 }
+
+/* 4.55 : après une génération complète, la voix démarre seulement si le modèle est chargé. */
+function ttsAuto() { if (SPEC.tts && SPEC.tts.phase === 'ready') ttsReadLast(); }
 
 /* Délégation d'événements : les boutons sont recréés à chaque rendu. */
 document.addEventListener('click', e => {
