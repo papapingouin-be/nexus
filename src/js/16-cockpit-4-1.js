@@ -74,9 +74,9 @@ function renderCockpit() {
   $('asmSrc').innerHTML = src.map(([f, l, st]) => '<span class="asrc f-' + f + ' ' + st + '" title="' + (st === 'on' ? 'injecté' : st === 'skip' ? 'écarté : non renvoyé quand les outils sont actifs ou que l’injection est désactivée' : 'absent') + '">' + l + '</span>').join('') +
     ni('asm', 'mémoires persistantes') + '<span class="asum">' + (R && R.templCount ? '→ ' + R.templCount + ' <span>tokens après gabarit</span> ' + T.obs : '') + '</span>';
   /* ---------- ENTRÉE / SORTIE ---------- */
-  $('inMods').innerHTML = '<span class="mod on">● Texte</span>' + ni('docin', 'Documents joints') + ni('img', 'Images') + ni('aud', 'Audio') + ni('vid', 'Vidéo');
-  $('outMods').innerHTML = '<span class="mod on">● Texte</span><span class="mod ' + (used.length ? 'on' : 'in') + '" title="Le modèle peut proposer un appel d\'outil en JSON quand au moins un outil est proposé">' + (used.length ? '● ' : '○ ') + 'Appel d\'outil (JSON)</span>' +
-    ni('struct', 'Données structurées') + ni('aud', 'Audio') + ni('imgo', 'Images') + ni('acto', 'Actions externes');
+  $('inMods').innerHTML = modInHtml();
+  $('outMods').innerHTML = modOutHtml(used.length);
+  renderModBand();
   /* ---------- gestionnaires ---------- */
   document.querySelectorAll('#viewInfer [data-ni]').forEach(b => b.onclick = e => { e.stopPropagation(); niInfo(b.dataset.ni); });
   const a = $('memArch'); if (a) a.onclick = () => $('btnArch').click();

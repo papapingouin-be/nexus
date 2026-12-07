@@ -12,6 +12,7 @@
 @@include css/05-version-4-0.css
 @@include css/06-cockpit-4-1.css
 @@include css/07-vecteurs-sql-4-34.css
+@@include css/08-modalites-multimodal.css
 </style>
 </head>
 <body>
@@ -110,6 +111,7 @@
     <details class="mini"><summary>Historique actif <small id="histMeta">—</small></summary><div id="histPanel"></div></details></section>
    </div></div>
  </div>
+ <section class="box" id="modBand"><span class="ttl">◇ MODÈLES SPÉCIALISÉS</span><span class="meta">hors du modèle de langage · chargés seulement à la demande</span><div id="modCards"></div></section>
  <section class="box" id="cpuBox">
   <span class="ttl" id="cpuTtl">▦ CPU · ONNX Runtime WASM</span>
   <small class="hwl">Cœurs logiques : <b id="hwCores">—</b> · navigator.hardwareConcurrency · caches CPU : <b>non accessible depuis le navigateur</b></small>
@@ -622,6 +624,7 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/08-animateur.js
 @@include js/09-fenetres.js
 @@include js/10-vue-telechargement.js
+@@include js/36-modalites.js
 @@include js/33-catalogue-hf.js
 @@include js/11-embedding.js
 @@include js/12-embedding-flux-metriques.js
