@@ -218,17 +218,22 @@ async function specDecode(blob) {
   try { const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); return {data: new Float32Array(buf.getChannelData(0)), dur: buf.duration}; }
   finally { ctx.close(); }
 }
+/* 4.61 : le son choisi s'affiche dans la boîte ENTRÉE (lecteur, durée, état) et, une fois transcrit, part au LLM (41-entree-media.js). */
 async function sttFromBlob(blob, name = 'enregistrement') {
   if (!SPEC.stt.w) return specInfo('Chargez d\'abord Whisper (bouton « charger » de la rangée ENTRÉE).', 'err');
+  mediaStart('son', blob, name);
   specInfo('Transcription de « ' + name + ' » en cours…');
   try {
     const {data, dur} = await specDecode(blob);
+    mediaSet('calcul', 'transcription en cours (Whisper, ' + dur.toFixed(1) + ' s d\'audio)…');
     const d = await specRun('stt', {audio: data}, [data.buffer]);
     const ta = document.getElementById('prompt'), t = (d.text || '').trim();
     ta.value = ta.value.trim() ? ta.value.trim() + ' ' + t : t;
     fly(t.split(/\s+/).filter(Boolean).length + ' mots · son → texte', 'ms-stt', 'prompt', 'io', 700);   // 4.51 : chemin réel, compté sur le texte transcrit
-    specInfo('Transcrit : ' + dur.toFixed(1) + ' s d\'audio, ' + Math.round(d.ms) + ' ms de calcul. Texte modifiable avant envoi.');
-  } catch (e) { specInfo('Transcription impossible : ' + e.message, 'err'); }
+    specInfo('Transcrit : ' + dur.toFixed(1) + ' s d\'audio, ' + Math.round(d.ms) + ' ms de calcul.');
+    if (t) mediaReady('transcrit · ' + Math.round(d.ms) + ' ms');
+    else mediaSet('erreur', 'transcription vide : rien à envoyer');
+  } catch (e) { specInfo('Transcription impossible : ' + e.message, 'err'); mediaSet('erreur', 'transcription impossible : ' + e.message); }
   renderAll();
 }
 async function sttMicToggle() {
@@ -246,21 +251,23 @@ async function sttMicToggle() {
   mr.start(); specInfo('Enregistrement… cliquez de nouveau sur « Micro » pour arrêter.'); renderAll();
 }
 
-/* Image : aperçu, description (Florence-2, anglais), ajoutée au message comme bloc visible et modifiable. */
+/* Image : aperçu dans la boîte ENTRÉE (4.61), description (Florence-2, anglais), ajoutée au message comme bloc visible et modifiable,
+   puis envoyée au LLM si une session est prête (41-entree-media.js). */
 async function visFromFile(file) {
   if (!SPEC.vis.w) return specInfo('Chargez d\'abord Florence-2.', 'err');
-  const host = document.getElementById('inMods'); let info = document.getElementById('modInfo');
-  if (!info) { info = document.createElement('div'); info.id = 'modInfo'; host.after(info); }
-  info.textContent = 'Description de « ' + file.name + ' » en cours…'; info.className = '';
-  const img = document.createElement('img'); img.alt = 'aperçu'; img.className = 'modthumb'; img.src = URL.createObjectURL(file);
-  info.prepend(img);
+  mediaStart('image', file, file.name);
+  mediaSet('calcul', 'description en cours (Florence-2)…');
+  specInfo('Description de « ' + file.name + ' » en cours…');
   try {
     const d = await specRun('vis', {blob: file});
-    const ta = document.getElementById('prompt'), block = '[Image « ' + file.name + ' » · description (Florence-2, en anglais) : ' + (d.text || '').trim() + ']';
+    const desc = (d.text || '').trim();
+    const ta = document.getElementById('prompt'), block = '[Image « ' + file.name + ' » · description (Florence-2, en anglais) : ' + desc + ']';
     ta.value = ta.value.trim() ? ta.value.trim() + '\n\n' + block : block;
-    fly((d.text || '').trim().split(/\s+/).filter(Boolean).length + ' mots · image → texte', 'ms-vis', 'prompt', 'data', 700);   // 4.51 : chemin réel de la description
-    info.append(document.createTextNode(' Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.'));
-  } catch (e) { info.append(document.createTextNode(' Description impossible : ' + e.message)); }
+    fly(desc.split(/\s+/).filter(Boolean).length + ' mots · image → texte', 'ms-vis', 'prompt', 'data', 700);   // 4.51 : chemin réel de la description
+    specInfo('Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.');
+    if (desc) mediaReady('décrite · ' + Math.round(d.ms) + ' ms');
+    else mediaSet('erreur', 'description vide : rien à envoyer');
+  } catch (e) { specInfo('Description impossible : ' + e.message, 'err'); mediaSet('erreur', 'description impossible : ' + e.message); }
   renderAll();
 }
 

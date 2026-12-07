@@ -97,3 +97,19 @@ button.msl .mstate{font-size:9px}
 /* 4.49 · dans la carte étroite, l'état est un point coloré (le mot reste dans l'infobulle) pour que le nom tienne */
 #modSlots .mline .mstate{font-size:0;gap:0}
 #modSlots .mline .mstate::before{width:8px;height:8px}
+/* 4.61 · ENTRÉE s'adapte au média choisi : lecteur audio ou aperçu d'image, état, envoi dès que prêt */
+#inMedia{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;padding:6px;border:1px solid #3a5a6a;border-radius:4px;background:#061520;font:11px var(--mono);color:var(--dim);position:relative}
+#inMedia[hidden]{display:none}
+#inMedia .imview{flex:none}
+#inMedia audio.imview{height:32px;max-width:100%}
+#inMedia img.imview{max-height:160px;max-width:min(320px,100%);border:1px solid #3a5a6a;border-radius:3px;object-fit:contain}
+#inMedia .iminfo{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#inMedia .iminfo b{color:var(--text,#cfe);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#inMedia .imst[data-st="calcul"],#inMedia .imst[data-st="lecture"]{color:#e0c060}
+#inMedia .imst[data-st="prêt"]{color:var(--green)}
+#inMedia .imst[data-st="erreur"]{color:#e0a060}
+#inMedia .imauto{display:flex;align-items:center;gap:4px;cursor:pointer}
+#inMedia .imx{position:absolute;top:3px;right:3px;font:11px var(--mono);min-height:0;padding:0 5px;background:none;color:var(--dim);cursor:pointer}
+#inBox.media-son,#inBox.media-image{border-color:#42eab088}
+#inBox.media-son #prompt,#inBox.media-image #prompt{min-height:3.5em}
+#inBox.imdrop{outline:2px dashed #42eab0;outline-offset:-3px}

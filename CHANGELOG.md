@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.61 : un son ou une image choisi dans ENTRÉE part sans attendre « Générer »
+
+- Cause : le son ou l'image choisi était converti en texte dans un petit bandeau sous la rangée ENTRÉE, puis restait en attente d'un clic sur « Générer ». La boîte ENTRÉE ne montrait pas le média.
+- La boîte ENTRÉE s'adapte au média : titre « 🎙 ENTRÉE · son » ou « 🖼 ENTRÉE · image », lecteur audio ou aperçu de l'image, nom, durée ou dimensions, état (décodage, transcription ou description, prêt, erreur). ✕ retire le média et rend la boîte au texte.
+- Dès que le texte du média est prêt, la demande part au LLM si une session est prête et que « envoyer dès que prêt » est coché (coché par défaut, mémorisé). Sinon le texte reste modifiable et l'état dit quoi faire (▶ Envoyer au LLM, ou charger un modèle de texte).
+- Un son ou une image peut aussi être déposé sur la boîte ENTRÉE.
+- Vérifié : build 4.61, Chromium headless, workers Whisper et Florence-2 factices, vrai fichier WAV et vrai PNG, sans erreur de page. Image sans LLM : aperçu, titre image, description dans la saisie, rien envoyé. Son avec LLM prêt (simulé) : lecteur, titre son, transcription envoyée une fois. ✕ : boîte revenue au texte.
+- Non vérifié : avec les vrais Whisper, Florence-2 et LLM sur la machine de Lo ; micro réel ; glisser-déposer.
+
 ## 4.60 : la voix est libérée quand la sortie passe en Texte
 
 - Cause : le choix SORTIE (Texte, Son, Image) ne changeait que l'affichage. MMS-TTS restait chargé, et la voix était même calculée automatiquement après chaque réponse en sortie Texte.
