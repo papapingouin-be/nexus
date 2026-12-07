@@ -2,6 +2,10 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.50 : chiffre de situation cliquable
+
+- Le chiffre de Situation (PARAMÈTRES) ouvre la fenêtre de situation, comme le bouton ?. Clavier : Entrée ou Espace. Aucun changement de taille.
+
 ## 4.49 : charger ou libérer un modèle type par type
 
 - Chaque ligne de PARAMÈTRES › Modalités a son bouton ▶ (charger ce modèle) ou ⏏ (le libérer). Avant, seul ▶ « Charger la sélection » existait, et il chargeait tous les types à la fois.
