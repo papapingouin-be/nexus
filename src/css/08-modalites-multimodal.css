@@ -62,3 +62,8 @@ button.mod[data-outmode],button.mod[data-outsub]{cursor:pointer}
 #svgOut pre{max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;background:#061520;border:1px solid #3a5a6a;border-radius:3px;padding:6px;color:var(--green)}
 #svgInfo{font:11px var(--mono);color:var(--dim);margin-top:4px}
 #svgInfo.err{color:#e0a060}
+
+/* 4.43 · vue Inférence en colonne : chaque bloc prend sa hauteur réelle. En mode GPU, la carte CPU/GPU grandit et ne doit pas recouvrir SORTIE. */
+#viewInfer{display:flex;flex-direction:column;gap:12px;grid-template-rows:none;align-content:start;align-items:stretch}
+#viewInfer>*{flex:none;min-height:0}
+#viewInfer>#cpuBox{align-self:stretch}

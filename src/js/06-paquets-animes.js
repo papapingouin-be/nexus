@@ -14,7 +14,9 @@ function fly(text, fromId, toId, kind = 'data', dur = 650) {
   const A = $(fromId)?.getBoundingClientRect(), B = $(toId)?.getBoundingClientRect(); if (!A || !B || !A.width || !B.width) return;
   const ax = A.left + A.width / 2, bx = B.left + B.width / 2; const dy = (B.top + B.bottom - A.top - A.bottom) / 2;
   let pts;
-  if (Math.abs(dy) > 24) { const y1 = dy > 0 ? A.bottom : A.top, y2 = dy > 0 ? B.top : B.bottom, lane = (y1 + y2) / 2; pts = [[ax, y1], [ax, lane], [bx, lane], [bx, y2]]; }
+  /* 4.43 : trajet orthogonal qui ne traverse pas les blocs. Descente dans la gouttière de la page (hors des blocs),
+     horizontales dans l'espace entre deux blocs. */
+  if (Math.abs(dy) > 24) { const down = dy > 0, y1 = down ? A.bottom : A.top, y2 = down ? B.top : B.bottom, lane = y1 + (down ? 6 : -6), yb = y2 + (down ? -6 : 6), gx = bx < window.innerWidth / 2 ? 5 : window.innerWidth - 5; pts = [[ax, y1], [ax, lane], [gx, lane], [gx, yb], [bx, yb], [bx, y2]]; }
   else { const y = A.top + A.height / 2, x1 = bx > ax ? A.right : A.left, x2 = bx > ax ? B.left : B.right; pts = [[x1, y], [x2, y]]; }
   const col = COLORS[kind] || COLORS.data; const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg'); const path = document.createElementNS(NS, 'path');

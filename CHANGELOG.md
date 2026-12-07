@@ -2,6 +2,11 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.43 : mise en page de la vue Inférence et trajets des paquets
+
+- La vue Inférence passe en colonne : la carte CPU/GPU, qui grandit en mode GPU, ne recouvre plus le bloc SORTIE.
+- Les trajets animés entre entrées, modèles et moteur descendent dans la gouttière de la page et passent dans les espaces entre blocs, sans traverser les cartes.
+
 ## 4.42 : « aucun » par modalité, Décharger tout, Charger la sélection
 
 - Chaque type multimodal (Parole, Voix, Vision, Image) peut être réglé sur « aucun ». Dans ce cas rien n'est chargé pour ce type. Texte garde toujours un LLM.
