@@ -2,6 +2,16 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.52 : flux moteur lisibles (tailles, libellés du moteur)
+
+- Passe moteur : chaque étape montre sa taille lue dans `config.json` (table d'embedding × d, tête × V × d, couches ×L).
+- Le choix du jeton s'affiche « ID N choisi », puis « ID N → entrée suivante » lorsque l'ID repart dans le contexte.
+- Les logits deviennent « V logits → choix ».
+- Trajets des paquets : ligne la plus courte du centre du bloc de départ au centre du bloc d'arrivée.
+- Aucune inférence simulée n'est présentée comme réelle : les libellés viennent des événements reçus du worker.
+- Vérifié : build 4.52, syntaxe OK, étiquettes contrôlées dans Chromium headless sur un événement simulé.
+- Non vérifié : chargement réel de modèle (huggingface.co inaccessible depuis le conteneur).
+
 ## 4.51 : flux lisibles (étiquettes visibles, chemins multimodaux réels)
 
 - Les paquets affichent leur étiquette (texte court, compté) au lieu d'une simple pastille : on lit ce qui circule.
