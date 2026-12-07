@@ -2,6 +2,17 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.62 : mode Image complet dans ENTRÉE, de l'aperçu à la sortie
+
+- Cause : l'image était décrite dès le choix, la zone de texte restait visible en mode image, et l'état « description en cours » pouvait rester affiché.
+- ENTRÉE a trois modes : ⌨ Texte, 🎙 Son, 🖼 Image. En mode Image, la zone de texte est masquée et la boîte propose « Choisir une image ».
+- Une image choisie affiche son aperçu, son nom et ses dimensions. ▶ Générer est actif (si un LLM est prêt). Rien n'est calculé avant ce clic.
+- ▶ Générer décrit l'image avec Florence-2 (en anglais), ajoute la description au message, puis lance la génération avec le même chemin d'animation et la même sortie SORTIE que pour le texte.
+- L'état de description se termine toujours (prêt ou erreur) et libère le bouton : plus de « description en cours » figé. Le texte saisi est mis de côté en mode Image et rendu au retour en mode Texte.
+- Le son (4.61) ne change pas.
+- Vérifié : build 4.62, Chromium headless, Florence-2 simulé (même file d'attente que le vrai worker), LLM simulé par la fonction d'envoi. Suite : aperçu, Générer, description, envoi, erreur de Florence-2, retour au texte. Sans erreur de page.
+- Non vérifié : avec les vrais Florence-2 et LLM ; la durée réelle de la description ; le son.
+
 ## 4.61 : un son ou une image choisi dans ENTRÉE part sans attendre « Générer »
 
 - Cause : le son ou l'image choisi était converti en texte dans un petit bandeau sous la rangée ENTRÉE, puis restait en attente d'un clic sur « Générer ». La boîte ENTRÉE ne montrait pas le média.

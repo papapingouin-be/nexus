@@ -1,17 +1,18 @@
 /* =====================================================================
-   NEXUS 4.61 · ENTRÉE : le média choisi est pris en charge tout de suite
-   Avant : un son ou une image choisi dans ENTRÉE était converti en texte dans un petit bandeau,
-   puis restait en attente d'un clic sur « Générer ». La boîte ENTRÉE ne montrait pas le média.
+   NEXUS 4.62 · ENTRÉE : mode Image complet, de l'aperçu à la sortie
+   Avant (4.61) : une image choisie était décrite tout de suite, la zone de texte restait visible,
+   et l'état « description en cours » pouvait rester affiché.
    Maintenant :
-   - la boîte ENTRÉE s'adapte au type de média : titre « 🎙 ENTRÉE · son » ou « 🖼 ENTRÉE · image »,
-     lecteur audio ou aperçu de l'image, nom, durée ou dimensions, état du calcul (lecture, transcription, prêt) ;
-   - dès que le texte est prêt (transcription Whisper ou description Florence-2), la demande part au LLM
-     si une session est prête et que « envoyer dès que prêt » est coché (coché par défaut, mémorisé) ;
-   - sans LLM chargé, le texte reste dans la zone de saisie et l'état dit quoi faire ;
-   - un son ou une image peut aussi être déposé (glisser-déposer) sur la boîte ENTRÉE ;
-   - ✕ retire le média et rend la boîte ENTRÉE au texte (le texte déjà écrit reste modifiable).
+   - ENTRÉE a un mode : ⌨ Texte, 🎙 Son (4.61), 🖼 Image. En mode Image la zone de texte est masquée ;
+     sans image, la boîte propose « Choisir une image » ;
+   - une image choisie s'affiche avec son nom et ses dimensions, et ▶ Générer devient actif
+     (si un LLM est prêt) ; rien n'est calculé avant ce clic ;
+   - ▶ Générer décrit l'image (Florence-2, en anglais), ajoute la description au message puis lance
+     la génération : même chemin d'animation et même sortie SORTIE que pour le texte ;
+   - tout calcul de description se termine par un état final (prêt ou erreur) et libère le bouton ;
+   - le son (4.61) garde son comportement : transcription, puis envoi dès que prêt si coché.
    ===================================================================== */
-var MEDIA = {kind: null, name: '', url: null, state: '', note: '', auto: localStorage.getItem('nexus.mediaAuto') !== '0'};
+var MEDIA = {kind: null, name: '', url: null, blob: null, state: '', note: '', busy: false, auto: localStorage.getItem('nexus.mediaAuto') !== '0'};
 const MEDIA_LABEL = {son: '🎙 ENTRÉE · son', image: '🖼 ENTRÉE · image'};
 
 function mediaHost() {
@@ -22,26 +23,45 @@ function mediaHost() {
   }
   return h;
 }
+/* Changer de mode ENTRÉE : le texte saisi est mis de côté pendant le mode Image et rendu au retour. */
+function entreeSetMode(m) {
+  const ta = document.getElementById('prompt');
+  if (m === 'image' && IN.mode !== 'image') { IN.saved = ta ? ta.value : IN.saved; IN.mode = 'image'; }
+  else if (m !== 'image' && IN.mode === 'image') { IN.mode = 'texte'; mediaClear(true); if (ta) ta.value = IN.saved; }
+  mediaRender(); renderAll();
+}
+/* Le bouton ▶ Générer est actif en mode Image seulement quand une image est choisie et qu'aucun calcul n'est en cours. */
+function entreeBlocksRun() { return IN.mode === 'image' && (MEDIA.kind !== 'image' || MEDIA.busy); }
 /* Début de prise en charge : la boîte ENTRÉE passe au type du média et le montre. */
 function mediaStart(kind, blob, name) {
   mediaClear(true);
-  MEDIA.kind = kind; MEDIA.name = name || (kind === 'son' ? 'son' : 'image'); MEDIA.url = URL.createObjectURL(blob);
+  MEDIA.kind = kind; MEDIA.name = name || (kind === 'son' ? 'son' : 'image'); MEDIA.blob = blob; MEDIA.url = URL.createObjectURL(blob);
   MEDIA.state = 'lecture'; MEDIA.note = kind === 'son' ? 'décodage du son…' : 'lecture de l\'image…';
   mediaRender(); return MEDIA;
 }
 function mediaSet(state, note) { if (!MEDIA.kind) return; MEDIA.state = state; MEDIA.note = note; mediaRender(); }
 function mediaClear(keepText) {
   if (MEDIA.url) URL.revokeObjectURL(MEDIA.url);
-  MEDIA.kind = null; MEDIA.name = ''; MEDIA.url = null; MEDIA.state = ''; MEDIA.note = '';
+  MEDIA.kind = null; MEDIA.name = ''; MEDIA.url = null; MEDIA.blob = null; MEDIA.state = ''; MEDIA.note = ''; MEDIA.busy = false;
   mediaRender();
   if (!keepText) document.getElementById('prompt')?.focus();
 }
 function mediaRender() {
   const box = document.getElementById('inBox'), h = mediaHost(); if (!box || !h) return;
-  const ttl = box.querySelector('.ttl'), k = MEDIA.kind;
+  if (IN.mode === 'image' && !(SPEC.vis && SPEC.vis.w)) { IN.mode = 'texte'; const ta = document.getElementById('prompt'); if (MEDIA.kind !== 'image' && ta) ta.value = IN.saved; }
+  const ttl = box.querySelector('.ttl'), k = MEDIA.kind, imgMode = IN.mode === 'image';
   box.classList.toggle('media-son', k === 'son'); box.classList.toggle('media-image', k === 'image');
-  if (ttl) ttl.textContent = k ? MEDIA_LABEL[k] : '⌨ ENTRÉE';
-  if (!k) { h.hidden = true; h.replaceChildren(); return; }
+  box.classList.toggle('mode-image', imgMode);
+  if (ttl) ttl.textContent = k ? MEDIA_LABEL[k] : imgMode ? '🖼 ENTRÉE · image' : '⌨ ENTRÉE';
+  if (!k) {
+    if (!imgMode) { h.hidden = true; h.replaceChildren(); return; }
+    /* Mode Image sans image : la boîte propose de choisir le fichier. */
+    h.hidden = false; h.replaceChildren();
+    const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'mod on impick'; pick.textContent = 'Choisir une image';
+    pick.onclick = () => document.getElementById('visFile')?.click();
+    const txt = document.createElement('small'); txt.textContent = 'Aucune image. Le texte saisi est repris au retour en mode Texte.';
+    h.append(pick, txt); return;
+  }
   h.hidden = false;
   /* Le lecteur ou l'aperçu n'est recréé que si le média change (sinon la lecture en cours serait coupée). */
   let view = h.querySelector('.imview');
@@ -63,14 +83,15 @@ function mediaRenderInfo() {
   const h = document.getElementById('inMedia'), info = h && h.querySelector('.iminfo'); if (!info || !MEDIA || !MEDIA.kind) return;
   const meta = MEDIA.kind === 'son' ? (MEDIA.dur ? MEDIA.dur.toFixed(1) + ' s' : '') : (MEDIA.dims || '');
   const ready = S.phase === 'ready' && !CIR.running;
+  const isSon = MEDIA.kind === 'son';
   info.innerHTML = '<b>' + esc(MEDIA.name) + '</b>' + (meta ? ' <small>' + esc(meta) + '</small>' : '') +
     '<span class="imst" data-st="' + esc(MEDIA.state) + '">' + esc(MEDIA.note) + '</span>' +
-    '<label class="imauto" title="Envoie la demande au LLM dès que le texte du média est prêt"><input type="checkbox" id="mediaAuto"' + (MEDIA.auto ? ' checked' : '') + '> envoyer dès que prêt</label>' +
-    (MEDIA.state === 'prêt' && !MEDIA.sent && ready ? ' <button type="button" class="mod on" id="mediaSend">▶ Envoyer au LLM</button>' : '');
+    (isSon ? '<label class="imauto" title="Envoie la demande au LLM dès que le texte du son est prêt"><input type="checkbox" id="mediaAuto"' + (MEDIA.auto ? ' checked' : '') + '> envoyer dès que prêt</label>' : '') +
+    (isSon && MEDIA.state === 'prêt' && !MEDIA.sent && ready ? ' <button type="button" class="mod on" id="mediaSend">▶ Envoyer au LLM</button>' : '');
   const cb = info.querySelector('#mediaAuto'); if (cb) cb.onchange = () => { MEDIA.auto = cb.checked; localStorage.setItem('nexus.mediaAuto', cb.checked ? '1' : '0'); };
   const send = info.querySelector('#mediaSend'); if (send) send.onclick = () => mediaSend();
 }
-/* Le texte du média est dans la zone de saisie : il part tout de suite si le LLM est prêt et l'envoi automatique coché. */
+/* Son : le texte transcrit est dans la zone de saisie ; il part tout de suite si le LLM est prêt et l'envoi automatique coché. */
 function mediaReady(note) {
   MEDIA.sent = false;
   const llm = S.phase === 'ready' && !CIR.running;
@@ -83,6 +104,35 @@ async function mediaSend() {
   const ok = await startRun();
   if (ok === false) { MEDIA.sent = false; mediaSet('prêt', 'envoi refusé : voir le message sous la saisie'); }
 }
+/* Bouton ▶ Générer en mode Image : décrit l'image (Florence-2), ajoute la description au message, puis lance la génération.
+   L'état « calcul » se termine toujours (finally) : pas de « description en cours » figé. */
+async function imageGenerate() {
+  if (MEDIA.kind !== 'image' || MEDIA.busy) return;
+  const blob = MEDIA.blob, name = MEDIA.name;
+  if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) { mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return; }
+  if (S.phase !== 'ready' || CIR.running) { mediaSet('prêt', 'aucun LLM prêt : charger un modèle de texte, puis ▶ Générer'); return; }
+  MEDIA.busy = true; mediaSet('calcul', 'description en cours (Florence-2)…');
+  try {
+    const d = await specRun('vis', {blob});
+    if (MEDIA.blob !== blob) return;   // image retirée ou remplacée pendant le calcul
+    const desc = (d.text || '').trim();
+    if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
+    const ta = document.getElementById('prompt'), block = '[Image « ' + name + ' » · description (Florence-2, en anglais) : ' + desc + ']';
+    ta.value = IN.saved.trim() ? IN.saved.trim() + '\n\n' + block : block;
+    fly(desc.split(/\s+/).filter(Boolean).length + ' mots · image → texte', 'ms-vis', 'prompt', 'data', 700);
+    specInfo('Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.');
+    MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · envoi au LLM');
+    const ok = await startRun();
+    if (ok === false) mediaSet('prêt', 'envoi refusé : voir le message sous la saisie');
+  } catch (e) {
+    if (MEDIA.blob === blob) mediaSet('erreur', 'description impossible : ' + e.message);
+    specInfo('Description impossible : ' + e.message, 'err');
+  } finally {
+    MEDIA.busy = false; renderAll();
+  }
+}
+/* Bouton ▶ Générer : en mode Image, la description puis l'envoi ; sinon la génération habituelle. */
+function runEntree() { return IN.mode === 'image' && MEDIA.kind === 'image' ? imageGenerate() : startRun(); }
 
 /* Glisser-déposer d'un son ou d'une image sur la boîte ENTRÉE : même chemin que les boutons de la rangée. */
 (function mediaDrop() {
@@ -98,3 +148,9 @@ async function mediaSend() {
     else { if (!SPEC.vis.w) return specInfo('Image déposée : charger d\'abord Florence-2 (🖼 Image · charger, rangée ENTRÉE).', 'err'); visFromFile(f); }
   });
 })();
+
+/* Boutons de mode de la rangée ENTRÉE : ⌨ Texte et 🖼 Image. */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-inmode]'); if (!b) return;
+  entreeSetMode(b.dataset.inmode);
+});

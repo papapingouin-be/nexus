@@ -174,9 +174,11 @@ function renderModBand() {
   renderModSlots();
 }
 
+/* 4.62 : mode de la boîte ENTRÉE (texte ou image) ; défini ici car la rangée ENTRÉE est dessinée avant 41-entree-media.js. */
+var IN = {mode: 'texte', saved: ''};   // texte mis de côté pendant le mode Image
 /* Étiquettes d'entrée et de sortie : deux familles, « Sens » (texte, son, image) et « Mains » (outils, données, actions). */
 function modInHtml() {
-  return '<span class="mod fam">SENS</span><span class="mod on">⌨ Texte</span>' + specItem('stt') + specItem('vis') +
+  return '<span class="mod fam">SENS</span><button type="button" class="mod ' + (IN.mode === 'texte' ? 'on' : 'in') + '" data-inmode="texte">⌨ Texte</button>' + specItem('stt') + specItem('vis') +
     '<span class="mod fam">DOCS</span>' + ni('docin', 'Documents joints') + ni('vid', 'Vidéo');
 }
 /* 4.38 · choix d'affichage de la boîte SORTIE : Texte, Son ou Image (et, pour Image, Matricielle ou Vectorielle).
