@@ -3970,9 +3970,16 @@ let sttRec = null, sttChunks = [];
 function nexusSpecWorker() {
   const send = (type, data = {}, tr = []) => postMessage({type, ...data}, tr);
   let lib = null, pipe = null, proc = null, task = null;
+  /* 4.57 : observation de la mémoire WASM du worker (même méthode que le worker LLM), pour un delta mesuré au chargement. */
+  const observed = new Set(); const NativeMemory = WebAssembly.Memory;
+  try { WebAssembly.Memory = new Proxy(NativeMemory, {construct(t, a) { const m = Reflect.construct(t, a); observed.add(m); return m; }}); } catch {}
+  const observeResult = r => { const inst = r.instance || r; for (const x of Object.values(inst.exports || {})) if (x instanceof NativeMemory) observed.add(x); return r; };
+  for (const key of ['instantiate', 'instantiateStreaming']) { const fn = WebAssembly[key]; if (fn) WebAssembly[key] = async (...a) => observeResult(await fn.apply(WebAssembly, a)); }
+  const wasmBytes = () => { let n = 0; for (const m of observed) n += m.buffer.byteLength; return n; };
   self.onmessage = async ({data: d}) => {
     try {
       if (d.type === 'load') {
+        const wasmBefore = wasmBytes();
         const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
         self.fetch = async (...args) => {
           const u = String(args[0]?.url || args[0]);
@@ -3998,7 +4005,7 @@ function nexusSpecWorker() {
         } else {
           pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
         }
-        send('ready', {task});
+        send('ready', {task, wasmBefore, wasm: wasmBytes()});
       } else if (d.type === 'run') {
         const t0 = performance.now(); let text = null, audio = null, sr = null;
         if (task === 'automatic-speech-recognition') {
@@ -4044,11 +4051,11 @@ function specLoadedList() {
   /* bytes : taille réelle des fichiers stockés (File.size), « téléchargée (mesurée) ». Mémoire chargée : non mesurée. */
   const out = [];
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU', bytes: packBytes(packById(encActive)) || 0});
-  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push({name: SPEC_NAME[k], backend: 'WASM · CPU', bytes: packBytes(slotPack(k) || packById(SPEC_TASK[k].pack)) || 0});
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push({name: SPEC_NAME[k], backend: 'WASM · CPU', bytes: packBytes(slotPack(k) || packById(SPEC_TASK[k].pack)) || 0, delta: SPEC[k].wasmDelta ?? null});
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU', bytes: 0});
   return out;
 }
-const specSizeText = x => x.bytes ? 'téléchargée ' + bytes(x.bytes) + ' (mesurée) · mémoire chargée non mesurée' : 'mémoire chargée non mesurée';
+const specSizeText = x => (x.bytes ? 'téléchargée ' + bytes(x.bytes) + ' (mesurée)' : 'taille non disponible') + ' · ' + (x.delta != null ? 'mémoire WASM ajoutée au chargement ' + bytes(x.delta) + ' (mesurée, delta : peut inclure d\'autres allocations)' : 'mémoire chargée non mesurée');
 /* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
 function specRamNote() {
   const parts = [];
@@ -4093,7 +4100,7 @@ function specLoad(mid) {
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
-    if (d.type === 'ready') { st.phase = 'ready'; log('Modèle ' + mid + ' prêt (' + p.name + ')'); renderAll(); return; }
+    if (d.type === 'ready') { st.phase = 'ready'; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d); renderAll();
