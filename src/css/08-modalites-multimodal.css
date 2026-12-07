@@ -26,3 +26,13 @@ button.mod:disabled{cursor:default}
 #imgInfo{font:11px var(--mono);color:var(--dim);margin-top:4px}
 #imgInfo.err{color:#e0a060}
 .modsum{grid-column:1 / -1;font:11px var(--mono);color:var(--dim);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+/* 4.38 · sortie Image : boutons de mode, rendu SVG et code (sorties séparées : pixels ou code) */
+button.mod[data-outmode],button.mod[data-outsub]{cursor:pointer}
+#svgOut{margin-top:6px}
+#svgOut figure{margin:0;display:flex;flex-direction:column;gap:4px}
+#svgOut img{max-width:384px;width:100%;height:auto;background:#fff;border:1px solid #3a5a6a;border-radius:3px}
+#svgOut figcaption{font:11px var(--mono);color:var(--dim)}
+#svgOut details{font:11px var(--mono);color:var(--dim)}
+#svgOut pre{max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;background:#061520;border:1px solid #3a5a6a;border-radius:3px;padding:6px;color:var(--green)}
+#svgInfo{font:11px var(--mono);color:var(--dim);margin-top:4px}
+#svgInfo.err{color:#e0a060}

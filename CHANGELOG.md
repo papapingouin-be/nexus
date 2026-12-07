@@ -2,6 +2,18 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.38 : sortie Image dans la boîte SORTIE (matricielle et vectorielle)
+
+- SORTIE propose Texte, Son, Image. Image ouvre deux sous-modes : Matricielle (pixels, PNG) et Vectorielle (SVG). Le choix d'affichage ne change pas le calcul du modèle de langage (`src/js/36-modalites.js`).
+- Matricielle : la voie Janus-Pro-1B (WebGPU) de 4.37 est inchangée. Emplacement réservé pour un petit modèle CPU, marqué « non branché ».
+- Vectorielle (`src/js/39-sortie-svg.js`) : valide, nettoie (scripts, gestionnaires, liens externes retirés) puis affiche le rendu et le code d'un SVG collé dans la saisie. Emplacement réservé pour un générateur SVG, marqué « non branché ». Rien n'est généré ni simulé.
+
+### Vérification
+
+- Build 4.38 OK. Tests unitaires existants (`tests/outils`, `tests/instructions`) : OK.
+- Chromium headless : chargement sans erreur de page (4.37 et 4.38), bascule Texte / Son / Image / Matricielle / Vectorielle, rendu d'un SVG avec `<script>` et `onload` (retirés), SVG cassé refusé avec la raison.
+- **Non testé** : génération Janus réelle (huggingface.co inaccessible depuis le conteneur, WebGPU absent).
+
 ## 4.34 : vues Vecteurs et SQL (intégration des prototypes Vector Lab 0.4 et SQL Lab)
 
 - **Vecteurs** (`src/js/34-vector-lab.js`) : base vectorielle explorable. Sources : index NEXUS réel (passages et vecteurs, groupés par document ou collection), textes encodés dans la vue par l'encodeur NEXUS (rôle « passage »), import/export JSON avec la signature de l'encodeur, démo synthétique marquée ILL. Projection ACP 2D/3D, voisins (cosinus ou euclidienne), recherche par mots, par vecteur collé ou par le sens (question encodée en rôle « requête »).

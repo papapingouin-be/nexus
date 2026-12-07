@@ -1,5 +1,5 @@
 /* =====================================================================
-   NEXUS 4.36 · multimodal · phases 1 à 7
+   NEXUS 4.38 · multimodal · phases 1 à 7 (sortie Image : matricielle et vectorielle, 4.38)
    Phase 1 : bande « Modèles spécialisés » (une carte par modèle) et étiquettes Sens / Mains.
    Phase 2 : registre des modèles spécialisés, avec états lus sur le moteur réel.
    Phases 3 à 5 : Son (Whisper), Son de sortie (MMS-TTS français), Image (Florence-2) : voir 37-modeles-specialises.js.
@@ -60,8 +60,35 @@ function modInHtml() {
   return '<span class="mod fam">SENS</span><span class="mod on">⌨ Texte</span>' + specItem('stt') + specItem('vis') +
     '<span class="mod fam">DOCS</span>' + ni('docin', 'Documents joints') + ni('vid', 'Vidéo');
 }
+/* 4.38 · choix d'affichage de la boîte SORTIE : Texte, Son ou Image (et, pour Image, Matricielle ou Vectorielle).
+   Ce choix ne change pas le calcul du modèle de langage : il choisit quelle sortie spécialisée est proposée. */
+const OUT = {mode: 'texte', sub: 'matricielle'};
+const OUT_MODES = [['texte', 'Texte'], ['son', 'Son'], ['image', 'Image']];
+const OUT_SUBS = [['matricielle', 'Matricielle'], ['vectorielle', 'Vectorielle (SVG)']];
+
+function outModeButtons() {
+  const btn = (attr, key, label, cur) => '<button type="button" class="mod ' + (cur ? 'on' : 'in') + '" ' + attr + '="' + key + '" aria-pressed="' + (cur ? 'true' : 'false') + '">' + (cur ? '● ' : '○ ') + label + '</button>';
+  let html = '<span class="mod fam">SORTIE</span>' + OUT_MODES.map(([k, l]) => btn('data-outmode', k, l, OUT.mode === k)).join('');
+  if (OUT.mode === 'image') html += '<span class="mod fam">IMAGE</span>' + OUT_SUBS.map(([k, l]) => btn('data-outsub', k, l, OUT.sub === k)).join('');
+  return html;
+}
 function modOutHtml(usedLen) {
-  return '<span class="mod fam">SENS</span><span class="mod on">● Texte</span>' + specItem('tts') + specItem('img') +
+  let body = '';
+  if (OUT.mode === 'texte') body = '<span class="mod on">● Texte</span>';
+  else if (OUT.mode === 'son') body = specItem('tts');
+  else if (OUT.mode === 'image') {
+    /* Sortie matricielle : pixels (PNG). Sortie vectorielle : code SVG. Chaque chemin vit dans son propre module. */
+    body = OUT.sub === 'matricielle'
+      ? '<span class="mod on" title="Sortie matricielle : des pixels (PNG)">▦ PIXELS · PNG</span>' + imgItem() + rasterSlotHtml()
+      : '<span class="mod on" title="Sortie vectorielle : du code SVG, affiché avec son rendu">◇ CODE · SVG</span>' + svgItem();
+  }
+  return outModeButtons() + '<span class="mod fam">MODE</span>' + body +
     '<span class="mod fam">MAINS</span><span class="mod ' + (usedLen ? 'on' : 'in') + '" title="Le modèle peut proposer un appel d\'outil en JSON quand au moins un outil est proposé">' + (usedLen ? '● ' : '○ ') + 'Appel d\'outil (JSON)</span>' +
     ni('struct', 'Données structurées') + ni('acto', 'Actions externes');
 }
+document.addEventListener('click', e => {
+  const m = e.target.closest && e.target.closest('[data-outmode]');
+  const s = e.target.closest && e.target.closest('[data-outsub]');
+  if (m) { OUT.mode = m.dataset.outmode; renderAll(); }
+  else if (s) { OUT.sub = s.dataset.outsub; renderAll(); }
+});
