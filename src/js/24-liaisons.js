@@ -8,6 +8,8 @@ $('exDelete').onclick = () => { const ex = curEx(); if (BUILTIN_EX.includes(ex) 
 $('exResults').onclick = () => download('nexus-' + VERSION + '-resultats-exercices.json', exResultsSheet());
 $('exLearn').onclick = () => popup('Exercices', exLearn());
 $('devSel').onclick = e => e.stopPropagation();
+$('thrSel').onclick = e => e.stopPropagation();
+$('thrSel').onchange = e => { e.stopPropagation(); if (S.loaded) return; thrPref = Math.max(1, Math.min(hwCoreCount(), parseInt($('thrSel').value, 10) || 1)); saveThr(); hint('Prochain chargement : ' + thrPlural(thrPref) + ' CPU' + (self.crossOriginIsolated ? '.' : ' demandés ; page non isolée (file://) : ONNX Runtime utilisera 1 thread.')); renderAll(); };
 $('devSel').onchange = e => { e.stopPropagation(); if (S.loaded) return; devPref = $('devSel').value; saveDev(); hint('Prochain chargement : ' + devName(devPref) + (devPref === 'webgpu' ? ' (repli automatique sur CPU si WebGPU est indisponible).' : '.')); renderAll(); };
 $('btnBench').onclick = openBench;
 $('btnAbout').onclick = () => openAbout();

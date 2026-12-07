@@ -266,7 +266,7 @@ function openSettings() {
     (R && R.gen && R.gen.seed != null ? '<p><button id="gSeedLast">Reprendre la graine du run n°' + R.no + ' (' + R.gen.seed + ')</button></p>' : '') +
     '<label>Historique<select id="gH"><option value="0" ' + (gen.history ? '' : 'selected') + '>désactivé</option><option value="1" ' + (gen.history ? 'selected' : '') + '>renvoyer les échanges</option></select><small>montre que la « mémoire » n\'est que du texte renvoyé</small></label>' +
     '<label>Paquets animés<select id="gA"><option value="1" ' + (gen.anim ? 'selected' : '') + '>activés</option><option value="0" ' + (gen.anim ? '' : 'selected') + '>désactivés</option></select><small>sans effet sur les mesures</small></label>' +
-    '<p><button id="gSave">Appliquer</button> <button id="gReset">Valeurs par défaut</button></p><p class="muted">Les paramètres sont figés au lancement de chaque run et affichés avec lui (sortie, ⌁ Mesures). ⏵ Reprendre utilise les réglages actuels et la graine du run repris.</p><p class="muted">Backend : ONNX Runtime WASM, CPU, 1 thread. Accélération GPU et multithread : jalon V0.4x.</p>');
+    '<p><button id="gSave">Appliquer</button> <button id="gReset">Valeurs par défaut</button></p><p class="muted">Les paramètres sont figés au lancement de chaque run et affichés avec lui (sortie, ⌁ Mesures). ⏵ Reprendre utilise les réglages actuels et la graine du run repris.</p><p class="muted">Backend : ONNX Runtime WASM, CPU, ' + thrText() + '. Multithread : page isolée requise (crossOriginIsolated).</p>');
   $('gLang').onchange = () => I18N.set($('gLang').value);
   const clamp = (v, a, b, d) => { v = Number(v); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
   $('gSave').onclick = () => {

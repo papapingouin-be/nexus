@@ -18,7 +18,7 @@ function mobDev() {
   const used = S.device?.used, soft = !!S.device?.adapter?.fallback;
   const d = S.loaded ? (used === 'webgpu' ? (soft ? 'gpusoft' : 'gpu') : S.device?.fallback ? 'fallback' : 'cpu') : (document.getElementById('devSel')?.value === 'webgpu' ? 'prefgpu' : 'prefcpu');
   const M = {
-    cpu: ['▦ CPU', 'Calcul du LLM sur le processeur (CPU, WASM, 1 thread)'],
+    cpu: ['▦ CPU', 'Calcul du LLM sur le processeur (CPU, WASM, ' + thrText() + ')'],
     gpu: ['◆ GPU', 'Calcul du LLM sur GPU (WebGPU)'],
     gpusoft: ['◆ GPU · logiciel', 'Calcul sur un adaptateur WebGPU logiciel (émulé par le processeur) : sans valeur pour juger un vrai GPU'],
     fallback: ['▦ CPU · repli', 'GPU demandé mais indisponible : calcul sur CPU'],

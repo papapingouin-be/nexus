@@ -210,7 +210,7 @@ function stopCircuit() { if (!CIR.running) return; CIR.abort = true; cHint('Arr�
 /* Environnement d'exécution, pour la traçabilité et la reproductibilité */
 function cirEnv() {
   const p = packById(S.loaded);
-  return {nexus: VERSION, runtime: 'Transformers.js 3.8.1 · ONNX Runtime Web ' + (S.device?.used === 'webgpu' ? 'WebGPU' : 'WASM · 1 thread'), device: S.device || null, llm: p ? {name: p.name, files: p.urls.map(([n]) => [basename(n), fileOf(p, n)?.size ?? null]), arch: S.arch ? {layers: S.arch.layers, hidden: S.arch.hidden, vocab: S.arch.vocab, limit: S.limit} : null, note: S.arch?.note || null} : null,
+  return {nexus: VERSION, runtime: 'Transformers.js 3.8.1 · ONNX Runtime Web ' + (S.device?.used === 'webgpu' ? 'WebGPU' : 'WASM · ' + thrText()), device: S.device || null, llm: p ? {name: p.name, files: p.urls.map(([n]) => [basename(n), fileOf(p, n)?.size ?? null]), arch: S.arch ? {layers: S.arch.layers, hidden: S.arch.hidden, vocab: S.arch.vocab, limit: S.limit} : null, note: S.arch?.note || null} : null,
     encoder: E.loaded ? {name: E.info?.name, weight: E.info?.weight, sig: encSig()} : null, index: {docs: X.docs.length, chunks: X.chunks.length, encoder: X.meta.encoder?.name || null, checksum: X.chunks.length ? vecChecksum(X.chunks) : null},
     tools: {policy: {...toolCfg.policy}, enabled: enabledTools().map(t => t.name)}, rag: {instruction: rag.instruction}};
 }

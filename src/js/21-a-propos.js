@@ -28,6 +28,7 @@ const LS_KEYS = [
   ['nexus.circuits', 'Circuits créés ou importés', () => { CIR.user = []; if (!allCircuits().some(c => c.id === CIR.sel)) CIR.sel = 'rag'; }],
   ['nexus.circuit', 'Circuit sélectionné', () => { CIR.sel = 'rag'; }],
   ['nexus.device', 'Backend de calcul préféré (CPU ou GPU)', () => { devPref = 'wasm'; }],
+  ['nexus.threads', 'Threads CPU du moteur d\'inférence', () => { thrPref = hwCoreCount(); }],
   ['nexus.exercises', 'Exercices personnels (créés ou importés)', () => { EXS.user = []; if (!allEx().some(e => e.id === EXS.sel)) EXS.sel = BUILTIN_EX[0].id; }],
   ['nexus.exprogress', 'Exercices : progression, prédictions, réponses, derniers résultats', () => { EXS.prog = {}; EXS.out = {}; }],
   ['nexus.exercise', 'Exercice sélectionné', () => { EXS.sel = BUILTIN_EX[0].id; }],
@@ -80,7 +81,7 @@ function aboutData() {
 function aboutTrace() {
   const e = ABOUT.env, env = cirEnv();
   const r = (k, v, t = tagO) => '<tr><td>' + k + '</td><td>' + v + '</td><td>' + (v.includes('N.D.') ? '' : t) + '</td></tr>';
-  return '<h4>Cette version</h4><p>NEXUS <b>' + VERSION + '</b> · Transformers.js 3.8.1 · ONNX Runtime Web (WASM, CPU, 1 thread ; ou WebGPU pour le LLM). Un fichier ne peut pas contenir sa propre empreinte : celle de ce fichier figure dans son rapport de recette (<code>rapport-nexus-v' + VERSION + '.md</code>).</p>' +
+  return '<h4>Cette version</h4><p>NEXUS <b>' + VERSION + '</b> · Transformers.js 3.8.1 · ONNX Runtime Web (WASM, CPU, ' + thrPlural(thrPref) + ' demandés pour le LLM, 1 si la page n\'est pas isolée ; ou WebGPU pour le LLM). Un fichier ne peut pas contenir sa propre empreinte : celle de ce fichier figure dans son rapport de recette (<code>rapport-nexus-v' + VERSION + '.md</code>).</p>' +
     '<h4>Versions précédentes (SHA-256 des fichiers livrés)</h4><table class="abT abH"><tr><th>Version</th><th>Octets</th><th>SHA-256</th><th>Apport</th></tr>' + HISTORY.map(([v, s, h, d]) => '<tr><td>' + v + '</td><td class="num">' + s + '</td><td><code title="' + h + '">' + h.slice(0, 16) + '…</code></td><td>' + esc(d) + '</td></tr>').join('') + '</table>' +
     '<h4>Session</h4><table class="abT">' + r('LLM', env.llm ? esc(env.llm.name) + ' · ' + env.llm.files.length + ' fichiers' : 'non chargé', '') + r('Encodeur', env.encoder ? esc(env.encoder.name + ' · ' + (env.encoder.weight || '')) + ' · SHA ' + esc((env.encoder.sig?.sha || '').slice(0, 12)) + '…' : 'non chargé', '') +
       r('Index', env.index.docs + ' doc., ' + env.index.chunks + ' passages' + (env.index.checksum ? ' · empreinte ' + esc(env.index.checksum) : ''), '') + r('Outils autorisés', esc(env.tools.enabled.join(', ') || 'aucun'), '') + r('Calcul du LLM', S.loaded ? devName(S.device?.used) + (S.device?.fallback ? ' (GPU demandé, repli : ' + esc(S.device.fallback) + ')' : '') : 'non chargé', '') + '</table>' +
@@ -91,7 +92,7 @@ function aboutTrace() {
 }
 const KNOWN_LIMITS = [
   ['Modèles validés', 'SmolLM2-135M-Instruct q4 est le modèle de référence. Les modèles plus grands (360M) et multilingues n\'ont pas été validés dans NEXUS.'],
-  ['Calcul', 'CPU par défaut (ONNX Runtime WASM, 1 thread : en file:// la page n\'est pas isolée, donc pas de threads WASM). GPU (WebGPU) au choix pour le LLM seulement, avec repli CPU signalé. WebGPU testé uniquement sur un adaptateur logiciel (SwiftShader) avec un pack de test : aucun gain de vitesse n\'est établi, à mesurer sur votre machine (⚖ GPU). L\'encodeur reste sur CPU.'],
+  ['Calcul', 'CPU par défaut (ONNX Runtime WASM). LLM : autant de threads que de cœurs logiques par défaut (réglable à côté de CPU/GPU) ; en file:// la page n\'est pas isolée, ONNX Runtime revient donc à 1 thread. Encodeur : 1 thread. GPU (WebGPU) au choix pour le LLM seulement, avec repli CPU signalé. WebGPU testé uniquement sur un adaptateur logiciel (SwiftShader) avec un pack de test : aucun gain de vitesse n\'est établi, à mesurer sur votre machine (⚖ GPU). L\'encodeur reste sur CPU.'],
   ['Exercices', 'Les résultats attendus de type MODÈLE n\'ont pas été vérifiés avec SmolLM2 réel. Les critères ne jugent pas le sens d\'une réponse : seulement des faits observés (IDs, fin, tokens, sources, mesures).'],
   ['Mémoire', 'La mémoire WASM est observée ; le cache K/V est estimé (tenseurs JS du worker, hors mémoire WASM ; sur GPU, calculé depuis les dimensions) ; mémoire du GPU, activations et buffers internes : non exposés (N.D.).'],
   ['Qualité', 'Un modèle de 135 M de paramètres se trompe souvent, surtout en français. NEXUS montre le mécanisme, pas une réponse fiable.'],

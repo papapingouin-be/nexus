@@ -4,6 +4,29 @@
 let devPref = 'wasm';
 try { const v = localStorage.getItem('nexus.device'); if (v === 'webgpu' || v === 'wasm') devPref = v; } catch {}
 const saveDev = () => { try { localStorage.setItem('nexus.device', devPref); } catch {} };
+/* 4.33 : threads CPU du moteur d'inférence (ONNX Runtime WASM). Par défaut : tous les cœurs logiques déclarés par le navigateur.
+   Le nombre réellement utilisé est lu dans le worker après création de la session (ONNX Runtime le ramène à 1 si la page n'est pas isolée). */
+const hwCoreCount = () => Math.max(1, Math.floor(Number(navigator.hardwareConcurrency) || 1));
+let thrPref = hwCoreCount();
+try { const v = parseInt(localStorage.getItem('nexus.threads'), 10); if (v >= 1) thrPref = Math.min(v, hwCoreCount()); } catch {}
+const saveThr = () => { try { localStorage.setItem('nexus.threads', String(thrPref)); } catch {} };
+const thrUsed = () => S.loaded && S.device?.used !== 'webgpu' ? (S.device?.threads?.used || 1) : null;
+const thrPlural = n => n + ' thread' + (n > 1 ? 's' : '');
+function thrText() {   // texte court du nombre de threads CPU du LLM (session en cours, sinon prochain chargement)
+  const u = thrUsed();
+  if (u != null) { const r = S.device?.threads?.requested; return thrPlural(u) + (r && r > u ? ' (' + r + ' demandés, page non isolée)' : ''); }
+  if (S.loaded) return thrPlural(1);
+  return thrPlural(devPref === 'webgpu' ? 1 : thrPref) + ' au prochain chargement';
+}
+function renderCores() {
+  const row = document.getElementById('coreRow'); if (!row) return;
+  const N = hwCoreCount(), gpuOn = S.device?.used === 'webgpu', u = thrUsed(), pre = !S.loaded && devPref !== 'webgpu' ? thrPref : 0;
+  const k = u ?? pre, cls = i => i < k ? (u != null ? ' on' : ' req') : '';
+  row.classList.toggle('busy', u != null && (S.phase === 'running' || S.phase === 'stopping'));
+  row.innerHTML = Array.from({length: N}, (_, i) => '<i class="core' + cls(i) + '">' + (i + 1) + '</i>').join('') +
+    '<small>' + (gpuOn ? 'calcul du LLM sur GPU : threads CPU non utilisés par le modèle' : u != null ? 'moteur : ' + esc(thrText()) + ' ' + T.obs : S.loaded ? '' : esc(thrText())) + ' · charge par cœur : non accessible ' + T.nd + '</small>';
+  row.title = 'Un carré par cœur logique (navigator.hardwareConcurrency). Allumés : nombre de threads du pool ONNX Runtime WASM, lu après création de la session (env.wasm.numThreads). Le système choisit les cœurs : la position des carrés allumés est illustrative. Le multithread WASM exige une page isolée (crossOriginIsolated) : en file:// ONNX Runtime revient à 1 thread.';
+}
 const devSelDevice = () => { const v = document.getElementById('devSel')?.value; return v === 'webgpu' || v === 'wasm' ? v : devPref; };
 const devName = d => d === 'webgpu' ? 'GPU · WebGPU' : 'CPU · WASM';
 const adapterText = a => !a ? '—' : [a.vendor, a.architecture, a.description].filter(Boolean).join(' · ') + (a.fallback ? ' (adaptateur logiciel de repli)' : '') || 'sans description';
@@ -72,7 +95,7 @@ function benchTable(B) {
 }
 function openBench() {
   const B = GB.last, p = packById(activeId), ok = !!p && isComplete(p) && runtimeReady();
-  popup('CPU ou GPU ? Banc de mesure', '<p>Le banc décharge le modèle, le charge sur <b>CPU (WASM, 1 thread)</b> puis sur <b>GPU (WebGPU)</b>, fait un run de chauffe puis 3 runs mesurés par backend (glouton, 24 tokens, même demande), et compare uniquement des valeurs observées sur cette machine. Préférence actuelle : <b>' + devName(devPref) + '</b>.</p>' +
+  popup('CPU ou GPU ? Banc de mesure', '<p>Le banc décharge le modèle, le charge sur <b>CPU (WASM, ' + thrPlural(thrPref) + ' demandés)</b> puis sur <b>GPU (WebGPU)</b>, fait un run de chauffe puis 3 runs mesurés par backend (glouton, 24 tokens, même demande), et compare uniquement des valeurs observées sur cette machine. Préférence actuelle : <b>' + devName(devPref) + '</b>.</p>' +
     '<p>WebGPU dans ce navigateur : ' + (navigator.gpu ? 'API présente' : 'API absente') + ' ' + T.obs + '.</p>' +
     (B ? benchTable(B) + '<p><button id="gbExport">⇣ Exporter le banc (JSON)</button></p>' : '<p class="mini">Aucun banc lancé dans cette session.</p>') +
     '<p><button id="gbGo" class="go" ' + (ok && !isBusy() && !GB.running && !CIR.running && !EXS.running ? '' : 'disabled') + '>▶ Lancer le banc</button> <small class="mini">' + (ok ? 'Prompt : celui de la vue Inférence.' : 'Fichiers du LLM ou du runtime manquants.') + '</small></p>' +
@@ -83,7 +106,15 @@ function openBench() {
 function renderDev() {
   const s = $('devSel'); if (!s) return;
   s.value = devPref; s.disabled = !!S.loaded || isBusy() || GB.running;
-  s.title = S.loaded ? 'Calcul en cours de session : ' + devName(S.device?.used) + (S.device?.fallback ? ' (repli : ' + S.device.fallback + ')' : '') + '. Décharger pour changer.' : 'Backend du prochain chargement : CPU (WASM, 1 thread) ou GPU (WebGPU, repli automatique sur CPU si indisponible)';
+  s.title = S.loaded ? 'Calcul en cours de session : ' + devName(S.device?.used) + (S.device?.fallback ? ' (repli : ' + S.device.fallback + ')' : '') + '. Décharger pour changer.' : 'Backend du prochain chargement : CPU (WASM, ' + thrPlural(thrPref) + ' demandés) ou GPU (WebGPU, repli automatique sur CPU si indisponible)';
+  const t = $('thrSel');
+  if (t) {
+    const N = hwCoreCount();
+    if (t.options.length !== N) t.innerHTML = Array.from({length: N}, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + ' thr</option>').join('');
+    t.value = String(S.loaded && thrUsed() != null ? (S.device.threads?.requested || 1) : thrPref);
+    t.disabled = !!S.loaded || isBusy() || GB.running || devPref === 'webgpu';
+    t.title = devPref === 'webgpu' && !S.loaded ? 'Threads CPU : sans effet sur le calcul GPU' : S.loaded ? 'Threads CPU de la session : ' + thrText() + '. Décharger pour changer.' : 'Threads CPU du prochain chargement (ONNX Runtime WASM) : ' + N + ' cœurs logiques déclarés. Le multithread exige une page isolée (crossOriginIsolated) : en file:// ONNX Runtime revient à 1 thread.';
+  }
   const b = $('btnBench'); if (b) b.disabled = isBusy() || GB.running || EXS.running;
   if (typeof mobDev === 'function') mobDev();
 }
