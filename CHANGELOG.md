@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.66 : le récapitulatif des modèles en mémoire inclut le LLM
+
+- Cause : le récapitulatif (PARAMÈTRES › Modalités) listait l'encodeur, Whisper, MMS-TTS, Florence-2 et Janus, mais jamais le LLM de texte, qui répond aussi en mode Image.
+- Maintenant : le LLM chargé apparaît dans le récapitulatif, à côté des autres modèles.
+- Vérifié : build 4.66, Chromium headless ; à confirmer par Lo sur le popup.
+- Non vérifié : le popup exact que Lo voit (le panneau de chargement LLM ne liste que les étapes du LLM) ; vrai chargement.
+
 ## 4.65 : la sortie image n'est plus mélangée au texte masqué
 
 - Cause : en mode Image, Générer ajoutait la description à l'ancien texte de la saisie, masqué mais toujours envoyé au LLM. Résultat : une réponse mêlée à l'ancien texte.

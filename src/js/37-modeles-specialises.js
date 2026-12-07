@@ -110,6 +110,8 @@ function specState(mid) {
 const SPEC_NAME = {stt: 'Whisper', tts: 'MMS-TTS', vis: 'Florence-2'};
 function modLoadedList() {
   const out = [];
+  /* 4.66 : le LLM de texte manquait dans le récapitulatif, alors que le mode Image l'utilise pour répondre. */
+  if (S.loaded && (S.phase === 'ready' || S.phase === 'running' || S.phase === 'stopping')) out.push('LLM · ' + (packById(S.loaded)?.name || S.loaded));
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push('encodeur');
   for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push(SPEC_NAME[k]);
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push('Janus-Pro-1B');
