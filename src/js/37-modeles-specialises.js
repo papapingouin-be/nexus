@@ -157,7 +157,7 @@ function specItem(mid) {
   if (st.phase === 'busy') return '<span class="mod on">● ' + cfg.ic + ' ' + cfg.lab + ' (calcul)</span>';
   if (st.phase === 'ready') {
     const act = mid === 'stt' ? '<button type="button" class="mod on" data-act="stt-mic">🎙 Micro</button><button type="button" class="mod on" data-act="stt-file">Fichier audio</button>'
-      : mid === 'vis' ? '<button type="button" class="mod on" data-act="vis-file">Choisir une image</button>'
+      : mid === 'vis' ? '<button type="button" class="mod ' + (IN.mode === 'image' ? 'on' : 'in') + '" data-inmode="image">🖼 Image</button><button type="button" class="mod on" data-act="vis-file">Choisir une image</button>'
       : '<button type="button" class="mod on" data-act="tts-read">▷ Lire la réponse</button>';
     return act + '<button type="button" class="mod in" data-act="' + mid + '-unload" title="Libérer la mémoire de ce modèle">décharger</button>';
   }
@@ -251,23 +251,14 @@ async function sttMicToggle() {
   mr.start(); specInfo('Enregistrement… cliquez de nouveau sur « Micro » pour arrêter.'); renderAll();
 }
 
-/* Image : aperçu dans la boîte ENTRÉE (4.61), description (Florence-2, anglais), ajoutée au message comme bloc visible et modifiable,
-   puis envoyée au LLM si une session est prête (41-entree-media.js). */
+/* 4.62 : image choisie = aperçu, nom et dimensions dans la boîte ENTRÉE (mode Image), ▶ Générer actif.
+   La description (Florence-2, anglais) est calculée au clic sur ▶ Générer (41-entree-media.js, imageGenerate). */
 async function visFromFile(file) {
   if (!SPEC.vis.w) return specInfo('Chargez d\'abord Florence-2.', 'err');
+  entreeSetMode('image');
   mediaStart('image', file, file.name);
-  mediaSet('calcul', 'description en cours (Florence-2)…');
-  specInfo('Description de « ' + file.name + ' » en cours…');
-  try {
-    const d = await specRun('vis', {blob: file});
-    const desc = (d.text || '').trim();
-    const ta = document.getElementById('prompt'), block = '[Image « ' + file.name + ' » · description (Florence-2, en anglais) : ' + desc + ']';
-    ta.value = ta.value.trim() ? ta.value.trim() + '\n\n' + block : block;
-    fly(desc.split(/\s+/).filter(Boolean).length + ' mots · image → texte', 'ms-vis', 'prompt', 'data', 700);   // 4.51 : chemin réel de la description
-    specInfo('Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.');
-    if (desc) mediaReady('décrite · ' + Math.round(d.ms) + ' ms');
-    else mediaSet('erreur', 'description vide : rien à envoyer');
-  } catch (e) { specInfo('Description impossible : ' + e.message, 'err'); mediaSet('erreur', 'description impossible : ' + e.message); }
+  mediaSet('prêt', 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM');
+  specInfo('Image « ' + file.name + ' » prête : ▶ Générer.');
   renderAll();
 }
 

@@ -32,7 +32,7 @@ $('tLearn').onclick = () => popup('Outils', toolLearn() + '<h4>Consigne système
 $('ragToggle').onclick = () => { if (isBusy()) return; if (RSEL.size) RSEL.clear(); else X.cols.forEach(c => { if (colChunks(c.id).length) RSEL.add(c.id); }); saveRsel(); renderAll(); };
 $('resToolLink').onclick = () => switchView('tools');
 $('ragCompare').onclick = startCompare;
-$('run').onclick = () => startRun();
+$('run').onclick = () => runEntree();
 $('ragBar').onclick = openRag; $('ragLink').onclick = openRag; $('srcLine').onclick = openRag;
 $('xStop').onclick = () => { X.cancel = true; idxHint('Interruption demandée : fin après le lot en cours.', 'warn'); };
 $('xReindex').onclick = reindexAll; $('xClear').onclick = () => { if (!X.docs.length) return; popup('Vider la base vectorielle', '<p>' + X.docs.length + ' document(s) et ' + X.chunks.length + ' passage(s) seront effacés de toutes les collections (les collections restent, vides). La bibliothèque de textes n\'est pas touchée.</p><p><button id="xcGo" class="danger">Vider la base</button> <button id="xcNo">Annuler</button></p>'); $('xcGo').onclick = () => { $('modal').close(); clearIndex(); }; $('xcNo').onclick = () => $('modal').close(); }; $('xDetails').onclick = openIdxLog; $('xCellStore').onclick = openIdxLog;
@@ -59,7 +59,7 @@ $('eExamples').onclick = () => { if (encBusy()) return; EMB_SRC = {kind: 'text'}
 $('eCard').onclick = openEncCard; $('eBtnVec').onclick = openEmbVectors; $('eBtnArch').onclick = openEncArch;
 $('eCellW').onclick = openEncArch; $('eCellVec').onclick = openEmbVectors; $('eCellCfg').onclick = openEncCard; $('eHidSt').onclick = openEmbVectors; $('eVecSt').onclick = openEmbVectors; $('eTokSt').onclick = openEmbVectors;
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => switchView(b.dataset.mode));
-$('run').onclick = () => startRun(); $('stop').onclick = stopRun; $('clear').onclick = clearAll; $('resume').onclick = resumeRun; $('genLine').onclick = openSettings;
+$('run').onclick = () => runEntree(); $('stop').onclick = stopRun; $('clear').onclick = clearAll; $('resume').onclick = resumeRun; $('genLine').onclick = openSettings;
 $('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); startRun(); } });
 $('btnLoad').onclick = e => { e.stopPropagation(); S.loaded ? unloadModel() : loadModel(); };
 $('btnManage').onclick = e => { e.stopPropagation(); openStorage(); };
