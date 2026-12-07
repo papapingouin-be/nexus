@@ -442,6 +442,7 @@ async function startRun(opt = {}) {
   let messages = opt.messages || (gen.history && !useTools && !opt.exercise ? [...histPrepared(), {role: 'user', content: text}] : [{role: 'user', content: text}]);
   /* Mémoire épisodique (phase 4) : seulement les épisodes validés réellement récupérés, dans le message système. */
   const epis = harness && epiOn() && !opt.messages && !opt.exercise ? await epiRetrieve(text).catch(() => []) : [];
+  if (epis.length && S.view === 'infer') fly('épisodes · ' + epis.length, 'memBox', 'tokBar', 'mem', 600);   // 4.54 : épisodes réellement récupérés
   if (harness) messages = mergeSystemMessages(messages, [buildSystemPrompt(useTools), epis.length ? epiBlock(epis) : ''].filter(Boolean).join('\n\n'));
   else messages = messages.filter(m => m.role !== 'system');   /* harnais OFF : aucun message système */
   const toolSys = messages.find(m => m.role === 'system')?.content || null;
