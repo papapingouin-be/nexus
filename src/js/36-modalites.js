@@ -148,6 +148,7 @@ document.addEventListener('click', e => {
 });
 
 function renderModBand() {
+  renderModSlots();   // 4.55 : PARAMÈTRES › Modalités se rend même sans la zone cockpit (sinon le retour anticipé le sautait)
   const host = document.getElementById('modCards'); if (!host) return;
   host.innerHTML = MODALITES.map(m => {
     const s = modState(m), code = s.code, ready = code === 'en mémoire' || code === 'calcul';
