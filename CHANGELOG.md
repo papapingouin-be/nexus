@@ -2,6 +2,11 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.46 : Paramètres allégé (MODÈLE retiré, zone Calcul uniforme)
+
+- Le bloc MODÈLE (Charger, Gérer) n'est plus affiché. Charger le LLM se fait par « Charger la sélection » (Modalités), Décharger par « Décharger tout », et le stockage reste dans la carte STOCKAGE.
+- Zone Calcul réduite : listes et boutons à la même hauteur et la même police.
+
 ## 4.45 : MODÈLE sans liste, les modèles restent dans MODALITÉS
 
 - PARAMÈTRES › MODÈLE n'affiche plus la liste des modèles ni la ligne Runtime : ces informations sont dans MODALITÉS.

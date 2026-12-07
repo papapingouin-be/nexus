@@ -32,13 +32,12 @@
 <main id="viewInfer"><svg id="flows" aria-hidden="true"><defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffb347"/></marker></defs></svg>
  <div class="top" id="topInf">
   <section class="box" id="prefsBox"><span class="ttl">⚙ PARAMÈTRES NEXUS</span>
-   <small class="pgl">MODÈLE</small>
-   <div class="prefgrid pg2"><button id="btnLoad" disabled>Charger</button><button id="btnManage">Gérer</button></div>
+   <div hidden><button id="btnLoad" disabled>Charger</button><button id="btnManage">Gérer</button></div>
    <small class="pgl">Modalités</small>
    <div id="modSlots"></div>
    <div class="prefgrid"><button type="button" onclick="document.querySelector('[data-mode=acquire]').click()">Téléchargement</button></div>
    <small class="pgl">Calcul</small>
-   <div class="prefgrid pg2"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
+   <div class="prefgrid pg2 calcrow"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
    <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
    <div class="prefgrid pg2 pgsep"><button type="button" onclick="$('btnSettings').click()">Pref</button><button id="btnWizard" type="button" title="Assistant de démarrage pas à pas">Assistant</button></div>
    <div id="situBox"></div>
