@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.56 : modèles spécialisés visibles dans la RAM
+
+- Cellule « Modèles spécialisés » dans la rangée RAM, visible seulement quand un modèle est chargé : « chargé » et le backend réel (WASM · CPU ; WebGPU · GPU pour Janus-Pro-1B). Aucune taille inventée.
+- Marqueur après Poids dans la barre RAM, à largeur fixe de 6 px, taille non mesurée (légende le précise). La place du marqueur est réservée pour qu'un Poids à 100 % ne le repousse pas hors de la barre.
+- PARAMÈTRES › Modalités à nouveau rendu après le retrait de la zone cockpit MODÈLES SPÉCIALISÉS.
+- Vérifié : build 4.56, chargement file:// sans erreur de page dans Chromium headless ; MMS-TTS simulé comme chargé : marqueur dans la barre à 1366 px et 1860 px (x 1331 à 1337 et 1825 à 1831, barre finissant à 1332 et 1832).
+- Non vérifié : chargement réel de MMS-TTS (huggingface.co inaccessible depuis le conteneur).
+
 ## 4.55 : MMS-TTS visible dans la carte RAM
 
 - La note « modèles spécialisés en mémoire » (MMS-TTS, Whisper, Florence-2, encodeur, Janus-Pro-1B) est sur la ligne visible sous le titre de la carte RAM. Avant, elle était coupée dans la ligne d'en-tête.
