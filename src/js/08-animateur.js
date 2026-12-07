@@ -48,7 +48,7 @@ function hit(id, cls = 'hit') { const e = $(id); if (!e) return; e.classList.rem
 async function playEvent(ev, k) {
   const ep = Anim.epoch, W = ms => sleep(ms * k).then(() => { if (ep !== Anim.epoch) throw 0; });
   const F = (txt, a, b, kind, ms) => fly(txt, a, b, kind, ms * k);
-  const P = S.params, L = S.arch?.layers ?? '?';
+  const P = S.params, L = S.arch?.layers ?? '?', Dm = S.arch?.hidden ?? '?', V = S.arch?.vocab ? fmt(S.arch.vocab, 0) : '?';   // 4.52 : tailles lues dans config.json
   switch (ev.kind) {
     case 'submit': F(ev.text + (ev.chars > 40 ? '…' : ''), 'prompt', 'tokBar', 'io', 600); return W(600);
     case 'templated': $('tokNote').textContent = 'gabarit appliqué : ' + ev.count + ' tokens · conversion en IDs…'; return W(120);
@@ -66,22 +66,22 @@ async function playEvent(ev, k) {
       if (Anim.replaying !== null) renderPass({phase: ev.phase, n: ev.n, past: ev.past}, ev.step);
       const pre = ev.phase === 'prefill', id = R.outIds[ev.step - 1];
       F(pre ? ev.n + ' IDs · pos. 0…' + (ev.n - 1) : 'ID ' + id + ' · pos. ' + ev.past, 'cellCtx', 'stIn', 'ctx', 550); await W(550); hit('stIn', 'live');
-      F('W_emb · ' + ev.n + (ev.n > 1 ? ' lignes' : ' ligne'), 'cellW', 'stEmb', 'weight', 450); await W(450); hit('wbEmb'); hit('stEmb', 'live');
+      F('table W_emb · ' + ev.n + ' × d=' + Dm, 'cellW', 'stEmb', 'weight', 450);   // 4.52 : lignes lues × dimension await W(450); hit('wbEmb'); hit('stEmb', 'live');
       sweepLayers(900 * k);
-      F('W_q,k,v,o ×' + L, 'cellW', 'att', 'weight', 450);
+      F('attention · ×' + L + ' couches', 'cellW', 'att', 'weight', 450);
       if (!pre) F('K/V lus · ' + ev.past + ' pos.', 'cellKV', 'att', 'kv', 450);
       await W(450); hit('wbAtt');
       F('K/V écrits +' + ev.n, 'att', 'cellKV', 'kv', 450); F('W_mlp ×' + L, 'cellW', 'mlp', 'weight', 450); await W(450); hit('wbMlp');
-      F(P?.tie ? 'W_emb (partagée)' : 'W_tête', 'cellW', 'stHead', 'weight', 400); await W(400); hit('wbHead'); hit('stHead', 'live');
+      F(P?.tie ? 'tête = W_emb (partagée) · V=' + V : 'tête · V=' + V + ' × d=' + Dm, 'cellW', 'stHead', 'weight', 400); await W(400); hit('wbHead'); hit('stHead', 'live');
       return;
     }
     case 'passEnd': return W(30);
-    case 'select': F(fmt(ev.V, 0) + ' logits', 'stHead', 'stSel', 'data', 400); await W(400); hit('stSel'); if (Anim.replaying !== null) renderStep(R.steps[ev.step]); return W(150);
+    case 'select': F(fmt(ev.V, 0) + ' logits → choix', 'stHead', 'stSel', 'data', 400); await W(400); hit('stSel'); if (Anim.replaying !== null) renderStep(R.steps[ev.step]); return W(150);
     case 'token':
       if (Anim.replaying === null) Anim.tokPlayed++;
-      F(String(ev.id), 'stSel', 'stOut', 'next', 350); await W(350); hit('stOut', 'flash');
+      F('ID ' + ev.id + ' choisi', 'stSel', 'stOut', 'next', 350); await W(350); hit('stOut', 'flash');
       if (ev.eos) { F('EOS ' + ev.id, 'stOut', 'decBar', 'next', 500); return W(500); }
-      pulse('wireLoop'); F(String(ev.id), 'stOut', 'cellCtx', 'next', 500); F(showPiece(ev.piece) || String(ev.id), 'stOut', 'output', 'next', 500); return W(500);
+      pulse('wireLoop'); F('ID ' + ev.id + ' → entrée suivante', 'stOut', 'cellCtx', 'next', 500); F(showPiece(ev.piece) || String(ev.id), 'stOut', 'output', 'next', 500); return W(500);
     case 'frag': F(showPiece(ev.text).slice(0, 20), 'decBar', 'output', 'out', 400); return W(400);
     case 'nofrag': hit('decBar'); return W(150);
     case 'agg': {
