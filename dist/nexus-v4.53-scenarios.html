@@ -1151,8 +1151,6 @@ header>*:not(.spacer){flex:none}
 @media (max-width:1100px){.vlgrid{grid-template-columns:minmax(180px,1fr) minmax(0,2fr)}#vlInsBox{grid-column:1/-1}}
 @media (max-width:760px){.vlgrid,.sqgrid{grid-template-columns:minmax(0,1fr)}#vlCanvas{height:320px}}
 /* ===== NEXUS 4.35 · multimodal phase 1 : modalités Sens / Mains et bande « Modèles spécialisés » ===== */
-#modBand{margin-top:10px;display:flex;flex-direction:column;gap:6px}
-#modBand>.ttl{color:var(--fb)}
 #modCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
 .modcard{border:1px dashed #3a4c58;border-radius:4px;padding:5px 7px;font:11px var(--mono);color:#61798a;background:#061520}
 .modcard b{display:block;color:var(--dim)}
@@ -1349,7 +1347,6 @@ button.msl .mstate{font-size:9px}
     <details class="mini"><summary>Historique actif <small id="histMeta">—</small></summary><div id="histPanel"></div></details></section>
    </div></div>
  </div>
- <section class="box" id="modBand"><span class="ttl">◇ MODÈLES SPÉCIALISÉS</span><span class="meta">hors du modèle de langage · chargés seulement à la demande</span><div id="modCards"></div></section>
  <section class="box" id="cpuBox">
   <span class="ttl" id="cpuTtl">▦ CPU · ONNX Runtime WASM</span>
   <small class="hwl">Cœurs logiques : <b id="hwCores">—</b> · navigator.hardwareConcurrency · caches CPU : <b>non accessible depuis le navigateur</b></small>
@@ -2624,6 +2621,7 @@ function onDone(d) {
   if (R.outIds.length !== d.n) log('Contrôle : ' + d.n + ' IDs annoncés par le worker, ' + R.outIds.length + ' reçus par la page.');
   if (R.text.trim() !== d.text.trim()) log('Contrôle : texte final de la bibliothèque différent du décodage incrémental (affiché : décodage incrémental).');
   R.tEnd = performance.now(); archiveRun();
+  if (!d.interrupted && typeof ttsAuto === 'function') ttsAuto();   // 4.55 : texte dans le tampon → son créé automatiquement
   if (gen.history && !R.exercise) {
     /* Enregistrement complet : la conversation stockée ne dépend pas de la sélection envoyée au modèle (limite). */
     const answer = R.resume ? R.text : d.text;
@@ -2813,6 +2811,7 @@ function renderRam() {
   S.heap = performance.memory?.usedJSHeapSize ?? null;
   const m = memParts();
   $('ramMeta').innerHTML = 'Alloué · WASM du worker : <b style="color:#e8f6fb">' + (S.wasm == null ? '—' : bytes(S.wasm)) + '</b> ' + (S.wasm == null ? T.nd : T.obs) + (E.wasm != null ? ' · encodeur (autre worker) : ' + bytes(E.wasm) : '') + ' · Système : inconnu ' + T.nd;
+  $('ramMeta').innerHTML += specRamNote();   // 4.55 : modèles spécialisés, backend réel
   $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
   const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
   const known = vals.reduce((s, v) => s + v[0], 0);
@@ -4030,6 +4029,14 @@ function modLoadedList() {
   return out;
 }
 
+/* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
+function specRamNote() {
+  const parts = [];
+  if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) parts.push('encodeur (WASM, CPU)');
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) parts.push(SPEC_NAME[k] + ' (WASM, CPU)');
+  if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) parts.push('Janus-Pro-1B (WebGPU, GPU)');
+  return parts.length ? ' · modèles spécialisés en mémoire : ' + parts.join(', ') : '';
+}
 /* Une modalité dans la boîte ENTRÉE ou SORTIE : grisée tant que le pack ou le runtime manque, sinon chargeable ou active. */
 function specItem(mid) {
   if (mid === 'img') return imgItem();   // phase 6 : grisée sans WebGPU (38-sortie-image.js)
@@ -4160,17 +4167,22 @@ async function ttsReadLast() {
   const txt = (document.getElementById('output')?.textContent || '').trim();
   if (!txt) return specInfo('Aucune réponse à lire.', 'err');
   try {
+    fly(txt.length + ' car. → voix (CPU, WASM)', 'output', 'ramBox', 'ctx', 600);   // 4.55 : même chemin que le texte, sur le CPU (WASM)
     const d = await specRun('tts', {text: txt.slice(0, 1000)}, []);
-    fly(txt.length + ' car. → son', 'output', 'ms-tts', 'out', 700);   // 4.51 : texte de la sortie envoyé à la voix
+    fly((d.audio.length / d.sr).toFixed(1) + ' s d\'audio', 'ramBox', 'output', 'out', 600);   // 4.55 : durée réelle renvoyée par le worker
     const out = document.getElementById('output'); let pl = document.getElementById('ttsPlayer');
     if (!pl) { pl = document.createElement('div'); pl.id = 'ttsPlayer'; out.after(pl); }
     pl.replaceChildren();
     const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(wavBlob(d.audio, d.sr));
+    au.autoplay = true; au.play().catch(() => specInfo('Lecture automatique bloquée par le navigateur : utiliser ▷ du lecteur.', ''));   // 4.55 : lecture dès que le son est prêt
     const small = document.createElement('small'); small.textContent = ' ' + (d.audio.length / d.sr).toFixed(1) + ' s d\'audio · ' + Math.round(d.ms) + ' ms de calcul';
     pl.append(au, small);
   } catch (e) { specInfo('Lecture impossible : ' + e.message, 'err'); }
   renderAll();
 }
+
+/* 4.55 : après une génération complète, la voix démarre seulement si le modèle est chargé. */
+function ttsAuto() { if (SPEC.tts && SPEC.tts.phase === 'ready') ttsReadLast(); }
 
 /* Délégation d'événements : les boutons sont recréés à chaque rendu. */
 document.addEventListener('click', e => {
