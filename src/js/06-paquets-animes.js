@@ -22,7 +22,8 @@ function fly(text, fromId, toId, kind = 'data', dur = 650) {
   const svg = document.createElementNS(NS, 'svg'); const path = document.createElementNS(NS, 'path');
   path.setAttribute('d', 'M' + pts.map(p => p.join(' ')).join(' L')); path.setAttribute('fill', 'none'); path.setAttribute('stroke', col); path.setAttribute('stroke-opacity', '.5'); path.setAttribute('stroke-width', '1.4'); path.setAttribute('stroke-dasharray', '4 3');
   svg.append(path); shell.append(svg);
-  const chip = document.createElement('span'); chip.className = 'fly dot'; chip.title = text; chip.textContent = ''; chip.style.color = col; chip.style.borderColor = col; shell.append(chip);
+  /* 4.51 : l'étiquette du paquet reste visible (texte court) : on lit ce qui circule, pas seulement une pastille */
+  const chip = document.createElement('span'); chip.className = 'fly'; chip.title = text; chip.textContent = text.length > 26 ? text.slice(0, 25) + '…' : text; chip.style.color = col; chip.style.borderColor = col; shell.append(chip);
   const w = chip.offsetWidth, h = chip.offsetHeight;
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); const tot = seg.reduce((a, b) => a + b, 0) || 1; let acc = 0;
   const frames = pts.map((p, i) => { if (i) acc += seg[i - 1]; return {transform: 'translate(' + (p[0] - w / 2) + 'px,' + (p[1] - h / 2) + 'px)', offset: Math.min(1, acc / tot)}; }); frames.at(-1).offset = 1;

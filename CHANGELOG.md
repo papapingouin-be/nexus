@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.51 : flux lisibles (étiquettes visibles, chemins multimodaux réels)
+
+- Les paquets affichent leur étiquette (texte court, compté) au lieu d'une simple pastille : on lit ce qui circule.
+- Nouveaux chemins, tirés uniquement de résultats réels : parole transcrite → ENTRÉE (nombre de mots), image décrite → ENTRÉE (nombre de mots), texte de SORTIE → voix (nombre de caractères). Chaque ligne de Modalités et chaque carte a un identifiant pour le chemin.
+- La carte Inférence et son ordre (ENTRÉE → tokens → contexte → passage → calcul → sortie) ne changent pas.
+
 ## 4.50 : chiffre de situation cliquable
 
 - Le chiffre de Situation (PARAMÈTRES) ouvre la fenêtre de situation, comme le bouton ?. Clavier : Entrée ou Espace. Aucun changement de taille.
