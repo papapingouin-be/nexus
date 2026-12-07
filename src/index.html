@@ -35,11 +35,11 @@
    <div hidden><button id="btnLoad" disabled>Charger</button><button id="btnManage">Gérer</button></div>
    <small class="pgl">Modalités</small>
    <div id="modSlots"></div>
-   <div class="prefgrid"><button type="button" onclick="document.querySelector('[data-mode=acquire]').click()">Téléchargement</button></div>
+   <div class="ibar" id="modActs"></div>
    <small class="pgl">Calcul</small>
    <div class="prefgrid pg2 calcrow"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
    <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
-   <div class="prefgrid pg2 pgsep"><button type="button" onclick="$('btnSettings').click()">Pref</button><button id="btnWizard" type="button" title="Assistant de démarrage pas à pas">Assistant</button></div>
+   <div class="ibar pgsep"><button type="button" class="ibtn" title="Téléchargement" aria-label="Téléchargement" onclick="document.querySelector('[data-mode=acquire]').click()">↓</button><button type="button" class="ibtn" title="Préférences" aria-label="Préférences" onclick="$('btnSettings').click()">⚙</button><button id="btnWizard" type="button" class="ibtn" title="Assistant de démarrage pas à pas" aria-label="Assistant de démarrage">✦</button></div>
    <div id="situBox"></div>
   </section>
   <div class="topr">

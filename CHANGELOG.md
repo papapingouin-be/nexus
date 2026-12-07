@@ -2,6 +2,11 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.47 : boutons de la carte uniformes, icônes
+
+- Tous les boutons de PARAMÈTRES ont la même taille (26 px) et la même police. Les libellés longs deviennent des icônes avec infobulle et aria-label : Décharger tout (⏏), Charger la sélection (▶), Téléchargement (↓), Préférences (⚙), Assistant (✦).
+- Les listes du Calcul ont la même hauteur que les boutons.
+
 ## 4.46 : Paramètres allégé (MODÈLE retiré, zone Calcul uniforme)
 
 - Le bloc MODÈLE (Charger, Gérer) n'est plus affiché. Charger le LLM se fait par « Charger la sélection » (Modalités), Décharger par « Décharger tout », et le stockage reste dans la carte STOCKAGE.

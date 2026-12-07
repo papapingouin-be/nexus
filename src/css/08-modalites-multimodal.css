@@ -75,3 +75,12 @@ button.msl .mstate{font-size:9px}
 /* 4.46 · zone Calcul réduite : boutons et listes à la même hauteur et la même police */
 #prefsBox .calcrow{gap:4px}
 #prefsBox .calcrow select,#prefsBox .calcrow button{height:24px;min-height:24px;padding:0 6px;font:10px var(--mono);line-height:1}
+
+/* 4.47 · boutons de la carte uniformes : même taille (26 px), même police, icônes avec infobulle */
+.ibar{display:flex;gap:4px;align-items:center;justify-content:space-between;margin:2px 0}
+#prefsBox .ibar button,#prefsBox .ibtn{width:26px;height:26px;min-height:26px;padding:0;font:12px var(--mono);line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#prefsBox .ibtn:disabled{opacity:.4}
+#prefsBox .calcrow select,#prefsBox .calcrow button{height:26px;min-height:26px}
+#prefsBox button.msl{min-height:26px}
+#prefsBox #toolToggle{height:26px;min-height:26px;font:10px var(--mono);padding:0 6px}
+#modActs{justify-content:flex-start}
