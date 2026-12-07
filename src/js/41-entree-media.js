@@ -112,11 +112,15 @@ async function imageGenerate() {
   if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) { mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return; }
   if (S.phase !== 'ready' || CIR.running) { mediaSet('prêt', 'aucun LLM prêt : charger un modèle de texte, puis ▶ Générer'); return; }
   MEDIA.busy = true; mediaSet('calcul', 'description en cours (Florence-2)…');
+  /* 4.64 : pendant tout le calcul (pas seulement au début), le paquet image part de ENTRÉE vers la case CPU
+     à chaque tour, et la case CPU est marquée « calc » tant que le worker n'a pas répondu. */
+  const t0 = performance.now(), cpu = document.getElementById('cpuBox');
+  const tick = () => { fly('image → CPU (WASM)', 'inMedia', 'cpuBox', 'data', 800); mediaSet('calcul', 'description en cours (Florence-2, CPU WASM) · ' + Math.round((performance.now() - t0) / 1000) + ' s'); };
+  let timer = null;
   try {
-    /* 4.63 : le calcul de Florence-2 tourne sur le CPU (WASM) : le paquet image part de ENTRÉE vers la case CPU,
-       puis la description revient vers la saisie, comme pour le texte (animation réelle, pas de valeur inventée). */
-    fly('image → CPU (WASM)', 'inMedia', 'cpuBox', 'data', 700);
+    cpu?.classList.add('calc'); tick(); timer = setInterval(tick, 900);
     const d = await specRun('vis', {blob});
+    clearInterval(timer); timer = null; cpu?.classList.remove('calc');
     if (MEDIA.blob !== blob) return;   // image retirée ou remplacée pendant le calcul
     const desc = (d.text || '').trim();
     if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
@@ -131,6 +135,7 @@ async function imageGenerate() {
     if (MEDIA.blob === blob) mediaSet('erreur', 'description impossible : ' + e.message);
     specInfo('Description impossible : ' + e.message, 'err');
   } finally {
+    if (timer) clearInterval(timer); cpu?.classList.remove('calc');
     MEDIA.busy = false; renderAll();
   }
 }

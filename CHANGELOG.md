@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.64 : la description d'une image anime le CPU pendant tout le calcul
+
+- Cause : le paquet image partait une seule fois, au début (700 ms) ; ensuite aucun événement réel ne bougeait le CPU, et l'animation de la génération (cœurs, paquets) ne tourne que pendant un run du LLM. Pendant la description, seule l'étiquette « description en cours » changeait.
+- Maintenant : tant que Florence-2 calcule, un paquet image part de ENTRÉE vers la case CPU toutes les 0,9 s, la case CPU s'allume (« calc »), et le compteur de secondes réelles s'affiche. Le paquet de retour vers la saisie part à la fin.
+- Vérifié : build 4.64, Chromium headless, Florence-2 simulé lent (2,5 s) : paquets répétés pendant le calcul, case CPU allumée puis éteinte.
+- Non vérifié : chevauchement de SORTIE signalé par Lo (non reproduit à 1366 et 1000 px par mesure des boîtes) ; vrai Florence-2.
+
 ## 4.63 : animation CPU/GPU pendant la description d'une image
 
 - Cause : la description Florence-2 tournait sans paquet animé : seul « description en cours » s'affichait.
