@@ -208,6 +208,6 @@ function modOutHtml(usedLen) {
 document.addEventListener('click', e => {
   const m = e.target.closest && e.target.closest('[data-outmode]');
   const s = e.target.closest && e.target.closest('[data-outsub]');
-  if (m) { OUT.mode = m.dataset.outmode; renderAll(); }
+  if (m) { const prev = OUT.mode; OUT.mode = m.dataset.outmode; if (prev === 'son' && OUT.mode !== 'son') ttsRelease(); renderAll(); }
   else if (s) { OUT.sub = s.dataset.outsub; renderAll(); }
 });

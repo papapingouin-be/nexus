@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.60 : la voix est libérée quand la sortie passe en Texte
+
+- Cause : le choix SORTIE (Texte, Son, Image) ne changeait que l'affichage. MMS-TTS restait chargé, et la voix était même calculée automatiquement après chaque réponse en sortie Texte.
+- Quitter la sortie Son décharge MMS-TTS (worker terminé, mémoire WASM rendue au système) et retire le lecteur audio. Si une synthèse est en cours, le déchargement se fait dès son résultat, sans lecteur. Les fichiers restent sur le disque ; « charger » le remet en mémoire en sortie Son.
+- La lecture automatique après une réponse n'a lieu qu'en sortie Son.
+- Vérifié : build 4.60, Chromium headless, worker MMS-TTS factice, sans erreur de page. Son → lecteur créé ; clic Texte → worker terminé, lecteur retiré, cellule RAM masquée. Lecture automatique en sortie Texte : rien lancé. Clic Texte pendant une synthèse : modèle gardé jusqu'au résultat, puis déchargé, sans lecteur.
+- Non vérifié : avec le vrai MMS-TTS sur la machine de Lo.
+
 ## 4.59 : chargement des gros modèles (Qwen) et visuel de mise en mémoire
 
 - Délai de chargement du LLM : 600 s + 1 s par Mo de fichiers .onnx du pack (au lieu de 180 s fixes). Le message d'erreur dit le temps réellement attendu, la limite, la taille des poids et l'étape en cours.
