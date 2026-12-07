@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.53 : correction de l'animation « table W_emb »
+
+- `08-animateur.js` l. 69 : le commentaire `// 4.52` avalait l'attente `await W(450)` et les `hit('wbEmb')` / `hit('stEmb', 'live')`. Ces appels sont sortis du commentaire : l'étape « table W_emb » attend maintenant et fait son flash, et les étapes suivantes ne s'enchaînent plus trop tôt.
+- Aucun libellé, chemin ni valeur modifié.
+- Vérifié : build 4.53, syntaxe OK, chargement sans erreur console dans Chromium headless.
+- Non vérifié : inférence réelle (huggingface.co inaccessible depuis le conteneur).
+
 ## 4.52 : flux moteur lisibles (tailles, libellés du moteur)
 
 - Passe moteur : chaque étape montre sa taille lue dans `config.json` (table d'embedding × d, tête × V × d, couches ×L).
