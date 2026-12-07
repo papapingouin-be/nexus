@@ -185,7 +185,9 @@ function specLoad(mid) {
     if (d.type === 'ready') { st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
-    st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d); renderAll();
+    st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
+    if (st.releaseAfter) { st.releaseAfter = false; if (mid === 'tts' && OUT.mode !== 'son') { specUnload('tts'); log('MMS-TTS déchargé après la synthèse (sortie Son quittée)'); return; } }
+    renderAll();
   };
   w.onerror = e => specFail(mid, (e.message || 'erreur du worker'));
   const files = [...p.urls.map(([n]) => [basename(n), fileOf(p, n)]), ...RUNTIME.map(n => [n, rootFiles.get(n)])];
@@ -278,6 +280,7 @@ async function ttsReadLast() {
   try {
     fly(txt.length + ' car. → voix (CPU, WASM)', 'output', 'ramBox', 'ctx', 600);   // 4.55 : même chemin que le texte, sur le CPU (WASM)
     const d = await specRun('tts', {text: txt.slice(0, 1000)}, []);
+    if (OUT.mode !== 'son') return;   // 4.60 : sortie Son quittée pendant la synthèse : pas de lecteur
     fly((d.audio.length / d.sr).toFixed(1) + ' s d\'audio', 'ramBox', 'output', 'out', 600);   // 4.55 : durée réelle renvoyée par le worker
     const out = document.getElementById('output'); let pl = document.getElementById('ttsPlayer');
     if (!pl) { pl = document.createElement('div'); pl.id = 'ttsPlayer'; out.after(pl); }
@@ -291,7 +294,18 @@ async function ttsReadLast() {
 }
 
 /* 4.55 : après une génération complète, la voix démarre seulement si le modèle est chargé. */
-function ttsAuto() { if (SPEC.tts && SPEC.tts.phase === 'ready') ttsReadLast(); }
+/* 4.60 : seulement quand la sortie choisie est Son (avant, la voix était aussi calculée en sortie Texte). */
+function ttsAuto() { if (OUT.mode === 'son' && SPEC.tts && SPEC.tts.phase === 'ready') ttsReadLast(); }
+/* 4.60 : sortie Son quittée (Texte ou Image) : MMS-TTS est déchargé (worker terminé, mémoire WASM rendue) et le lecteur retiré.
+   Si une synthèse est en cours, le déchargement attend son résultat. Les fichiers restent sur le disque ; « charger » le remet en mémoire. */
+function ttsRelease() {
+  const st = SPEC.tts;
+  const pl = document.getElementById('ttsPlayer');
+  if (pl) { pl.querySelectorAll('audio').forEach(a => { a.pause(); if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src); }); pl.remove(); }
+  if (!st || !st.w) return;
+  if (st.phase === 'busy') { st.releaseAfter = true; log('Sortie Texte : MMS-TTS sera déchargé après la synthèse en cours'); return; }
+  specUnload('tts'); log('Sortie Texte : MMS-TTS déchargé (worker terminé, mémoire libérée)');
+}
 
 /* Délégation d'événements : les boutons sont recréés à chaque rendu. */
 document.addEventListener('click', e => {
