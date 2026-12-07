@@ -27,10 +27,6 @@ button.mod:disabled{cursor:default}
 #imgInfo.err{color:#e0a060}
 /* 4.40 · un modèle par type (PARAMÈTRES) et états réels : absent, téléchargé, chargé, en cours, déchargé, erreur */
 #modSlots{display:flex;flex-direction:column;gap:4px;margin-bottom:4px}
-.msl{display:flex;flex-direction:column;gap:2px;font:10px var(--mono);color:var(--dim);min-width:0}
-.mrow{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}
-.msl small{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.msl select{font:11px var(--mono);min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
 .mstate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mstate{font-style:normal;display:inline-flex;align-items:center;gap:4px;color:#61798a}
 .mstate::before{content:'';width:7px;height:7px;border-radius:50%;background:#3a4c58;display:inline-block;flex:none}
@@ -67,3 +63,11 @@ button.mod[data-outmode],button.mod[data-outsub]{cursor:pointer}
 #viewInfer{display:flex;flex-direction:column;gap:12px;grid-template-rows:none;align-content:start;align-items:stretch}
 #viewInfer>*{flex:none;min-height:0}
 #viewInfer>#cpuBox{align-self:stretch}
+
+/* 4.44 · lignes compactes des modalités (icône, nom, état) : remplacent les listes déroulantes */
+button.msl{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:5px;width:100%;min-height:0;padding:2px 6px;font:10px var(--mono);color:var(--dim);background:#061520;border:1px solid #3a4c58;border-radius:3px;cursor:pointer;text-align:left}
+button.msl:hover:not(:disabled){border-color:#42eab088}
+button.msl:disabled{cursor:default;opacity:.55}
+.mic{font-size:12px;line-height:1;text-align:center}
+.mname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg,#cfe6ee)}
+button.msl .mstate{font-size:9px}
