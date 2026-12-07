@@ -26,17 +26,9 @@ function fly(text, fromId, toId, kind = 'data', dur = 650) {
   const shell = $('anim'); if (shell.querySelectorAll('.fly').length >= MAX_FLY) return;
   if (typeof Anim !== 'undefined') { Anim.flyLog.push([text, fromId, toId]); if (Anim.flyLog.length > 400) Anim.flyLog.shift(); }
   const A = $(fromId)?.getBoundingClientRect(), B = $(toId)?.getBoundingClientRect(); if (!A || !B || !A.width || !B.width) return;
-  /* 4.52 : trajets orthogonaux (segments horizontaux et verticaux uniquement), qui partent et arrivent
-     au CENTRE des blocs. Même rangée : coude horizontal puis vertical. Blocs superposés verticalement :
-     descente dans la gouttière de la page, hors des blocs. */
+  /* 4.52 : trajet le plus court de A à B, du centre du bloc de départ au centre du bloc d'arrivée (ligne droite). */
   const ax = A.left + A.width / 2, ay = A.top + A.height / 2, bx = B.left + B.width / 2, by = B.top + B.height / 2;
-  const dy = by - ay; let pts;
-  if (Math.abs(dy) > 24) {
-    const down = dy > 0, y1 = down ? A.bottom : A.top, y2 = down ? B.top : B.bottom, lane = y1 + (down ? 6 : -6), yb = y2 + (down ? -6 : 6), gx = bx < window.innerWidth / 2 ? 5 : window.innerWidth - 5;
-    pts = [[ax, ay], [ax, lane], [gx, lane], [gx, yb], [bx, yb], [bx, by]];
-  } else {
-    pts = Math.abs(bx - ax) > 1 ? [[ax, ay], [bx, ay], [bx, by]] : [[ax, ay], [bx, by]];
-  }
+  const pts = [[ax, ay], [bx, by]];
   const col = COLORS[kind] || COLORS.data; const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg'); const path = document.createElementNS(NS, 'path');
   path.setAttribute('d', roundedPath(pts, 6)); path.setAttribute('fill', 'none'); path.setAttribute('stroke', col); path.setAttribute('stroke-opacity', '.5'); path.setAttribute('stroke-width', '1.4'); path.setAttribute('stroke-dasharray', '4 3');
