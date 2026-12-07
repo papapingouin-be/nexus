@@ -58,6 +58,10 @@ main[hidden]{display:none}
 .wire:after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #6a8c9c;border-top:5px solid transparent;border-bottom:5px solid transparent}
 .transfer .wire{background:#9e7340}.transfer .wire:after{border-left-color:var(--amber)}
 .fly.dot{width:7px;height:7px;min-width:0;padding:0;border-radius:50%;background:currentColor;font-size:0}
+.pipe>.ar{align-items:center}.ar .wire{align-self:center;height:2px;width:100%}   /* 4.54 : liaisons entre étages */
+#chainSvg{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4;overflow:visible}
+#chainSvg path{fill:none;stroke:#486779;stroke-width:2;transition:stroke .5s}
+#chainSvg path.lit{stroke:#ffe0a0}   /* 4.54 : liaisons TEXTE → TOKENS → CONTEXTE → ENTRÉE (même couleur que .wire) */
 .wire.pulse{background:linear-gradient(90deg,transparent,#ffe0a0,transparent) no-repeat;background-size:35% 100%;animation:sweep .6s linear}
 @keyframes sweep{from{background-position:-50% 0}to{background-position:150% 0}}
 
@@ -612,6 +616,7 @@ button.danger{border-color:#ff5d6c;color:#ff8d97}
  #cpuBox,#eCpu,#xCpu,#tCpu{padding-top:10px}
  .pipe,.epipe,.xpipe,.tpipe{display:flex;flex-direction:column;gap:4px;flex:none}
  .pipe>.ar{display:block;text-align:center;height:18px;line-height:18px;transform:rotate(90deg);font-size:15px}
+ .pipe>.ar .wire{display:inline-block;vertical-align:middle;width:18px}   /* 4.54 : liaison animée, même style .wire */
  .stg{min-height:0;padding:8px}
  .stg h4{font-size:12px}
  #stBlk .blkgrid{min-height:170px}
@@ -1262,6 +1267,7 @@ button.msl .mstate{font-size:9px}
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
 </header>
 
+<svg id="chainSvg" aria-hidden="true"></svg>
 <main id="viewInfer"><svg id="flows" aria-hidden="true"><defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffb347"/></marker></defs></svg>
  <div class="top" id="topInf">
   <section class="box" id="prefsBox"><span class="ttl">⚙ PARAMÈTRES NEXUS</span>
@@ -1393,9 +1399,9 @@ button.msl .mstate{font-size:9px}
   </div>
   <div class="pipe">
    <div class="stg" id="stIn" title="Ce qui entre dans le passage"><h4>ENTRÉE DU PASSAGE</h4><div class="big" id="inBig">—</div><div class="strip" id="inStrip"></div><small id="inNote">IDs lus dans le contexte</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnIn"></i></div>
    <div class="stg" id="stEmb"><h4><span>EMBEDDING<i class="wb" id="wbEmb" title="Table d'embedding (paramètres appris)">W</i></span><i class="t ill" title="Illustratif">ILL</i></h4><div class="vec" id="embVec"></div><small id="embNote">ID → ligne d'une table apprise</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnEmb"></i></div>
    <div class="stg" id="stBlk"><h4><span>COUCHES ×<span id="nL">L</span></span><span><i class="t ill">ILL</i></span></h4>
     <div class="layers" id="layers"></div>
     <div class="blkgrid">
@@ -1403,11 +1409,11 @@ button.msl .mstate{font-size:9px}
      <div id="mlp"><b>MLP · W fixes × x<i class="wb" id="wbMlp" title="Projections du MLP de toutes les couches">W</i></b><div class="mm" id="mm"><div class="col x" id="mmX"></div><span>×</span><div class="mat" id="mmW"></div><span>=</span><div class="col y" id="mmY"></div></div><small id="mmNote">exemple 3×3 calculé, pas un extrait ONNX</small></div>
     </div>
    </div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnBlk"></i></div>
    <div class="stg" id="stHead"><h4><span>TÊTE → LOGITS<i class="wb" id="wbHead" title="Matrice de sortie vers le vocabulaire">W</i></span></h4><div class="big" id="headBig">—</div><small id="headNote">un score par token du vocabulaire</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnHead"></i></div>
    <div class="stg" id="stSel"><h4><span>SÉLECTION</span><i class="t obs" title="Probabilités calculées sur les logits réels">OBS</i></h4><div class="selcfg" id="selCfg"></div><div class="cands" id="cands"></div><small id="selNote">barre fine : modèle brut (T=1) · barre épaisse : après filtres · barré : exclu</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnSel"></i></div>
    <div class="stg" id="stOut"><h4>ID CHOISI</h4><div class="bigid" id="bigId">—</div><div class="bigpiece" id="bigPiece">·</div><small id="bigP">—</small></div>
   </div>
   <div class="loopline" id="loopline"><span>contexte ⟵</span><i class="wire" id="wireLoop"></i><span>⟵ l'ID choisi est ajouté au contexte et devient l'entrée du passage suivant (decode)</span></div>
@@ -2448,7 +2454,7 @@ function onWorker(d, p) {
     case 'prompt': if (R) { R.promptIds = d.ids; R.promptPieces = d.pieces; R.promptSpecial = d.special; renderTokens(); trace('prompt', {n: d.ids.length}); } break;
     case 'pass': if (R) { R.pass = {phase: d.phase, n: d.n, past: d.past, t: performance.now()}; renderPass(); trace('pass', {phase: d.phase, n: d.n, past: d.past}); } break;
     case 'rag': onRagComposed(d); break;
-    case 'stopAck': if (R) { R.stopAck = d.step; R.tStopAck = w2p(d.t); } break;
+    case 'stopAck': if (R) { R.stopAck = d.step; R.tStopAck = w2p(d.t); if (S.view === 'infer') fly('accusé d\'arrêt · ' + (d.step ?? 0) + ' ID', 'stOut', 'output', 'next', 500); } break;   // 4.54 : événement réel
     case 'step': onStep(d); break;
     case 'done': onDone(d); break;
     case 'error': if (d.during === 'tokenize' && d.req != null && tokPending.has(d.req)) { tokPending.get(d.req).rej(Error(d.text.split('\n')[0])); tokPending.delete(d.req); } else if (d.during === 'tokenize' && S.loaded) { const o = $('tokTryOut'); if (o) o.textContent = 'Erreur : ' + d.text.split('\n')[0]; } else if (d.during === 'run' && S.loaded) runFail(d.text); else fail(d.text); break;
@@ -2503,6 +2509,7 @@ async function startRun(opt = {}) {
   let messages = opt.messages || (gen.history && !useTools && !opt.exercise ? [...histPrepared(), {role: 'user', content: text}] : [{role: 'user', content: text}]);
   /* Mémoire épisodique (phase 4) : seulement les épisodes validés réellement récupérés, dans le message système. */
   const epis = harness && epiOn() && !opt.messages && !opt.exercise ? await epiRetrieve(text).catch(() => []) : [];
+  if (epis.length && S.view === 'infer') fly('épisodes · ' + epis.length, 'memBox', 'tokBar', 'mem', 600);   // 4.54 : épisodes réellement récupérés
   if (harness) messages = mergeSystemMessages(messages, [buildSystemPrompt(useTools), epis.length ? epiBlock(epis) : ''].filter(Boolean).join('\n\n'));
   else messages = messages.filter(m => m.role !== 'system');   /* harnais OFF : aucun message système */
   const toolSys = messages.find(m => m.role === 'system')?.content || null;
@@ -3165,6 +3172,27 @@ function fly(text, fromId, toId, kind = 'data', dur = 650) {
   const frames = pts.map((p, i) => { if (i) acc += seg[i - 1]; return {transform: 'translate(' + (p[0] - w / 2) + 'px,' + (p[1] - h / 2) + 'px)', offset: Math.min(1, acc / tot)}; }); frames.at(-1).offset = 1;
   const an = chip.animate(frames, {duration: dur, easing: 'linear'}); an.onfinish = an.oncancel = () => { chip.remove(); svg.remove(); };
 }
+/* 4.54 : liaisons statiques TEXTE → TOKENS → CONTEXTE → ENTRÉE, tracées sur l'écran (coordonnées de la fenêtre).
+   Chaque liaison s'allume au passage réel de l'événement correspondant (litLink), sans nouvelle valeur. */
+const CHAIN = [['lkPrompt', 'prompt', 'tokBar'], ['lkTok', 'tokBar', 'cellCtx'], ['lkCtx', 'cellCtx', 'stIn']];
+function drawChain() {
+  const svg = document.getElementById('chainSvg'); if (!svg) return;
+  if (S.view !== 'infer') { svg.style.display = 'none'; return; }
+  svg.style.display = ''; svg.replaceChildren();
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const [id, a, b] of CHAIN) {
+    const A = document.getElementById(a)?.getBoundingClientRect(), B = document.getElementById(b)?.getBoundingClientRect();
+    if (!A || !B || !A.width || !B.width) continue;
+    /* trajet orthogonal : sortie du bord de A, entrée au bord de B (même fonction de coins que les paquets) */
+    let pts;
+    if (B.left >= A.right) pts = [[A.right, A.top + A.height / 2], [(A.right + B.left) / 2, A.top + A.height / 2], [(A.right + B.left) / 2, B.top + B.height / 2], [B.left, B.top + B.height / 2]];
+    else if (B.top >= A.bottom) pts = [[A.left + A.width / 2, A.bottom], [A.left + A.width / 2, B.top]];
+    else pts = [[A.left + A.width / 2, A.top + A.height / 2], [B.left + B.width / 2, B.top + B.height / 2]];
+    const path = document.createElementNS(NS, 'path'); path.id = id; path.setAttribute('d', roundedPath(pts, 6)); svg.append(path);
+  }
+}
+function litLink(id) { const p = document.getElementById(id); if (!p) return; p.classList.add('lit'); setTimeout(() => p.classList.remove('lit'), 650); }
+addEventListener('resize', drawChain); addEventListener('scroll', drawChain, true); setInterval(drawChain, 700);
 /* V3.4 : « Générer » reste dans la zone de saisie (au téléphone, la ligne des paramètres passe sur deux lignes). */
 (() => { const box = document.getElementById('inBox'), ta = document.getElementById('prompt'), run = document.getElementById('run');
   if (!box || !ta || !run || typeof ResizeObserver === 'undefined') return;
@@ -3257,6 +3285,7 @@ async function playEvent(ev, k) {
     case 'submit': F(ev.text + (ev.chars > 40 ? '…' : ''), 'prompt', 'tokBar', 'io', 600); return W(600);
     case 'templated': $('tokNote').textContent = 'gabarit appliqué : ' + ev.count + ' tokens · conversion en IDs…'; return W(120);
     case 'prompt': {                           // les morceaux apparaissent dans l'ordre réel du découpage
+      litLink('lkPrompt');
       const n = R.promptIds.length, stepN = Math.max(1, Math.ceil(n / 24));
       for (let i = stepN; i < n + stepN; i += stepN) {
         const j = Math.min(i, n), from = Math.max(0, j - 10);
@@ -3264,26 +3293,26 @@ async function playEvent(ev, k) {
         await W(Math.min(40, 900 / Math.max(1, n / stepN)));
       }
       renderTokens();
-      F(ev.n + ' IDs', 'tokBar', 'cellCtx', 'ctx', 650); return W(650);
+      litLink('lkTok'); F(ev.n + ' IDs', 'tokBar', 'cellCtx', 'ctx', 650); return W(650);
     }
     case 'pass': {
       if (Anim.replaying !== null) renderPass({phase: ev.phase, n: ev.n, past: ev.past}, ev.step);
       const pre = ev.phase === 'prefill', id = R.outIds[ev.step - 1];
-      F(pre ? ev.n + ' IDs · pos. 0…' + (ev.n - 1) : 'ID ' + id + ' · pos. ' + ev.past, 'cellCtx', 'stIn', 'ctx', 550); await W(550); hit('stIn', 'live');
+      litLink('lkCtx'); F(pre ? ev.n + ' IDs · pos. 0…' + (ev.n - 1) : 'ID ' + id + ' · pos. ' + ev.past, 'cellCtx', 'stIn', 'ctx', 550); await W(550); hit('stIn', 'live'); pulse('lnIn');
       F('table W_emb · ' + ev.n + ' × d=' + Dm, 'cellW', 'stEmb', 'weight', 450); await W(450); hit('wbEmb'); hit('stEmb', 'live');   // 4.52 : lignes lues × dimension
-      sweepLayers(900 * k);
+      pulse('lnEmb'); sweepLayers(900 * k);
       F('attention · ×' + L + ' couches', 'cellW', 'att', 'weight', 450);
       if (!pre) F('K/V lus · ' + ev.past + ' pos.', 'cellKV', 'att', 'kv', 450);
       await W(450); hit('wbAtt');
       F('K/V écrits +' + ev.n, 'att', 'cellKV', 'kv', 450); F('W_mlp ×' + L, 'cellW', 'mlp', 'weight', 450); await W(450); hit('wbMlp');
-      F(P?.tie ? 'tête = W_emb (partagée) · V=' + V : 'tête · V=' + V + ' × d=' + Dm, 'cellW', 'stHead', 'weight', 400); await W(400); hit('wbHead'); hit('stHead', 'live');
+      pulse('lnBlk'); F(P?.tie ? 'tête = W_emb (partagée) · V=' + V : 'tête · V=' + V + ' × d=' + Dm, 'cellW', 'stHead', 'weight', 400); await W(400); hit('wbHead'); hit('stHead', 'live');
       return;
     }
     case 'passEnd': return W(30);
-    case 'select': F(fmt(ev.V, 0) + ' logits → choix', 'stHead', 'stSel', 'data', 400); await W(400); hit('stSel'); if (Anim.replaying !== null) renderStep(R.steps[ev.step]); return W(150);
+    case 'select': pulse('lnHead'); F(fmt(ev.V, 0) + ' logits → choix', 'stHead', 'stSel', 'data', 400); await W(400); hit('stSel'); if (Anim.replaying !== null) renderStep(R.steps[ev.step]); return W(150);
     case 'token':
       if (Anim.replaying === null) Anim.tokPlayed++;
-      F('ID ' + ev.id + ' choisi', 'stSel', 'stOut', 'next', 350); await W(350); hit('stOut', 'flash');
+      pulse('lnSel'); F('ID ' + ev.id + ' choisi', 'stSel', 'stOut', 'next', 350); await W(350); hit('stOut', 'flash');
       if (ev.eos) { F('EOS ' + ev.id, 'stOut', 'decBar', 'next', 500); return W(500); }
       pulse('wireLoop'); F('ID ' + ev.id + ' → entrée suivante', 'stOut', 'cellCtx', 'next', 500); F(showPiece(ev.piece) || String(ev.id), 'stOut', 'output', 'next', 500); return W(500);
     case 'frag': F(showPiece(ev.text).slice(0, 20), 'decBar', 'output', 'out', 400); return W(400);
@@ -4309,6 +4338,7 @@ async function imgGenerate() {
   if (IMG.phase !== 'ready' || !IMG.w) return imgInfo('Chargez d\'abord Janus-Pro-1B (bouton « charger » de la boîte SORTIE).', 'err');
   IMG.phase = 'busy'; renderAll(); imgInfo('Génération en cours (WebGPU)…');
   try {
+    fly(prompt.length + ' car. → image', 'prompt', 'output', 'io', 700);   // 4.54 : prompt réellement envoyé au générateur
     const d = await new Promise((res, rej) => { IMG.pending = {res, rej}; IMG.w.postMessage({type: 'run', prompt}); });
     const host = document.getElementById('output'); let gal = document.getElementById('imgGallery');
     if (!gal) { gal = document.createElement('div'); gal.id = 'imgGallery'; host.after(gal); }
@@ -6341,7 +6371,7 @@ function onRagComposed(d) {
   for (const x of d.exc) { const c = R.rag.cand[x.i]; c.state = 'dépasse le budget'; c.tok = x.tok; const r = R.rag.ranked.find(y => y.id === c.id); if (r) { r.state = 'dépasse le budget'; r.tok = x.tok; } }
   trace('rag', {inc: d.inc.length, exc: d.exc.length, used: d.used, budget: d.budget});
   RAGLAST = R.rag; if (RF && RF.no === R.no) { Object.assign(RF, {stage: 'done', inc: d.inc.length, used: d.used, budget: d.budget}); renderResFlow(); fly(d.inc.length + ' passage(s)', 'rfPass', 'rfCtx', 'mem', 400); }
-  fly(d.inc.length + ' passage(s) · ' + d.used + ' tok', 'rfCtx', 'tokBar', 'mem', 650); fly('consigne RAG', 'insBox', 'tokBar', 'ins', 650);
+  fly(d.inc.length + ' passage(s) · ' + d.used + ' tok' + (d.exc.length ? ' · ' + d.exc.length + ' exclu(s)' : ''), 'rfCtx', 'tokBar', 'mem', 650);   // 4.54 : exclusions réelles (budget) fly('consigne RAG', 'insBox', 'tokBar', 'ins', 650);
   renderRag();
 }
 function updateStgZone() {
