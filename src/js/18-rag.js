@@ -20,7 +20,7 @@ function onRagComposed(d) {
   for (const x of d.exc) { const c = R.rag.cand[x.i]; c.state = 'dépasse le budget'; c.tok = x.tok; const r = R.rag.ranked.find(y => y.id === c.id); if (r) { r.state = 'dépasse le budget'; r.tok = x.tok; } }
   trace('rag', {inc: d.inc.length, exc: d.exc.length, used: d.used, budget: d.budget});
   RAGLAST = R.rag; if (RF && RF.no === R.no) { Object.assign(RF, {stage: 'done', inc: d.inc.length, used: d.used, budget: d.budget}); renderResFlow(); fly(d.inc.length + ' passage(s)', 'rfPass', 'rfCtx', 'mem', 400); }
-  fly(d.inc.length + ' passage(s) · ' + d.used + ' tok', 'rfCtx', 'tokBar', 'mem', 650); fly('consigne RAG', 'insBox', 'tokBar', 'ins', 650);
+  fly(d.inc.length + ' passage(s) · ' + d.used + ' tok' + (d.exc.length ? ' · ' + d.exc.length + ' exclu(s)' : ''), 'rfCtx', 'tokBar', 'mem', 650);   // 4.54 : exclusions réelles (budget) fly('consigne RAG', 'insBox', 'tokBar', 'ins', 650);
   renderRag();
 }
 function updateStgZone() {
