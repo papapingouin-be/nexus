@@ -160,3 +160,10 @@ async function imgGenerate() {
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-act="img-gen"]'); if (b) imgGenerate();
 });
+
+/* 4.38 · sortie matricielle : emplacement réservé pour un petit modèle CPU.
+   Aucun modèle n'est choisi ici : rien n'est généré par cet emplacement. */
+const RASTER_CPU = {slot: true, name: 'petit modèle image CPU (à choisir)'};
+function rasterSlotHtml() {
+  return '<span class="mod in" title="Emplacement réservé : ' + esc(RASTER_CPU.name) + '. Aucun modèle branché, aucune image produite par cette voie.">○ CPU · ' + esc(RASTER_CPU.name) + ' · non branché</span>';
+}
