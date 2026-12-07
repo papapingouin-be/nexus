@@ -84,3 +84,10 @@ button.msl .mstate{font-size:9px}
 #prefsBox button.msl{min-height:26px}
 #prefsBox #toolToggle{height:26px;min-height:26px;font:10px var(--mono);padding:0 6px}
 #modActs{justify-content:flex-start}
+
+/* 4.48 · les 5 boutons d'action sur une seule ligne, même taille (24 px) */
+#modActs{display:contents}
+#prefsBox .ibar{gap:2px;justify-content:space-between}
+#prefsBox .ibar button,#prefsBox .ibtn{width:24px;height:24px;min-height:24px}
+#prefsBox .calcrow select,#prefsBox .calcrow button{height:24px;min-height:24px}
+#prefsBox button.msl{min-height:24px}

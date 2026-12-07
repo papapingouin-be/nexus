@@ -5,6 +5,7 @@
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
 const VERSION = '__NEXUS_VERSION__';   /* lu depuis le fichier VERSION par build.py */
+document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (n, d = 2) => Number(n).toLocaleString('fr-BE', {maximumFractionDigits: d});
