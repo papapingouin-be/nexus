@@ -80,9 +80,13 @@ function renderModSlots() {
     const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = modShort(packById(cur)) || 'aucun';
     const opts = modOptions(sl.slot), disabled = opts.length < 2 || (sl.slot === 'txt' && busy);
     const tip = sl.label + ' : ' + name + ' · ' + (MOD_LABEL[code] || code) + (disabled ? '' : ' (cliquer pour changer)');
-    return '<button type="button" class="msl" data-modcycle="' + sl.slot + '"' + (disabled ? ' disabled' : '') + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+    /* 4.49 · action par type : ▶ charge le modèle de ce type (état stocké ou déchargé), ⏏ le libère (état en mémoire). */
+    const canLoad = (code === 'stocké' || code === 'déchargé') && !isBusy(), canUnload = code === 'en mémoire';
+    const one = canUnload ? '<button type="button" class="ibtn mini" data-modone="unload" data-slot="' + sl.slot + '" title="Décharger ' + esc(sl.label) + '" aria-label="Décharger ' + esc(sl.label) + '">⏏</button>'
+      : '<button type="button" class="ibtn mini" data-modone="load" data-slot="' + sl.slot + '"' + (canLoad ? '' : ' disabled') + ' title="Charger ' + esc(sl.label) + ' en mémoire" aria-label="Charger ' + esc(sl.label) + '">▶</button>';
+    return '<div class="mline"><button type="button" class="msl" data-modcycle="' + sl.slot + '"' + (disabled ? ' disabled' : '') + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
       '<span class="mic" aria-hidden="true">' + MOD_ICON[sl.slot] + '</span><span class="mname">' + esc(name) + '</span>' +
-      '<span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></button>';
+      '<span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></button>' + one + '</div>';
   }).join('');
   const anyLoaded = modAnyLoaded(), pending = modPendingLoad();
   host.innerHTML = rows;
@@ -129,6 +133,14 @@ function modSetChoice(slot, value) {
   MOD_CHOICE[slot] = value; log('Modalité ' + slot + ' : ' + (value ? modShort(packById(value)) : 'aucun')); renderAll();
 }
 document.addEventListener('click', e => {
+  const one = e.target.closest && e.target.closest('[data-modone]');
+  if (one) {
+    if (one.disabled) return;
+    const slot = one.dataset.slot, load = one.dataset.modone === 'load';
+    if (slot === 'txt') { if (load && !S.loaded && !isBusy()) loadModel(); if (!load && !isBusy()) unloadModel(); }
+    else if (load) specLoad(slot); else specUnload(slot);   // specLoad/specUnload gèrent aussi img (Janus)
+    renderAll(); return;
+  }
   const c = e.target.closest && e.target.closest('[data-modcycle]'); if (!c || c.disabled) return;
   const slot = c.dataset.modcycle, opts = modOptions(slot); if (opts.length < 2) return;
   const i = opts.indexOf(modCurrentId(slot));
