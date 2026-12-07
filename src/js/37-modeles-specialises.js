@@ -109,6 +109,14 @@ function modLoadedList() {
   return out;
 }
 
+/* 4.56 : liste structurée des modèles chargés, avec leur backend réel (pour la cellule RAM). */
+function specLoadedList() {
+  const out = [];
+  if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU'});
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push({name: SPEC_NAME[k], backend: 'WASM · CPU'});
+  if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU'});
+  return out;
+}
 /* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
 function specRamNote() {
   const parts = [];

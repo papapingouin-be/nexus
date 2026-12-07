@@ -149,6 +149,8 @@ function renderRam() {
   S.heap = performance.memory?.usedJSHeapSize ?? null;
   const m = memParts();
   $('ramMeta').innerHTML = 'Alloué · WASM du worker : <b style="color:#e8f6fb">' + (S.wasm == null ? '—' : bytes(S.wasm)) + '</b> ' + (S.wasm == null ? T.nd : T.obs) + (E.wasm != null ? ' · encodeur (autre worker) : ' + bytes(E.wasm) : '') + ' · Système : inconnu ' + T.nd;
+  const sp = specLoadedList(), cell = document.getElementById('cellSpec'), rc = document.getElementById('ramCells');   // 4.56 : cellule visible seulement si chargé
+  if (cell && rc) { cell.style.display = sp.length ? '' : 'none'; rc.classList.toggle('spec', sp.length > 0); $('vSpec').textContent = sp.length ? 'chargé' : ''; $('nSpec').textContent = sp.map(x => x.name + ' · ' + x.backend).join(' / '); }
   const ramNote = document.querySelector('#ramBox .memnote'); if (ramNote) ramNote.textContent = 'taille non représentée, non mesurée' + specRamNote();   // 4.55 : modèles spécialisés, backend réel, sur une ligne visible
   $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
   const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
