@@ -21,11 +21,6 @@ function renderHeader() {
 function renderStorage() {
   $('folderName').textContent = dest ? dest.name : totalBytes() ? 'Fichiers importés' : 'Aucun dossier';
   $('diskMeta').textContent = bytes(totalBytes()) + ' connus';
-  const llms = PACKS.filter(p => p.kind === 'LLM' && (isPresent(p) || p.id === activeId));
-  $('packLines').innerHTML = (llms.length ? llms : [packById('smol')]).map(p => {
-    const st = S.loaded === p.id ? '<span class="ram">EN RAM</span>' : isComplete(p) ? '<span class="ok">complet</span>' : isPresent(p) ? '<span class="st">partiel</span>' : '<span class="st">absent</span>';
-    return '<div class="packline"><span>' + (p.id === activeId ? '▸ ' : '') + esc(p.name) + (p.verified ? '' : ' ⚠') + '</span>' + st + '</div>';
-  }).join('') + '<div class="packline"><span>Runtime 3.8.1</span>' + (runtimeReady() ? '<span class="ok">complet</span>' : '<span class="st">' + RUNTIME.filter(n => rootFiles.get(n)).length + '/3</span>') + '</div>';
   const p = packById(activeId);
   const b = $('btnLoad');
   if (S.loaded) { b.textContent = 'Décharger'; b.disabled = isBusy(); }
