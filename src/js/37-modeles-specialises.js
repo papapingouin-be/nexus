@@ -6,7 +6,8 @@
 
    ÉTAT DE VÉRIFICATION (à lire avant toute conclusion) :
    - Code écrit dans un conteneur sans accès à huggingface.co : AUCUN chargement de modèle, AUCUNE inférence n'ont été exécutés.
-   - Les noms de fichiers des dépôts listés ci-dessous ne sont pas vérifiés en ligne ; un fichier absent provoque une erreur explicite.
+   - Les noms de fichiers des dépôts listés ci-dessous ne sont pas vérifiés : huggingface.co est inaccessible depuis le conteneur (CONNECT 403).
+     processor_config.json a été retiré : Lo a constaté un 404 sur Florence-2-base-ft. Un fichier absent provoque une erreur explicite.
    - Français : Whisper est forcé en français ; MMS-TTS français est le modèle TTS retenu ; Florence-2 décrit en anglais.
    ===================================================================== */
 const SPEC_TASK = {
@@ -17,7 +18,7 @@ const SPEC_TASK = {
 const SPEC_FILES = {
   whisper: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
   mmsfra: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model.onnx'],
-  florence: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'processor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/vision_encoder.onnx', 'onnx/embed_tokens.onnx', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
+  florence: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/vision_encoder.onnx', 'onnx/embed_tokens.onnx', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
 };
 /* Catalogue : ajouté aux packs existants. Dépôts et fichiers NON vérifiés depuis le conteneur. */
 PACKS.push(
