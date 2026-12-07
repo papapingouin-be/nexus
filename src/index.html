@@ -126,11 +126,12 @@
    <span class="meta" id="ramMeta">IA (WASM) : — · Système : inconnu</span>
    <div class="scale" id="scale" title="Barre fine : mémoire allouée (capacité WASM). Barre épaisse : données identifiées. Même échelle en octets, non additionnées."><div class="frame" id="scaleWasm" hidden><span></span></div><div class="segs" id="scaleSegs"></div><div class="empty" id="scaleEmpty">Aucune donnée IA chargée</div></div>
    <div class="scalecap"><span id="scaleCap">Tailles connues · échelle commune en octets</span><span id="heapCap"></span></div>
-   <div class="cells">
+   <div class="cells" id="ramCells">
     <button class="cell" id="cellW"><b><i class="sw"></i>Poids</b><span class="v" id="vW">—</span><small id="nW">taille des fichiers ONNX</small></button>
     <button class="cell" id="cellKV"><b><i class="sw"></i>Cache K/V</b><span class="v" id="vKV">—</span><small id="nKV">tenseurs present.* observés</small></button>
     <div class="cell" id="cellCtx" role="button" tabindex="0"><b><i class="sw"></i>Contexte <span id="vCtx" style="color:#ffd08a;font-weight:normal">— / —</span></b><div class="gauge" id="ctxGauge"><i></i><u></u></div><div class="strip" id="ctxStrip"></div><small id="nCtx">positions logiques (IDs)</small></div>
     <button class="cell" id="cellBuf"><b><i class="sw"></i>Activations</b><span class="v">non mesuré <i class="t nd">N.D.</i></span><small id="nBuf">tenseurs temporaires du runtime</small></button>
+    <div class="cell" id="cellSpec" style="display:none"><b><i class="sw" style="background:#9ad8e8"></i>Modèles spécialisés</b><span class="v" id="vSpec"></span><small id="nSpec"></small></div>
    </div>
   </section>
     <div class="memgap"></div>
