@@ -75,7 +75,7 @@ function measures() {
   const ms = x => x == null ? null : fmt(x, 1) + ' ms';
   add('Session', 'Modèle en RAM', S.loaded ? packById(S.loaded).name : null, 'obs', 'pack chargé par l\'utilisateur');
   add('Session', 'Chargement (Charger → prêt)', S.loadMs != null ? fmt(S.loadMs / 1000, 2) + ' s' : null, 'obs', 'clic Charger → message « ready »', 'page');
-  add('Session', 'Backend', S.loaded ? (S.device?.used === 'webgpu' ? 'ONNX Runtime WebGPU · GPU' : 'ONNX Runtime WASM · CPU · 1 thread') : null, 'obs', S.device?.used === 'webgpu' ? 'session créée avec device « webgpu » (opérations non prises en charge par WebGPU : exécutées sur CPU par ONNX Runtime)' : 'configuration envoyée au runtime (numThreads = 1)');
+  add('Session', 'Backend', S.loaded ? (S.device?.used === 'webgpu' ? 'ONNX Runtime WebGPU · GPU' : 'ONNX Runtime WASM · CPU · ' + thrText()) : null, 'obs', S.device?.used === 'webgpu' ? 'session créée avec device « webgpu » (opérations non prises en charge par WebGPU : exécutées sur CPU par ONNX Runtime)' : 'numThreads demandé = ' + (S.device?.threads?.requested ?? 1) + ', lu après création de la session = ' + (S.device?.threads?.used ?? 1) + ' (crossOriginIsolated = ' + !!S.device?.threads?.coi + ')');
   add('Session', 'Backend demandé', S.loaded ? devName(S.device?.requested) + (S.device?.fallback ? ' → repli : ' + S.device.fallback : '') : null, 'obs', 'choix de l\'utilisateur au chargement, repli signalé par le worker');
   add('Session', 'Adaptateur WebGPU', S.loaded && S.device?.adapter ? adapterText(S.device.adapter) + (S.device.adapter.f16 ? ' · shader-f16' : '') : null, 'obs', 'GPUAdapter.info lu dans le worker' + (S.device?.adapter?.fallback ? ' : adaptateur LOGICIEL, sans valeur pour juger un vrai GPU' : ''));
   add('Session', 'Mémoire du GPU', null, 'nd', 'aucune API de mesure de la mémoire GPU dans le navigateur');
@@ -202,7 +202,8 @@ function renderCpu() {
   const p = packById(S.loaded), a = S.arch;
   $('cpuMeta').textContent = (p ? p.name + (a?.note ? ' · ' + a.note : '') + ' · ' + a.layers + ' couches · d=' + a.hidden + ' · vocab ' + fmt(a.vocab, 0) : 'Aucun modèle en RAM') + (S.device?.used === 'webgpu' ? ' · calcul sur GPU : ' + adapterText(S.device.adapter) : S.device?.fallback ? ' · GPU demandé, repli CPU' : ' · GPU non utilisé');
   const gpuOn = S.device?.used === 'webgpu';
-  $('cpuTtl').textContent = gpuOn ? '◆ GPU · ONNX Runtime WebGPU' : S.device?.fallback ? '▦ CPU · GPU demandé, repli (voir ⌁ Mesures)' : '▦ CPU · ONNX Runtime WASM · 1 thread';
+  $('cpuTtl').textContent = gpuOn ? '◆ GPU · ONNX Runtime WebGPU' : S.device?.fallback ? '▦ CPU · GPU demandé, repli (voir ⌁ Mesures)' : '▦ CPU · ONNX Runtime WASM · ' + thrText();
+  renderCores();
   $('cpuBox').classList.toggle('gpu', gpuOn); $('laneGpu').classList.toggle('on', gpuOn); $('laneCpu').classList.toggle('on', !gpuOn);
   /* 2.2.1 : seul le matériel réellement utilisé est affiché. Avant chargement : le GPU seulement si Chrome en fournit un. */
   { /* 2.8 : GPU et VRAM seulement avec un adaptateur réel (lu par la page). Sinon cachés, pas seulement marqués. */ const showGpu = gpuOn || (!S.loaded && devPref === 'webgpu' && !!window.nexusAdapter); $('laneGpu').hidden = !showGpu; $('laneCpu').hidden = false; $('vramBox').hidden = !showGpu; if ($('vramState')) $('vramState').textContent = 'active'; $('sched').classList.toggle('solo', !showGpu); }

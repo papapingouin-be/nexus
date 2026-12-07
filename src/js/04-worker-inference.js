@@ -138,11 +138,16 @@ function nexusWorker() {
         const bytes = new Uint8Array(await local('ort-wasm-simd-threaded.jsep.wasm').arrayBuffer());
         if (!WebAssembly.validate(bytes)) throw Error('WASM invalide');
         mark('wasm');
-        const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
+        /* 4.33 : les threads WASM d'ONNX Runtime sont des workers créés par « new Worker(new URL(import.meta.url)) » dans la colle .mjs.
+           Cette occurrence garde l'URL réelle du module (blob:), les autres pointent vers l'origine fictive locale. */
+        const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/new Worker\(new URL\(import\.meta\.url\)/g, 'new Worker(new URL(__NEXUS_SELF_URL__)').replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/')).replace(/__NEXUS_SELF_URL__/g, 'import.meta.url')], {type: 'text/javascript'}));
         const glue = await url('ort-wasm-simd-threaded.jsep.mjs'); const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
         send('log', {text: 'Worker : import JS'}); lib = await import(await url('transformers.min.js')); send('log', {text: 'Worker : JS prêt'}); mark('js');
         lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
-        Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
+        /* 4.33 : threads demandés par la page (CPU seulement). ONNX Runtime repasse à 1 si la page n'est pas isolée
+           (crossOriginIsolated, SharedArrayBuffer) et écrit alors 1 dans env.wasm.numThreads : c'est cette valeur qui est rapportée. */
+        const thrReq = d.device === 'webgpu' ? 1 : Math.max(1, Math.min(64, Math.floor(Number(d.threads) || 1)));
+        Object.assign(lib.env.backends.onnx.wasm, {numThreads: thrReq, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         send('log', {text: 'Worker : création session ONNX'});
         /* 1.1 : backend demandé (WASM ou WebGPU). En WebGPU, on lit l'adaptateur réel ; en cas d'absence ou d'échec
            de création de la session, repli explicite sur WASM, signalé à la page (jamais silencieux). */
@@ -174,7 +179,7 @@ function nexusWorker() {
           send('log', {text: 'Worker : ' + fallback + ' → repli sur WASM'});
           g = await mkPipe('wasm');
         }
-        devInfo = {requested: d.device === 'webgpu' ? 'webgpu' : 'wasm', used: device, fallback, adapter};
+        devInfo = {requested: d.device === 'webgpu' ? 'webgpu' : 'wasm', used: device, fallback, adapter, threads: {requested: thrReq, used: Number(lib.env.backends.onnx.wasm.numThreads) || 1, coi: !!self.crossOriginIsolated, sab: typeof SharedArrayBuffer !== 'undefined'}};
         mark('session');
         specials = new Set((g.tokenizer.all_special_ids || []).map(Number));
         /* Observation de chaque passage du modèle (sans modifier le calcul). */
@@ -304,7 +309,7 @@ function releaseWorker() {
   S.loaded = null; S.device = null; S.arch = null; S.limit = null; S.wasm = null; S.wasmN = null; S.wHeap = null; S.wasmLoad = null; S.io = null; S.raw = null; S.specialList = []; S.vocabTok = null; S.loadMarks = {};
 }
 const w2p = t => t - performance.timeOrigin;   // temps du worker (époque) → performance.now() de la page
-function setPhase(p, label) { S.phase = p; const el = $('phase'); el.textContent = '● ' + label; el.className = p === 'error' ? 'err' : isBusy() ? 'busy' : ''; log(label); }
+function setPhase(p, label) { S.phase = p; const el = $('phase'); el.textContent = '● ' + label; el.className = p === 'error' ? 'err' : isBusy() ? 'busy' : ''; log(label); if (typeof renderCores === 'function') renderCores(); }
 function fail(text) {
   const wasRunning = S.phase === 'running' || S.phase === 'stopping';
   releaseWorker(); cancelFlow();
@@ -346,7 +351,7 @@ function startWorker(p, device) {
     clearTimeout(loadDeadline); loadDeadline = setTimeout(() => fail('Initialisation > 180 s'), 180000);
     const names = [...p.urls.map(([n]) => basename(n)), ...RUNTIME];
     S.reqDevice = device;
-    worker.postMessage({type: 'load', device, strict: gpu, repo: p.repo, files: names.map(n => [n, RUNTIME.includes(n) ? rootFiles.get(n) : fileOf(p, n)])});
+    worker.postMessage({type: 'load', device, threads: thrPref, strict: gpu, repo: p.repo, files: names.map(n => [n, RUNTIME.includes(n) ? rootFiles.get(n) : fileOf(p, n)])});
   } catch (e) { fail(String(e)); }
 }
 /* GPU refusé dans la page : on libère l'enveloppe (fetch et mémoire restaurés) et on charge sur CPU dans le worker. */

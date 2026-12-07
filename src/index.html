@@ -35,7 +35,7 @@
    <div id="packLines"></div>
    <div class="prefgrid"><button type="button" onclick="document.querySelector('[data-mode=acquire]').click()">Téléchargement</button></div>
    <small class="pgl">Calcul</small>
-   <div class="prefgrid"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
+   <div class="prefgrid pg2"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
    <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
    <div class="prefgrid pg2 pgsep"><button type="button" onclick="$('btnSettings').click()">Pref</button><button id="btnWizard" type="button" title="Assistant de démarrage pas à pas">Assistant</button></div>
    <div id="situBox"></div>
@@ -110,8 +110,9 @@
    </div></div>
  </div>
  <section class="box" id="cpuBox">
-  <span class="ttl" id="cpuTtl">▦ CPU · ONNX Runtime WASM · 1 thread</span>
+  <span class="ttl" id="cpuTtl">▦ CPU · ONNX Runtime WASM</span>
   <small class="hwl">Cœurs logiques : <b id="hwCores">—</b> · navigator.hardwareConcurrency · caches CPU : <b>non accessible depuis le navigateur</b></small>
+  <div class="cores" id="coreRow" aria-label="Cœurs logiques et threads du moteur d'inférence"></div>
   <span class="meta" id="cpuMeta">Aucun modèle en RAM · GPU non utilisé</span>
   <div class="sched" id="sched" aria-label="Schéma pédagogique CPU et GPU">
    <div class="split">
