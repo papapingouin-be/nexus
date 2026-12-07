@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.59 : chargement des gros modèles (Qwen) et visuel de mise en mémoire
+
+- Délai de chargement du LLM : 600 s + 1 s par Mo de fichiers .onnx du pack (au lieu de 180 s fixes). Le message d'erreur dit le temps réellement attendu, la limite, la taille des poids et l'étape en cours.
+- Panneau « Chargement » affiché pendant la mise en mémoire, à partir des messages réels du worker : worker démarré, config.json lu, runtime WASM validé, Transformers.js importé, lecture des poids (octets lus / total, OBS, depuis progress_callback), création de la session ONNX (bande animée, avancement non exposé : N.D.), capacité WASM relevée, temps écoulé sur la limite.
+- Le worker transmet désormais loaded et total des événements de progression de Transformers.js.
+- Vérifié : build 4.59, Chromium headless à 1366 et 1860 px, sans erreur de page. Worker factice (poids .onnx de 483 Mo) : étapes cochées dans l'ordre, lecture à 62 % puis 100 %, bande animée pendant la session, capacité WASM 268,44 Mo affichée, limite 1 083 s. Délai réduit à 2 s pour le test : message « Initialisation interrompue après 2 s d'attente (limite …) · étape en cours : … » et panneau masqué.
+- Non vérifié : chargement réel de Qwen et durée réelle de la création de session sur la machine de Lo.
+
 ## 4.58 : poids estimés de MMS-TTS dessinés dans la barre RAM
 
 - Barre RAM (épaisse, données identifiées) : segment hachuré bleu après Poids, de largeur proportionnelle aux poids estimés des modèles spécialisés chargés (taille des .onnx chargés en fp32), à la même échelle que Poids, K/V et IDs. Les hachures et la légende disent « estimé (EST), autre worker ».

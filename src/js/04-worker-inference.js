@@ -170,7 +170,7 @@ function nexusWorker() {
           } catch (e) { fallback = e.message; if (d.strict) { send('gpuFallback', {text: fallback}); return; } device = 'wasm'; send('log', {text: 'Worker : WebGPU indisponible (' + e.message + ') → repli sur WASM'}); }
         }
         if (device === 'webgpu') lib.env.backends.onnx.logLevel = 'error';   // avertissements d'attribution de nœuds : journal seulement
-        const mkPipe = dev => lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {device: dev, dtype: 'q4', ...(dev === 'webgpu' ? {session_options: {logSeverityLevel: 3}} : {}), progress_callback: p => send('progress', {file: p.file, status: p.status})});
+        const mkPipe = dev => lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {device: dev, dtype: 'q4', ...(dev === 'webgpu' ? {session_options: {logSeverityLevel: 3}} : {}), progress_callback: p => send('progress', {file: p.file, status: p.status, loaded: p.loaded ?? null, total: p.total ?? null})});
         try { g = await mkPipe(device); }
         catch (e) {
           if (device !== 'webgpu') throw e;
@@ -311,6 +311,7 @@ function releaseWorker() {
 const w2p = t => t - performance.timeOrigin;   // temps du worker (époque) → performance.now() de la page
 function setPhase(p, label) { S.phase = p; const el = $('phase'); el.textContent = '● ' + label; el.className = p === 'error' ? 'err' : isBusy() ? 'busy' : ''; log(label); if (typeof renderCores === 'function') renderCores(); }
 function fail(text) {
+  if (typeof loadVizStop === 'function') loadVizStop();
   const wasRunning = S.phase === 'running' || S.phase === 'stopping';
   releaseWorker(); cancelFlow();
   setPhase('error', 'ERREUR');
@@ -338,6 +339,7 @@ function loadModel() {
   if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || missingFor(p).length || dl.busy) return;
   S.loadT0 = performance.now(); S.loadMs = null; S.loadMarks = {}; pendingFallback = null;
   setPhase('loading', 'CHARGEMENT'); hint('Initialisation du worker et lecture locale des fichiers…'); renderAll();
+  loadVizStart(p);   // 4.59 : panneau de mise en mémoire (40-chargement-visuel.js)
   startWorker(p, devSelDevice());
 }
 function startWorker(p, device) {
@@ -348,7 +350,9 @@ function startWorker(p, device) {
     worker.onerror = e => { e.preventDefault(); fail('Worker : ' + (e.message || 'erreur sans détail (origine file:// ou initialisation)') + ' · ' + (e.filename || '') + ':' + (e.lineno || 0)); };
     worker.onmessageerror = () => fail('Worker : transfert des fichiers impossible');
     worker.onmessage = ({data}) => onWorker(data, p);
-    clearTimeout(loadDeadline); loadDeadline = setTimeout(() => fail('Initialisation > 180 s'), 180000);
+    /* 4.59 : limite proportionnelle aux poids (600 s + 1 s par Mo de .onnx) au lieu de 180 s fixes ; le message dit le temps attendu et l'étape. */
+    const lim = loadLimitMs(p);
+    clearTimeout(loadDeadline); loadDeadline = setTimeout(() => fail('Initialisation interrompue après ' + fmt((performance.now() - S.loadT0) / 1000, 0) + ' s d\'attente (limite ' + fmt(lim.ms / 1000, 0) + ' s = 600 s + 1 s par Mo pour ' + bytes(lim.weights) + ' de poids) · étape en cours : ' + loadVizStageText()), lim.ms);
     const names = [...p.urls.map(([n]) => basename(n)), ...RUNTIME];
     S.reqDevice = device;
     worker.postMessage({type: 'load', device, threads: thrPref, strict: gpu, repo: p.repo, files: names.map(n => [n, RUNTIME.includes(n) ? rootFiles.get(n) : fileOf(p, n)])});
@@ -368,6 +372,7 @@ function unloadModel() {
 }
 
 function onWorker(d, p) {
+  if (S.phase === 'loading') loadVizEvent(d);
   switch (d.type) {
     case 'boot': log('Worker démarré'); break;
     case 'ram': onRam(d); break;
@@ -378,7 +383,7 @@ function onWorker(d, p) {
     case 'read': log('Lecture locale · ' + d.name + ' · ' + bytes(d.size)); flowRead(d.name); break;
     case 'progress': if (d.status === 'done' || d.status === 'ready') log('Transformers.js · ' + (d.file || '') + ' · ' + d.status); break;
     case 'ready':
-      clearTimeout(loadDeadline); S.sessionNo++; S.loaded = p.id; S.device = d.device || {requested: 'wasm', used: 'wasm', fallback: null, adapter: null}; if (pendingFallback) { S.device = {requested: 'webgpu', used: 'wasm', fallback: pendingFallback, adapter: null}; pendingFallback = null; } if (worker && worker.restoreGlobals) worker.restoreGlobals(); S.arch = d.cfg; S.params = paramEstimate(d.cfg); S.io = d.io; S.raw = d.raw; S.specialList = d.specialList || []; S.vocabTok = d.vocabTok; S.caps = d.caps; S.wasmLoad = S.wasm; S.limit = d.limit; S.eos = d.eos; S.loadMs = performance.now() - S.loadT0;
+      clearTimeout(loadDeadline); loadVizStop(); S.sessionNo++; S.loaded = p.id; S.device = d.device || {requested: 'wasm', used: 'wasm', fallback: null, adapter: null}; if (pendingFallback) { S.device = {requested: 'webgpu', used: 'wasm', fallback: pendingFallback, adapter: null}; pendingFallback = null; } if (worker && worker.restoreGlobals) worker.restoreGlobals(); S.arch = d.cfg; S.params = paramEstimate(d.cfg); S.io = d.io; S.raw = d.raw; S.specialList = d.specialList || []; S.vocabTok = d.vocabTok; S.caps = d.caps; S.wasmLoad = S.wasm; S.limit = d.limit; S.eos = d.eos; S.loadMs = performance.now() - S.loadT0;
       setPhase('ready', 'PRÊT'); log('Session prête en ' + fmt(S.loadMs / 1000) + ' s · ' + devName(S.device.used) + (S.device.fallback ? ' (repli : ' + S.device.fallback + ')' : ''));
       hint(S.device.fallback ? 'GPU demandé mais indisponible : calcul sur CPU (' + S.device.fallback + ').' : 'Session prête (' + fmt(S.loadMs / 1000, 1) + ' s, ' + devName(S.device.used) + '). Écrire une demande puis ▶.', S.device.fallback ? 'warn' : '');
       if (d.cfg.note) log('Note du pack : ' + d.cfg.note);
