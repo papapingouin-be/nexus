@@ -40,6 +40,27 @@ function fly(text, fromId, toId, kind = 'data', dur = 650) {
   const frames = pts.map((p, i) => { if (i) acc += seg[i - 1]; return {transform: 'translate(' + (p[0] - w / 2) + 'px,' + (p[1] - h / 2) + 'px)', offset: Math.min(1, acc / tot)}; }); frames.at(-1).offset = 1;
   const an = chip.animate(frames, {duration: dur, easing: 'linear'}); an.onfinish = an.oncancel = () => { chip.remove(); svg.remove(); };
 }
+/* 4.54 : liaisons statiques TEXTE → TOKENS → CONTEXTE → ENTRÉE, tracées sur l'écran (coordonnées de la fenêtre).
+   Chaque liaison s'allume au passage réel de l'événement correspondant (litLink), sans nouvelle valeur. */
+const CHAIN = [['lkPrompt', 'prompt', 'tokBar'], ['lkTok', 'tokBar', 'cellCtx'], ['lkCtx', 'cellCtx', 'stIn']];
+function drawChain() {
+  const svg = document.getElementById('chainSvg'); if (!svg) return;
+  if (S.view !== 'infer') { svg.style.display = 'none'; return; }
+  svg.style.display = ''; svg.replaceChildren();
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const [id, a, b] of CHAIN) {
+    const A = document.getElementById(a)?.getBoundingClientRect(), B = document.getElementById(b)?.getBoundingClientRect();
+    if (!A || !B || !A.width || !B.width) continue;
+    /* trajet orthogonal : sortie du bord de A, entrée au bord de B (même fonction de coins que les paquets) */
+    let pts;
+    if (B.left >= A.right) pts = [[A.right, A.top + A.height / 2], [(A.right + B.left) / 2, A.top + A.height / 2], [(A.right + B.left) / 2, B.top + B.height / 2], [B.left, B.top + B.height / 2]];
+    else if (B.top >= A.bottom) pts = [[A.left + A.width / 2, A.bottom], [A.left + A.width / 2, B.top]];
+    else pts = [[A.left + A.width / 2, A.top + A.height / 2], [B.left + B.width / 2, B.top + B.height / 2]];
+    const path = document.createElementNS(NS, 'path'); path.id = id; path.setAttribute('d', roundedPath(pts, 6)); svg.append(path);
+  }
+}
+function litLink(id) { const p = document.getElementById(id); if (!p) return; p.classList.add('lit'); setTimeout(() => p.classList.remove('lit'), 650); }
+addEventListener('resize', drawChain); addEventListener('scroll', drawChain, true); setInterval(drawChain, 700);
 /* V3.4 : « Générer » reste dans la zone de saisie (au téléphone, la ligne des paramètres passe sur deux lignes). */
 (() => { const box = document.getElementById('inBox'), ta = document.getElementById('prompt'), run = document.getElementById('run');
   if (!box || !ta || !run || typeof ResizeObserver === 'undefined') return;

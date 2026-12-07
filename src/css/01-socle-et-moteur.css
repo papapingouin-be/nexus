@@ -51,6 +51,9 @@ main[hidden]{display:none}
 .transfer .wire{background:#9e7340}.transfer .wire:after{border-left-color:var(--amber)}
 .fly.dot{width:7px;height:7px;min-width:0;padding:0;border-radius:50%;background:currentColor;font-size:0}
 .pipe>.ar{align-items:center}.ar .wire{align-self:center;height:2px;width:100%}   /* 4.54 : liaisons entre étages */
+#chainSvg{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4;overflow:visible}
+#chainSvg path{fill:none;stroke:#486779;stroke-width:2;transition:stroke .5s}
+#chainSvg path.lit{stroke:#ffe0a0}   /* 4.54 : liaisons TEXTE → TOKENS → CONTEXTE → ENTRÉE (même couleur que .wire) */
 .wire.pulse{background:linear-gradient(90deg,transparent,#ffe0a0,transparent) no-repeat;background-size:35% 100%;animation:sweep .6s linear}
 @keyframes sweep{from{background-position:-50% 0}to{background-position:150% 0}}
 
