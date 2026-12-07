@@ -488,9 +488,10 @@ The cat is sleeping on the sofa.</textarea>
 </main>
 <main id="viewScen" class="view" hidden></main>
 <main id="viewAcq" hidden>
- <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p></section>
+ <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p><button id="hfRestore" hidden>↺ Restaurer la présélection</button></section>
  <section class="box"><span class="ttl">⇣ FICHIERS DU PACK</span><span class="meta" id="acqMeta"></span><div id="acqFiles"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="dlGo">⇣ Télécharger les manquants</button><button id="dlStop" disabled>■ Interrompre</button></div><div class="mini" id="dlMsg"></div><p class="mini">Chaque lien ouvre le fichier sur Hugging Face pour un téléchargement manuel si l'écriture directe est bloquée (CORS, permission). Déposez ensuite les fichiers dans le dossier et importez-le.</p></section>
  <section class="box"><span class="ttl">▱ STOCKAGE LOCAL</span><button id="acqDest">▱ Choisir le dossier (lecture/écriture)</button><button id="acqImport">＋ Importer un dossier existant</button><button id="acqFilesBtn">＋ Importer des fichiers</button><div class="mini" id="acqDisk"></div><button id="acqLoad">▶ Charger en RAM</button><p class="mini">Le navigateur n'accède qu'au dossier que vous autorisez. NEXUS ne parcourt pas le disque.</p></section>
+ <section class="box" id="hfBox"><span class="ttl">◇ HUGGING FACE · LLM COMPATIBLES</span><span class="meta">aucun appel réseau sans clic</span><p class="mini">Recherche les dépôts Transformers.js « text-generation » qui contiennent les fichiers que NEXUS charge : <code>onnx/model_q4.onnx</code>, <code>config.json</code>, <code>tokenizer.json</code>, <code>tokenizer_config.json</code>. Un modèle ajouté est <b>non vérifié</b> : son format est conforme, son fonctionnement dans NEXUS n'est pas garanti. ✕ retire un LLM du catalogue sans effacer ses fichiers.</p><div style="display:flex;gap:6px"><input id="hfQ" placeholder="ex. qwen, smol, phi, gemma" style="flex:1"><button id="hfGo">⌕ Rechercher</button></div><div class="mini" id="hfMsg"></div><div id="hfResults"></div></section>
  <section class="box" id="toolBox"><span class="ttl">◈ OUTILS DOCUMENTAIRES · OPTIONNELS</span><span class="meta">aucun téléchargement sans clic</span>
   <p class="mini">Ces bibliothèques ne sont pas incluses dans NEXUS. Avant tout téléchargement : taille, source et licence de chaque fichier. Chaque fichier est contrôlé (taille exacte et SHA-256) avant activation.</p>
   <div class="tcards" id="toolCards"></div>
@@ -516,6 +517,7 @@ The cat is sleeping on the sofa.</textarea>
 @@include js/08-animateur.js
 @@include js/09-fenetres.js
 @@include js/10-vue-telechargement.js
+@@include js/33-catalogue-hf.js
 @@include js/11-embedding.js
 @@include js/12-embedding-flux-metriques.js
 @@include js/13-documents.js

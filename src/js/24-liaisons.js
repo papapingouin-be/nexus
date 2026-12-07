@@ -137,3 +137,4 @@ setInterval(() => {
 
 log('NEXUS ' + VERSION + ' · moteur local · page ' + location.protocol);
 document.querySelectorAll('[data-nexus-version]').forEach(e => { e.textContent = VERSION; });
+$('hfGo').onclick = hfSearch; $('hfQ').onkeydown = e => { if (e.key === 'Enter') hfSearch(); }; $('hfRestore').onclick = hfRestore;
