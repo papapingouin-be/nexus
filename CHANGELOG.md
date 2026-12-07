@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.54 : liaisons animées et parole de sortie
+
+- Liaisons animées TEXTE → TOKENS → CONTEXTE → ENTRÉE entre les étages du passage, et liaisons entre étages.
+- Accusé d'arrêt, budget RAG, passages exclus et prompt image animés à partir d'événements réels.
+- Parole de sortie visible en RAM/CPU avec lecture automatique ; zone modèles retirée du cockpit.
+- PARAMÈTRES › Modalités à nouveau rendu après le retrait de la zone cockpit.
+- Vérifié : build 4.54, chargement sans erreur de page dans Chromium headless.
+- Non vérifié : inférence réelle (huggingface.co inaccessible depuis le conteneur).
+
 ## 4.53 : correction de l'animation « table W_emb »
 
 - `08-animateur.js` l. 69 : le commentaire `// 4.52` avalait l'attente `await W(450)` et les `hit('wbEmb')` / `hit('stEmb', 'live')`. Ces appels sont sortis du commentaire : l'étape « table W_emb » attend maintenant et fait son flash, et les étapes suivantes ne s'enchaînent plus trop tôt.
