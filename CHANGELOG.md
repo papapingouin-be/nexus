@@ -2,6 +2,20 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.40 : plusieurs modèles multimodaux chargés ensemble, un choix par type
+
+- PARAMÈTRES › Modalités : un modèle par type (Parole, Voix, Vision, Image). Une liste ne propose que les modèles entièrement téléchargés ; sinon « aucun ».
+- Changer de modèle pour un type libère celui qui était en mémoire pour ce type.
+- Chaque modèle affiche son état réel : absent, téléchargé, chargé, en cours (calcul), déchargé, erreur. « en cours » vient du worker en train de calculer, rien n'est simulé.
+- La carte MODÈLES SPÉCIALISÉS reprend le même état, avec une bordure animée pendant un calcul.
+- Florence-2 : la liste de fichiers de 4.39 contenait `processor_config.json` (404 sur le dépôt). La correction est dans le source depuis 4.38 (PR 38) ; 4.39 ne l'incluait pas encore. 4.40 est reconstruite à partir du source corrigé.
+
+### Vérification
+
+- Build 4.40 OK, script inline sans erreur de syntaxe (`node --check`).
+- Chromium headless : page chargée sans erreur JS ni console, carte PARAMÈTRES affichée (4 types, tous « absent »).
+- **Non testé** : chargement réel de Whisper, MMS-TTS, Florence-2 ou Janus. huggingface.co est inaccessible depuis le conteneur. Voir `/mnt/project-files/nexus-multimodal/proof-multimodal-multi-load.md`.
+
 ## 4.38 : sortie Image dans la boîte SORTIE (matricielle et vectorielle)
 
 - SORTIE propose Texte, Son, Image. Image ouvre deux sous-modes : Matricielle (pixels, PNG) et Vectorielle (SVG). Le choix d'affichage ne change pas le calcul du modèle de langage (`src/js/36-modalites.js`).

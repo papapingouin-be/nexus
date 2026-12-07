@@ -91,12 +91,13 @@ function nexusSpecWorker() {
 }
 
 function specState(mid) {
-  const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
+  const cfg = SPEC_TASK[mid], p = slotPack(mid) || packById(cfg.pack), st = SPEC[mid];
   if (!p || !runtimeReady() || !isComplete(p)) return {code: 'absent', text: (p ? p.name : '') + ' · non téléchargé'};
-  if (st.phase === 'loading') return {code: 'chargement', text: 'chargement en cours'};
+  if (st.phase === 'loading') return {code: 'chargement', text: p.name + ' · chargement en cours'};
   if (st.phase === 'error') return {code: 'erreur', text: 'erreur : ' + (st.err || '')};
-  if (st.phase === 'ready' || st.phase === 'busy') return {code: 'en mémoire', text: p.name + ' · WASM' + (st.ms ? ' · dernier calcul ' + Math.round(st.ms) + ' ms' : '')};
-  return {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
+  if (st.phase === 'busy') return {code: 'calcul', text: p.name + ' · calcul en cours'};
+  if (st.phase === 'ready') return {code: 'en mémoire', text: p.name + ' · WASM' + (st.ms ? ' · dernier calcul ' + Math.round(st.ms) + ' ms' : '')};
+  return st.unl ? {code: 'déchargé', text: p.name + ' · déchargé, fichiers gardés'} : {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
 }
 const SPEC_NAME = {stt: 'Whisper', tts: 'MMS-TTS', vis: 'Florence-2'};
 function modLoadedList() {
@@ -110,7 +111,7 @@ function modLoadedList() {
 /* Une modalité dans la boîte ENTRÉE ou SORTIE : grisée tant que le pack ou le runtime manque, sinon chargeable ou active. */
 function specItem(mid) {
   if (mid === 'img') return imgItem();   // phase 6 : grisée sans WebGPU (38-sortie-image.js)
-  const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
+  const cfg = SPEC_TASK[mid], p = slotPack(mid) || packById(cfg.pack), st = SPEC[mid];
   const off = t => '<span class="mod in" title="' + esc(t) + '">○ ' + cfg.ic + ' ' + cfg.lab + '</span>';
   if (!runtimeReady()) return off('Runtime Transformers.js absent : à télécharger (page Téléchargement)');
   if (!isComplete(p)) return off('Non téléchargé : ' + p.name + ' (page Téléchargement)');
@@ -135,10 +136,10 @@ function specInfo(text, cls = '') {
 
 function specLoad(mid) {
   if (mid === 'img') return imgLoad();   // phase 6 : Janus-Pro-1B (38-sortie-image.js)
-  const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
+  const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
-  if (!runtimeReady() || !isComplete(p)) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
-  st.phase = 'loading'; st.err = ''; renderAll();
+  if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
+  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll();
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
@@ -160,7 +161,7 @@ function specUnload(mid) {
   if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
-  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; renderAll();
+  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; renderAll();
 }
 /* Envoie une requête au worker du modèle et attend son résultat. */
 function specRun(mid, msg, tr) {

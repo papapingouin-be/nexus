@@ -31,14 +31,48 @@ function modState(m) {
   return {code: 'absent', text: 'non implémentée · phase ' + m.phase};
 }
 
+/* 4.40 · un modèle par type multimodal, choisi dans PARAMÈTRES. Seuls les modèles complètement téléchargés sont proposés. */
+const MOD_SLOTS = [
+  {slot: 'stt', kind: 'STT', label: 'Parole'},
+  {slot: 'tts', kind: 'TTS', label: 'Voix'},
+  {slot: 'vis', kind: 'Vision', label: 'Vision'},
+  {slot: 'img', kind: 'Image', label: 'Image'},
+];
+const MOD_CHOICE = {};   // type → id du pack choisi par l'utilisateur
+const MOD_LABEL = {absent: 'absent', 'stocké': 'téléchargé', 'déchargé': 'déchargé', chargement: 'chargement', 'en mémoire': 'chargé', calcul: 'en cours', erreur: 'erreur'};
+function slotCandidates(slot) { const sl = MOD_SLOTS.find(s => s.slot === slot); return PACKS.filter(p => sl && p.kind === sl.kind); }
+/* Pack effectif d'un type : le choix de l'utilisateur s'il est téléchargé, sinon le premier téléchargé, sinon null. */
+function slotPack(slot) {
+  const dl = runtimeReady() ? slotCandidates(slot).filter(p => isComplete(p)) : [];
+  return dl.find(p => p.id === MOD_CHOICE[slot]) || dl[0] || null;
+}
+function slotState(slot) { return slot === 'img' ? imgState() : specState(slot); }
+/* Paramètres : une liste par type, avec l'état réel de son modèle. */
+function renderModSlots() {
+  const host = document.getElementById('modSlots'); if (!host) return;
+  host.innerHTML = MOD_SLOTS.map(sl => {
+    const dl = slotCandidates(sl.slot).filter(p => runtimeReady() && isComplete(p)), cur = slotPack(sl.slot), code = slotState(sl.slot).code;
+    const opts = dl.length ? dl.map(p => '<option value="' + esc(p.id) + '"' + (cur && cur.id === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') : '<option value="">aucun</option>';
+    return '<label class="msl"><span class="mrow"><small>' + esc(sl.label) + '</small><span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></span>' +
+      '<select data-modsel="' + sl.slot + '"' + (dl.length ? '' : ' disabled') + '>' + opts + '</select></label>';
+  }).join('');
+}
+document.addEventListener('change', e => {
+  const sel = e.target.closest && e.target.closest('[data-modsel]'); if (!sel || !sel.value) return;
+  const slot = sel.dataset.modsel, st = SPEC[slot];
+  if (st && st.w && st.pack && st.pack !== sel.value) specUnload(slot);   // un autre modèle est choisi : celui en mémoire est libéré
+  MOD_CHOICE[slot] = sel.value; log('Modalité ' + slot + ' : modèle choisi ' + sel.value); renderAll();
+});
+
 function renderModBand() {
   const host = document.getElementById('modCards'); if (!host) return;
   host.innerHTML = MODALITES.map(m => {
-    const s = modState(m), ready = s.code === 'en mémoire' || s.code === 'stocké';
+    const s = modState(m), code = s.code, ready = code === 'en mémoire' || code === 'calcul';
     let act = '';
-    if (s.code === 'en mémoire') act = '<button type="button" class="mc-act" data-modunload="' + m.id + '">Décharger</button>';
-    else if (s.code === 'stocké' && (SPEC_TASK[m.id] || m.id === 'img')) act = '<button type="button" class="mc-act" data-modload="' + m.id + '">Charger</button>';
-    return '<div class="modcard' + (ready ? ' ready' : '') + '" title="' + esc(m.note) + '"><b>' + esc(m.label) + '</b><span>état : ' + esc(s.code) + '</span><small>' + esc(s.text) + '</small>' + act + '</div>';
+    if (ready) act = '<button type="button" class="mc-act" data-modunload="' + m.id + '">Décharger</button>';
+    else if ((code === 'stocké' || code === 'déchargé') && (SPEC_TASK[m.id] || m.id === 'img')) act = '<button type="button" class="mc-act" data-modload="' + m.id + '">Charger</button>';
+    const cls = code === 'calcul' ? ' run' : ready ? ' ready' : (code === 'stocké' || code === 'déchargé') ? ' dl' : '';
+    return '<div class="modcard' + cls + '" title="' + esc(m.note) + '"><b>' + esc(m.label) + '</b><span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span><small>' + esc(s.text) + '</small>' + act + '</div>';
   }).join('');
   /* Phase 7 : récapitulatif de tous les modèles en mémoire, et déchargement global. */
   const loaded = modLoadedList();
@@ -53,6 +87,7 @@ function renderModBand() {
     if (id === 'enc') encUnload(); else specUnload(id);
   });
   host.querySelectorAll('[data-modload]').forEach(b => b.onclick = () => specLoad(b.dataset.modload));
+  renderModSlots();
 }
 
 /* Étiquettes d'entrée et de sortie : deux familles, « Sens » (texte, son, image) et « Mains » (outils, données, actions). */
