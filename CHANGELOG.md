@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.58 : poids estimés de MMS-TTS dessinés dans la barre RAM
+
+- Barre RAM (épaisse, données identifiées) : segment hachuré bleu après Poids, de largeur proportionnelle aux poids estimés des modèles spécialisés chargés (taille des .onnx chargés en fp32), à la même échelle que Poids, K/V et IDs. Les hachures et la légende disent « estimé (EST), autre worker ».
+- L'échelle inclut ce segment : la barre ne déborde pas. Le marqueur fixe de 6 px ne reste que pour un modèle chargé sans estimation possible.
+- Vérifié : build 4.58, Chromium headless à 1366 et 1860 px, sans erreur de page. LLM simulé (Poids 182,4 Mo, WASM 913,05 Mo) + MMS-TTS simulé (model.onnx 134,5 Mo) : Poids 261 px et hachures 193 px sur 1308 px à 1366 (360 et 265 sur 1802 à 1860), soit 20 % et 14,7 %, conformes à 182,4 et 134,5 sur 913,05 Mo. MMS-TTS seul : hachures sur toute la barre.
+- Non vérifié : chargement réel de MMS-TTS (huggingface.co inaccessible depuis le conteneur).
+
 ## 4.57 : mémoire de MMS-TTS affichée dans la fenêtre Mémoire
 
 - Fenêtre « Mémoire · alloué, observé, estimé » : nouvelle section « 4 · Modèles spécialisés en mémoire », une table par modèle chargé (MMS-TTS, Whisper, Florence-2), car chaque modèle a son propre worker, séparé du worker LLM.

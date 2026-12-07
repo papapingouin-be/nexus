@@ -159,17 +159,20 @@ function renderRam() {
   const ramNote = document.querySelector('#ramBox .memnote'); if (ramNote) ramNote.textContent = 'taille non représentée, non mesurée' + specRamNote();   // 4.55 : modèles spécialisés, backend réel, sur une ligne visible
   $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
   const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
-  const known = vals.reduce((s, v) => s + v[0], 0);
+  /* 4.58 : poids estimés des modèles spécialisés (fichiers .onnx fp32, autre worker) dessinés à la même échelle, en hachures (EST). */
+  const spEst = sp.filter(x => x.est > 0), spNoEst = sp.filter(x => !(x.est > 0)), estBytes = spEst.reduce((s, x) => s + x.est, 0);
+  const known = vals.reduce((s, v) => s + v[0], 0) + estBytes;
   const scale = Math.max(known, S.wasm || 0);
-  /* 4.56 : marqueur des modèles spécialisés chargés, juste après le Poids. Largeur fixe, taille non mesurée. */
-  const spMark = sp.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(sp.map(x => x.name + ' (' + x.backend + ') · ' + specSizeText(x)).join(', ') + ' · marqueur, pas une échelle') + '"></i>' : '';
+  /* 4.56 : marqueur des modèles spécialisés chargés sans estimation possible, juste après le Poids. Largeur fixe, taille non mesurée. */
+  const spMark = spNoEst.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(spNoEst.map(x => x.name + ' (' + x.backend + ') · ' + specSizeText(x)).join(', ') + ' · marqueur, pas une échelle') + '"></i>' : '';
   $('scaleEmpty').hidden = scale > 0 || sp.length > 0;
   /* la place du marqueur (6 px) est réservée dans la barre : sans cela, un Poids à 100 % le repousse hors de la barre */
-  const wFor = v => sp.length ? 'calc((100% - 6px) * ' + (v / (scale || 1)) + ')' : (100 * v / (scale || 1)) + '%';
-  const segHtml = vals.map(([v, c, n], k) => (k === 1 ? spMark : '') + '<i style="width:' + wFor(v) + ';background:' + c + '" title="' + esc(n + ' · ' + bytes(v)) + '"></i>').join('');
+  const wFor = v => spMark ? 'calc((100% - 6px) * ' + (v / (scale || 1)) + ')' : (100 * v / (scale || 1)) + '%';
+  const estSeg = estBytes ? '<i class="spest" style="width:' + wFor(estBytes) + ';background:repeating-linear-gradient(135deg,#8fd0ff 0 3px,#24465a 3px 6px)" title="' + esc(spEst.map(x => x.name + ' · poids en RAM ≈ ' + bytes(x.est)).join(', ') + ' · ESTIMÉ (fichiers .onnx chargés en fp32), worker séparé du LLM, même échelle') + '"></i>' : '';
+  const segHtml = vals.map(([v, c, n], k) => (k === 1 ? estSeg + spMark : '') + '<i style="width:' + wFor(v) + ';background:' + c + '" title="' + esc(n + ' · ' + bytes(v)) + '"></i>').join('');
   $('scaleSegs').innerHTML = scale ? segHtml : spMark;   // sans donnée mesurée, seul le marqueur reste visible
   const fr = $('scaleWasm'); fr.hidden = !(S.wasm && scale); if (!fr.hidden) { fr.style.width = (100 * S.wasm / scale) + '%'; fr.querySelector('span').textContent = 'capacité WASM ' + bytes(S.wasm); }
-  $('scaleCap').textContent = (S.loaded ? 'fine : alloué (WASM) · épaisse : données identifiées · non additionnées' : 'Tailles connues · échelle commune en octets') + (sp.length ? ' · marqueur bleu : modèle spécialisé chargé, taille non mesurée' : '');
+  $('scaleCap').textContent = (S.loaded ? 'fine : alloué (WASM) · épaisse : données identifiées · non additionnées' : 'Tailles connues · échelle commune en octets') + (estBytes ? ' · hachures bleues : ' + spEst.map(x => x.name).join(', ') + ' ≈ ' + bytes(estBytes) + ' estimé (EST), autre worker' : '') + (spNoEst.length ? ' · marqueur bleu : modèle spécialisé chargé, taille non mesurée' : '');
   const P = S.loaded ? S.params : null;
   $('vW').innerHTML = m.w ? bytes(m.w) + ' ' + T.obs + (P ? ' · ' + fmtP(P.total) + ' ' + T.est : '') : '—';
   $('nW').textContent = m.w ? (P ? 'fichier · paramètres estimés (config) · ≈ ' + fmt(8 * m.w / P.total, 1) + ' bits/param.' : 'taille du fichier, pas l\'occupation RAM') : 'taille des fichiers ONNX';
