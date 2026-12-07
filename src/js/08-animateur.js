@@ -66,7 +66,7 @@ async function playEvent(ev, k) {
       if (Anim.replaying !== null) renderPass({phase: ev.phase, n: ev.n, past: ev.past}, ev.step);
       const pre = ev.phase === 'prefill', id = R.outIds[ev.step - 1];
       F(pre ? ev.n + ' IDs · pos. 0…' + (ev.n - 1) : 'ID ' + id + ' · pos. ' + ev.past, 'cellCtx', 'stIn', 'ctx', 550); await W(550); hit('stIn', 'live');
-      F('table W_emb · ' + ev.n + ' × d=' + Dm, 'cellW', 'stEmb', 'weight', 450);   // 4.52 : lignes lues × dimension await W(450); hit('wbEmb'); hit('stEmb', 'live');
+      F('table W_emb · ' + ev.n + ' × d=' + Dm, 'cellW', 'stEmb', 'weight', 450); await W(450); hit('wbEmb'); hit('stEmb', 'live');   // 4.52 : lignes lues × dimension
       sweepLayers(900 * k);
       F('attention · ×' + L + ' couches', 'cellW', 'att', 'weight', 450);
       if (!pre) F('K/V lus · ' + ev.past + ' pos.', 'cellKV', 'att', 'kv', 450);
