@@ -7,6 +7,7 @@ Format : une section par version livrée. Les HTML de chaque version sont dans `
 - Passe moteur : chaque étape montre sa taille lue dans `config.json` (table d'embedding × d, tête × V × d, couches ×L).
 - Le choix du jeton s'affiche « ID N choisi », puis « ID N → entrée suivante » lorsque l'ID repart dans le contexte.
 - Les logits deviennent « V logits → choix ».
+- Trajets des paquets : segments horizontaux et verticaux uniquement, partant et arrivant au centre des blocs, coins arrondis. Plus de diagonale.
 - Aucune inférence simulée n'est présentée comme réelle : les libellés viennent des événements reçus du worker.
 - Vérifié : build 4.52, syntaxe OK, étiquettes contrôlées dans Chromium headless sur un événement simulé.
 - Non vérifié : chargement réel de modèle (huggingface.co inaccessible depuis le conteneur).
