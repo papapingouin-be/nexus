@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.69 : la description d'image n'est plus recopiée en boucle
+
+- Cause probable : le bloc envoyé au LLM était entre crochets, « [Image « nom » · description : …] ». Le petit LLM (SmolLM2) le prenait pour un format à reproduire et répétait « [Image 1] [Image 2] … » sans s'arrêter.
+- Maintenant : une consigne en clair (description en anglais, puis « Résume cette image en une ou deux phrases en français, puis arrête-toi »). Aucun crochet. Le bloc est écrit une seule fois dans la saisie à chaque Générer ; rien n'est ajouté à chaque pas.
+- Vérifié : build 4.69, Chromium headless : la demande envoyée contient une seule description, sans crochets.
+- Non vérifié : la fin de génération réelle du LLM (le modèle n'est pas disponible ici).
+
 ## 4.68 : le popup de chargement liste tous les modèles sélectionnés
 
 - Cause : le panneau de chargement ne décrivait que le LLM de texte (ses étapes). Les autres modèles (Whisper, MMS-TTS, Florence-2, Janus) n'apparaissaient pas.

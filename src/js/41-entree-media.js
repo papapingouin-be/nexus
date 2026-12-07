@@ -134,7 +134,8 @@ async function imageGenerate() {
     if (MEDIA.blob !== blob) return;   // image retirée ou remplacée pendant le calcul
     const desc = (d.text || '').trim();
     if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
-    const ta = document.getElementById('prompt'), block = '[Image « ' + name + ' » · description (Florence-2, en anglais) : ' + desc + ']';
+    /* 4.69 : consigne en clair, sans crochets ni marqueur « [Image n] » que le petit LLM recopie en boucle. */
+    const ta = document.getElementById('prompt'), block = 'Image « ' + name + ' » · description automatique (Florence-2, en anglais) : ' + desc + '\nRésume cette image en une ou deux phrases en français, puis arrête-toi.';
     /* 4.65 : seul le bloc image part au LLM : le texte mis de côté (masqué) n'est pas repris. */
     ta.value = block;
     fly(desc.split(/\s+/).filter(Boolean).length + ' mots · CPU → texte', 'cpuBox', 'prompt', 'data', 700);
