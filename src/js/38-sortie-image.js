@@ -148,6 +148,7 @@ async function imgGenerate() {
   if (IMG.phase !== 'ready' || !IMG.w) return imgInfo('Chargez d\'abord Janus-Pro-1B (bouton « charger » de la boîte SORTIE).', 'err');
   IMG.phase = 'busy'; renderAll(); imgInfo('Génération en cours (WebGPU)…');
   try {
+    fly(prompt.length + ' car. → image', 'prompt', 'output', 'io', 700);   // 4.54 : prompt réellement envoyé au générateur
     const d = await new Promise((res, rej) => { IMG.pending = {res, rej}; IMG.w.postMessage({type: 'run', prompt}); });
     const host = document.getElementById('output'); let gal = document.getElementById('imgGallery');
     if (!gal) { gal = document.createElement('div'); gal.id = 'imgGallery'; host.after(gal); }
