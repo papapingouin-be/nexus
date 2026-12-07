@@ -6,13 +6,15 @@
 
    ÉTAT DE VÉRIFICATION (à lire avant toute conclusion) :
    - Écrit dans un conteneur sans accès à huggingface.co et sans GPU : AUCUN chargement, AUCUNE génération exécutée.
-   - Noms de fichiers du dépôt onnx-community/Janus-Pro-1B-ONNX et options de dtype : NON vérifiés en ligne.
-   - API Janus de Transformers.js 3.8.1 (MultiModalityCausalLM, decode, toBlob) : NON vérifiée. Si elle ne correspond pas,
-     l'erreur est affichée telle quelle et aucune image n'est produite.
+   - Noms de fichiers du dépôt onnx-community/Janus-Pro-1B-ONNX : NON vérifiés en ligne (huggingface.co refusé par le proxy
+     de ce conteneur). Corrigé en 4.39 d'après la convention de nommage du paquet Transformers.js 3.8.1 : nom = sous-graphe
+     + suffixe de dtype (fp32 = aucun suffixe). Seul « image_decode_fp32.onnx » est confirmé absent (erreur « Entry not found »).
+   - API Transformers.js 3.8.1 : MultiModalityCausalLM, generate_images, RawImage.toBlob : vérifiées dans le paquet npm,
+     pas exécutées. Le modèle de chat « text_to_image » n'apparaît pas dans le paquet : à vérifier dans le dépôt.
    ===================================================================== */
 const JANUS = {pack: 'janus', repo: 'https://huggingface.co/onnx-community/Janus-Pro-1B-ONNX'};
 const JANUS_FILES = ['config.json', 'generation_config.json', 'preprocessor_config.json', 'processor_config.json', 'tokenizer.json', 'tokenizer_config.json',
-  'onnx/prepare_inputs_embeds_q4.onnx', 'onnx/language_model_q4.onnx', 'onnx/lm_head_fp16.onnx', 'onnx/gen_head_fp16.onnx', 'onnx/gen_img_embeds_fp16.onnx', 'onnx/image_decode_fp32.onnx'];
+  'onnx/prepare_inputs_embeds_q4.onnx', 'onnx/language_model_q4.onnx', 'onnx/lm_head_fp16.onnx', 'onnx/gen_head_fp16.onnx', 'onnx/gen_img_embeds_fp16.onnx', 'onnx/image_decode.onnx'];
 /* Catalogue : ajouté aux packs existants. Non vérifié depuis le conteneur. */
 PACKS.push(
   {id: 'janus', name: 'Janus-Pro-1B · image (WebGPU)', kind: 'Image', lang: 'prompt EN recommandé', verified: false, repo: JANUS.repo,
@@ -64,10 +66,10 @@ function nexusJanusWorker() {
         const t0 = performance.now();
         const inputs = await processor([{role: '<|User|>', content: d.prompt}], {chat_template: 'text_to_image'});
         const NUM_IMAGE_TOKENS = 576;   // grille 24 x 24 de Janus-Pro
-        const ids = await model.generate({...inputs, min_new_tokens: NUM_IMAGE_TOKENS, max_new_tokens: NUM_IMAGE_TOKENS, do_sample: true});
-        const decoded = await model.decode(ids);
-        const first = decoded?.[0];
-        if (!first || typeof first.toBlob !== 'function') throw Error('sortie de décodage non reconnue : aucune image produite');
+        /* API Transformers.js 3.8.1 (lue dans le paquet npm) : generate_images renvoie une liste de RawImage. */
+        const images = await model.generate_images({...inputs, min_new_tokens: NUM_IMAGE_TOKENS, max_new_tokens: NUM_IMAGE_TOKENS, do_sample: true});
+        const first = images?.[0];
+        if (!first || typeof first.toBlob !== 'function') throw Error('sortie de génération non reconnue : aucune image produite');
         const blob = await first.toBlob('image/png');
         send('result', {blob, ms: performance.now() - t0});
       }
