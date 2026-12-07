@@ -91,3 +91,7 @@ button.ni:hover{border-color:#6b8a99;box-shadow:none;color:#8aa3b3}
 }
 header{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 header>*:not(.spacer){flex:none}
+/* Catalogue Hugging Face */
+#viewAcq{grid-auto-rows:max-content}#hfBox{grid-column:1/-1}#hfResults{max-height:320px;overflow:auto}
+.hfdel{float:right;margin-left:6px;padding:0 4px;color:var(--dim);cursor:pointer}.hfdel:hover{color:var(--red,#e55)}.hfdel.off{pointer-events:none;opacity:.3}
+.hfrow{grid-template-columns:minmax(0,1fr) auto auto}.hfrow button{padding:2px 8px}
