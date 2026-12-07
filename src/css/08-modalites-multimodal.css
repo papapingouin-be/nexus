@@ -1,0 +1,11 @@
+/* ===== NEXUS 4.35 · multimodal phase 1 : modalités Sens / Mains et bande « Modèles spécialisés » ===== */
+#modBand{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+#modBand>.ttl{color:var(--fb)}
+#modCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
+.modcard{border:1px dashed #3a4c58;border-radius:4px;padding:5px 7px;font:11px var(--mono);color:#61798a;background:#061520}
+.modcard b{display:block;color:var(--dim)}
+.modcard small{display:block;color:#61798a;line-height:1.35}
+.modcard.ready{border-style:solid;border-color:#42eab088;color:var(--green)}
+.modcard.ready b{color:var(--green)}
+.modcard .mc-act{margin-top:4px;font:10px var(--mono);min-height:0;padding:1px 6px}
+.mod.fam{font-size:9px;opacity:.8;border-style:none;padding:0 2px}
