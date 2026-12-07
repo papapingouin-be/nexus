@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.67 : le mode Image ne reste plus actif sans Florence-2
+
+- Cause probable : si Florence-2 était déchargé pendant que la boîte ENTRÉE était en mode Image, le mode restait Image (la boîte ne se remettait pas au texte à chaque rendu). Générer restait alors désactivé en mode texte.
+- Maintenant : à chaque rendu, sans Florence-2 chargé, ENTRÉE repasse au texte, le texte mis de côté revient, et Générer est de nouveau actif.
+- Vérifié : build 4.67, Chromium headless : mode Image puis déchargement de Florence-2 → mode Texte, Générer actif.
+- Non vérifié : le cas exact signalé par Lo (mode « 1 · LLM direct + système natif ») ; réponse réelle du LLM.
+
 ## 4.66 : le récapitulatif des modèles en mémoire inclut le LLM
 
 - Cause : le récapitulatif (PARAMÈTRES › Modalités) listait l'encodeur, Whisper, MMS-TTS, Florence-2 et Janus, mais jamais le LLM de texte, qui répond aussi en mode Image.
