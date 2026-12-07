@@ -3,7 +3,7 @@
    Phase 1 : bande « Modèles spécialisés » (une carte par modèle) et étiquettes Sens / Mains.
    Phase 2 : registre des modèles spécialisés, avec états lus sur le moteur réel.
    Phases 3 à 5 : Son (Whisper), Son de sortie (MMS-TTS français), Image (Florence-2) : voir 37-modeles-specialises.js.
-   Phase 6 : génération d'image (Janus-Pro-1B) : NON IMPLÉMENTÉE, grisée.
+   Phase 6 : génération d'image (Janus-Pro-1B, WebGPU seul) : voir 38-sortie-image.js. Grisée sans WebGPU.
    Phase 7 : récapitulatif des modèles chargés, déchargement global.
    Aucun modèle n'est chargé au démarrage. Les modalités sans implémentation sont grisées et n'ont aucune commande.
    ===================================================================== */
@@ -12,7 +12,7 @@ const MODALITES = [
   {id: 'stt', kind: 'STT', label: 'Parole → texte (Whisper)', phase: 3, real: true, note: 'Whisper Tiny · français · phase 3'},
   {id: 'tts', kind: 'TTS', label: 'Texte → parole (MMS-TTS fra)', phase: 4, real: true, note: 'MMS-TTS français · phase 4 (Kokoro non retenu pour l\'instant)'},
   {id: 'vis', kind: 'Vision', label: 'Image → texte (Florence-2)', phase: 5, real: true, note: 'Florence-2 base · phase 5 · description en anglais'},
-  {id: 'img', kind: 'Image', label: 'Texte → image (Janus-Pro-1B)', phase: 6, real: false, note: 'Non implémentée · phase 6 (WebGPU requis, non démarrée)'},
+  {id: 'img', kind: 'Image', label: 'Texte → image (Janus-Pro-1B)', phase: 6, real: true, note: 'Janus-Pro-1B · phase 6 · WebGPU requis, grisée sans WebGPU · non testé avec de vrais poids'},
 ];
 
 /* État d'un modèle, lu sur le moteur réel. Jamais simulé. */
@@ -26,6 +26,7 @@ function modState(m) {
     if (isComplete(p)) return {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
     return {code: 'absent', text: p.name + ' · non téléchargé'};
   }
+  if (m.id === 'img') return imgState();
   if (SPEC_TASK[m.id]) return specState(m.id);
   return {code: 'absent', text: 'non implémentée · phase ' + m.phase};
 }
@@ -36,7 +37,7 @@ function renderModBand() {
     const s = modState(m), ready = s.code === 'en mémoire' || s.code === 'stocké';
     let act = '';
     if (s.code === 'en mémoire') act = '<button type="button" class="mc-act" data-modunload="' + m.id + '">Décharger</button>';
-    else if (s.code === 'stocké' && SPEC_TASK[m.id]) act = '<button type="button" class="mc-act" data-modload="' + m.id + '">Charger</button>';
+    else if (s.code === 'stocké' && (SPEC_TASK[m.id] || m.id === 'img')) act = '<button type="button" class="mc-act" data-modload="' + m.id + '">Charger</button>';
     return '<div class="modcard' + (ready ? ' ready' : '') + '" title="' + esc(m.note) + '"><b>' + esc(m.label) + '</b><span>état : ' + esc(s.code) + '</span><small>' + esc(s.text) + '</small>' + act + '</div>';
   }).join('');
   /* Phase 7 : récapitulatif de tous les modèles en mémoire, et déchargement global. */
@@ -48,7 +49,7 @@ function renderModBand() {
   host.appendChild(sum);
   host.querySelectorAll('[data-modunload]').forEach(b => b.onclick = () => {
     const id = b.dataset.modunload;
-    if (id === 'all') { encUnload(); for (const k of Object.keys(SPEC_TASK)) specUnload(k); return; }
+    if (id === 'all') { encUnload(); for (const k of Object.keys(SPEC_TASK)) specUnload(k); imgUnload(); return; }
     if (id === 'enc') encUnload(); else specUnload(id);
   });
   host.querySelectorAll('[data-modload]').forEach(b => b.onclick = () => specLoad(b.dataset.modload));

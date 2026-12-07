@@ -102,12 +102,13 @@ function modLoadedList() {
   const out = [];
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push('encodeur');
   for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push(SPEC_NAME[k]);
+  if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push('Janus-Pro-1B');
   return out;
 }
 
 /* Une modalité dans la boîte ENTRÉE ou SORTIE : grisée tant que le pack ou le runtime manque, sinon chargeable ou active. */
 function specItem(mid) {
-  if (mid === 'img') return '<span class="mod in" title="Non implémentée : phase 6 (Janus-Pro-1B, WebGPU requis, non démarrée)">○ 🖼 Image</span>';
+  if (mid === 'img') return imgItem();   // phase 6 : grisée sans WebGPU (38-sortie-image.js)
   const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
   const off = t => '<span class="mod in" title="' + esc(t) + '">○ ' + cfg.ic + ' ' + cfg.lab + '</span>';
   if (!runtimeReady()) return off('Runtime Transformers.js absent : à télécharger (page Téléchargement)');
@@ -132,6 +133,7 @@ function specInfo(text, cls = '') {
 }
 
 function specLoad(mid) {
+  if (mid === 'img') return imgLoad();   // phase 6 : Janus-Pro-1B (38-sortie-image.js)
   const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
   if (st.w) return;
   if (!runtimeReady() || !isComplete(p)) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
@@ -154,6 +156,7 @@ function specFail(mid, text) {
   st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
 }
 function specUnload(mid) {
+  if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
   st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; renderAll();
