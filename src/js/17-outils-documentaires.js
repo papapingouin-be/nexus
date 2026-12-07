@@ -16,6 +16,9 @@ const DTOOLS = [
     {n: 'tesseract-core-simd-lstm.wasm.js', u: 'tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js', size: 3938657, sha: 'ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf', lic: 'Apache-2.0'},
     {n: 'eng.traineddata.gz', u: '@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz', size: 2952873, sha: '45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91', lic: 'Apache-2.0 (tessdata)'},
     {n: 'fra.traineddata.gz', u: '@tesseract.js-data/fra@1.0.0/4.0.0_best_int/fra.traineddata.gz', size: 707406, sha: 'd611139672b3752c7097e671e4a1d9209dfd37f2aeb081ef6487fba3351e9255', lic: 'Apache-2.0 (tessdata)'}]},
+  /* 4.34 : moteur SQLite de la vue SQL. Version « inline » : le binaire WASM est inclus dans le script (base64), un seul fichier. */
+  {id: 'sql', name: 'SQLite · vue SQL', lib: 'sql.js 1.17.0', what: 'console SQL locale de la vue SQL : tables, requêtes, export .db', files: [
+    {n: 'sql-wasm-inline.js', u: 'sql.js@1.17.0/dist/sql-wasm-inline.js', size: 981105, sha: 'b2e4d04078fbf750e1d8d4b5b1a6e8e704aa770b88ff2a9a424838ba4ae95259', lic: 'MIT'}]},
 ];
 const DTOOL_FILE = new Map(DTOOLS.flatMap(t => t.files.map(f => [f.n, [t, f]])));
 const DTS = Object.fromEntries(DTOOLS.map(t => [t.id, {state: 'absent', files: new Map(), ok: new Map(), got: 0, err: '', lib: null, worker: null, abort: null, mem: false, note: ''}]));
@@ -73,7 +76,11 @@ async function toolActivate(id) {
   const t = DTOOLS.find(x => x.id === id), s = DTS[id]; if (!t || s.state !== 'verified') return;
   s.state = 'verify'; s.note = 'activation'; renderDocTools();
   try {
-    if (id === 'pdf') {
+    if (id === 'sql') {
+      /* Script classique : il définit la fonction globale initSqlJs ; le WASM inclus est compilé localement, sans requête réseau. */
+      if (typeof initSqlJs === 'undefined') await new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = blobURLOf(s.files.get('sql-wasm-inline.js'), 'text/javascript'); sc.onload = ok; sc.onerror = () => ko(Error('sql-wasm-inline.js non chargé')); document.head.append(sc); });
+      s.lib = await initSqlJs();
+    } else if (id === 'pdf') {
       const lib = await import(blobURLOf(s.files.get('pdf.min.mjs'), 'text/javascript'));
       lib.GlobalWorkerOptions.workerSrc = blobURLOf(s.files.get('pdf.worker.min.mjs'), 'text/javascript');
       s.lib = lib;
@@ -95,6 +102,7 @@ async function toolActivate(id) {
 async function toolDeactivate(id) {
   const s = DTS[id]; if (s.state !== 'active') return;
   if (s.worker) { try { await s.worker.terminate(); } catch {} s.worker = null; }
+  if (id === 'sql') sqlClose('moteur SQLite désactivé');
   s.lib = null; s.state = 'verified'; log('Outil ' + DTOOLS.find(t => t.id === id).name + ' · désactivé'); renderAll();
 }
 /* Extraction réelle, appelée par extractFile (vue Index). */

@@ -2,6 +2,19 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.34 : vues Vecteurs et SQL (intégration des prototypes Vector Lab 0.4 et SQL Lab)
+
+- **Vecteurs** (`src/js/34-vector-lab.js`) : base vectorielle explorable. Sources : index NEXUS réel (passages et vecteurs, groupés par document ou collection), textes encodés dans la vue par l'encodeur NEXUS (rôle « passage »), import/export JSON avec la signature de l'encodeur, démo synthétique marquée ILL. Projection ACP 2D/3D, voisins (cosinus ou euclidienne), recherche par mots, par vecteur collé ou par le sens (question encodée en rôle « requête »).
+- Un seul encodeur par base : la recherche par le sens est refusée, avec la raison, si la base vient d'un autre encodeur (même règle `sameSig` que l'index) ou si elle est synthétique. L'API `NexusVectorLab.setEmbedder` du prototype est conservée.
+- **SQL** (`src/js/35-sql-lab.js`) : SQLite dans la page (sql.js 1.17.0). Le moteur `sql-wasm-inline.js` est un outil optionnel comme PDF et OCR : téléchargé sur clic ou importé, contrôlé par taille et SHA-256, rangé dans `outils/`. « Données NEXUS » copie collections, documents, passages (vecteurs en BLOB float32) et vecteurs de la vue Vecteurs. Fonctions SQL ajoutées : `cosine`, `dot`, `dims`, `vec_json`. « Vectoriser une question » range la question encodée dans la table `requete` : le RAG s'écrit en une requête. Lecture seule par défaut (`PRAGMA query_only`), exemples commentés, export .db/CSV, sauvegarde IndexedDB.
+- Corrections par rapport aux prototypes : une requête sans ligne affiche « 0 ligne » au lieu de « instruction exécutée », export qui ré-enregistre les fonctions SQL (sql.js les retire), CSV de chaque résultat, vecteurs stockés en Float32Array, aucune boîte `prompt()`, aucune balise `<script>` vers un fichier absent.
+- Onglet traduit en anglais : « Vectors » (clé `ui.v434_vecteurs`). Le reste des deux vues est en français, comme les vues 4.2x.
+
+### Vérification
+
+- Chargement headless (Chromium) : les 11 onglets s'ouvrent, aucune erreur de page. Vecteurs : démo, recherche par mots, voisins. SQL : import et contrôle de `sql-wasm-inline.js`, activation, Données NEXUS, `cosine`/`dims`/`vec_json`, refus d'écriture en lecture seule, 4 exemples.
+- Chemin encodeur testé avec un encodeur factice (vecteurs calculés dans la page) : encodage, recherche par le sens, refus sur la démo, question vectorisée dans SQL. **Non testé avec MiniLM réel** ni avec un index réel.
+
 ## 4.1 : réorganisation du dépôt et build HTML unique
 
 - Dépôt réorganisé : `src/` (CSS, JS, gabarit), `build/`, `i18n/`, `tests/`, `docs/`, `versions/`, `samples/`, `outils/`, `dist/`.

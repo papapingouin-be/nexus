@@ -3056,6 +3056,7 @@
   "ui.v42_ce_que_fait_simulation": "What the simulation does (and does not do)",
   "ui.v42_messages_envoyes_modele": "Messages actually sent to the model",
   "ui.v42_modele_peut_proposer": "The model can propose a tool call in JSON when at least one tool is offered",
-  "ui.v42_langue_interface": "Interface language"
+  "ui.v42_langue_interface": "Interface language",
+  "ui.v434_vecteurs": "Vectors"
  }
 }

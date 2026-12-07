@@ -1,0 +1,46 @@
+/* NEXUS 4.34 — vues Vecteurs et SQL. Mêmes boîtes, mêmes couleurs que le reste ; la page de la vue défile. */
+#viewVec,#viewSql{grid-template-rows:none;grid-auto-rows:max-content;overflow:auto;align-content:start}
+#viewVec .box,#viewSql .box{display:flex;flex-direction:column;gap:6px}
+.vltop>.box{min-height:0}
+#viewVec input:not([type=checkbox]):not([type=range]),#viewVec select,#viewVec textarea,#viewSql input:not([type=checkbox]),#viewSql select,#viewSql textarea{background:#071725;border:1px solid #28617a;border-radius:3px;padding:3px 6px;color:var(--txt)}
+#viewVec code,#viewSql code{color:var(--kv);font:10px var(--mono)}
+.labm{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.labm>.metric{border:1px solid var(--line);border-radius:4px;background:#07121e;padding:6px 8px;min-width:0}
+.labm .metric span{display:block;font:10px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.labm .metric strong{display:block;font:600 16px var(--mono);color:var(--cyan);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vlSrcBox{border-color:#6c4f9b}#vlSrcBox>.ttl{color:#d4b4ff}
+#vlEncTexts{width:100%;min-height:92px;resize:vertical;font:11px/1.45 var(--mono)}
+#vlEncGroup{flex:1;min-width:120px}
+#vlQueryBox{border-color:#2f7c62}#vlQueryBox>.ttl{color:#8ff0c8}
+#vlQText{flex:1;min-width:200px}#vlTop{width:56px}
+#vlQVec{width:100%;min-height:52px;resize:vertical;font:11px var(--mono)}
+#vlQRes{max-height:220px;overflow:auto}
+#vlQStatus.warn{color:var(--amber)}#vlQStatus.err{color:var(--red)}
+.vlhit{display:flex;gap:10px;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed #1d3a4b;border-radius:0;padding:3px 2px;font:11px/1.4 var(--mono);color:#d7e9f1}
+.vlhit small{color:var(--dim)}.vlsc{white-space:nowrap;color:var(--amber)}
+.vlqbars,.vlheat{height:40px;flex:none;margin:3px 0}
+.vlgrid{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(320px,2fr) minmax(240px,1fr);gap:10px;min-height:0}
+.vllist{max-height:420px;overflow:auto;display:flex;flex-direction:column}
+.vlitem{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid #28546a;border-bottom:1px solid #12293a;border-radius:0;padding:4px 6px;font:11px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.vlitem.on{background:#12384b;color:var(--cyan)}.vlitem.hit{color:var(--amber)}
+.vlplot{position:relative;background:#040d17;border:1px solid #1d3a4b;border-radius:4px;overflow:hidden}
+#vlCanvas{display:block;width:100%;height:400px;touch-action:none;cursor:grab}#vlCanvas:active{cursor:grabbing}
+.vlover{position:absolute;top:8px;left:10px;font:10px var(--mono);color:var(--dim);pointer-events:none}
+#vlZoom{width:96px;padding:0;accent-color:var(--cyan)}
+.vlleg{display:flex;gap:10px;flex-wrap:wrap;font:10px var(--mono);color:var(--dim)}
+.vlleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+.vldetail{font:11px/1.45 var(--mono);color:#d7e9f1;white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+#vlNeighbors{max-height:200px;overflow:auto}
+.vllog{max-height:140px;overflow:auto;white-space:pre-wrap;margin:0}
+#sqEngBox{border-color:#7a5d33}#sqEngBox>.ttl{color:#ffd08a}
+.sqgrid{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,2.3fr);gap:10px;min-height:0}
+.sqstack{display:flex;flex-direction:column;gap:13px;min-width:0}
+#sqText{width:100%;min-height:130px;resize:vertical;font:12px/1.55 var(--mono);color:#9af6ff}
+#sqVecText{flex:1;min-width:180px}
+#sqEx{max-width:100%}
+.sqres{max-height:440px;overflow:auto}
+.sqt td{white-space:pre-wrap;overflow-wrap:anywhere;max-width:420px}.sqt th{position:sticky;top:0;background:#0d2232;color:var(--cyan)}
+.sqnull{color:var(--faint)}
+#sqStruct{margin:0;white-space:pre-wrap}
+@media (max-width:1100px){.vlgrid{grid-template-columns:minmax(180px,1fr) minmax(0,2fr)}#vlInsBox{grid-column:1/-1}}
+@media (max-width:760px){.vlgrid,.sqgrid{grid-template-columns:minmax(0,1fr)}#vlCanvas{height:320px}}
