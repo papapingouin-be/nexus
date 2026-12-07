@@ -2,6 +2,11 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.41 : Texte dans PARAMÈTRES › Modalités
+
+- Ligne « Texte » ajoutée en tête de Modalités, comme les autres types. Elle affiche le LLM actif et son état réel (absent, téléchargé, chargé, en cours).
+- Le choix de la ligne Texte est le même que celui du LLM actif. Il est bloqué quand un modèle est chargé ou occupé : décharger d'abord.
+
 ## 4.40 : plusieurs modèles multimodaux chargés ensemble, un choix par type
 
 - PARAMÈTRES › Modalités : un modèle par type (Parole, Voix, Vision, Image). Une liste ne propose que les modèles entièrement téléchargés ; sinon « aucun ».

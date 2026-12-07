@@ -33,6 +33,7 @@ function modState(m) {
 
 /* 4.40 · un modèle par type multimodal, choisi dans PARAMÈTRES. Seuls les modèles complètement téléchargés sont proposés. */
 const MOD_SLOTS = [
+  {slot: 'txt', kind: 'LLM', label: 'Texte'},
   {slot: 'stt', kind: 'STT', label: 'Parole'},
   {slot: 'tts', kind: 'TTS', label: 'Voix'},
   {slot: 'vis', kind: 'Vision', label: 'Vision'},
@@ -43,23 +44,36 @@ const MOD_LABEL = {absent: 'absent', 'stocké': 'téléchargé', 'déchargé': '
 function slotCandidates(slot) { const sl = MOD_SLOTS.find(s => s.slot === slot); return PACKS.filter(p => sl && p.kind === sl.kind); }
 /* Pack effectif d'un type : le choix de l'utilisateur s'il est téléchargé, sinon le premier téléchargé, sinon null. */
 function slotPack(slot) {
+  if (slot === 'txt') { const a = packById(activeId); return a && runtimeReady() && isComplete(a) ? a : null; }   // Texte : le LLM actif (même choix que PARAMÈTRES › LLM)
   const dl = runtimeReady() ? slotCandidates(slot).filter(p => isComplete(p)) : [];
   return dl.find(p => p.id === MOD_CHOICE[slot]) || dl[0] || null;
 }
-function slotState(slot) { return slot === 'img' ? imgState() : specState(slot); }
+/* Texte : état réel du LLM actif, lu sur le moteur (S). */
+function txtState() {
+  const p = packById(activeId);
+  if (!p) return {code: 'absent', text: 'aucun modèle sélectionné'};
+  if (!runtimeReady() || !isComplete(p)) return {code: 'absent', text: p.name + ' · non téléchargé'};
+  if (S.loaded === p.id && S.phase === 'loading') return {code: 'chargement', text: p.name + ' · chargement en cours'};
+  if (S.loaded === p.id && (S.phase === 'running' || S.phase === 'stopping')) return {code: 'calcul', text: p.name + ' · génération en cours'};
+  if (S.loaded === p.id) return {code: 'en mémoire', text: p.name + ' · session prête'};
+  return {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
+}
+function slotState(slot) { return slot === 'img' ? imgState() : slot === 'txt' ? txtState() : specState(slot); }
 /* Paramètres : une liste par type, avec l'état réel de son modèle. */
 function renderModSlots() {
   const host = document.getElementById('modSlots'); if (!host) return;
   host.innerHTML = MOD_SLOTS.map(sl => {
     const dl = slotCandidates(sl.slot).filter(p => runtimeReady() && isComplete(p)), cur = slotPack(sl.slot), code = slotState(sl.slot).code;
+    const locked = sl.slot === 'txt' && (S.loaded || isBusy());
     const opts = dl.length ? dl.map(p => '<option value="' + esc(p.id) + '"' + (cur && cur.id === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') : '<option value="">aucun</option>';
     return '<label class="msl"><span class="mrow"><small>' + esc(sl.label) + '</small><span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></span>' +
-      '<select data-modsel="' + sl.slot + '"' + (dl.length ? '' : ' disabled') + '>' + opts + '</select></label>';
+      '<select data-modsel="' + sl.slot + '"' + (dl.length && !locked ? '' : ' disabled') + '>' + opts + '</select></label>';
   }).join('');
 }
 document.addEventListener('change', e => {
   const sel = e.target.closest && e.target.closest('[data-modsel]'); if (!sel || !sel.value) return;
   const slot = sel.dataset.modsel, st = SPEC[slot];
+  if (slot === 'txt') { if (S.loaded || isBusy()) { log('Texte : décharger le LLM avant de changer de modèle'); renderAll(); return; } activeId = sel.value; log('Texte : LLM actif ' + sel.value); renderAll(); return; }
   if (st && st.w && st.pack && st.pack !== sel.value) specUnload(slot);   // un autre modèle est choisi : celui en mémoire est libéré
   MOD_CHOICE[slot] = sel.value; log('Modalité ' + slot + ' : modèle choisi ' + sel.value); renderAll();
 });
