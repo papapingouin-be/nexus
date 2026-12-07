@@ -125,7 +125,8 @@ async function imageGenerate() {
     const desc = (d.text || '').trim();
     if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
     const ta = document.getElementById('prompt'), block = '[Image « ' + name + ' » · description (Florence-2, en anglais) : ' + desc + ']';
-    ta.value = IN.saved.trim() ? IN.saved.trim() + '\n\n' + block : block;
+    /* 4.65 : seul le bloc image part au LLM : le texte mis de côté (masqué) n'est pas repris. */
+    ta.value = block;
     fly(desc.split(/\s+/).filter(Boolean).length + ' mots · CPU → texte', 'cpuBox', 'prompt', 'data', 700);
     specInfo('Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.');
     MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · envoi au LLM');

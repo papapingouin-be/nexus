@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.65 : la sortie image n'est plus mélangée au texte masqué
+
+- Cause : en mode Image, Générer ajoutait la description à l'ancien texte de la saisie, masqué mais toujours envoyé au LLM. Résultat : une réponse mêlée à l'ancien texte.
+- Maintenant : seul le bloc de description part au LLM. Le texte mis de côté revient au passage en mode Texte, sans être envoyé en mode Image.
+- L'animation CPU de 4.64 est conservée.
+- Vérifié : build 4.65, Chromium headless, Florence-2 simulé : la demande envoyée contient uniquement le bloc image.
+- Non vérifié : réponse réelle du LLM.
+
 ## 4.64 : la description d'une image anime le CPU pendant tout le calcul
 
 - Cause : le paquet image partait une seule fois, au début (700 ms) ; ensuite aucun événement réel ne bougeait le CPU, et l'animation de la génération (cœurs, paquets) ne tourne que pendant un run du LLM. Pendant la description, seule l'étiquette « description en cours » changeait.
