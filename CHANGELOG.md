@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.48 : cinq boutons sur une ligne, titre et icône d'onglet
+
+- Les cinq boutons d'action de PARAMÈTRES (⏏ ▶ ↓ ⚙ ✦) sont sur une seule ligne, même taille (24 px).
+- Le titre de l'onglet reprend la version du fichier VERSION (il affichait 1.4).
+- Icône d'onglet : losange NEXUS en SVG intégré.
+
 ## 4.47 : boutons de la carte uniformes, icônes
 
 - Tous les boutons de PARAMÈTRES ont la même taille (26 px) et la même police. Les libellés longs deviennent des icônes avec infobulle et aria-label : Décharger tout (⏏), Charger la sélection (▶), Téléchargement (↓), Préférences (⚙), Assistant (✦).
