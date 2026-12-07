@@ -161,9 +161,9 @@
   </div>
   <div class="pipe">
    <div class="stg" id="stIn" title="Ce qui entre dans le passage"><h4>ENTRÉE DU PASSAGE</h4><div class="big" id="inBig">—</div><div class="strip" id="inStrip"></div><small id="inNote">IDs lus dans le contexte</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnIn"></i></div>
    <div class="stg" id="stEmb"><h4><span>EMBEDDING<i class="wb" id="wbEmb" title="Table d'embedding (paramètres appris)">W</i></span><i class="t ill" title="Illustratif">ILL</i></h4><div class="vec" id="embVec"></div><small id="embNote">ID → ligne d'une table apprise</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnEmb"></i></div>
    <div class="stg" id="stBlk"><h4><span>COUCHES ×<span id="nL">L</span></span><span><i class="t ill">ILL</i></span></h4>
     <div class="layers" id="layers"></div>
     <div class="blkgrid">
@@ -171,11 +171,11 @@
      <div id="mlp"><b>MLP · W fixes × x<i class="wb" id="wbMlp" title="Projections du MLP de toutes les couches">W</i></b><div class="mm" id="mm"><div class="col x" id="mmX"></div><span>×</span><div class="mat" id="mmW"></div><span>=</span><div class="col y" id="mmY"></div></div><small id="mmNote">exemple 3×3 calculé, pas un extrait ONNX</small></div>
     </div>
    </div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnBlk"></i></div>
    <div class="stg" id="stHead"><h4><span>TÊTE → LOGITS<i class="wb" id="wbHead" title="Matrice de sortie vers le vocabulaire">W</i></span></h4><div class="big" id="headBig">—</div><small id="headNote">un score par token du vocabulaire</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnHead"></i></div>
    <div class="stg" id="stSel"><h4><span>SÉLECTION</span><i class="t obs" title="Probabilités calculées sur les logits réels">OBS</i></h4><div class="selcfg" id="selCfg"></div><div class="cands" id="cands"></div><small id="selNote">barre fine : modèle brut (T=1) · barre épaisse : après filtres · barré : exclu</small></div>
-   <div class="ar">→</div>
+   <div class="ar"><i class="wire" id="lnSel"></i></div>
    <div class="stg" id="stOut"><h4>ID CHOISI</h4><div class="bigid" id="bigId">—</div><div class="bigpiece" id="bigPiece">·</div><small id="bigP">—</small></div>
   </div>
   <div class="loopline" id="loopline"><span>contexte ⟵</span><i class="wire" id="wireLoop"></i><span>⟵ l'ID choisi est ajouté au contexte et devient l'entrée du passage suivant (decode)</span></div>
