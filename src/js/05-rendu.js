@@ -109,6 +109,11 @@ function measures() {
   add('Encodeur', 'Capacité WASM du worker encodeur', E.wasm != null ? fmt(E.wasm, 0) + ' o' : null, 'obs', 'WebAssembly.Memory.buffer.byteLength du worker encodeur (distincte de celle du LLM)', 'worker');
   add('Encodeur', 'Paramètres de l\'encodeur', E.info?.params ? fmt(E.info.params.total, 0) : null, 'est', 'formule BERT sur config.json, sans pooler');
   if (E.last) { const r0 = E.last.res[E.sel]; add('Encodeur', 'Dernier encodage', E.last.res.length + ' texte(s) · ' + fmt(E.last.ms, 1) + ' ms', 'obs', 'clic ▶ Encoder → dernier vecteur reçu', 'page'); add('Encodeur', 'Passage du texte sélectionné', fmt(r0.ms.fwd, 2) + ' ms · ' + r0.T + ' tokens', 'obs', 'durée de model(…) dans le worker encodeur', 'worker'); }
+  for (const x of specLoadedList().filter(x => x.key)) {   // 4.57 : mémoire des modèles spécialisés (MMS-TTS, Whisper, Florence-2)
+    add(x.name, 'Capacité WASM du worker ' + x.name, x.wasm != null ? fmt(x.wasm, 0) + ' o' : null, 'obs', 'WebAssembly.Memory.buffer.byteLength du worker ' + x.name + ' (distincte de celle du LLM)', 'worker');
+    add(x.name, 'Mémoire WASM ajoutée au chargement', x.delta != null ? fmt(x.delta, 0) + ' o' : null, 'obs', 'delta avant/après le chargement ; inclut le runtime et des copies temporaires', 'worker');
+    add(x.name, 'Poids en RAM', x.est ? '≈ ' + fmt(x.est, 0) + ' o' : null, 'est', 'taille des fichiers .onnx chargés en fp32 (4 o/paramètre)');
+  }
   add('Index', 'Documents / passages', X.persist === null ? null : X.docs.length + ' / ' + X.chunks.length, 'obs', 'index en mémoire de la page, copie de IndexedDB');
   add('Index', 'Persistance', X.persist === null ? null : X.persist ? 'IndexedDB' : 'indisponible', X.persist ? 'obs' : 'nd', X.persist ? 'base « nexus-index » de l\'origine de la page' : (X.err || ''));
   add('Index', 'Usage / quota de l\'origine', X.estimate ? bytes(X.estimate.usage) + ' / ' + bytes(X.estimate.quota) : null, 'obs', 'navigator.storage.estimate() : tout le stockage de l\'origine, pas seulement l\'index');

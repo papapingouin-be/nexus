@@ -90,8 +90,8 @@ function nexusSpecWorker() {
           text = proc.post_process_generation(gen, P, img.size)[P];
         } else throw Error('tâche inconnue : ' + task);
         const ms = performance.now() - t0;
-        if (audio) send('result', {audio, sr, ms}, [audio.buffer]);
-        else send('result', {text, ms});
+        if (audio) send('result', {audio, sr, ms, wasm: wasmBytes()}, [audio.buffer]);
+        else send('result', {text, ms, wasm: wasmBytes()});
       }
     } catch (e) { send('error', {text: String((e && e.message) || e)}); }
   };
@@ -121,11 +121,22 @@ function specLoadedList() {
   /* bytes : taille réelle des fichiers stockés (File.size), « téléchargée (mesurée) ». Mémoire chargée : non mesurée. */
   const out = [];
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU', bytes: packBytes(packById(encActive)) || 0});
-  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push({name: SPEC_NAME[k], backend: 'WASM · CPU', bytes: packBytes(slotPack(k) || packById(SPEC_TASK[k].pack)) || 0, delta: SPEC[k].wasmDelta ?? null});
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) { const p = slotPack(k) || packById(SPEC_TASK[k].pack); out.push({key: k, name: SPEC_NAME[k], backend: 'WASM · CPU', bytes: packBytes(p) || 0, delta: SPEC[k].wasmDelta ?? null, wasm: SPEC[k].wasm ?? null, est: specWeightEst(p)}); }
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU', bytes: 0});
   return out;
 }
-const specSizeText = x => (x.bytes ? 'téléchargée ' + bytes(x.bytes) + ' (mesurée)' : 'taille non disponible') + ' · ' + (x.delta != null ? 'mémoire WASM ajoutée au chargement ' + bytes(x.delta) + ' (mesurée, delta : peut inclure d\'autres allocations)' : 'mémoire chargée non mesurée');
+/* 4.57 : poids en RAM estimés. Le worker charge en dtype fp32 les fichiers .onnx fp32 du pack (onnx/model.onnx, etc.) :
+   4 octets par paramètre dans le fichier comme en mémoire, donc poids en RAM ≈ taille des .onnx (File.size).
+   Ne compte ni activations, ni buffers du runtime, ni copie temporaire du modèle pendant la création de la session. */
+function specWeightEst(p) {
+  if (!p) return null;
+  let n = 0; for (const [f] of p.urls) if (/\.onnx(_data)?$/.test(f)) n += fileOf(p, f)?.size || 0;
+  return n || null;
+}
+/* Valeur principale de la mémoire chargée : delta mesuré si le worker l'a relevé, sinon estimation, sinon « non mesurée ». */
+const specMemText = x => x.delta != null ? 'mémoire WASM ajoutée au chargement ' + bytes(x.delta) + ' (mesurée, delta : peut inclure d\'autres allocations)' + (x.est ? ' · poids en RAM ≈ ' + bytes(x.est) + ' (estimé)' : '')
+  : x.est ? 'poids en RAM ≈ ' + bytes(x.est) + ' (estimé : fichiers .onnx chargés en fp32)' : 'mémoire chargée non mesurée';
+const specSizeText = x => (x.bytes ? 'téléchargée ' + bytes(x.bytes) + ' (mesurée)' : 'taille non disponible') + ' · ' + specMemText(x);
 /* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
 function specRamNote() {
   const parts = [];
@@ -170,7 +181,8 @@ function specLoad(mid) {
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
-    if (d.type === 'ready') { st.phase = 'ready'; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
+    if (d.type === 'ready') { st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d); renderAll();
@@ -181,14 +193,14 @@ function specLoad(mid) {
 }
 function specFail(mid, text) {
   const st = SPEC[mid];
-  if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null;
+  if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null; st.wasm = st.wasmLoad = st.wasmDelta = null;
   st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
 }
 function specUnload(mid) {
   if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
-  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; renderAll();
+  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; renderAll();
 }
 /* Envoie une requête au worker du modèle et attend son résultat. */
 function specRun(mid, msg, tr) {
