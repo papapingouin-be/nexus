@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.42 : « aucun » par modalité, Décharger tout, Charger la sélection
+
+- Chaque type multimodal (Parole, Voix, Vision, Image) peut être réglé sur « aucun ». Dans ce cas rien n'est chargé pour ce type. Texte garde toujours un LLM.
+- « Décharger tout » libère le LLM, l'encodeur et toutes les modalités.
+- « Charger la sélection » charge les modèles choisis qui ne sont pas encore en mémoire.
+
 ## 4.41 : Texte dans PARAMÈTRES › Modalités
 
 - Ligne « Texte » ajoutée en tête de Modalités, comme les autres types. Elle affiche le LLM actif et son état réel (absent, téléchargé, chargé, en cours).

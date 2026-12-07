@@ -44,6 +44,9 @@ button.mod:disabled{cursor:default}
 .mstate[data-st="stocké"]::before,.mstate[data-st="déchargé"]::before{background:#42eab0aa}
 .mstate[data-st="erreur"]{color:#e0a060}
 .mstate[data-st="erreur"]::before{background:#e0a060}
+.modbtns{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.modbtns button{width:100%;white-space:nowrap;font:10px var(--mono);min-height:0;padding:2px 4px}
+.modbtns button:disabled{opacity:.4}
 .modcard.dl{border-color:#42eab055;color:#8fb3a0}
 .modcard.run{border-style:solid;border-color:#ffb347aa;color:#ffb347}
 .modcard.run b{color:#ffb347}

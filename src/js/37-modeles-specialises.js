@@ -91,6 +91,7 @@ function nexusSpecWorker() {
 }
 
 function specState(mid) {
+  if (MOD_CHOICE[mid] === '') return {code: 'aucun', text: 'aucun modèle choisi'};
   const cfg = SPEC_TASK[mid], p = slotPack(mid) || packById(cfg.pack), st = SPEC[mid];
   if (!p || !runtimeReady() || !isComplete(p)) return {code: 'absent', text: (p ? p.name : '') + ' · non téléchargé'};
   if (st.phase === 'loading') return {code: 'chargement', text: p.name + ' · chargement en cours'};
@@ -114,6 +115,7 @@ function specItem(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid) || packById(cfg.pack), st = SPEC[mid];
   const off = t => '<span class="mod in" title="' + esc(t) + '">○ ' + cfg.ic + ' ' + cfg.lab + '</span>';
   if (!runtimeReady()) return off('Runtime Transformers.js absent : à télécharger (page Téléchargement)');
+  if (MOD_CHOICE[mid] === '') return off('Aucun modèle choisi (PARAMÈTRES › Modalités)');
   if (!isComplete(p)) return off('Non téléchargé : ' + p.name + ' (page Téléchargement)');
   if (st.phase === 'loading') return '<span class="mod in">… ' + cfg.ic + ' ' + cfg.lab + ' (chargement)</span>';
   if (st.phase === 'busy') return '<span class="mod on">● ' + cfg.ic + ' ' + cfg.lab + ' (calcul)</span>';
