@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.55 : MMS-TTS visible dans la carte RAM
+
+- La note « modèles spécialisés en mémoire » (MMS-TTS, Whisper, Florence-2, encodeur, Janus-Pro-1B) est sur la ligne visible sous le titre de la carte RAM. Avant, elle était coupée dans la ligne d'en-tête.
+- Backend réel affiché : WASM = CPU, WebGPU = GPU (Janus-Pro-1B uniquement).
+- Vérifié : build 4.55, chargement sans erreur de page dans Chromium headless, ligne contrôlée avec un MMS-TTS simulé comme chargé.
+- Non vérifié : chargement réel de MMS-TTS (huggingface.co inaccessible depuis le conteneur).
+
 ## 4.54 : liaisons animées et parole de sortie
 
 - Liaisons animées TEXTE → TOKENS → CONTEXTE → ENTRÉE entre les étages du passage, et liaisons entre étages.
