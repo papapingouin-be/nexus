@@ -9,3 +9,13 @@
 .modcard.ready b{color:var(--green)}
 .modcard .mc-act{margin-top:4px;font:10px var(--mono);min-height:0;padding:1px 6px}
 .mod.fam{font-size:9px;opacity:.8;border-style:none;padding:0 2px}
+
+/* 4.36 · phases 3 à 7 : boutons dans les rangées de modalités, infos, aperçu, lecteur, récapitulatif */
+button.mod{font:10px var(--mono);background:none;cursor:pointer;color:inherit}
+button.mod:disabled{cursor:default}
+#modInfo{font:11px var(--mono);color:var(--dim);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#modInfo.err{color:#e0a060}
+.modthumb{width:56px;height:56px;object-fit:cover;border:1px solid #3a5a6a;border-radius:3px}
+#ttsPlayer{margin-top:6px;display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--dim)}
+#ttsPlayer audio{height:30px}
+.modsum{grid-column:1 / -1;font:11px var(--mono);color:var(--dim);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}

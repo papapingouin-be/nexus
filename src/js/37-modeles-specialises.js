@@ -1,0 +1,259 @@
+/* =====================================================================
+   NEXUS 4.36 · modèles spécialisés (phases 3 à 5) et récapitulatif (phase 7)
+   Chaque modèle a son propre worker, chargé à la demande par un clic, déchargé par son bouton.
+   Runtime : Transformers.js 3.8.1 du pack « runtime » (même chemin que l'encodeur, 11-embedding.js).
+   Modèles : packs STT / TTS / Vision du catalogue ci-dessous, téléchargés par la page Téléchargement.
+
+   ÉTAT DE VÉRIFICATION (à lire avant toute conclusion) :
+   - Code écrit dans un conteneur sans accès à huggingface.co : AUCUN chargement de modèle, AUCUNE inférence n'ont été exécutés.
+   - Les noms de fichiers des dépôts listés ci-dessous ne sont pas vérifiés en ligne ; un fichier absent provoque une erreur explicite.
+   - Français : Whisper est forcé en français ; MMS-TTS français est le modèle TTS retenu ; Florence-2 décrit en anglais.
+   ===================================================================== */
+const SPEC_TASK = {
+  stt: {pack: 'whisper', task: 'automatic-speech-recognition', ic: '🎙', lab: 'Son'},
+  tts: {pack: 'mmsfra', task: 'text-to-speech', ic: '🔊', lab: 'Son'},
+  vis: {pack: 'florence', task: 'florence', ic: '🖼', lab: 'Image'},
+};
+const SPEC_FILES = {
+  whisper: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
+  mmsfra: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model.onnx'],
+  florence: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'processor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/vision_encoder.onnx', 'onnx/embed_tokens.onnx', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
+};
+/* Catalogue : ajouté aux packs existants. Dépôts et fichiers NON vérifiés depuis le conteneur. */
+PACKS.push(
+  {id: 'whisper', name: 'Whisper Tiny · parole', kind: 'STT', lang: 'multilingue (FR forcé)', verified: false, repo: HF + 'onnx-community/whisper-tiny',
+   note: 'phase 3 · dépôt et fichiers non vérifiés ici ; non testé avec de vrais poids',
+   urls: SPEC_FILES.whisper.map(n => [n, HF + 'onnx-community/whisper-tiny/resolve/main/' + n])},
+  {id: 'mmsfra', name: 'MMS-TTS français · voix', kind: 'TTS', lang: 'FR', verified: false, repo: HF + 'Xenova/mms-tts-fra',
+   note: 'phase 4 · dépôt et fichiers non vérifiés ici ; non testé avec de vrais poids',
+   urls: SPEC_FILES.mmsfra.map(n => [n, HF + 'Xenova/mms-tts-fra/resolve/main/' + n])},
+  {id: 'florence', name: 'Florence-2 base · vision', kind: 'Vision', lang: 'sortie EN', verified: false, repo: HF + 'onnx-community/Florence-2-base-ft',
+   note: 'phase 5 · dépôt et fichiers non vérifiés ici ; non testé avec de vrais poids',
+   urls: SPEC_FILES.florence.map(n => [n, HF + 'onnx-community/Florence-2-base-ft/resolve/main/' + n])},
+);
+
+const SPEC = {stt: {phase: 'idle'}, tts: {phase: 'idle'}, vis: {phase: 'idle'}};
+let sttRec = null, sttChunks = [];
+
+/* Worker générique : une seule tâche par worker (ASR, TTS ou Florence-2). Source sérialisée comme l'encodeur. */
+function nexusSpecWorker() {
+  const send = (type, data = {}, tr = []) => postMessage({type, ...data}, tr);
+  let lib = null, pipe = null, proc = null, task = null;
+  self.onmessage = async ({data: d}) => {
+    try {
+      if (d.type === 'load') {
+        const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
+        self.fetch = async (...args) => {
+          const u = String(args[0]?.url || args[0]);
+          if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
+            const n = new URL(u).pathname.split('/').pop(), f = local(n);
+            if (!f) return new Response(null, {status: 404});
+            return new Response(f, {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
+          }
+          if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
+          throw Error('Accès réseau interdit : ' + u);
+        };
+        const bytes = new Uint8Array(await local('ort-wasm-simd-threaded.jsep.wasm').arrayBuffer());
+        if (!WebAssembly.validate(bytes)) throw Error('WASM invalide');
+        const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
+        const glue = await url('ort-wasm-simd-threaded.jsep.mjs'); const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
+        lib = await import(await url('transformers.min.js'));
+        lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
+        Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
+        task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
+        if (task === 'florence') {
+          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: 'wasm'});
+          proc = await lib.AutoProcessor.from_pretrained(repoId);
+        } else {
+          pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
+        }
+        send('ready', {task});
+      } else if (d.type === 'run') {
+        const t0 = performance.now(); let text = null, audio = null, sr = null;
+        if (task === 'automatic-speech-recognition') {
+          const out = await pipe(d.audio, {language: 'french', task: 'transcribe'}); text = out.text;
+        } else if (task === 'text-to-speech') {
+          const out = await pipe(d.text); audio = Float32Array.from(out.audio); sr = out.sampling_rate;
+        } else if (task === 'florence') {
+          const img = await lib.RawImage.fromBlob(d.blob), P = '<MORE_DETAILED_CAPTION>';
+          const inputs = await proc(img, proc.construct_prompts(P));
+          const ids = await pipe.generate({...inputs, max_new_tokens: 128});
+          const gen = proc.batch_decode(ids, {skip_special_tokens: false})[0];
+          text = proc.post_process_generation(gen, P, img.size)[P];
+        } else throw Error('tâche inconnue : ' + task);
+        const ms = performance.now() - t0;
+        if (audio) send('result', {audio, sr, ms}, [audio.buffer]);
+        else send('result', {text, ms});
+      }
+    } catch (e) { send('error', {text: String((e && e.message) || e)}); }
+  };
+}
+
+function specState(mid) {
+  const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
+  if (!p || !runtimeReady() || !isComplete(p)) return {code: 'absent', text: (p ? p.name : '') + ' · non téléchargé'};
+  if (st.phase === 'loading') return {code: 'chargement', text: 'chargement en cours'};
+  if (st.phase === 'error') return {code: 'erreur', text: 'erreur : ' + (st.err || '')};
+  if (st.phase === 'ready' || st.phase === 'busy') return {code: 'en mémoire', text: p.name + ' · WASM' + (st.ms ? ' · dernier calcul ' + Math.round(st.ms) + ' ms' : '')};
+  return {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
+}
+const SPEC_NAME = {stt: 'Whisper', tts: 'MMS-TTS', vis: 'Florence-2'};
+function modLoadedList() {
+  const out = [];
+  if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push('encodeur');
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push(SPEC_NAME[k]);
+  return out;
+}
+
+/* Une modalité dans la boîte ENTRÉE ou SORTIE : grisée tant que le pack ou le runtime manque, sinon chargeable ou active. */
+function specItem(mid) {
+  if (mid === 'img') return '<span class="mod in" title="Non implémentée : phase 6 (Janus-Pro-1B, WebGPU requis, non démarrée)">○ 🖼 Image</span>';
+  const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
+  const off = t => '<span class="mod in" title="' + esc(t) + '">○ ' + cfg.ic + ' ' + cfg.lab + '</span>';
+  if (!runtimeReady()) return off('Runtime Transformers.js absent : à télécharger (page Téléchargement)');
+  if (!isComplete(p)) return off('Non téléchargé : ' + p.name + ' (page Téléchargement)');
+  if (st.phase === 'loading') return '<span class="mod in">… ' + cfg.ic + ' ' + cfg.lab + ' (chargement)</span>';
+  if (st.phase === 'busy') return '<span class="mod on">● ' + cfg.ic + ' ' + cfg.lab + ' (calcul)</span>';
+  if (st.phase === 'ready') {
+    const act = mid === 'stt' ? '<button type="button" class="mod on" data-act="stt-mic">🎙 Micro</button><button type="button" class="mod on" data-act="stt-file">Fichier audio</button>'
+      : mid === 'vis' ? '<button type="button" class="mod on" data-act="vis-file">Choisir une image</button>'
+      : '<button type="button" class="mod on" data-act="tts-read">▷ Lire la réponse</button>';
+    return act + '<button type="button" class="mod in" data-act="' + mid + '-unload" title="Libérer la mémoire de ce modèle">décharger</button>';
+  }
+  const why = st.phase === 'error' ? ' · erreur : ' + st.err : '';
+  return '<button type="button" class="mod in" data-act="' + mid + '-load" title="Charger ce modèle en mémoire (à la demande)">○ ' + cfg.ic + ' ' + cfg.lab + ' · charger' + esc(why) + '</button>';
+}
+
+function specInfo(text, cls = '') {
+  const host = document.getElementById('inMods'); if (!host) return;
+  let info = document.getElementById('modInfo');
+  if (!info) { info = document.createElement('div'); info.id = 'modInfo'; host.after(info); }
+  info.textContent = text; info.className = cls;
+}
+
+function specLoad(mid) {
+  const cfg = SPEC_TASK[mid], p = packById(cfg.pack), st = SPEC[mid];
+  if (st.w) return;
+  if (!runtimeReady() || !isComplete(p)) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
+  st.phase = 'loading'; st.err = ''; renderAll();
+  st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
+  const w = new Worker(st.url); st.w = w;
+  w.onmessage = ({data: d}) => {
+    if (d.type === 'ready') { st.phase = 'ready'; log('Modèle ' + mid + ' prêt (' + p.name + ')'); renderAll(); return; }
+    const pen = st.pending; st.pending = null;
+    if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
+    st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d); renderAll();
+  };
+  w.onerror = e => specFail(mid, (e.message || 'erreur du worker'));
+  const files = [...p.urls.map(([n]) => [basename(n), fileOf(p, n)]), ...RUNTIME.map(n => [n, rootFiles.get(n)])];
+  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files});
+}
+function specFail(mid, text) {
+  const st = SPEC[mid];
+  if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null;
+  st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
+}
+function specUnload(mid) {
+  const st = SPEC[mid]; if (!st) return;
+  if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
+  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; renderAll();
+}
+/* Envoie une requête au worker du modèle et attend son résultat. */
+function specRun(mid, msg, tr) {
+  const st = SPEC[mid];
+  if (!st.w || st.phase !== 'ready') return Promise.reject(Error('modèle non chargé'));
+  st.phase = 'busy'; renderAll();
+  return new Promise((res, rej) => { st.pending = {res, rej}; st.w.postMessage({type: 'run', ...msg}, tr || []); });
+}
+
+/* Décodage audio → 16 kHz mono (format attendu par Whisper). Décodage navigateur, sans réseau. */
+async function specDecode(blob) {
+  const ctx = new AudioContext({sampleRate: 16000});
+  try { const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); return {data: new Float32Array(buf.getChannelData(0)), dur: buf.duration}; }
+  finally { ctx.close(); }
+}
+async function sttFromBlob(blob, name = 'enregistrement') {
+  if (!SPEC.stt.w) return specInfo('Chargez d\'abord Whisper (bouton « charger » de la rangée ENTRÉE).', 'err');
+  specInfo('Transcription de « ' + name + ' » en cours…');
+  try {
+    const {data, dur} = await specDecode(blob);
+    const d = await specRun('stt', {audio: data}, [data.buffer]);
+    const ta = document.getElementById('prompt'), t = (d.text || '').trim();
+    ta.value = ta.value.trim() ? ta.value.trim() + ' ' + t : t;
+    specInfo('Transcrit : ' + dur.toFixed(1) + ' s d\'audio, ' + Math.round(d.ms) + ' ms de calcul. Texte modifiable avant envoi.');
+  } catch (e) { specInfo('Transcription impossible : ' + e.message, 'err'); }
+  renderAll();
+}
+async function sttMicToggle() {
+  if (sttRec) { sttRec.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (e) { return specInfo('Micro refusé ou indisponible : ' + e.message, 'err'); }
+  sttChunks = []; const mr = new MediaRecorder(stream); sttRec = mr;
+  mr.ondataavailable = e => { if (e.data.size) sttChunks.push(e.data); };
+  mr.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(sttChunks, {type: mr.mimeType}); sttRec = null; renderAll();
+    sttFromBlob(blob, 'micro');
+  };
+  mr.start(); specInfo('Enregistrement… cliquez de nouveau sur « Micro » pour arrêter.'); renderAll();
+}
+
+/* Image : aperçu, description (Florence-2, anglais), ajoutée au message comme bloc visible et modifiable. */
+async function visFromFile(file) {
+  if (!SPEC.vis.w) return specInfo('Chargez d\'abord Florence-2.', 'err');
+  const host = document.getElementById('inMods'); let info = document.getElementById('modInfo');
+  if (!info) { info = document.createElement('div'); info.id = 'modInfo'; host.after(info); }
+  info.textContent = 'Description de « ' + file.name + ' » en cours…'; info.className = '';
+  const img = document.createElement('img'); img.alt = 'aperçu'; img.className = 'modthumb'; img.src = URL.createObjectURL(file);
+  info.prepend(img);
+  try {
+    const d = await specRun('vis', {blob: file});
+    const ta = document.getElementById('prompt'), block = '[Image « ' + file.name + ' » · description (Florence-2, en anglais) : ' + (d.text || '').trim() + ']';
+    ta.value = ta.value.trim() ? ta.value.trim() + '\n\n' + block : block;
+    info.append(document.createTextNode(' Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.'));
+  } catch (e) { info.append(document.createTextNode(' Description impossible : ' + e.message)); }
+  renderAll();
+}
+
+/* Lecture de la dernière réponse : MMS-TTS français, lecteur audio sous la sortie. */
+function wavBlob(f32, sr) {
+  const n = f32.length, b = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); b.setUint32(16, 16, true);
+  b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true);
+  b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, f32[i])); b.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return new Blob([b], {type: 'audio/wav'});
+}
+async function ttsReadLast() {
+  const txt = (document.getElementById('output')?.textContent || '').trim();
+  if (!txt) return specInfo('Aucune réponse à lire.', 'err');
+  try {
+    const d = await specRun('tts', {text: txt.slice(0, 1000)}, []);
+    const out = document.getElementById('output'); let pl = document.getElementById('ttsPlayer');
+    if (!pl) { pl = document.createElement('div'); pl.id = 'ttsPlayer'; out.after(pl); }
+    pl.replaceChildren();
+    const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(wavBlob(d.audio, d.sr));
+    const small = document.createElement('small'); small.textContent = ' ' + (d.audio.length / d.sr).toFixed(1) + ' s d\'audio · ' + Math.round(d.ms) + ' ms de calcul';
+    pl.append(au, small);
+  } catch (e) { specInfo('Lecture impossible : ' + e.message, 'err'); }
+  renderAll();
+}
+
+/* Délégation d'événements : les boutons sont recréés à chaque rendu. */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a.endsWith('-load')) specLoad(a.split('-')[0]);
+  else if (a.endsWith('-unload')) specUnload(a.split('-')[0]);
+  else if (a === 'stt-mic') sttMicToggle();
+  else if (a === 'stt-file') document.getElementById('sttFile').click();
+  else if (a === 'vis-file') document.getElementById('visFile').click();
+  else if (a === 'tts-read') ttsReadLast();
+});
+(function specInitInputs() {
+  const mk = (id, accept, fn) => { const i = document.createElement('input'); i.type = 'file'; i.id = id; i.accept = accept; i.hidden = true; i.onchange = () => { const f = i.files[0]; i.value = ''; if (f) fn(f); }; document.body.appendChild(i); };
+  mk('sttFile', 'audio/*', f => sttFromBlob(f, f.name));
+  mk('visFile', 'image/*', f => visFromFile(f));
+})();
