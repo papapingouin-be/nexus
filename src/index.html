@@ -11,12 +11,13 @@
 @@include css/04-versions-3-4-a-3-12.css
 @@include css/05-version-4-0.css
 @@include css/06-cockpit-4-1.css
+@@include css/07-vecteurs-sql-4-34.css
 </style>
 </head>
 <body>
 <header>
  <span class="brand">◈ NEXUS <small data-nexus-version style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)"></small></span>
- <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="memory">Mémoire</button><button data-mode="scenarios">Scénarios</button><button data-mode="acquire">Téléchargement</button></nav>
+ <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="memory">Mémoire</button><button data-mode="vectors" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs</button><button data-mode="sql" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="scenarios">Scénarios</button><button data-mode="acquire">Téléchargement</button></nav>
  <span class="spacer"></span>
  <span class="badge" id="engineBadge" title="Moteur d'exécution">MOTEUR RÉEL · local</span>
  <span id="phase">● VEILLE</span>
@@ -488,6 +489,108 @@ The cat is sleeping on the sofa.</textarea>
   <section class="box" id="consBox"><span class="ttl">CONSOLIDATION</span><span class="meta">manuel</span><div id="consPanel"></div></section>
  </div>
 </main>
+<main id="viewVec" class="view" hidden>
+ <div class="io vltop">
+  <section class="box"><span class="ttl">QU'EST-CE QU'UNE BASE VECTORIELLE</span>
+   <p class="mini">Un encodeur transforme chaque texte en une liste de nombres (un vecteur, 384 nombres pour MiniLM). Deux textes de sens proche donnent des vecteurs proches : leur cosinus approche 1. Une base vectorielle range ces vecteurs pour retrouver les plus proches d'une question : c'est la recherche du RAG.</p>
+   <p class="mini"><b>Ce que montre cette vue :</b> les vecteurs réels de l'index NEXUS, ou ceux que vous encodez ici, projetés en 2 ou 3 dimensions par une ACP (analyse en composantes principales). La recherche, elle, compare toujours les vecteurs complets, jamais les points projetés.</p>
+   <p class="mini"><b>Ce que cette vue ne fait pas :</b> elle ne modifie pas l'index du RAG. Les distances à l'écran sont approximatives : l'ACP ne garde qu'une part de la variance, affichée sur le graphique.</p>
+  </section>
+  <section class="box" id="vlSrcBox"><span class="ttl">⬡ SOURCES DES VECTEURS</span><span class="meta" id="vlMeta">—</span>
+   <div class="erow"><button id="vlFromIdx" title="Copier les passages et vecteurs de l'index NEXUS (vue Embedding)">◈ Index NEXUS</button><select id="vlGroupBy" aria-label="Regrouper les points par"><option value="doc">par document</option><option value="col">par collection</option></select><button id="vlDemo" title="Vecteurs synthétiques, sans encodeur">Démo synthétique</button></div>
+   <details id="vlEncBox"><summary>Encoder des textes avec l'encodeur NEXUS</summary>
+    <textarea id="vlEncTexts" spellcheck="false" aria-label="Textes à encoder, un par ligne">Un relais est un interrupteur commandé électriquement.
+Le transformateur abaisse la tension du réseau.
+Le chat dort sur le canapé.
+Un embedding est une liste de nombres qui représente un texte.
+La requête SQL filtre les lignes d'une table.</textarea>
+    <div class="erow"><input id="vlEncGroup" value="Mes textes" aria-label="Groupe des textes encodés" title="Groupe (couleur du point)"><button class="go" id="vlEncRun">▶ Encoder et ajouter</button></div>
+    <small class="mini" id="vlEncNote">—</small>
+   </details>
+   <div class="erow"><button id="vlImport">＋ Importer JSON</button><button id="vlExport">⇣ Exporter JSON</button><button id="vlSave">Sauver</button><button id="vlRestore">Restaurer</button><button id="vlToSql" title="Ouvrir ces vecteurs dans la vue SQL (table vecteurs_lab)">→ SQL</button><button id="vlClear">Vider</button></div>
+   <div class="mini" id="vlSig">—</div>
+   <input id="vlFile" type="file" accept=".json,application/json" hidden>
+  </section>
+ </div>
+ <div class="labm" id="vlMetricsRow"></div>
+ <section class="box" id="vlQueryBox"><span class="ttl">⌕ RECHERCHE DANS LA BASE</span><span class="meta" id="vlQMeta">—</span>
+  <div class="erow"><select id="vlQMode" aria-label="Mode de recherche"><option value="semantic">Sens · encodeur NEXUS</option><option value="text">Mots · correspondance lexicale</option><option value="vector">Vecteur · JSON collé</option></select>
+   <input id="vlQText" placeholder="Ex. comment couper la tension ?" aria-label="Requête">
+   <label class="mini">Top K <input id="vlTop" type="number" min="1" max="100" value="5" aria-label="Nombre de résultats"></label>
+   <select id="vlMetric" aria-label="Mesure"><option value="cos">Cosinus</option><option value="euclid">Distance euclidienne</option></select>
+   <button class="go" id="vlQRun">▶ Rechercher</button><button id="vlQClear">Effacer</button></div>
+  <textarea id="vlQVec" hidden spellcheck="false" placeholder="[0.12, -0.45, …]" aria-label="Vecteur de requête"></textarea>
+  <small class="mini" id="vlQStatus" role="status">—</small>
+  <div id="vlQRes"></div>
+ </section>
+ <div class="vlgrid">
+  <section class="box" id="vlListBox"><span class="ttl">VECTEURS</span><span class="meta" id="vlListMeta">—</span>
+   <input id="vlFilter" placeholder="Filtrer les textes…" aria-label="Filtrer les textes">
+   <div id="vlList" class="vllist"></div>
+  </section>
+  <section class="box" id="vlPlotBox"><span class="ttl">◇ PROJECTION ACP</span><span class="meta" id="vlPlotMeta">—</span>
+   <div class="erow"><select id="vlDim" aria-label="Projection"><option value="3">ACP · 3D</option><option value="2">ACP · 2D</option></select><button id="vlReset">Recentrer</button><button id="vlZoomOut" aria-label="Dézoomer">−</button><input id="vlZoom" type="range" min="30" max="500" step="5" value="100" aria-label="Zoom"><button id="vlZoomIn" aria-label="Zoomer">+</button><label class="mini"><input id="vlOnlyHits" type="checkbox" checked> résultats seuls</label><label class="mini"><input id="vlLinks" type="checkbox" checked> liens voisins</label><label class="mini"><input id="vlLabels" type="checkbox"> libellés</label></div>
+   <div class="vlplot"><canvas id="vlCanvas"></canvas><div class="vlover" id="vlOver"></div></div>
+   <div class="vlleg" id="vlLegend"></div>
+   <small class="mini">Glisser : rotation (3D) · molette : zoom · clic : inspecter. Couleur = groupe ; ambre = résultat de la recherche.</small>
+  </section>
+  <section class="box" id="vlInsBox"><span class="ttl">INSPECTEUR</span><span class="meta" id="vlInsMeta">—</span>
+   <div class="mini" id="vlSel">Sélectionner un point.</div>
+   <div id="vlDetail" class="vldetail"></div>
+   <div class="vbars vlheat" id="vlHeat"></div>
+   <small class="mini" id="vlVecInfo"></small>
+   <button class="go" id="vlNear">Voisins de ce vecteur</button>
+   <div id="vlNeighbors"></div>
+   <button id="vlDel">Retirer ce vecteur de la vue</button>
+  </section>
+ </div>
+ <section class="box" id="vlLogBox"><span class="ttl">JOURNAL · FORMAT</span>
+  <pre class="mini vllog" id="vlLog"></pre>
+  <details><summary>Format d'import, limites, API</summary>
+   <p class="mini">JSON : un tableau <code>[{"id":"1","text":"Transformateur","group":"Électricité","embedding":[0.12,0.45,0.08]}]</code>, ou l'objet exporté par cette vue (<code>{"format":"nexus-vector-lab","encoder":…,"vectors":[…]}</code>), qui garde la signature de l'encodeur. Les champs <code>id</code> et <code>group</code> sont facultatifs. Tous les vecteurs ont la même dimension et ne contiennent que des nombres finis.</p>
+   <p class="mini">Limites : 5 000 vecteurs, 2 048 dimensions, 2 millions de nombres. ACP centrée par itération de puissance (25 itérations, 3 axes), sur le processeur. Recherche par force brute : chaque vecteur est comparé à la requête.</p>
+   <p class="mini">API de la page : <code>NexusVectorLab.setEmbedder(async texte =&gt; vecteur)</code> remplace l'encodeur NEXUS pour le mode « Sens » (<code>null</code> le rétablit) ; <code>searchVector(v, "cos", k)</code>, <code>load(lignes)</code>, <code>getVectors()</code>.</p>
+  </details>
+ </section>
+</main>
+<main id="viewSql" class="view" hidden>
+ <div class="io vltop">
+  <section class="box"><span class="ttl">QU'EST-CE QUE SQL</span>
+   <p class="mini">Une base relationnelle range les données en tables (lignes et colonnes). SQL est le langage pour les interroger : <code>SELECT</code> choisit les colonnes, <code>WHERE</code> filtre les lignes, <code>JOIN</code> relie deux tables, <code>GROUP BY</code> compte ou résume.</p>
+   <p class="mini"><b>Ce que fait cette vue :</b> exécute SQLite dans la page (sql.js, WebAssembly). « Données NEXUS » copie l'index réel (collections, documents, passages et leurs vecteurs) dans des tables. Les fonctions <code>cosine(a, b)</code>, <code>dot(a, b)</code>, <code>dims(v)</code> et <code>vec_json(v)</code> lisent les vecteurs stockés en BLOB : une recherche vectorielle devient un <code>ORDER BY cosine(…) DESC</code>.</p>
+   <p class="mini"><b>Ce qu'elle ne fait pas :</b> le RAG de NEXUS n'utilise pas SQL (il lit l'index IndexedDB). Modifier une table ici ne change ni l'index, ni les réponses du modèle. Rien n'est envoyé à l'extérieur.</p>
+  </section>
+  <section class="box" id="sqEngBox"><span class="ttl">▦ MOTEUR SQLite</span><span class="meta" id="sqEngMeta">—</span>
+   <div class="mini" id="sqEngInfo">—</div>
+   <div class="erow"><button class="go" id="sqEngDl">⇣ Télécharger</button><button id="sqEngImp" title="Fichier sql-wasm-inline.js déjà présent sur le disque">＋ Importer sql-wasm-inline.js</button><button class="go" id="sqEngOn">◈ Activer</button></div>
+   <small class="mini">Fichier unique <code>sql-wasm-inline.js</code> (sql.js 1.17.0, licence MIT), contrôlé par taille et SHA-256 avant activation, rangé dans <code>outils/</code> du dossier des modèles. Aucun script n'est chargé depuis Internet : le téléchargement ne part que sur votre clic.</small>
+  </section>
+ </div>
+ <div class="labm" id="sqMetrics"></div>
+ <div class="sqgrid">
+  <section class="box" id="sqDbBox"><span class="ttl">BASE DE DONNÉES</span><span class="meta" id="sqDbName">aucune base</span>
+   <div class="erow"><button class="go" data-sqdb id="sqNexus" title="Copie des collections, documents, passages et vecteurs de NEXUS">◈ Données NEXUS</button><button data-sqdb id="sqNew">Nouvelle</button><button data-sqdb id="sqOpen">Ouvrir .db</button><button data-sqdb id="sqSave">Exporter .db</button></div>
+   <div class="erow"><button data-sqdb id="sqPersist">Sauver</button><button data-sqdb id="sqRestore">Restaurer</button><button data-sqdb id="sqCheck">Intégrité</button><button data-sqdb id="sqSchema">Schéma</button></div>
+   <small class="mini">TABLES ET VUES</small>
+   <div id="sqTables" class="vllist"></div>
+   <pre class="mini" id="sqStruct"></pre>
+   <input id="sqFile" type="file" accept=".db,.sqlite,.sqlite3" hidden>
+  </section>
+  <div class="sqstack">
+   <section class="box" id="sqConsole"><span class="ttl">01 · CONSOLE SQL</span><span class="meta">Ctrl + Entrée</span>
+    <div class="erow"><select id="sqEx" aria-label="Exemples de requêtes"><option value="">Exemples…</option></select><input id="sqVecText" value="Comment remplacer un relais ?" aria-label="Question à vectoriser"><button data-sqdb id="sqVecQ" title="Encode une question avec l'encodeur NEXUS et la range dans la table requete">⌕ Vectoriser une question</button></div>
+    <textarea id="sqText" spellcheck="false" aria-label="Requête SQL">SELECT name, type FROM sqlite_master;</textarea>
+    <div class="erow"><button class="go" data-sqdb id="sqRun">▶ Exécuter</button><button data-sqdb id="sqPlan" title="EXPLAIN QUERY PLAN : comment SQLite compte parcourir les tables">Plan</button><button id="sqClearTxt">Effacer</button><label class="mini" title="PRAGMA query_only : toute écriture est refusée par SQLite"><input type="checkbox" id="sqRo" checked> lecture seule</label></div>
+    <small class="mini" id="sqExNote">—</small>
+   </section>
+   <section class="box" id="sqResBox"><span class="ttl">02 · RÉSULTATS</span><span class="meta" id="sqSummary">—</span>
+    <div id="sqResults" class="sqres"></div>
+    <div class="erow"><button id="sqCsv" disabled>⇣ Exporter CSV</button></div>
+   </section>
+   <section class="box"><span class="ttl">03 · JOURNAL</span><pre class="mini vllog" id="sqLog"></pre></section>
+  </div>
+ </div>
+</main>
 <main id="viewScen" class="view" hidden></main>
 <main id="viewAcq" hidden>
  <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p><button id="hfRestore" hidden>↺ Restaurer la présélection</button></section>
@@ -543,6 +646,8 @@ The cat is sleeping on the sofa.</textarea>
 @@include js/24-liaisons.js
 @@include js/25-telephone-1-3.js
 @@include js/26-langues-et-demarrage.js
+@@include js/34-vector-lab.js
+@@include js/35-sql-lab.js
 @@include js/27-scenarios.js
 </script>
 </body>
