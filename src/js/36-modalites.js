@@ -65,18 +65,24 @@ function slotState(slot) {
   return slot === 'img' ? imgState() : specState(slot);
 }
 /* Paramètres : une liste par type, avec l'état réel de son modèle. */
+/* 4.44 · une ligne compacte par type : icône, nom court du modèle, état réel. Un clic passe au modèle suivant (aucun → modèles téléchargés → aucun). */
+const MOD_ICON = {txt: '⌨', stt: '🎙', tts: '🔊', vis: '👁', img: '🖼'};
+function modShort(p) { return p ? p.name.split(' · ')[0] : 'aucun'; }
+function modOptions(slot) {
+  const dl = slotCandidates(slot).filter(p => runtimeReady() && isComplete(p)).map(p => p.id);
+  return slot === 'txt' ? dl : [''].concat(dl);   // Texte : toujours un LLM ; modalités : « aucun » possible
+}
+function modCurrentId(slot) { const cur = slotPack(slot); return cur ? cur.id : ''; }
 function renderModSlots() {
   const host = document.getElementById('modSlots'); if (!host) return;
   const busy = !!(S.loaded || isBusy());
   const rows = MOD_SLOTS.map(sl => {
-    const multi = sl.slot !== 'txt';
-    const dl = slotCandidates(sl.slot).filter(p => runtimeReady() && isComplete(p)), cur = slotPack(sl.slot), code = slotState(sl.slot).code;
-    const curId = cur ? cur.id : '';
-    const none = multi ? '<option value="">aucun</option>' : '';
-    const opts = none + (dl.length ? dl.map(p => '<option value="' + esc(p.id) + '"' + (curId === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') : (multi ? '' : '<option value="">aucun téléchargé</option>'));
-    const disabled = sl.slot === 'txt' && (!dl.length || busy);   // modalités : « aucun » reste toujours choisissable
-    return '<label class="msl"><span class="mrow"><small>' + esc(sl.label) + '</small><span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></span>' +
-      '<select data-modsel="' + sl.slot + '"' + (disabled ? ' disabled' : '') + '>' + opts + '</select></label>';
+    const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = modShort(packById(cur)) || 'aucun';
+    const opts = modOptions(sl.slot), disabled = opts.length < 2 || (sl.slot === 'txt' && busy);
+    const tip = sl.label + ' : ' + name + ' · ' + (MOD_LABEL[code] || code) + (disabled ? '' : ' (cliquer pour changer)');
+    return '<button type="button" class="msl" data-modcycle="' + sl.slot + '"' + (disabled ? ' disabled' : '') + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+      '<span class="mic" aria-hidden="true">' + MOD_ICON[sl.slot] + '</span><span class="mname">' + esc(name) + '</span>' +
+      '<span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></button>';
   }).join('');
   const anyLoaded = modAnyLoaded(), pending = modPendingLoad();
   host.innerHTML = rows + '<div class="modbtns"><button type="button" data-modall="unload"' + (anyLoaded && !isBusy() ? '' : ' disabled') + '>Décharger tout</button>' +
@@ -113,14 +119,18 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-modall]'); if (!b || b.disabled) return;
   if (b.dataset.modall === 'unload') modUnloadAll(); else modLoadSelection();
 });
-document.addEventListener('change', e => {
-  const sel = e.target.closest && e.target.closest('[data-modsel]'); if (!sel) return;
-  const slot = sel.dataset.modsel;
-  if (slot === 'txt') { if (!sel.value) return; if (S.loaded || isBusy()) { log('Texte : décharger le LLM avant de changer de modèle'); renderAll(); return; } activeId = sel.value; log('Texte : LLM actif ' + sel.value); renderAll(); return; }
-  /* Modalité : « aucun » (valeur vide) ou un modèle. Le modèle en mémoire pour ce type est libéré si le choix change. */
+/* Choix d'un modèle pour un type (valeur vide = aucun). Libère le modèle en mémoire pour ce type si le choix change. */
+function modSetChoice(slot, value) {
+  if (slot === 'txt') { if (!value) return; if (S.loaded || isBusy()) { log('Texte : décharger le LLM avant de changer de modèle'); renderAll(); return; } activeId = value; log('Texte : LLM actif ' + value); renderAll(); return; }
   const loadedId = slot === 'img' ? (IMG.w ? 'janus' : null) : (SPEC[slot] && SPEC[slot].w ? SPEC[slot].pack : null);
-  if (loadedId && loadedId !== sel.value && !isBusy()) specUnload(slot);
-  MOD_CHOICE[slot] = sel.value; log('Modalité ' + slot + ' : ' + (sel.value || 'aucun')); renderAll();
+  if (loadedId && loadedId !== value && !isBusy()) specUnload(slot);
+  MOD_CHOICE[slot] = value; log('Modalité ' + slot + ' : ' + (value ? modShort(packById(value)) : 'aucun')); renderAll();
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest && e.target.closest('[data-modcycle]'); if (!c || c.disabled) return;
+  const slot = c.dataset.modcycle, opts = modOptions(slot); if (opts.length < 2) return;
+  const i = opts.indexOf(modCurrentId(slot));
+  modSetChoice(slot, opts[(i + 1) % opts.length]);
 });
 
 function renderModBand() {

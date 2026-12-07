@@ -2,6 +2,11 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.44 : Modalités compactes (icônes, clic pour changer)
+
+- Les listes déroulantes de PARAMÈTRES › Modalités sont remplacées par une ligne par type : icône, nom court du modèle, état réel.
+- Un clic passe au modèle suivant (aucun → modèles téléchargés → aucun). Texte reste sur un LLM. Libellé complet en infobulle et en aria-label.
+
 ## 4.43 : mise en page de la vue Inférence et trajets des paquets
 
 - La vue Inférence passe en colonne : la carte CPU/GPU, qui grandit en mode GPU, ne recouvre plus le bloc SORTIE.
