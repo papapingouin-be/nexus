@@ -84,7 +84,7 @@ function renderModSlots() {
     const canLoad = (code === 'stocké' || code === 'déchargé') && !isBusy(), canUnload = code === 'en mémoire';
     const one = canUnload ? '<button type="button" class="ibtn mini" data-modone="unload" data-slot="' + sl.slot + '" title="Décharger ' + esc(sl.label) + '" aria-label="Décharger ' + esc(sl.label) + '">⏏</button>'
       : '<button type="button" class="ibtn mini" data-modone="load" data-slot="' + sl.slot + '"' + (canLoad ? '' : ' disabled') + ' title="Charger ' + esc(sl.label) + ' en mémoire" aria-label="Charger ' + esc(sl.label) + '">▶</button>';
-    return '<div class="mline"><button type="button" class="msl" data-modcycle="' + sl.slot + '"' + (disabled ? ' disabled' : '') + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+    return '<div class="mline"><button type="button" class="msl" id="ms-' + sl.slot + '" data-modcycle="' + sl.slot + '"' + (disabled ? ' disabled' : '') + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
       '<span class="mic" aria-hidden="true">' + MOD_ICON[sl.slot] + '</span><span class="mname">' + esc(name) + '</span>' +
       '<span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></button>' + one + '</div>';
   }).join('');
@@ -155,7 +155,7 @@ function renderModBand() {
     if (ready) act = '<button type="button" class="mc-act" data-modunload="' + m.id + '">Décharger</button>';
     else if ((code === 'stocké' || code === 'déchargé') && (SPEC_TASK[m.id] || m.id === 'img')) act = '<button type="button" class="mc-act" data-modload="' + m.id + '">Charger</button>';
     const cls = code === 'calcul' ? ' run' : ready ? ' ready' : (code === 'stocké' || code === 'déchargé') ? ' dl' : '';
-    return '<div class="modcard' + cls + '" title="' + esc(m.note) + '"><b>' + esc(m.label) + '</b><span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span><small>' + esc(s.text) + '</small>' + act + '</div>';
+    return '<div class="modcard' + cls + '" id="mc-' + m.id + '" title="' + esc(m.note) + '"><b>' + esc(m.label) + '</b><span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span><small>' + esc(s.text) + '</small>' + act + '</div>';
   }).join('');
   /* Phase 7 : récapitulatif de tous les modèles en mémoire, et déchargement global. */
   const loaded = modLoadedList();

@@ -187,6 +187,7 @@ async function sttFromBlob(blob, name = 'enregistrement') {
     const d = await specRun('stt', {audio: data}, [data.buffer]);
     const ta = document.getElementById('prompt'), t = (d.text || '').trim();
     ta.value = ta.value.trim() ? ta.value.trim() + ' ' + t : t;
+    fly(t.split(/\s+/).filter(Boolean).length + ' mots · son → texte', 'ms-stt', 'prompt', 'io', 700);   // 4.51 : chemin réel, compté sur le texte transcrit
     specInfo('Transcrit : ' + dur.toFixed(1) + ' s d\'audio, ' + Math.round(d.ms) + ' ms de calcul. Texte modifiable avant envoi.');
   } catch (e) { specInfo('Transcription impossible : ' + e.message, 'err'); }
   renderAll();
@@ -218,6 +219,7 @@ async function visFromFile(file) {
     const d = await specRun('vis', {blob: file});
     const ta = document.getElementById('prompt'), block = '[Image « ' + file.name + ' » · description (Florence-2, en anglais) : ' + (d.text || '').trim() + ']';
     ta.value = ta.value.trim() ? ta.value.trim() + '\n\n' + block : block;
+    fly((d.text || '').trim().split(/\s+/).filter(Boolean).length + ' mots · image → texte', 'ms-vis', 'prompt', 'data', 700);   // 4.51 : chemin réel de la description
     info.append(document.createTextNode(' Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.'));
   } catch (e) { info.append(document.createTextNode(' Description impossible : ' + e.message)); }
   renderAll();
@@ -238,6 +240,7 @@ async function ttsReadLast() {
   if (!txt) return specInfo('Aucune réponse à lire.', 'err');
   try {
     const d = await specRun('tts', {text: txt.slice(0, 1000)}, []);
+    fly(txt.length + ' car. → son', 'output', 'ms-tts', 'out', 700);   // 4.51 : texte de la sortie envoyé à la voix
     const out = document.getElementById('output'); let pl = document.getElementById('ttsPlayer');
     if (!pl) { pl = document.createElement('div'); pl.id = 'ttsPlayer'; out.after(pl); }
     pl.replaceChildren();
