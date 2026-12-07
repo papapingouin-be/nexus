@@ -387,7 +387,7 @@ function onWorker(d, p) {
     case 'prompt': if (R) { R.promptIds = d.ids; R.promptPieces = d.pieces; R.promptSpecial = d.special; renderTokens(); trace('prompt', {n: d.ids.length}); } break;
     case 'pass': if (R) { R.pass = {phase: d.phase, n: d.n, past: d.past, t: performance.now()}; renderPass(); trace('pass', {phase: d.phase, n: d.n, past: d.past}); } break;
     case 'rag': onRagComposed(d); break;
-    case 'stopAck': if (R) { R.stopAck = d.step; R.tStopAck = w2p(d.t); } break;
+    case 'stopAck': if (R) { R.stopAck = d.step; R.tStopAck = w2p(d.t); if (S.view === 'infer') fly('accusé d\'arrêt · ' + (d.step ?? 0) + ' ID', 'stOut', 'output', 'next', 500); } break;   // 4.54 : événement réel
     case 'step': onStep(d); break;
     case 'done': onDone(d); break;
     case 'error': if (d.during === 'tokenize' && d.req != null && tokPending.has(d.req)) { tokPending.get(d.req).rej(Error(d.text.split('\n')[0])); tokPending.delete(d.req); } else if (d.during === 'tokenize' && S.loaded) { const o = $('tokTryOut'); if (o) o.textContent = 'Erreur : ' + d.text.split('\n')[0]; } else if (d.during === 'run' && S.loaded) runFail(d.text); else fail(d.text); break;
