@@ -2,6 +2,16 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.57 : mémoire de MMS-TTS affichée dans la fenêtre Mémoire
+
+- Fenêtre « Mémoire · alloué, observé, estimé » : nouvelle section « 4 · Modèles spécialisés en mémoire », une table par modèle chargé (MMS-TTS, Whisper, Florence-2), car chaque modèle a son propre worker, séparé du worker LLM.
+- Pour chaque modèle : capacité WASM du worker (OBS, alloué, relevée au « ready » et à chaque résultat), mémoire WASM ajoutée pendant le chargement (OBS, delta), poids en RAM (EST : taille des fichiers .onnx, chargés en fp32 donc 4 o par paramètre dans le fichier comme en mémoire), fichiers téléchargés (OBS), activations et buffers (N.D.).
+- Cellule et marqueur RAM : sans delta relevé, la valeur estimée « poids en RAM ≈ … (estimé) » remplace « mémoire chargée non mesurée ». Aucune valeur sans fichier ni relevé.
+- Mesures (registre) : trois lignes par modèle spécialisé chargé, avec leur nature.
+- Source choisie : le delta WASM mesuré (déjà relevé en 4.56) reste la valeur principale ; l'estimation sur les .onnx sert de repère et de valeur de secours. Le comptage des initialiseurs par le runtime n'est pas possible : ONNX Runtime Web ne l'expose pas.
+- Vérifié : build 4.57, chargement file:// sans erreur de page dans Chromium headless ; MMS-TTS simulé (worker factice, model.onnx factice de 145,4 Mo) : avec un relevé WASM de 398,46 Mo, la section 4 affiche capacité 398,46 Mo (OBS), delta 398,46 Mo (OBS), poids ≈ 145,4 Mo (EST) ; sans relevé, delta et capacité « non relevée » (N.D.) et la cellule RAM affiche « poids en RAM ≈ 145,4 Mo (estimé) ».
+- Non vérifié : chargement réel de MMS-TTS et valeur réelle du delta (huggingface.co inaccessible depuis le conteneur).
+
 ## 4.56 : modèles spécialisés visibles dans la RAM
 
 - Cellule « Modèles spécialisés » dans la rangée RAM, visible seulement quand un modèle est chargé : « chargé » et le backend réel (WASM · CPU ; WebGPU · GPU pour Janus-Pro-1B). Aucune taille inventée.

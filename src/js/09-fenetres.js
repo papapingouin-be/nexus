@@ -175,6 +175,20 @@ function memSpark(r) {
   return '<h4>Trace du run n°' + r.no + ' ' + T.obs + '</h4><svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + line(x => x.wasm, mw, '#c6d7e2') + line(x => x.kv, mk, '#9af6ff', true) + '<text x="' + (W - 6) + '" y="11" text-anchor="end" fill="#86a6b6" font-size="10">' + fmt(t1 / 1000, 2) + ' s · ' + sm.length + ' relevés</text></svg>' +
     '<div class="legend"><span><i style="background:#c6d7e2"></i>capacité WASM allouée (haut = ' + bytes(mw) + ')</span><span><i style="background:#9af6ff"></i>cache K/V observé, tirets (haut = ' + bytes(mk) + ')</span><span>deux échelles distinctes : comparer les formes, pas les hauteurs</span></div>';
 }
+/* 4.57 : modèles spécialisés (MMS-TTS, Whisper, Florence-2), chacun dans son propre worker, distinct du worker LLM ci-dessus.
+   Même partage que le reste de la fenêtre : alloué (OBS), delta au chargement (OBS), poids en RAM (EST), non disponible (N.D.). */
+function specMemSection() {
+  const sp = specLoadedList().filter(x => x.key);
+  if (!sp.length) return '';
+  const nd = 'non relevée', nat = (v, t) => v != null && v !== 0 ? t : T.nd;
+  return '<h4>4 · Modèles spécialisés en mémoire</h4><p class="muted">Chaque modèle a son propre worker, séparé du worker LLM : ses octets ne sont pas dans la capacité WASM ci-dessus.</p>' +
+    sp.map(x => '<table><tr><th colspan="4">' + esc(x.name) + ' · ' + esc(x.backend) + '</th></tr><tr><th>Grandeur</th><th>Valeur</th><th>Nature</th><th>Source et limite</th></tr>' +
+      '<tr><td>Capacité WASM du worker</td><td>' + (x.wasm != null ? bytes(x.wasm) : nd) + '</td><td>' + nat(x.wasm, T.obs + ' alloué') + '</td><td>WebAssembly.Memory.buffer.byteLength, relevé au « ready » et à chaque résultat ; réservation, ne rétrécit pas</td></tr>' +
+      '<tr><td>Ajoutée pendant le chargement</td><td>' + (x.delta != null ? bytes(x.delta) : nd) + '</td><td>' + nat(x.delta, T.obs + ' delta') + '</td><td>capacité après le chargement − avant ; inclut le runtime ONNX et la copie temporaire du modèle, donc plus grande que les poids</td></tr>' +
+      '<tr><td>Poids en RAM</td><td>' + (x.est ? '≈ ' + bytes(x.est) : 'non estimable') + '</td><td>' + nat(x.est, T.est) + '</td><td>taille des fichiers .onnx (File.size), chargés en fp32 : 4 o par paramètre dans le fichier comme en mémoire</td></tr>' +
+      '<tr><td>Fichiers téléchargés</td><td>' + (x.bytes ? bytes(x.bytes) : nd) + '</td><td>' + nat(x.bytes, T.obs) + '</td><td>File.size de tous les fichiers du pack (poids, config, tokenizer)</td></tr>' +
+      '<tr><td>Activations, buffers, heap JS</td><td>indisponible</td><td>' + T.nd + '</td><td>non exposés par ONNX Runtime Web ; jamais remplacés par zéro</td></tr></table>').join('');
+}
 function openRamScale() {
   const m = memParts(), r = R;
   const kvEst = r && r.kvPositions ? kvEstimate(r.kvPositions, dtypeBytes(r.kv?.dtype)) : null;
@@ -198,6 +212,7 @@ function openRamScale() {
     '<tr><td>Cache K/V estimé</td><td>' + bytes(kvEst) + '</td><td>' + T.est + '</td><td>formule 2×B×L×Hkv×D×T×S (config.json)</td></tr>' +
     '<tr><td>IDs du contexte</td><td>' + bytes(m.ids) + '</td><td>' + T.est + '</td><td>' + m.ctxN + ' IDs × 8 octets (int64)</td></tr></table>' +
     '<h4>3 · Non disponible ' + T.nd + '</h4><p>Activations et buffers temporaires du runtime, occupation physique réelle, RAM totale et libre du système, mémoire des autres onglets. Aucune de ces valeurs n\'est remplacée par zéro ni déduite par soustraction.</p>' +
+    specMemSection() +
     memSpark(r));
 }
 function openArch() {
