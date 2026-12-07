@@ -85,8 +85,10 @@ function renderModSlots() {
       '<span class="mstate" data-st="' + esc(code) + '">' + esc(MOD_LABEL[code] || code) + '</span></button>';
   }).join('');
   const anyLoaded = modAnyLoaded(), pending = modPendingLoad();
-  host.innerHTML = rows + '<div class="modbtns"><button type="button" data-modall="unload"' + (anyLoaded && !isBusy() ? '' : ' disabled') + '>Décharger tout</button>' +
-    '<button type="button" data-modall="load"' + (pending && !isBusy() ? '' : ' disabled') + '>Charger la sélection</button></div>';
+  host.innerHTML = rows;
+  const acts = document.getElementById('modActs');
+  if (acts) acts.innerHTML = '<button type="button" class="ibtn" data-modall="unload" title="Décharger tout" aria-label="Décharger tout"' + (modAnyLoaded() && !isBusy() ? '' : ' disabled') + '>⏏</button>' +
+    '<button type="button" class="ibtn" data-modall="load" title="Charger la sélection" aria-label="Charger la sélection"' + (modPendingLoad() && !isBusy() ? '' : ' disabled') + '>▶</button>';
 }
 /* Ce qui est chargé (LLM, encodeur, modalités) et ce qui est sélectionné mais pas encore chargé. */
 function modAnyLoaded() {
