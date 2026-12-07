@@ -6,6 +6,7 @@ Format : une section par version livrée. Les HTML de chaque version sont dans `
 
 - La note « modèles spécialisés en mémoire » (MMS-TTS, Whisper, Florence-2, encodeur, Janus-Pro-1B) est sur la ligne visible sous le titre de la carte RAM. Avant, elle était coupée dans la ligne d'en-tête.
 - Backend réel affiché : WASM = CPU, WebGPU = GPU (Janus-Pro-1B uniquement).
+- Cellule « Modèles spécialisés » dans la rangée RAM, visible seulement quand un modèle est chargé : « chargé » et le backend réel (WASM · CPU, WebGPU · GPU pour Janus-Pro-1B). Aucune taille inventée.
 - Vérifié : build 4.55, chargement sans erreur de page dans Chromium headless, ligne contrôlée avec un MMS-TTS simulé comme chargé.
 - Non vérifié : chargement réel de MMS-TTS (huggingface.co inaccessible depuis le conteneur).
 

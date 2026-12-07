@@ -80,6 +80,7 @@ main[hidden]{display:none}
 .spark{width:100%;height:90px;background:#06111b;border:1px solid #1c3a4c}.tok-try{display:flex;gap:6px;margin:6px 0}.tok-try input{flex:1;min-width:0;background:#06111b;color:var(--txt);border:1px solid #2b5870;padding:4px 6px;font:12px var(--mono)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font:10px var(--mono);color:var(--dim)}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
 .scalecap{display:flex;justify-content:space-between;gap:8px;font:9px var(--mono);color:var(--dim)}
+#ramCells.spec{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}   /* 4.56 : cellule modèles spécialisés, visible seulement si un modèle est chargé */
 .cells{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,2fr) minmax(0,1fr);gap:5px;flex:1;min-height:0}
 .cell{min-width:0;text-align:left;padding:4px 6px;font:10px var(--mono);background:#091724;border:1px solid #263e53;border-radius:3px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
 .cell>b{font-size:10px;color:#e3ecf2;display:flex;align-items:center;gap:5px;white-space:nowrap}
@@ -1361,11 +1362,12 @@ button.msl .mstate{font-size:9px}
    <span class="meta" id="ramMeta">IA (WASM) : — · Système : inconnu</span>
    <div class="scale" id="scale" title="Barre fine : mémoire allouée (capacité WASM). Barre épaisse : données identifiées. Même échelle en octets, non additionnées."><div class="frame" id="scaleWasm" hidden><span></span></div><div class="segs" id="scaleSegs"></div><div class="empty" id="scaleEmpty">Aucune donnée IA chargée</div></div>
    <div class="scalecap"><span id="scaleCap">Tailles connues · échelle commune en octets</span><span id="heapCap"></span></div>
-   <div class="cells">
+   <div class="cells" id="ramCells">
     <button class="cell" id="cellW"><b><i class="sw"></i>Poids</b><span class="v" id="vW">—</span><small id="nW">taille des fichiers ONNX</small></button>
     <button class="cell" id="cellKV"><b><i class="sw"></i>Cache K/V</b><span class="v" id="vKV">—</span><small id="nKV">tenseurs present.* observés</small></button>
     <div class="cell" id="cellCtx" role="button" tabindex="0"><b><i class="sw"></i>Contexte <span id="vCtx" style="color:#ffd08a;font-weight:normal">— / —</span></b><div class="gauge" id="ctxGauge"><i></i><u></u></div><div class="strip" id="ctxStrip"></div><small id="nCtx">positions logiques (IDs)</small></div>
     <button class="cell" id="cellBuf"><b><i class="sw"></i>Activations</b><span class="v">non mesuré <i class="t nd">N.D.</i></span><small id="nBuf">tenseurs temporaires du runtime</small></button>
+    <div class="cell" id="cellSpec" style="display:none"><b><i class="sw" style="background:#9ad8e8"></i>Modèles spécialisés</b><span class="v" id="vSpec"></span><small id="nSpec"></small></div>
    </div>
   </section>
     <div class="memgap"></div>
@@ -2811,6 +2813,8 @@ function renderRam() {
   S.heap = performance.memory?.usedJSHeapSize ?? null;
   const m = memParts();
   $('ramMeta').innerHTML = 'Alloué · WASM du worker : <b style="color:#e8f6fb">' + (S.wasm == null ? '—' : bytes(S.wasm)) + '</b> ' + (S.wasm == null ? T.nd : T.obs) + (E.wasm != null ? ' · encodeur (autre worker) : ' + bytes(E.wasm) : '') + ' · Système : inconnu ' + T.nd;
+  const sp = specLoadedList(), cell = document.getElementById('cellSpec'), rc = document.getElementById('ramCells');   // 4.56 : cellule visible seulement si chargé
+  if (cell && rc) { cell.style.display = sp.length ? '' : 'none'; rc.classList.toggle('spec', sp.length > 0); $('vSpec').textContent = sp.length ? 'chargé' : ''; $('nSpec').textContent = sp.map(x => x.name + ' · ' + x.backend).join(' / '); }
   const ramNote = document.querySelector('#ramBox .memnote'); if (ramNote) ramNote.textContent = 'taille non représentée, non mesurée' + specRamNote();   // 4.55 : modèles spécialisés, backend réel, sur une ligne visible
   $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
   const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
@@ -4030,6 +4034,14 @@ function modLoadedList() {
   return out;
 }
 
+/* 4.56 : liste structurée des modèles chargés, avec leur backend réel (pour la cellule RAM). */
+function specLoadedList() {
+  const out = [];
+  if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU'});
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push({name: SPEC_NAME[k], backend: 'WASM · CPU'});
+  if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU'});
+  return out;
+}
 /* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
 function specRamNote() {
   const parts = [];
