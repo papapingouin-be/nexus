@@ -7,6 +7,7 @@ Format : une section par version livrée. Les HTML de chaque version sont dans `
 - Cellule « Modèles spécialisés » dans la rangée RAM, visible seulement quand un modèle est chargé : « chargé » et le backend réel (WASM · CPU ; WebGPU · GPU pour Janus-Pro-1B). Aucune taille inventée.
 - Marqueur après Poids dans la barre RAM, à largeur fixe de 6 px, taille non mesurée (légende le précise). La place du marqueur est réservée pour qu'un Poids à 100 % ne le repousse pas hors de la barre.
 - PARAMÈTRES › Modalités à nouveau rendu après le retrait de la zone cockpit MODÈLES SPÉCIALISÉS.
+- Mémoire WASM ajoutée au chargement du modèle vocal : delta mesuré par le worker (WebAssembly.Memory, avant/après le chargement). Il peut inclure d'autres allocations ; sans delta, « non mesurée ».
 - Taille réelle affichée à côté du modèle : « téléchargée (mesurée) », à partir de la taille des fichiers stockés (File.size). La mémoire chargée reste « non mesurée ».
 - Vérifié : build 4.56, chargement file:// sans erreur de page dans Chromium headless ; MMS-TTS simulé comme chargé : marqueur dans la barre à 1366 px et 1860 px (x 1331 à 1337 et 1825 à 1831, barre finissant à 1332 et 1832).
 - Non vérifié : chargement réel de MMS-TTS (huggingface.co inaccessible depuis le conteneur).
