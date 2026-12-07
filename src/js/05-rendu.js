@@ -149,6 +149,7 @@ function renderRam() {
   S.heap = performance.memory?.usedJSHeapSize ?? null;
   const m = memParts();
   $('ramMeta').innerHTML = 'Alloué · WASM du worker : <b style="color:#e8f6fb">' + (S.wasm == null ? '—' : bytes(S.wasm)) + '</b> ' + (S.wasm == null ? T.nd : T.obs) + (E.wasm != null ? ' · encodeur (autre worker) : ' + bytes(E.wasm) : '') + ' · Système : inconnu ' + T.nd;
+  $('ramMeta').innerHTML += specRamNote();   // 4.55 : modèles spécialisés, backend réel
   $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
   const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
   const known = vals.reduce((s, v) => s + v[0], 0);
