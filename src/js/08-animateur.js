@@ -53,6 +53,7 @@ async function playEvent(ev, k) {
     case 'submit': F(ev.text + (ev.chars > 40 ? '…' : ''), 'prompt', 'tokBar', 'io', 600); return W(600);
     case 'templated': $('tokNote').textContent = 'gabarit appliqué : ' + ev.count + ' tokens · conversion en IDs…'; return W(120);
     case 'prompt': {                           // les morceaux apparaissent dans l'ordre réel du découpage
+      litLink('lkPrompt');
       const n = R.promptIds.length, stepN = Math.max(1, Math.ceil(n / 24));
       for (let i = stepN; i < n + stepN; i += stepN) {
         const j = Math.min(i, n), from = Math.max(0, j - 10);
@@ -60,12 +61,12 @@ async function playEvent(ev, k) {
         await W(Math.min(40, 900 / Math.max(1, n / stepN)));
       }
       renderTokens();
-      F(ev.n + ' IDs', 'tokBar', 'cellCtx', 'ctx', 650); return W(650);
+      litLink('lkTok'); F(ev.n + ' IDs', 'tokBar', 'cellCtx', 'ctx', 650); return W(650);
     }
     case 'pass': {
       if (Anim.replaying !== null) renderPass({phase: ev.phase, n: ev.n, past: ev.past}, ev.step);
       const pre = ev.phase === 'prefill', id = R.outIds[ev.step - 1];
-      F(pre ? ev.n + ' IDs · pos. 0…' + (ev.n - 1) : 'ID ' + id + ' · pos. ' + ev.past, 'cellCtx', 'stIn', 'ctx', 550); await W(550); hit('stIn', 'live'); pulse('lnIn');
+      litLink('lkCtx'); F(pre ? ev.n + ' IDs · pos. 0…' + (ev.n - 1) : 'ID ' + id + ' · pos. ' + ev.past, 'cellCtx', 'stIn', 'ctx', 550); await W(550); hit('stIn', 'live'); pulse('lnIn');
       F('table W_emb · ' + ev.n + ' × d=' + Dm, 'cellW', 'stEmb', 'weight', 450); await W(450); hit('wbEmb'); hit('stEmb', 'live');   // 4.52 : lignes lues × dimension
       pulse('lnEmb'); sweepLayers(900 * k);
       F('attention · ×' + L + ' couches', 'cellW', 'att', 'weight', 450);
