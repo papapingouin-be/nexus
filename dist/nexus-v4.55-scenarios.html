@@ -2823,7 +2823,9 @@ function renderRam() {
   /* 4.56 : marqueur des modèles spécialisés chargés, juste après le Poids. Largeur fixe, taille non mesurée. */
   const spMark = sp.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(sp.map(x => x.name + ' (' + x.backend + ')').join(', ') + ' · taille non mesurée (marqueur, pas une échelle)') + '"></i>' : '';
   $('scaleEmpty').hidden = scale > 0 || sp.length > 0;
-  const segHtml = vals.map(([v, c, n], k) => (k === 1 ? spMark : '') + '<i style="width:' + (100 * v / (scale || 1)) + '%;background:' + c + '" title="' + esc(n + ' · ' + bytes(v)) + '"></i>').join('');
+  /* la place du marqueur (6 px) est réservée dans la barre : sans cela, un Poids à 100 % le repousse hors de la barre */
+  const wFor = v => sp.length ? 'calc((100% - 6px) * ' + (v / (scale || 1)) + ')' : (100 * v / (scale || 1)) + '%';
+  const segHtml = vals.map(([v, c, n], k) => (k === 1 ? spMark : '') + '<i style="width:' + wFor(v) + ';background:' + c + '" title="' + esc(n + ' · ' + bytes(v)) + '"></i>').join('');
   $('scaleSegs').innerHTML = scale ? segHtml : spMark;   // sans donnée mesurée, seul le marqueur reste visible
   const fr = $('scaleWasm'); fr.hidden = !(S.wasm && scale); if (!fr.hidden) { fr.style.width = (100 * S.wasm / scale) + '%'; fr.querySelector('span').textContent = 'capacité WASM ' + bytes(S.wasm); }
   $('scaleCap').textContent = (S.loaded ? 'fine : alloué (WASM) · épaisse : données identifiées · non additionnées' : 'Tailles connues · échelle commune en octets') + (sp.length ? ' · marqueur bleu : modèle spécialisé chargé, taille non mesurée' : '');
