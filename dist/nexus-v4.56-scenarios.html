@@ -2814,14 +2814,14 @@ function renderRam() {
   const m = memParts();
   $('ramMeta').innerHTML = 'Alloué · WASM du worker : <b style="color:#e8f6fb">' + (S.wasm == null ? '—' : bytes(S.wasm)) + '</b> ' + (S.wasm == null ? T.nd : T.obs) + (E.wasm != null ? ' · encodeur (autre worker) : ' + bytes(E.wasm) : '') + ' · Système : inconnu ' + T.nd;
   const sp = specLoadedList(), cell = document.getElementById('cellSpec'), rc = document.getElementById('ramCells');   // 4.56 : cellule visible seulement si chargé
-  if (cell && rc) { cell.style.display = sp.length ? '' : 'none'; rc.classList.toggle('spec', sp.length > 0); $('vSpec').textContent = sp.length ? 'chargé' : ''; $('nSpec').textContent = sp.map(x => x.name + ' · ' + x.backend).join(' / '); }
+  if (cell && rc) { cell.style.display = sp.length ? '' : 'none'; rc.classList.toggle('spec', sp.length > 0); $('vSpec').textContent = sp.length ? 'chargé' : ''; $('nSpec').textContent = sp.map(x => x.name + ' · ' + x.backend + ' · ' + specSizeText(x)).join(' / '); }
   const ramNote = document.querySelector('#ramBox .memnote'); if (ramNote) ramNote.textContent = 'taille non représentée, non mesurée' + specRamNote();   // 4.55 : modèles spécialisés, backend réel, sur une ligne visible
   $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
   const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
   const known = vals.reduce((s, v) => s + v[0], 0);
   const scale = Math.max(known, S.wasm || 0);
   /* 4.56 : marqueur des modèles spécialisés chargés, juste après le Poids. Largeur fixe, taille non mesurée. */
-  const spMark = sp.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(sp.map(x => x.name + ' (' + x.backend + ')').join(', ') + ' · taille non mesurée (marqueur, pas une échelle)') + '"></i>' : '';
+  const spMark = sp.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(sp.map(x => x.name + ' (' + x.backend + ') · ' + specSizeText(x)).join(', ') + ' · marqueur, pas une échelle') + '"></i>' : '';
   $('scaleEmpty').hidden = scale > 0 || sp.length > 0;
   /* la place du marqueur (6 px) est réservée dans la barre : sans cela, un Poids à 100 % le repousse hors de la barre */
   const wFor = v => sp.length ? 'calc((100% - 6px) * ' + (v / (scale || 1)) + ')' : (100 * v / (scale || 1)) + '%';
@@ -4041,12 +4041,14 @@ function modLoadedList() {
 
 /* 4.56 : liste structurée des modèles chargés, avec leur backend réel (pour la cellule RAM). */
 function specLoadedList() {
+  /* bytes : taille réelle des fichiers stockés (File.size), « téléchargée (mesurée) ». Mémoire chargée : non mesurée. */
   const out = [];
-  if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU'});
-  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push({name: SPEC_NAME[k], backend: 'WASM · CPU'});
-  if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU'});
+  if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU', bytes: packBytes(packById(encActive)) || 0});
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push({name: SPEC_NAME[k], backend: 'WASM · CPU', bytes: packBytes(slotPack(k) || packById(SPEC_TASK[k].pack)) || 0});
+  if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU', bytes: 0});
   return out;
 }
+const specSizeText = x => x.bytes ? 'téléchargée ' + bytes(x.bytes) + ' (mesurée) · mémoire chargée non mesurée' : 'mémoire chargée non mesurée';
 /* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
 function specRamNote() {
   const parts = [];
