@@ -6,7 +6,15 @@
    avec la capacité WASM relevée par le worker quand elle arrive.
    Délai : 600 s + 1 s par Mo de fichiers .onnx (au lieu de 180 s fixes), rappelé dans le panneau et dans le message d'erreur.
    ===================================================================== */
-const LV = {on: false, t0: 0, limit: 0, weights: 0, stage: '', files: new Map(), timer: null, wasm0: null};
+/* 4.68 : liste de tous les modèles sélectionnés (LLM, Whisper, MMS-TTS, Florence-2, Janus), avec leur état réel. */
+function lvModelsHtml() {
+  const rows = MOD_SLOTS.map(sl => {
+    const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = modShort(packById(cur));
+    return '<li class="' + (code === 'calcul' || code === 'chargement' ? 'cur' : code === 'en mémoire' ? 'done' : '') + '"><b>' + esc(sl.label) + '</b> · ' + esc(name) + ' · <i>' + esc(MOD_LABEL[code] || code) + '</i></li>';
+  }).join('');
+  return '<h6>Modèles sélectionnés</h6><ul class="lvmods">' + rows + '</ul>';
+}
+const LV = {specOnly: false, on: false, t0: 0, limit: 0, weights: 0, stage: '', files: new Map(), timer: null, wasm0: null};
 const LV_STAGES = [
   ['boot', 'Worker démarré'],
   ['config', 'config.json lu'],
@@ -33,7 +41,7 @@ function lvCss() {
 function loadVizStart(p) {
   lvCss();
   const L = loadLimitMs(p);
-  Object.assign(LV, {on: true, t0: performance.now(), limit: L.ms, weights: L.weights, stage: '', done: new Set(), files: new Map(), name: p.name, wasm0: null});
+  Object.assign(LV, {specOnly: false, on: true, t0: performance.now(), limit: L.ms, weights: L.weights, stage: '', done: new Set(), files: new Map(), name: p.name, wasm0: null});
   let el = document.getElementById('loadViz');
   if (!el) { el = document.createElement('div'); el.id = 'loadViz'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
   el.hidden = false;
@@ -84,8 +92,22 @@ function loadVizRender() {
   const sesBar = '<div class="lvt"><span>Mise en mémoire (création de la session)</span><span>' + (LV.done.has('session') ? 'terminée' : inSession ? 'en cours' : 'à venir') + '</span></div><div class="lvbar' + (inSession ? ' ind' : '') + '"><i style="width:' + (LV.done.has('session') || inSession ? 100 : 0) + '%"></i></div>';
   const wasm = S.wasm ? 'capacité WASM du worker ' + bytes(S.wasm) + ' (OBS)' : 'capacité WASM : pas encore relevée';
   const timeBar = '<div class="lvt"><span>Temps écoulé ' + fmt(el_ms / 1000, 0) + ' s</span><span>limite ' + fmt(LV.limit / 1000, 0) + ' s (600 s + 1 s par Mo de poids, ' + bytes(LV.weights) + ')</span></div><div class="lvbar"><i style="width:' + Math.min(100, 100 * el_ms / LV.limit) + '%;background:#4b6b7b"></i></div>';
-  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + esc(wasm) + '</span></h5><ol>' + li + '</ol>' + readBar + sesBar + timeBar;
+  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + esc(wasm) + '</span></h5><ol>' + li + '</ol>' + readBar + sesBar + timeBar + lvModelsHtml();
 }
+/* 4.68 : chargement d'un modèle spécialisé : même panneau, avec la liste de tous les modèles sélectionnés. */
+function lvSpecShow(name) {
+  if (LV.on && !LV.specOnly) return;   // le LLM a la priorité
+  lvCss();
+  Object.assign(LV, {specOnly: true, on: true, t0: performance.now(), name, limit: 0, weights: 0, done: new Set(), files: new Map(), wasm0: null});
+  let el = document.getElementById('loadViz');
+  if (!el) { el = document.createElement('div'); el.id = 'loadViz'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  el.hidden = false; clearInterval(LV.timer); LV.timer = setInterval(lvSpecRender, 500); lvSpecRender();
+}
+function lvSpecRender() {
+  const el = document.getElementById('loadViz'); if (!el || !LV.on || !LV.specOnly) return;
+  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + fmt((performance.now() - LV.t0) / 1000, 0) + ' s</span></h5>' + lvModelsHtml();
+}
+function lvSpecHide() { if (LV.specOnly) loadVizStop(); }
 /* Étape en cours, pour le message de délai dépassé. */
 function loadVizStageText() {
   const cur = LV_STAGES.find(([k]) => !LV.done.has(k));

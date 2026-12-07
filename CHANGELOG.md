@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.68 : le popup de chargement liste tous les modèles sélectionnés
+
+- Cause : le panneau de chargement ne décrivait que le LLM de texte (ses étapes). Les autres modèles (Whisper, MMS-TTS, Florence-2, Janus) n'apparaissaient pas.
+- Maintenant : le panneau affiche la liste de tous les modèles sélectionnés dans PARAMÈTRES › Modalités, avec leur état réel (chargé, chargement, téléchargé, déchargé…). Il s'affiche aussi pendant le chargement de Whisper, MMS-TTS ou Florence-2.
+- Vérifié : build 4.68, Chromium headless : panneau spécialisé affiché puis masqué.
+- Non vérifié : chargement réel des poids.
+
 ## 4.67 : le mode Image ne reste plus actif sans Florence-2
 
 - Cause probable : si Florence-2 était déchargé pendant que la boîte ENTRÉE était en mode Image, le mode restait Image (la boîte ne se remettait pas au texte à chaque rendu). Générer restait alors désactivé en mode texte.
