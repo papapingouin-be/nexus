@@ -1,5 +1,5 @@
 /* =====================================================================
-   NEXUS 4.62 · ENTRÉE : mode Image complet, de l'aperçu à la sortie
+   NEXUS 4.62 (4.63 : animation CPU pendant la description) · ENTRÉE : mode Image complet, de l'aperçu à la sortie
    Avant (4.61) : une image choisie était décrite tout de suite, la zone de texte restait visible,
    et l'état « description en cours » pouvait rester affiché.
    Maintenant :
@@ -113,13 +113,16 @@ async function imageGenerate() {
   if (S.phase !== 'ready' || CIR.running) { mediaSet('prêt', 'aucun LLM prêt : charger un modèle de texte, puis ▶ Générer'); return; }
   MEDIA.busy = true; mediaSet('calcul', 'description en cours (Florence-2)…');
   try {
+    /* 4.63 : le calcul de Florence-2 tourne sur le CPU (WASM) : le paquet image part de ENTRÉE vers la case CPU,
+       puis la description revient vers la saisie, comme pour le texte (animation réelle, pas de valeur inventée). */
+    fly('image → CPU (WASM)', 'inMedia', 'cpuBox', 'data', 700);
     const d = await specRun('vis', {blob});
     if (MEDIA.blob !== blob) return;   // image retirée ou remplacée pendant le calcul
     const desc = (d.text || '').trim();
     if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
     const ta = document.getElementById('prompt'), block = '[Image « ' + name + ' » · description (Florence-2, en anglais) : ' + desc + ']';
     ta.value = IN.saved.trim() ? IN.saved.trim() + '\n\n' + block : block;
-    fly(desc.split(/\s+/).filter(Boolean).length + ' mots · image → texte', 'ms-vis', 'prompt', 'data', 700);
+    fly(desc.split(/\s+/).filter(Boolean).length + ' mots · CPU → texte', 'cpuBox', 'prompt', 'data', 700);
     specInfo('Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.');
     MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · envoi au LLM');
     const ok = await startRun();

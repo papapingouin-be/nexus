@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.63 : animation CPU/GPU pendant la description d'une image
+
+- Cause : la description Florence-2 tournait sans paquet animé : seul « description en cours » s'affichait.
+- Le paquet image part de ENTRÉE vers la case CPU (WASM) au lancement du calcul, puis la description revient vers la saisie à la fin : même tracé que pour le texte.
+- Vérifié : build 4.63, Chromium headless, Florence-2 simulé : les deux paquets sont tracés dans l'ordre.
+- Non vérifié : animation sur un vrai calcul Florence-2.
+
 ## 4.62 : mode Image complet dans ENTRÉE, de l'aperçu à la sortie
 
 - Cause : l'image était décrite dès le choix, la zone de texte restait visible en mode image, et l'état « description en cours » pouvait rester affiché.
