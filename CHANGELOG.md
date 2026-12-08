@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.85 : jalons de lecture dans le journal
+
+- Cause : le journal indiquait le fichier ouvert, mais pas jusqu'où il avait été lu. Après un plantage, on ne savait donc pas si la page s'arrêtait au début ou à la fin de la lecture.
+- Maintenant : chaque fichier note ses jalons de lecture (25, 50, 75, 100 %) avec les Mo lus et la taille totale.
+- Vérifié : build 4.85, Chromium headless : les jalons sont écrits une fois chacun.
+- Non vérifié : sur téléphone réel.
+
 ## 4.84 : file d'attente des chargements de modèles
 
 - Cause : Florence-2 et SmolLM2 se chargeaient en même temps. Sur téléphone, les deux ensemble dépassent la mémoire, et la page est arrêtée (journal 4.83).

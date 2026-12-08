@@ -114,6 +114,12 @@ function loadVizEvent(d, kind = 'LLM') {
     if (d.loaded != null) f.loaded = d.loaded;
     if (d.status === 'done') f.loaded = f.total;
     j.files.set(n, f);
+    /* 4.85 : jalons de lecture dans le journal (25, 50, 75, 100 %), pour savoir où la page s'arrête */
+    if (f.total > 0) {
+      const pct = Math.floor(f.loaded / f.total * 100), mark = pct >= 100 ? 100 : pct >= 75 ? 75 : pct >= 50 ? 50 : pct >= 25 ? 25 : 0;
+      f.mark = f.mark || 0;
+      if (mark > f.mark) { f.mark = mark; logPush('info', 'chargement ' + kind, n + ' : ' + mark + ' % (' + Math.round(f.loaded / 1048576) + ' / ' + Math.round(f.total / 1048576) + ' Mo)'); }
+    }
   }
   else return;
   loadVizRender();
