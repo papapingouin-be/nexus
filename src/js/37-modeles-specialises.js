@@ -259,7 +259,8 @@ async function sttMicToggle() {
 /* 4.62 : image choisie = aperçu, nom et dimensions dans la boîte ENTRÉE (mode Image), ▶ Générer actif.
    La description (Florence-2, anglais) est calculée au clic sur ▶ Générer (41-entree-media.js, imageGenerate). */
 async function visFromFile(file) {
-  if (!SPEC.vis.w) return specInfo('Chargez d\'abord Florence-2.', 'err');
+  /* 4.96 : image choisie avant Florence-2 : elle attend, Florence-2 se charge (plus de refus). */
+  if (!SPEC.vis.w) { PENDING_IMG = file; specLoad('vis'); return specInfo('Image « ' + file.name + ' » reçue : Florence-2 se charge, puis l\'image sera prête.', 'ok'); }
   entreeSetMode('image');
   mediaStart('image', file, file.name);
   mediaSet('prêt', 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM');

@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.96 : image choisie avec le bouton, avant Florence-2
+
+- Cause : le bouton « Choisir une image » refusait le fichier tant que Florence-2 n'était pas chargé (message « Chargez d'abord Florence-2 »). Le dépôt avait été corrigé en 4.95, pas le bouton.
+- Maintenant : l'image choisie attend, Florence-2 se charge, puis l'image est prête.
+- Vérifié : build 4.96 ; image choisie sans Florence-2 : mise en attente, aucune erreur de page (Chromium headless).
+- Non vérifié : sur téléphone réel, avec les vrais fichiers de Florence-2.
+
 ## 4.95 : image déposée pendant le chargement de Florence-2
 
 - Cause : déposer une image sans Florence-2 chargé affichait « charger d'abord Florence-2 » et ne faisait rien.
