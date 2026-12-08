@@ -187,13 +187,13 @@ function specLoad(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
-  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll(); lvSpecShow(SPEC_NAME[mid] || mid, p);
+  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll(); lvSpecShow(mid, p);
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
-    if (LV.on && LV.specOnly) loadVizEvent(d);   // 4.75 : même panneau et même métrique que le texte
+    loadVizEvent(d);   // 4.75 : même panneau et même métrique que le texte
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
-    if (d.type === 'ready') { lvSpecHide(SPEC_NAME[mid] || mid); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
@@ -207,7 +207,7 @@ function specLoad(mid) {
 function specFail(mid, text) {
   const st = SPEC[mid];
   if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null; st.wasm = st.wasmLoad = st.wasmDelta = null;
-  lvSpecHide(SPEC_NAME[mid] || mid); st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
+  lvSpecHide(mid, false); st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
 }
 function specUnload(mid) {
   if (mid === 'img') return imgUnload();

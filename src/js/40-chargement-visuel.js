@@ -6,15 +6,10 @@
    avec la capacité WASM relevée par le worker quand elle arrive.
    Délai : 600 s + 1 s par Mo de fichiers .onnx (au lieu de 180 s fixes), rappelé dans le panneau et dans le message d'erreur.
    ===================================================================== */
-/* 4.68 : liste de tous les modèles sélectionnés (LLM, Whisper, MMS-TTS, Florence-2, Janus), avec leur état réel. */
-function lvModelsHtml() {
-  const rows = MOD_SLOTS.map(sl => {
-    const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = modShort(packById(cur));
-    return '<li class="' + (code === 'calcul' || code === 'chargement' ? 'cur' : code === 'en mémoire' ? 'done' : '') + '"><b>' + esc(sl.label) + '</b> · ' + esc(name) + ' · <i>' + esc(MOD_LABEL[code] || code) + '</i></li>';
-  }).join('');
-  return '<h6>Modèles à traiter · ' + MOD_SLOTS.length + ' types</h6><ul class="lvmods">' + rows + '</ul>';
-}
-const LV = {specOnly: false, on: false, t0: 0, limit: 0, weights: 0, stage: '', files: new Map(), timer: null, wasm0: null};
+/* 4.78 : file de chargement. Chaque modèle demandé est une tâche : en attente, en cours, terminé ou erreur.
+   Le statut vient de la file (pas de l'état mémoire), et le fichier nommé est celui que le worker vient d'ouvrir. */
+const LV = {on: false, t0: 0, limit: 0, weights: 0, timer: null, wasm0: null, files: new Map(), done: new Set(), curFile: '', name: ''};
+const LV_JOBS = [];
 const LV_STAGES = [
   ['boot', 'Worker démarré'],
   ['config', 'config.json lu'],
@@ -25,7 +20,7 @@ const LV_STAGES = [
 ];
 /* Limite de chargement en millisecondes, d'après la taille réelle des fichiers .onnx du pack. */
 function loadLimitMs(p) {
-  const w = p ? p.urls.filter(([n]) => /\.onnx(_data)?$/.test(n)).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0) : 0;
+  const w = p && p.urls ? p.urls.filter(([n]) => /\.onnx(_data)?$/.test(n)).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0) : 0;
   return {ms: 600000 + Math.round(w / 1e6) * 1000, weights: w};
 }
 function lvCss() {
@@ -38,31 +33,51 @@ function lvCss() {
     '#loadViz .lvt{display:flex;justify-content:space-between;gap:8px;color:#86a6b6}';
   document.head.appendChild(st);
 }
-function loadVizStart(p) {
+
+const LV_KIND = {LLM: 'Texte', stt: 'Parole', tts: 'Voix', vis: 'Vision', img: 'Image'};
+function lvCurrent() { return LV_JOBS.find(j => j.status === 'en cours') || null; }
+function lvEnsureEl() {
   lvCss();
-  const L = loadLimitMs(p);
-  Object.assign(LV, {specOnly: false, on: true, t0: performance.now(), limit: L.ms, weights: L.weights, stage: '', done: new Set(), files: new Map(), name: p.name, wasm0: null});
   let el = document.getElementById('loadViz');
   if (!el) { el = document.createElement('div'); el.id = 'loadViz'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
-  el.hidden = false;
-  clearInterval(LV.timer); LV.timer = setInterval(loadVizRender, 500);
-  loadVizRender();
+  return el;
 }
-function loadVizStop() {
-  LV.on = false; clearInterval(LV.timer); LV.timer = null;
-  const el = document.getElementById('loadViz'); if (el) el.hidden = true;
-  /* 4.72 : un chargement spécialisé mis en attente pendant le LLM reprend le panneau dès que le LLM a fini. */
-  if (!LV.specOnly && LV_SPEC_QUEUE.length) lvSpecShow(LV_SPEC_QUEUE[0], LV_SPEC_PACK[LV_SPEC_QUEUE[0]]);
+/* Démarre une tâche : remet à zéro les étapes, les fichiers et la barre de temps pour ce modèle. */
+function lvStartJob(j) {
+  j.status = 'en cours'; j.t0 = performance.now();
+  Object.assign(LV, {on: true, t0: j.t0, limit: j.limit, weights: j.weights, name: j.label, done: new Set(['boot']), files: new Map(), curFile: '', wasm0: null});
+  const el = lvEnsureEl(); el.hidden = false;
+  clearInterval(LV.timer); LV.timer = setInterval(loadVizRender, 500); loadVizRender();
 }
-const lvStage = k => { if (!LV.done.has(k)) { LV.done.add(k); } };
-/* Appelé pour chaque message du worker LLM pendant la phase « loading ». */
+/* Ajoute une tâche ; elle démarre tout de suite si aucune autre ne tourne. */
+function lvAddJob(name, kind, p) {
+  const L = p ? loadLimitMs(p) : {ms: 0, weights: 0};
+  const j = {name, kind, label: kind === 'LLM' ? name : (LV_KIND[kind] || kind) + ' · ' + name, status: 'attente', limit: L.ms, weights: L.weights};
+  LV_JOBS.push(j);
+  if (!lvCurrent()) lvStartJob(j); else loadVizRender();
+  return j;
+}
+/* Termine une tâche et passe à la suivante. Quand la file est vide, le panneau se ferme. */
+function lvEndJob(j, ok = true) {
+  if (!j || j.status === 'terminé' || j.status === 'erreur') return;
+  j.status = ok ? 'terminé' : 'erreur';
+  const next = LV_JOBS.find(x => x.status === 'attente');
+  if (next) lvStartJob(next);
+  else if (!LV_JOBS.some(x => x.status === 'en cours')) { clearInterval(LV.timer); LV.timer = null; LV.on = false; LV_JOBS.length = 0; const el = document.getElementById('loadViz'); if (el) el.hidden = true; }
+  else loadVizRender();
+}
+function loadVizStart(p) { lvAddJob(p.name, 'LLM', p).llm = true; }
+function loadVizStop() { const j = LV_JOBS.find(x => x.kind === 'LLM' && x.status === 'en cours'); if (j) lvEndJob(j, true); }
+const lvStage = k => { if (LV.on) LV.done.add(k); };
+/* Message d'un worker (LLM ou spécialisé) pendant son chargement. */
 function loadVizEvent(d) {
   if (!LV.on) return;
   if (d.type === 'boot') lvStage('boot');
   else if (d.type === 'mark') { lvStage('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') lvStage(d.name); if (d.name === 'session') { lvStage('read'); lvStage('session'); } }
-  else if (d.type === 'read') { const f = LV.files.get(d.name) || {}; LV.files.set(d.name, {total: d.size, loaded: f.loaded || 0}); }
+  else if (d.type === 'read') { LV.curFile = String(d.name); const f = LV.files.get(d.name) || {}; LV.files.set(d.name, {total: d.size, loaded: f.loaded || 0}); }
   else if (d.type === 'progress' && d.file) {
-    const n = String(d.file).split('/').pop(), f = LV.files.get(n) || {total: d.total || 0, loaded: 0};
+    const n = String(d.file).split('/').pop(); LV.curFile = n;
+    const f = LV.files.get(n) || {total: d.total || 0, loaded: 0};
     if (d.total) f.total = d.total;
     if (d.loaded != null) f.loaded = d.loaded;
     if (d.status === 'done') f.loaded = f.total;
@@ -76,47 +91,41 @@ function lvRead() {
   for (const [n, f] of LV.files) if (/\.onnx(_data)?$/.test(n)) { tot += f.total || 0; got += Math.min(f.loaded || 0, f.total || 0); }
   return {tot, got};
 }
+/* Liste de tâches : chaque modèle avec son statut réel. */
+function lvJobsHtml() {
+  const icon = {'attente': '○', 'en cours': '▸', 'terminé': '✓', 'erreur': '✕'};
+  const rows = LV_JOBS.map(j => '<li class="' + (j.status === 'en cours' ? 'cur' : j.status === 'terminé' ? 'done' : '') + '">' + icon[j.status] + ' ' + esc(j.label) + ' <i>· ' + esc(j.status) + '</i></li>').join('');
+  const n = LV_JOBS.filter(j => j.status === 'terminé').length;
+  return '<h6>Modèles à traiter · ' + n + ' / ' + LV_JOBS.length + ' terminé(s)</h6><ol class="lvjobs">' + rows + '</ol>';
+}
 function loadVizRender() {
   const el = document.getElementById('loadViz'); if (!el || !LV.on) return;
-  const el_ms = performance.now() - LV.t0, rd = lvRead();
-  const readDone = rd.tot > 0 && rd.got >= rd.tot;
-  if (readDone) lvStage('read');
-  const cur = LV_STAGES.find(([k]) => !LV.done.has(k))?.[0];
+  const cur = lvCurrent(), el_ms = performance.now() - LV.t0, rd = lvRead();
+  if (rd.tot > 0 && rd.got >= rd.tot) lvStage('read');
+  const nextStage = LV_STAGES.find(([k]) => !LV.done.has(k))?.[0];
   const li = LV_STAGES.map(([k, lab]) => {
-    const cls = LV.done.has(k) ? 'done' : k === cur ? 'cur' : '';
+    const c = LV.done.has(k) ? 'done' : k === nextStage ? 'cur' : '';
     let extra = '';
-    if (k === 'read' && rd.tot) extra = ' · ' + bytes(rd.got) + ' / ' + bytes(rd.tot) + ' (' + fmt(100 * rd.got / rd.tot, 0) + ' %) ' + T.obs;
-    if (k === 'session' && cls === 'cur') extra = ' · en cours, avancement non exposé par ONNX Runtime ' + T.nd;
-    return '<li class="' + cls + '">' + (cls === 'done' ? '✓ ' : cls === 'cur' ? '▸ ' : '○ ') + esc(lab) + extra + '</li>';
+    if (k === 'read' && rd.tot) extra = ' · ' + bytes(rd.got) + ' / ' + bytes(rd.tot) + ' (' + fmt(100 * rd.got / rd.tot, 0) + ' %)';
+    if (k === 'session' && c === 'cur') extra = ' · en cours (avancement non exposé par ONNX Runtime)';
+    return '<li class="' + c + '">' + (c === 'done' ? '✓ ' : c === 'cur' ? '▸ ' : '○ ') + esc(lab) + extra + '</li>';
   }).join('');
+  const pct = rd.tot ? fmt(100 * rd.got / rd.tot, 0) + ' %' : 'en attente';
+  const readBar = '<div class="lvt"><span>Poids lus : ' + esc(LV.curFile || 'aucun fichier ouvert') + '</span><span>' + pct + '</span></div><div class="lvbar' + (rd.tot ? '' : ' ind') + '"><i style="width:' + (rd.tot ? 100 * rd.got / rd.tot : 100) + '%"></i></div>';
   const inSession = LV.done.has('read') && !LV.done.has('session');
-  const readBar = '<div class="lvt"><span>Poids lus depuis le disque</span><span>' + (rd.tot ? fmt(100 * rd.got / rd.tot, 0) + ' %' : 'en attente') + '</span></div><div class="lvbar"><i style="width:' + (rd.tot ? 100 * rd.got / rd.tot : 0) + '%"></i></div>';
-  const sesBar = '<div class="lvt"><span>Mise en mémoire (création de la session)</span><span>' + (LV.done.has('session') ? 'terminée' : inSession ? 'en cours' : 'à venir') + '</span></div><div class="lvbar' + (inSession ? ' ind' : '') + '"><i style="width:' + (LV.done.has('session') || inSession ? 100 : 0) + '%"></i></div>';
-  const wasm = S.wasm ? 'capacité WASM du worker ' + bytes(S.wasm) + ' (OBS)' : 'capacité WASM : pas encore relevée';
-  const timeBar = '<div class="lvt"><span>Temps écoulé ' + fmt(el_ms / 1000, 0) + ' s</span><span>limite ' + fmt(LV.limit / 1000, 0) + ' s (600 s + 1 s par Mo de poids, ' + bytes(LV.weights) + ')</span></div><div class="lvbar"><i style="width:' + Math.min(100, 100 * el_ms / LV.limit) + '%;background:#4b6b7b"></i></div>';
-  /* 4.77 : la liste des modèles à traiter est en tête de panneau ; chaque modèle passe à son tour (étapes, poids lus, mise en mémoire). */
-  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + esc(wasm) + '</span></h5>' + lvModelsHtml() + '<ol>' + li + '</ol>' + readBar + sesBar + timeBar;
+  const sesBar = '<div class="lvt"><span>Mise en mémoire (création de la session)</span><span>' + (LV.done.has('session') ? 'terminée' : inSession ? 'en cours' : 'à venir') + '</span></div><div class="lvbar' + (inSession ? ' ind' : '') + '"><i style="width:' + (LV.done.has('session') ? 100 : 0) + '%"></i></div>';
+  const timeBar = '<div class="lvt"><span>Temps écoulé ' + fmt(el_ms / 1000, 0) + ' s</span><span>limite ' + fmt(LV.limit / 1000, 0) + ' s</span></div><div class="lvbar"><i style="width:' + Math.min(100, 100 * el_ms / (LV.limit || 1)) + '%"></i></div>';
+  const wasm = S.wasm ? 'capacité WASM du worker ' + bytes(S.wasm) : 'capacité WASM : pas encore relevée';
+  el.innerHTML = '<h5><span>Chargement · ' + esc(cur ? cur.label : LV.name) + '</span><span>' + esc(wasm) + '</span></h5>' +
+    lvJobsHtml() + '<h6>Étapes · ' + esc(cur ? cur.label : '') + '</h6><ol>' + li + '</ol>' + readBar + sesBar + timeBar;
 }
-/* 4.74 : chargement d'un modèle spécialisé (Whisper, MMS-TTS, Florence-2) : même panneau que le texte, mêmes étapes et même barre de temps.
-   Le worker spécialisé n'envoie pas d'octets lus : la barre de lecture reste « en attente » au lieu d'être inventée. */
-const LV_SPEC_QUEUE = [], LV_SPEC_PACK = {};
-function lvSpecShow(name, p) {
-  if (!LV_SPEC_QUEUE.includes(name)) LV_SPEC_QUEUE.push(name);
-  if (p) LV_SPEC_PACK[name] = p;
-  if (LV.on && !LV.specOnly) return;   // le LLM a la priorité ; la file reprend après
-  lvCss();
-  if (LV.specOnly && LV.timer) { LV.name = LV_SPEC_QUEUE.join(', '); LV.done = new Set(['boot']); LV.files = new Map(); loadVizRender(); return; }
-  const L = p ? loadLimitMs(p) : {ms: 0, weights: 0};
-  Object.assign(LV, {specOnly: true, on: true, t0: performance.now(), limit: L.ms, weights: L.weights, stage: '', done: new Set(['boot']), files: new Map(), name: LV_SPEC_QUEUE.join(', '), wasm0: null});
-  let el = document.getElementById('loadViz');
-  if (!el) { el = document.createElement('div'); el.id = 'loadViz'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
-  el.hidden = false; clearInterval(LV.timer); LV.timer = setInterval(loadVizRender, 500); loadVizRender();
+/* Chargement d'un modèle spécialisé : tâche de la file. Le worker envoie les mêmes messages que le LLM. */
+function lvSpecShow(mid, p) { return lvAddJob(p ? p.name : (SPEC_NAME[mid] || mid), mid, p); }
+function lvSpecHide(mid, ok = true) {
+  const j = LV_JOBS.find(x => x.kind === mid && (x.status === 'en cours' || x.status === 'attente'));
+  lvEndJob(j, ok);
 }
-function lvSpecHide(name) {
-  const i = LV_SPEC_QUEUE.indexOf(name); if (i >= 0) LV_SPEC_QUEUE.splice(i, 1);
-  if (!LV_SPEC_QUEUE.length && LV.specOnly) loadVizStop();
-  else if (LV.specOnly) { LV.name = LV_SPEC_QUEUE.join(', '); loadVizRender(); }
-}
+
 /* Étape en cours, pour le message de délai dépassé. */
 function loadVizStageText() {
   const cur = LV_STAGES.find(([k]) => !LV.done.has(k));

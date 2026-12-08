@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.78 : panneau de chargement refondu, file des modèles avec statut réel
+
+- Cause : la liste reprenait l'état mémoire des modèles, pas leur place dans la file. Un modèle déjà chargé apparaissait comme traité, et SmolLM2 en cours apparaissait comme téléchargé.
+- Maintenant : chaque modèle demandé est une tâche (en attente, en cours, terminé, erreur). Une seule tâche est en cours à la fois. Le panneau affiche le fichier exact que le worker ouvre, la progression de ce fichier, la mise en mémoire, et le temps écoulé avec sa limite.
+- Vérifié : build 4.78, Chromium headless : statuts de la file (attente, en cours, terminé) et enchaînement des tâches.
+- Non vérifié : chargement réel des poids.
+
 ## 4.77 : liste des modèles à traiter en tête du panneau de chargement
 
 - Le panneau commence par la liste des modèles à traiter (texte, parole, voix, vision, image) avec leur état. La liste du bas est supprimée.
