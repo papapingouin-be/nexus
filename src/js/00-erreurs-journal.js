@@ -68,11 +68,37 @@ function logBootInfo() {
 }
 
 /* --- capture ------------------------------------------------------- */
+/* capture = true : reçoit aussi les erreurs de chargement de ressources (script, image, feuille de style). */
 window.addEventListener('error', ev => {
+  if (ev.target && ev.target !== window && ev.target.tagName) {
+    const src = ev.target.src || ev.target.href || '';
+    logPush('erreur', 'ressource ' + ev.target.tagName.toLowerCase(), 'chargement impossible : ' + (src || '(sans adresse)'));
+    logAlert();
+    return;
+  }
   const where = ev.filename ? ev.filename.split('/').pop() + ':' + ev.lineno + ':' + ev.colno : '';
   logPush('erreur', where || 'script', ev.message || 'erreur inconnue', ev.error && ev.error.stack);
   logAlert();
-});
+}, true);
+
+/* Les erreurs des workers (chargement des modèles) ne remontent pas à window : on les écoute sur chaque Worker créé. */
+(function wrapWorker() {
+  if (typeof Worker === 'undefined') return;
+  const Orig = Worker;
+  function LoggedWorker(url, opts) {
+    const w = new Orig(url, opts);
+    const name = 'worker ' + (String(url).split('/').pop() || String(url).slice(0, 40));
+    w.addEventListener('error', ev => {
+      ev.preventDefault();
+      logPush('erreur', name, (ev.message || 'erreur sans message') + (ev.filename ? ' (' + ev.filename.split('/').pop() + ':' + ev.lineno + ')' : ''));
+      logAlert();
+    });
+    w.addEventListener('messageerror', () => { logPush('erreur', name, 'message illisible reçu du worker'); logAlert(); });
+    return w;
+  }
+  LoggedWorker.prototype = Orig.prototype;
+  window.Worker = LoggedWorker;
+})();
 window.addEventListener('unhandledrejection', ev => {
   const r = ev.reason;
   logPush('erreur', 'promesse', r && r.message ? r.message : String(r), r && r.stack);

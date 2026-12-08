@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.82 : journal des ressources et des workers
+
+- Cause : le journal ne capturait que les exceptions de la page. Un échec de chargement de fichier, ou une erreur dans un worker (chargement des modèles), ne déclenchait pas ces événements et restait donc invisible.
+- Maintenant : le journal enregistre aussi les ressources qui n'ont pas pu se charger (script, image, feuille de style, avec leur adresse), et les erreurs de chaque worker créé.
+- Vérifié : build 4.82, Chromium headless : image introuvable et worker qui lève une exception, les deux apparaissent une seule fois dans le journal.
+- Non vérifié : sur téléphone réel ; un échec silencieux sans erreur (page bloquée sans exception) reste invisible.
+
 ## 4.81 : journal persistant et téléchargeable
 
 - Cause : le journal était seulement en mémoire. Après un plantage ou un rechargement, il ne restait rien.
