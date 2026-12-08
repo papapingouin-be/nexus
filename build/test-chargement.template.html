@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test de chargement des modèles</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#0b1620;color:#dfe9ef;margin:0;padding:12px}
+h2{margin:6px 0 10px;font-size:19px}
+fieldset{margin:8px 0;border:1px solid #2e5b70;border-radius:8px;padding:8px 10px}
+legend{padding:0 6px;color:#ffd27a}
+input[type=file]{width:100%;color:#dfe9ef}
+button{font:inherit;padding:12px 16px;margin:6px 6px 6px 0;border-radius:8px;border:1px solid #2e5b70;background:#12303f;color:#e8f6fb}
+button:disabled{opacity:.5}
+#status{margin:8px 0;color:#86a6b6}
+pre{white-space:pre-wrap;word-break:break-word;background:#06101a;padding:8px;border-radius:6px;max-height:55vh;overflow:auto;font:12px ui-monospace,monospace}
+.note{color:#86a6b6;font-size:13px}
+</style></head>
+<body>
+<h2>Test de chargement des modèles</h2>
+<p class="note">1. Choisis les fichiers de chaque modèle (sélection multiple). 2. Lance le test : chaque modèle est chargé seul, puis déchargé. Le test s'arrête si la page plante. Chaque étape est écrite dans le rapport dès qu'elle arrive.</p>
+
+<fieldset><legend>Moteur (runtime) : 3 fichiers</legend><input type="file" id="f_rt" multiple></fieldset>
+<fieldset><legend>SmolLM2 135M · Q4</legend><input type="file" id="f_llm" multiple></fieldset>
+<fieldset><legend>Florence-2 base · vision</legend><input type="file" id="f_vis" multiple></fieldset>
+<fieldset><legend>Whisper · son vers texte</legend><input type="file" id="f_stt" multiple></fieldset>
+<fieldset><legend>MMS-TTS français · texte vers voix</legend><input type="file" id="f_tts" multiple></fieldset>
+
+<button id="go">Lancer le test</button>
+<button id="dl">Télécharger le rapport</button>
+<div id="status"></div>
+<pre id="out"></pre>
+
+<script>
+const SRC_LLM = __SRC_LLM__;
+const SRC_SPEC = __SRC_SPEC__;
+const KEY = 'nexus-test-chargement';
+const RT = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const MODELS = [
+  {id: 'llm', label: 'SmolLM2 135M · Q4', input: 'f_llm', repo: 'https://huggingface.co/test/smollm2',
+   need: ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json', 'model_q4.onnx']},
+  {id: 'vis', label: 'Florence-2 base · vision', input: 'f_vis', repo: 'https://huggingface.co/test/florence2', task: 'florence',
+   need: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'vision_encoder.onnx', 'embed_tokens.onnx', 'encoder_model.onnx', 'decoder_model_merged.onnx']},
+  {id: 'stt', label: 'Whisper', input: 'f_stt', repo: 'https://huggingface.co/test/whisper', task: 'automatic-speech-recognition',
+   need: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'encoder_model.onnx', 'decoder_model_merged.onnx']},
+  {id: 'tts', label: 'MMS-TTS français', input: 'f_tts', repo: 'https://huggingface.co/test/mms-fra', task: 'text-to-speech',
+   need: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'model.onnx']},
+];
+const out = document.getElementById('out'), status = document.getElementById('status');
+
+function picked(id) { const m = new Map(); for (const f of document.getElementById(id).files) m.set(f.name, f); return m; }
+function save() { try { localStorage.setItem(KEY, out.textContent); } catch {} }
+function line(text) {
+  const t = new Date().toTimeString().slice(0, 8);
+  out.textContent += t + '  ' + text + '\n'; out.scrollTop = out.scrollHeight; save();
+}
+
+/* Charge un modèle dans un worker identique à NEXUS, le décharge, rend le résultat. */
+function runOne(m, files) {
+  return new Promise(resolve => {
+    const t0 = performance.now(); let last = 'aucune étape reçue';
+    const src = m.id === 'llm' ? SRC_LLM : SRC_SPEC;
+    const url = URL.createObjectURL(new Blob(['(' + src + ')()'], {type: 'text/javascript'}));
+    let w = null, tm = null, done = false;
+    const finish = (ok, msg) => {
+      if (done) return; done = true; clearTimeout(tm);
+      try { w && w.terminate(); } catch {}
+      URL.revokeObjectURL(url);
+      line(m.label + ' : ' + (ok ? 'RÉUSSI' : 'ÉCHEC') + ' · ' + msg + ' · ' + Math.round((performance.now() - t0) / 1000) + ' s');
+      setTimeout(() => resolve(ok), 1500);   /* laisse la mémoire se libérer */
+    };
+    tm = setTimeout(() => finish(false, 'délai dépassé, dernière étape : ' + last), 900000);
+    try { w = new Worker(url); } catch (e) { return finish(false, 'worker impossible : ' + e.message); }
+    w.onmessage = ({data: d}) => {
+      if (d.type === 'ready') return finish(true, 'modèle chargé');
+      if (d.type === 'error') return finish(false, 'erreur : ' + String(d.text || '').split('\n')[0]);
+      if (d.type === 'result' || d.type === 'done' || d.type === 'stopAck') return;
+      const parts = [d.type]; if (d.name) parts.push(d.name); if (d.step) parts.push(d.step);
+      if (d.text) parts.push(d.text); if (d.size != null) parts.push(Math.round(d.size / 1048576) + ' Mo');
+      last = parts.join(' · ');
+      line('   ' + m.label + ' · ' + last);
+    };
+    w.onerror = e => finish(false, 'erreur du worker : ' + (e.message || 'inconnue'));
+    if (m.id === 'llm') w.postMessage({type: 'load', device: 'wasm', threads: 1, strict: false, repo: m.repo, files});
+    else w.postMessage({type: 'load', task: m.task, repo: m.repo, files});
+  });
+}
+
+async function runAll() {
+  document.getElementById('go').disabled = true;
+  const rt = picked('f_rt');
+  if (!RT.every(n => rt.has(n))) { status.textContent = 'Moteur incomplet : il manque ' + RT.filter(n => !rt.has(n)).join(', '); document.getElementById('go').disabled = false; return; }
+  out.textContent = ''; save();
+  line('Début du test · ' + navigator.userAgent.slice(0, 80));
+  const summary = [];
+  for (const m of MODELS) {
+    const p = picked(m.input);
+    const missing = m.need.filter(n => !p.has(n));
+    if (missing.length) { line(m.label + ' : non testé, fichiers manquants : ' + missing.join(', ')); summary.push(m.label + ' : non testé'); continue; }
+    const files = [...m.need.map(n => [n, p.get(n)]), ...RT.map(n => [n, rt.get(n)])];
+    status.textContent = 'Test en cours : ' + m.label;
+    try { localStorage.setItem(KEY + '-etape', m.label); } catch {}
+    const ok = await runOne(m, files);
+    summary.push(m.label + ' : ' + (ok ? 'réussi' : 'échec'));
+  }
+  try { localStorage.removeItem(KEY + '-etape'); } catch {}
+  line('Fin du test · ' + summary.join(' ; '));
+  status.textContent = 'Terminé : ' + summary.join(' · ');
+  document.getElementById('go').disabled = false;
+}
+
+document.getElementById('go').onclick = runAll;
+document.getElementById('dl').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([out.textContent], {type: 'text/plain'}));
+  a.download = 'rapport-chargement.txt'; a.click();
+};
+
+/* Après un plantage de la page, le dernier rapport reste affiché avec l'étape en cours. */
+try {
+  const prev = localStorage.getItem(KEY), step = localStorage.getItem(KEY + '-etape');
+  if (prev && step) { out.textContent = prev + '\n[Page rechargée pendant : ' + step + ']\n'; status.textContent = 'Le test précédent s\'est arrêté pendant : ' + step; }
+  else if (prev) out.textContent = prev;
+} catch {}
+</script>
+</body></html>
