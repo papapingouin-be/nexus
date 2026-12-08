@@ -211,7 +211,9 @@ function renderWeights() {
 function renderCpu() {
   renderWeights();
   const p = packById(S.loaded), a = S.arch;
-  $('cpuMeta').textContent = (p ? p.name + (a?.note ? ' · ' + a.note : '') + ' · ' + a.layers + ' couches · d=' + a.hidden + ' · vocab ' + fmt(a.vocab, 0) : 'Aucun modèle en RAM') + (S.device?.used === 'webgpu' ? ' · calcul sur GPU : ' + adapterText(S.device.adapter) : S.device?.fallback ? ' · GPU demandé, repli CPU' : ' · GPU non utilisé');
+  /* 4.70 : Florence-2 en calcul sur le CPU : la capacité WASM de son worker est citée si le worker la renvoie. */
+  const specTxt = SPEC.vis && SPEC.vis.phase === 'busy' ? 'Florence-2 calcule sur le CPU (WASM)' + (SPEC.vis.wasm ? ' · capacité WASM ' + bytes(SPEC.vis.wasm) : '') + ' · ' : '';
+  $('cpuMeta').textContent = specTxt + (p ? p.name + (a?.note ? ' · ' + a.note : '') + ' · ' + a.layers + ' couches · d=' + a.hidden + ' · vocab ' + fmt(a.vocab, 0) : 'Aucun modèle en RAM') + (S.device?.used === 'webgpu' ? ' · calcul sur GPU : ' + adapterText(S.device.adapter) : S.device?.fallback ? ' · GPU demandé, repli CPU' : ' · GPU non utilisé');
   const gpuOn = S.device?.used === 'webgpu';
   $('cpuTtl').textContent = gpuOn ? '◆ GPU · ONNX Runtime WebGPU' : S.device?.fallback ? '▦ CPU · GPU demandé, repli (voir ⌁ Mesures)' : '▦ CPU · ONNX Runtime WASM · ' + thrText();
   renderCores();

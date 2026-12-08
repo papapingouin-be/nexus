@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.70 : la carte CPU montre Florence-2 pendant la description
+
+- Cause : la carte CPU/GPU ne reliait ses cœurs et ses compteurs qu'au LLM. Pendant la description, Florence-2 n'avait donc aucune trace dans la carte.
+- Maintenant : pendant le calcul de Florence-2, les cœurs pulsent (sans nombre de threads inventé, que le worker n'expose pas), et la ligne de la carte CPU indique « Florence-2 calcule sur le CPU (WASM) », avec la capacité WASM de son worker si elle est connue.
+- Vérifié : build 4.70, Chromium headless : état « busy » de Florence-2 relevé par la carte, puis retiré.
+- Non vérifié : affichage réel sur machine de Lo ; capacité WASM du worker Florence-2 (peut rester absente).
+
 ## 4.69 : la description d'image n'est plus recopiée en boucle
 
 - Cause probable : le bloc envoyé au LLM était entre crochets, « [Image « nom » · description : …] ». Le petit LLM (SmolLM2) le prenait pour un format à reproduire et répétait « [Image 1] [Image 2] … » sans s'arrêter.
