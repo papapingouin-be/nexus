@@ -15,13 +15,9 @@ pre{white-space:pre-wrap;word-break:break-word;background:#06101a;padding:8px;bo
 </style></head>
 <body>
 <h2>Test de chargement des modèles</h2>
-<p class="note">1. Choisis le dossier de chaque modèle (ses fichiers sont lus, les autres sont ignorés). 2. Lance le test : chaque modèle est chargé seul, puis déchargé. Le test s'arrête si la page plante. Chaque étape est écrite dans le rapport dès qu'elle arrive.</p>
+<p class="note">1. Choisis le dossier NEXUS : le test trouve le moteur et chaque modèle à l'intérieur, comme NEXUS les range. 2. Lance le test : chaque modèle est chargé seul, puis déchargé. Le test s'arrête si la page plante. Chaque étape est écrite dans le rapport dès qu'elle arrive.</p>
 
-<fieldset><legend>Moteur (runtime) : 3 fichiers</legend><input type="file" id="f_rt" webkitdirectory directory multiple></fieldset>
-<fieldset><legend>SmolLM2 135M · Q4</legend><input type="file" id="f_llm" webkitdirectory directory multiple></fieldset>
-<fieldset><legend>Florence-2 base · vision</legend><input type="file" id="f_vis" webkitdirectory directory multiple></fieldset>
-<fieldset><legend>Whisper · son vers texte</legend><input type="file" id="f_stt" webkitdirectory directory multiple></fieldset>
-<fieldset><legend>MMS-TTS français · texte vers voix</legend><input type="file" id="f_tts" webkitdirectory directory multiple></fieldset>
+<fieldset><legend>Dossier NEXUS (le dossier où NEXUS enregistre les modèles)</legend><input type="file" id="f_dir" webkitdirectory directory multiple></fieldset>
 
 <button id="go">Lancer le test</button>
 <button id="dl">Télécharger le rapport</button>
@@ -34,18 +30,24 @@ const SRC_SPEC = "function nexusSpecWorker() {\n  const send = (type, data = {},
 const KEY = 'nexus-test-chargement';
 const RT = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
 const MODELS = [
-  {id: 'llm', label: 'SmolLM2 135M · Q4', input: 'f_llm', repo: 'https://huggingface.co/test/smollm2',
+  {id: 'llm', label: 'SmolLM2 135M · Q4', folder: '', repo: 'https://huggingface.co/test/smollm2',
    need: ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json', 'model_q4.onnx']},
-  {id: 'vis', label: 'Florence-2 base · vision', input: 'f_vis', repo: 'https://huggingface.co/test/florence2', task: 'florence',
+  {id: 'vis', label: 'Florence-2 base · vision', folder: 'florence', repo: 'https://huggingface.co/test/florence2', task: 'florence',
    need: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'vision_encoder.onnx', 'embed_tokens.onnx', 'encoder_model.onnx', 'decoder_model_merged.onnx']},
-  {id: 'stt', label: 'Whisper', input: 'f_stt', repo: 'https://huggingface.co/test/whisper', task: 'automatic-speech-recognition',
+  {id: 'stt', label: 'Whisper', folder: 'whisper', repo: 'https://huggingface.co/test/whisper', task: 'automatic-speech-recognition',
    need: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'encoder_model.onnx', 'decoder_model_merged.onnx']},
-  {id: 'tts', label: 'MMS-TTS français', input: 'f_tts', repo: 'https://huggingface.co/test/mms-fra', task: 'text-to-speech',
+  {id: 'tts', label: 'MMS-TTS français', folder: 'mmsfra', repo: 'https://huggingface.co/test/mms-fra', task: 'text-to-speech',
    need: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'model.onnx']},
 ];
 const out = document.getElementById('out'), status = document.getElementById('status');
 
-function picked(id) { const m = new Map(); for (const f of document.getElementById(id).files) m.set(f.name, f); return m; }
+/* Clé = chemin relatif au dossier choisi (ex. « florence/config.json », ou « smol » à la racine). */
+function pickedDir() {
+  const m = new Map();
+  for (const f of document.getElementById('f_dir').files) { const parts = (f.webkitRelativePath || f.name).split('/'); m.set(parts.slice(1).join('/'), f); }
+  return m;
+}
+const at = (dir, folder, name) => dir.get((folder ? folder + '/' : '') + name);
 function save() { try { localStorage.setItem(KEY, out.textContent); } catch {} }
 function line(text) {
   const t = new Date().toTimeString().slice(0, 8);
@@ -85,16 +87,15 @@ function runOne(m, files) {
 
 async function runAll() {
   document.getElementById('go').disabled = true;
-  const rt = picked('f_rt');
-  if (!RT.every(n => rt.has(n))) { status.textContent = 'Moteur incomplet : il manque ' + RT.filter(n => !rt.has(n)).join(', '); document.getElementById('go').disabled = false; return; }
+  const dir = pickedDir();
+  if (!RT.every(n => dir.has(n))) { status.textContent = 'Moteur incomplet dans le dossier : il manque ' + RT.filter(n => !dir.has(n)).join(', '); document.getElementById('go').disabled = false; return; }
   out.textContent = ''; save();
   line('Début du test · ' + navigator.userAgent.slice(0, 80));
   const summary = [];
   for (const m of MODELS) {
-    const p = picked(m.input);
-    const missing = m.need.filter(n => !p.has(n));
+    const missing = m.need.filter(n => !at(dir, m.folder, n));
     if (missing.length) { line(m.label + ' : non testé, fichiers manquants : ' + missing.join(', ')); summary.push(m.label + ' : non testé'); continue; }
-    const files = [...m.need.map(n => [n, p.get(n)]), ...RT.map(n => [n, rt.get(n)])];
+    const files = [...m.need.map(n => [n, at(dir, m.folder, n)]), ...RT.map(n => [n, dir.get(n)])];
     status.textContent = 'Test en cours : ' + m.label;
     try { localStorage.setItem(KEY + '-etape', m.label); } catch {}
     const ok = await runOne(m, files);
