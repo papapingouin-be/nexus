@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.81 : journal persistant et téléchargeable
+
+- Cause : le journal était seulement en mémoire. Après un plantage ou un rechargement, il ne restait rien.
+- Maintenant : chaque entrée est écrite dans le stockage local du navigateur (synchrone), donc elle survit à un plantage, à un rechargement et à la fermeture de l'onglet. Au démarrage suivant, les entrées de la session précédente sont restaurées, et le bouton passe en rouge si elles contenaient une erreur.
+- Nouveau bouton « Télécharger » : il enregistre le journal dans un fichier .txt (nexus-journal-AAAAMMJJ-HHMMSS.txt), utilisable sur téléphone.
+- « Vider » efface aussi le journal sauvegardé.
+- Vérifié : build 4.81, Chromium headless : erreur, fermeture de la page, rechargement : le journal est restauré et le bouton est rouge ; téléchargement du .txt contient l'erreur ; « Vider » remet à zéro.
+- Non vérifié : téléchargement sur téléphone réel.
+
 ## 4.80 : gestion des erreurs et journal technique
 
 - Cause : sur téléphone, une erreur au démarrage ne laissait aucune trace lisible à l'écran. Sans ordinateur, impossible de savoir ce qui échouait.

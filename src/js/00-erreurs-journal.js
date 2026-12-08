@@ -8,7 +8,27 @@
      (utile sur téléphone, sans ordinateur) et permet de vider le journal
    Rien n'est envoyé hors de la page.
    ===================================================================== */
-var LOGS = {items: [], max: 300, errors: 0, ui: null};
+var LOGS = {items: [], max: 300, errors: 0, ui: null, key: 'nexus.journal', prevErrors: 0};
+
+/* Le journal est écrit dans localStorage à chaque entrée (écriture synchrone) :
+   il survit à un plantage, à un rechargement et à la fermeture de l'onglet. */
+function logSave() {
+  try {
+    localStorage.setItem(LOGS.key, JSON.stringify({items: LOGS.items.map(e => ({t: e.t.getTime(), level: e.level, source: e.source, message: e.message, stack: e.stack}))}));
+  } catch (_) { /* stockage plein ou bloqué : le journal reste en mémoire */ }
+}
+function logRestore() {
+  try {
+    const raw = localStorage.getItem(LOGS.key);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    const prev = (saved.items || []).map(e => ({t: new Date(e.t), level: e.level, source: e.source, message: e.message, stack: e.stack}));
+    if (!prev.length) return;
+    LOGS.prevErrors = prev.filter(e => e.level === 'erreur').length;
+    LOGS.errors = LOGS.prevErrors;
+    LOGS.items = prev.concat([{t: new Date(), level: 'info', source: 'démarrage', message: '— nouvelle session —', stack: ''}]);
+  } catch (_) { LOGS.items = []; }
+}
 
 function logEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
@@ -22,10 +42,21 @@ function logPush(level, source, message, stack) {
   LOGS.items.push(entry);
   if (LOGS.items.length > LOGS.max) LOGS.items.splice(0, LOGS.items.length - LOGS.max);
   if (level === 'erreur') LOGS.errors++;
+  logSave();
   logRefresh();
 }
 function logText() {
   return LOGS.items.map(e => '[' + logStamp(e.t) + '] ' + e.level.toUpperCase() + ' ' + (e.source ? '(' + e.source + ') ' : '') + e.message + (e.stack ? '\n' + e.stack : '')).join('\n');
+}
+function logDownload() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const name = 'nexus-journal-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.txt';
+  const blob = new Blob([logText() || '(journal vide)'], {type: 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 function logBootInfo() {
   const nav = typeof navigator !== 'undefined' ? navigator : {};
@@ -90,14 +121,20 @@ function logBuildUi() {
   panel.innerHTML =
     '<header><span>Journal technique · NEXUS ' + logEsc(logVersion()) + '</span>' +
     '<button type="button" id="logCopy">Copier</button>' +
+    '<button type="button" id="logFile">Télécharger</button>' +
     '<button type="button" id="logClear">Vider</button>' +
     '<button type="button" id="logClose">Fermer</button></header>' +
     '<div id="logList"></div>';
   document.body.appendChild(panel);
   document.body.appendChild(btn);
   panel.querySelector('#logClose').onclick = () => panel.classList.remove('open');
-  panel.querySelector('#logClear').onclick = () => { LOGS.items = []; LOGS.errors = 0; logRefresh(); };
+  panel.querySelector('#logClear').onclick = () => {
+    LOGS.items = []; LOGS.errors = 0; LOGS.prevErrors = 0;
+    try { localStorage.removeItem(LOGS.key); } catch (_) { /* ignoré */ }
+    logRefresh();
+  };
   panel.querySelector('#logCopy').onclick = () => logCopy(panel.querySelector('#logCopy'));
+  panel.querySelector('#logFile').onclick = () => logDownload();
   LOGS.ui = {btn, panel, list: panel.querySelector('#logList')};
   logRefresh();
 }
@@ -137,6 +174,8 @@ function logCopyFallback(text) {
 }
 
 /* --- démarrage ----------------------------------------------------- */
+logRestore();
 logBootInfo();
+if (LOGS.prevErrors) logAlert();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', logBuildUi);
 else logBuildUi();
