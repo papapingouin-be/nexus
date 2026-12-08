@@ -20,7 +20,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#06101a;padding:8px;bo
 <fieldset><legend>Dossier NEXUS (le dossier où NEXUS enregistre les modèles)</legend><input type="file" id="f_dir" webkitdirectory directory multiple></fieldset>
 
 <button id="go">Lancer le test</button>
-<button id="combo">Test combiné (Florence-2 + SmolLM2)</button>
+<button id="combo">Test combiné : Florence-2 puis SmolLM2</button>
+<button id="combo2">Test combiné : SmolLM2 puis Florence-2</button>
 <button id="dl">Télécharger le rapport</button>
 <div id="status"></div>
 <pre id="out"></pre>
@@ -86,24 +87,26 @@ function runOne(m, files, keep) {
   });
 }
 
-async function runCombo() {
-  const btn = document.getElementById('combo'); btn.disabled = true;
+async function runCombo(reverse) {
+  const btn = document.getElementById('combo'), btn2 = document.getElementById('combo2'); btn.disabled = true; btn2.disabled = true;
   const dir = pickedDir(), rt = RT.map(n => dir.get(n));
   const vis = MODELS.find(m => m.id === 'vis'), llm = MODELS.find(m => m.id === 'llm');
   const miss = [vis, llm].flatMap(m => m.need.filter(n => !at(dir, m.folder, n)).map(n => m.label + ' : ' + n));
-  if (miss.length || rt.some(f => !f)) { status.textContent = 'Test combiné impossible, fichiers manquants : ' + (miss.concat(RT.filter(n => !dir.get(n)).map(n => 'moteur : ' + n)).join(', ')); btn.disabled = false; return; }
+  if (miss.length || rt.some(f => !f)) { status.textContent = 'Test combiné impossible, fichiers manquants : ' + (miss.concat(RT.filter(n => !dir.get(n)).map(n => 'moteur : ' + n)).join(', ')); btn.disabled = false; btn2.disabled = false; return; }
   out.textContent = ''; save();
-  line('Test combiné · Florence-2 puis SmolLM2, les deux restent chargés');
+  const [first, second] = reverse ? [llm, vis] : [vis, llm];
+  const tag = reverse ? 'SmolLM2 puis Florence-2' : 'Florence-2 puis SmolLM2';
+  line('Test combiné · ' + tag + ', les deux restent chargés');
   const files = m => [...m.need.map(n => [n, at(dir, m.folder, n)]), ...RT.map(n => [n, dir.get(n)])];
-  const a = await runOne(vis, files(vis), true);
-  if (!a.ok) { line('Test combiné : ÉCHEC à Florence-2 seul'); btn.disabled = false; return; }
-  const b = await runOne(llm, files(llm), true);
-  line('Test combiné : ' + (b.ok ? 'RÉUSSI, Florence-2 et SmolLM2 chargés ensemble' : 'ÉCHEC à SmolLM2 avec Florence-2 chargé'));
+  const a = await runOne(first, files(first), true);
+  if (!a.ok) { line('Test combiné : ÉCHEC au premier modèle (' + first.label + ')'); btn.disabled = false; btn2.disabled = false; return; }
+  const b = await runOne(second, files(second), true);
+  line('Test combiné : ' + (b.ok ? 'RÉUSSI, les deux modèles chargés ensemble (' + tag + ')' : 'ÉCHEC au second modèle (' + second.label + ') avec l\'autre chargé'));
   try { a.w && a.w.terminate(); } catch {}
   try { b.w && b.w.terminate(); } catch {}
   line('Test combiné : modèles déchargés');
-  status.textContent = 'Test combiné : ' + (b.ok ? 'réussi' : 'échec');
-  btn.disabled = false;
+  status.textContent = 'Test combiné : ' + (b.ok ? 'réussi' : 'échec') + ' (' + tag + ')';
+  btn.disabled = false; btn2.disabled = false;
 }
 
 async function runAll() {
@@ -129,7 +132,8 @@ async function runAll() {
 }
 
 document.getElementById('go').onclick = runAll;
-document.getElementById('combo').onclick = runCombo;
+document.getElementById('combo').onclick = () => runCombo(false);
+document.getElementById('combo2').onclick = () => runCombo(true);
 document.getElementById('dl').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([out.textContent], {type: 'text/plain'}));
