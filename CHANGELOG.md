@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.87 : diagnostic mémoire WASM pendant le chargement
+
+- Objectif : trouver où la page s'arrête dans NEXUS, alors que les pages de test passent.
+- Maintenant : chaque étape, chaque fichier lu et chaque jalon de lecture du journal indiquent la mémoire WASM observée dans le worker.
+- Aucun changement de chargement dans cette version.
+- Vérifié : build 4.87, Chromium headless : pas d'erreur de page au démarrage.
+- Non vérifié : sur téléphone réel (le worker de modèle n'est pas exécuté dans ce test).
+
 ## 4.86 : lecture des fichiers de modèle un par un
 
 - Cause probable : le worker de Florence-2 laissait transformers.js lire les 4 fichiers en même temps. Sur téléphone, les 4 lectures en parallèle, avec leurs copies, dépassent la mémoire. Les pages de test (lecture séquentielle à 1036 Mo, et lecture parallèle de 1036 Mo) passent, mais elles ne reproduisent pas la création de session de NEXUS.

@@ -53,8 +53,9 @@ function nexusSpecWorker() {
         const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
         send('boot');
         /* 4.75 : progression réelle des octets lus, comme le worker LLM (événements read / progress) */
-        const counted = (n, f, onDone) => { let loaded = 0; const total = f.size; send('read', {name: n, size: total});
-          return f.stream().pipeThrough(new TransformStream({transform(c, ctl) { loaded += c.byteLength; send('progress', {file: n, loaded, total}); ctl.enqueue(c); }, flush() { send('progress', {file: n, loaded: total, total, status: 'done'}); if (onDone) onDone(); }})); };
+        /* 4.87 : chaque message de progression indique aussi la mémoire WASM observée (diagnostic de plantage) */
+        const counted = (n, f, onDone) => { let loaded = 0; const total = f.size; send('read', {name: n, size: total, wasm: wasmBytes()});
+          return f.stream().pipeThrough(new TransformStream({transform(c, ctl) { loaded += c.byteLength; send('progress', {file: n, loaded, total, wasm: wasmBytes()}); ctl.enqueue(c); }, flush() { send('progress', {file: n, loaded: total, total, status: 'done', wasm: wasmBytes()}); if (onDone) onDone(); }})); };
         /* 4.86 : les fichiers du modèle sont lus UN PAR UN. Le fichier suivant ne commence qu'à la fin de la lecture du précédent
            (sur téléphone, les 4 fichiers de Florence-2 lus en même temps dépassent la mémoire). */
         let readGate = Promise.resolve();
@@ -76,9 +77,9 @@ function nexusSpecWorker() {
         if (!WebAssembly.validate(bytes)) throw Error('WASM invalide');
         const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
         const glue = await url('ort-wasm-simd-threaded.jsep.mjs'); const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
-        send('mark', {name: 'wasm'});
+        send('mark', {name: 'wasm', wasm: wasmBytes()});
         lib = await import(await url('transformers.min.js'));
-        send('mark', {name: 'js'});
+        send('mark', {name: 'js', wasm: wasmBytes()});
         lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
@@ -88,7 +89,7 @@ function nexusSpecWorker() {
         } else {
           pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
         }
-        send('mark', {name: 'session'});
+        send('mark', {name: 'session', wasm: wasmBytes()});
         send('ready', {task, wasmBefore, wasm: wasmBytes()});
       } else if (d.type === 'run') {
         const t0 = performance.now(); let text = null, audio = null, sr = null;

@@ -105,8 +105,8 @@ function loadVizEvent(d, kind = 'LLM') {
   const j = lvJob(kind); if (!j) return;
   if (d.type === 'error') logPush('erreur', 'worker ' + kind, String(d.message || d.error || 'erreur du worker'));
   if (d.type === 'boot') j.done.add('boot');
-  else if (d.type === 'mark') { logPush('info', 'chargement ' + kind, 'étape : ' + d.name); j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }
-  else if (d.type === 'read') { const n = String(d.name); if (j.curFile !== n) logPush('info', 'chargement ' + kind, 'lecture : ' + n + (d.size ? ' (' + Math.round(d.size / 1048576) + ' Mo)' : '')); j.curFile = n; const f = j.files.get(n) || {loaded: 0}; j.files.set(n, {total: d.size, loaded: f.loaded || 0}); }
+  else if (d.type === 'mark') { logPush('info', 'chargement ' + kind, 'étape : ' + d.name + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }
+  else if (d.type === 'read') { const n = String(d.name); if (j.curFile !== n) logPush('info', 'chargement ' + kind, 'lecture : ' + n + (d.size ? ' (' + Math.round(d.size / 1048576) + ' Mo)' : '') + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); j.curFile = n; const f = j.files.get(n) || {loaded: 0}; j.files.set(n, {total: d.size, loaded: f.loaded || 0}); }
   else if (d.type === 'progress' && d.file) {
     const n = String(d.file).split('/').pop(); j.curFile = n;
     const f = j.files.get(n) || {total: d.total || 0, loaded: 0};
@@ -118,7 +118,7 @@ function loadVizEvent(d, kind = 'LLM') {
     if (f.total > 0) {
       const pct = Math.floor(f.loaded / f.total * 100), mark = pct >= 100 ? 100 : pct >= 75 ? 75 : pct >= 50 ? 50 : pct >= 25 ? 25 : 0;
       f.mark = f.mark || 0;
-      if (mark > f.mark) { f.mark = mark; logPush('info', 'chargement ' + kind, n + ' : ' + mark + ' % (' + Math.round(f.loaded / 1048576) + ' / ' + Math.round(f.total / 1048576) + ' Mo)'); }
+      if (mark > f.mark) { f.mark = mark; logPush('info', 'chargement ' + kind, n + ' : ' + mark + ' % (' + Math.round(f.loaded / 1048576) + ' / ' + Math.round(f.total / 1048576) + ' Mo)' + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); }
     }
   }
   else return;
