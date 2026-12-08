@@ -334,9 +334,16 @@ function runFail(text) {
   endRun();
 }
 let pendingFallback = null;   // motif du repli GPU -> CPU, affiché quand la session CPU est prête
+/* 4.84 : le LLM passe par la file d'attente (40-chargement-visuel.js), un seul chargement à la fois. */
 function loadModel() {
   const p = packById(activeId);
   if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || missingFor(p).length || dl.busy) return;
+  if (LV_GATE.queue.some(q => q.kind === 'LLM')) return;
+  lvGateOpen('LLM', p.name, () => loadModelNow());
+}
+function loadModelNow() {
+  const p = packById(activeId);
+  if (!p) return;
   S.loadT0 = performance.now(); S.loadMs = null; S.loadMarks = {}; pendingFallback = null;
   setPhase('loading', 'CHARGEMENT'); hint('Initialisation du worker et lecture locale des fichiers…'); renderAll();
   loadVizStart(p);   // 4.59 : panneau de mise en mémoire (40-chargement-visuel.js)

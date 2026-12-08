@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.84 : file d'attente des chargements de modèles
+
+- Cause : Florence-2 et SmolLM2 se chargeaient en même temps. Sur téléphone, les deux ensemble dépassent la mémoire, et la page est arrêtée (journal 4.83).
+- Maintenant : un seul chargement à la fois. Les autres demandés passent en « en attente » dans le panneau, et démarrent dès que le précédent est terminé ou en erreur. Un chargement qui ne démarre rien (déjà chargé, fichiers absents) ne bloque pas la file.
+- L'image Janus-Pro (sortie image) n'est pas encore dans la file.
+- Vérifié : build 4.84, Chromium headless : deux chargements, le second attend la fin du premier, puis démarre ; la file se vide.
+- Non vérifié : sur téléphone réel, pendant un vrai chargement.
+
 ## 4.83 : journal du chargement des modèles
 
 - Cause : le chargement des modèles n'écrivait rien dans le journal, donc un plantage pendant le chargement ne laissait pas de trace.

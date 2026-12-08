@@ -182,8 +182,15 @@ function specInfo(text, cls = '') {
   info.textContent = text; info.className = cls;
 }
 
+/* 4.84 : chaque chargement passe par la file (40-chargement-visuel.js), un seul à la fois. */
 function specLoad(mid) {
   if (mid === 'img') return imgLoad();   // phase 6 : Janus-Pro-1B (38-sortie-image.js)
+  const st0 = SPEC[mid];
+  if (!st0 || st0.w || LV_GATE.queue.some(q => q.kind === mid)) return;
+  const p0 = slotPack(mid);
+  lvGateOpen(mid, p0 ? p0.name : (SPEC_NAME[mid] || mid), () => specLoadNow(mid));
+}
+function specLoadNow(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');

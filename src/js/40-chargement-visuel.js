@@ -45,9 +45,38 @@ function lvEnsureEl() {
   return el;
 }
 function lvJob(kind) { for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS[i].kind === kind && LV_JOBS[i].status === 'en cours') return LV_JOBS[i]; return null; }
+/* 4.84 : file d'attente. Un seul chargement à la fois : sur téléphone, deux chargements
+   en parallèle dépassent la mémoire et la page est arrêtée par le système. */
+var LV_GATE = {busy: false, queue: []};
+function lvGateOpen(kind, name, start) {
+  if (!LV_GATE.busy) { LV_GATE.busy = true; lvGateStart(start, kind); return; }
+  const label = (LV_KIND[kind] ?? (kind + ' · ')) + name;
+  LV_JOBS.push({kind, label, status: 'en attente', limit: 0, weights: 0, t0: 0, t1: 0, files: new Map(), done: new Set(['boot'])});
+  LV_GATE.queue.push({kind, name, start});
+  logPush('info', 'chargement', 'en attente : ' + name + ' (' + LV_GATE.queue.length + ' devant)');
+  lvEnsureEl().hidden = false;
+  if (!LV_TIMER) LV_TIMER = setInterval(loadVizRender, 500);
+  loadVizRender();
+}
+function lvGateStart(start, kind) {
+  start();
+  if (!lvJob(kind)) lvGateNext();   // le chargement n'a rien démarré (déjà chargé, fichiers absents) : on passe au suivant
+}
+function lvGateNext() {
+  const n = LV_GATE.queue.shift();
+  if (!n) { LV_GATE.busy = false; return; }
+  LV_GATE.busy = true;
+  lvGateStart(n.start, n.kind);
+}
 function lvAddJob(name, kind, p) {
   const L = p ? loadLimitMs(p) : {ms: 0, weights: 0};
-  for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS[i].kind === kind && LV_JOBS[i].status !== 'en cours') LV_JOBS.splice(i, 1);
+  const queued = LV_JOBS.find(x => x.kind === kind && x.status === 'en attente' && x.label.endsWith(name));
+  if (queued) {   // ce chargement attendait son tour : il prend la place de la ligne « en attente »
+    queued.status = 'en cours'; queued.limit = L.ms; queued.weights = L.weights; queued.t0 = performance.now();
+    logPush('info', 'chargement', 'début : ' + name + ' (' + kind + ')' + (L.ms ? ' · limite ' + Math.round(L.ms / 1000) + ' s' : ''));
+    loadVizRender(); return queued;
+  }
+  for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS[i].kind === kind && LV_JOBS[i].status !== 'en cours' && LV_JOBS[i].status !== 'en attente') LV_JOBS.splice(i, 1);
   const j = {kind, label: (LV_KIND[kind] ?? (kind + ' · ')) + name, status: 'en cours', limit: L.ms, weights: L.weights, t0: performance.now(), t1: 0, files: new Map(), done: new Set(['boot'])};
   LV_JOBS.push(j);
   logPush('info', 'chargement', 'début : ' + name + ' (' + kind + ')' + (L.ms ? ' · limite ' + Math.round(L.ms / 1000) + ' s' : ''));
@@ -61,6 +90,7 @@ function lvEndJob(j, ok = true) {
   logPush(ok ? 'info' : 'erreur', 'chargement', j.label + ' : ' + (ok ? 'terminé' : 'erreur') + ' après ' + Math.round((j.t1 - j.t0) / 1000) + ' s');
   if (j.kind === 'LLM' || true) j.done.add('session');
   loadVizRender();
+  lvGateNext();   // le suivant de la file démarre maintenant
   if (!lvActive().length) {
     clearInterval(LV_TIMER); LV_TIMER = null;
     setTimeout(() => { if (!lvActive().length) { const el = document.getElementById('loadViz'); if (el) el.hidden = true; LV_JOBS.length = 0; LV_SIG = ''; } }, 4000);
@@ -95,6 +125,7 @@ function lvReadOf(j) {
 }
 /* Rendu : structure reconstruite seulement si elle change ; sinon mise à jour des valeurs sur place. */
 function loadVizRender() {
+  if (LV_GATE.busy && !lvActive().length) lvGateNext();   // sécurité : la file ne reste jamais bloquée par un chargement terminé sans signal
   const el = document.getElementById('loadViz'); if (!el || !LV_JOBS.length) return;
   const act = lvActive(), now = performance.now();
   const sig = JSON.stringify([LV_JOBS.map(j => [j.label, j.status]), act.map((j, i) => [i, [...j.done].sort(), [...j.files.keys()].sort(), j.status]), act.map(j => j.files.size ? 1 : 0)]);
