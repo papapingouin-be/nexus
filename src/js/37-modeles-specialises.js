@@ -46,6 +46,9 @@ function nexusSpecWorker() {
   const observeResult = r => { const inst = r.instance || r; for (const x of Object.values(inst.exports || {})) if (x instanceof NativeMemory) observed.add(x); return r; };
   for (const key of ['instantiate', 'instantiateStreaming']) { const fn = WebAssembly[key]; if (fn) WebAssembly[key] = async (...a) => observeResult(await fn.apply(WebAssembly, a)); }
   const wasmBytes = () => { let n = 0; for (const m of observed) n += m.buffer.byteLength; return n; };
+  /* 4.90 : diagnostic — les messages console du worker (transformers.js, ONNX Runtime) remontent dans le journal. */
+  const fwdLog = lvl => (...a) => { try { send('log', {level: lvl, text: a.map(x => typeof x === 'string' ? x : (x && x.message) || String(x)).join(' ').slice(0, 300)}); } catch {} };
+  console.log = fwdLog('info'); console.info = fwdLog('info'); console.warn = fwdLog('attention'); console.error = fwdLog('erreur');
   self.onmessage = async ({data: d}) => {
     try {
       if (d.type === 'load') {
@@ -81,6 +84,7 @@ function nexusSpecWorker() {
         lib = await import(await url('transformers.min.js'));
         send('mark', {name: 'js', wasm: wasmBytes()});
         lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
+        try { const ortEnv = lib.env.backends.onnx.env; if (ortEnv) { ortEnv.logLevel = 'verbose'; ortEnv.debug = true; } } catch {}   // 4.90 : journal détaillé d'ONNX Runtime
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
         if (task === 'florence') {

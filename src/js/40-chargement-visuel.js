@@ -113,6 +113,7 @@ function lvSpecHide(mid, ok = true) { lvEndJob(lvJob(mid), ok); }
 /* Message d'un worker pendant son chargement : routé vers la tâche de ce worker (LLM, stt, tts, vis). */
 function loadVizEvent(d, kind = 'LLM') {
   const j = lvJob(kind); if (!j) return;
+  if (d.type === 'log') { j.fwd = (j.fwd || 0) + 1; if (j.fwd > 400) return; lvLog(j, String(d.text || ''), d.level === 'erreur' ? 'erreur' : d.level === 'attention' ? 'attention' : 'info'); return; }   // 4.90 : messages du moteur
   if (d.type === 'error') logPush('erreur', 'worker ' + kind, String(d.message || d.error || 'erreur du worker'));
   if (d.type === 'boot') j.done.add('boot');
   else if (d.type === 'mark') { if (d.wasm) j.wasm = d.wasm; lvLog(j, 'étape : ' + d.name + (d.wasm ? ' · WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }

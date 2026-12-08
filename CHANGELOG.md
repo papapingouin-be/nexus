@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.90 : journal du moteur ONNX pendant le chargement
+
+- Objectif : voir la dernière étape du moteur avant un plantage, sans ordinateur.
+- Maintenant : les messages console du worker (transformers.js et ONNX Runtime) remontent dans le journal, dans la carte du modèle. ONNX Runtime passe en mode détaillé. Limite de 400 messages par chargement.
+- Vérifié : build 4.90, Chromium headless : deux messages de test remontent dans le journal de la carte, sans erreur de page.
+- Non vérifié : les messages réels d'ONNX Runtime sur téléphone (le moteur n'est pas exécuté dans ce test).
+
 ## 4.89 : panneau de chargement en cartes séparées, métriques et journal par modèle
 
 - Maintenant : chaque chargement actif a sa propre carte : étapes, mémoire WASM du worker, poids lus, fichier en cours, mise en mémoire, temps écoulé et limite, et un journal propre (10 dernières lignes). La file d'attente reste en tête du panneau.
