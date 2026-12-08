@@ -187,7 +187,7 @@ function specLoadNow(mid) {
   w.onmessage = ({data: d}) => {
     loadVizEvent(d, mid);   // 4.75 : même panneau et même métrique que le texte
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
-    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
@@ -207,7 +207,7 @@ function specUnload(mid) {
   if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
-  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; renderAll();
+  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); renderAll();
 }
 /* Envoie une requête au worker du modèle et attend son résultat. */
 function specRun(mid, msg, tr) {
@@ -264,7 +264,7 @@ async function visFromFile(file) {
   entreeSetMode('image');
   mediaStart('image', file, file.name);
   const ok = SPEC.vis.w && SPEC.vis.phase === 'ready';
-  mediaSet('prêt', ok ? 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM' : 'image choisie · charge Florence-2 (rangée ENTRÉE) puis ▶ Générer');
+  mediaSyncVis();
   specInfo('Image « ' + file.name + ' » prête' + (ok ? ' : ▶ Générer.' : '. Florence-2 n\'est pas chargé : charge-le d\'abord.'), ok ? 'ok' : '');
   renderAll();
 }

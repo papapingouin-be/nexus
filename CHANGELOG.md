@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.100 : le message de l'image suit l'état réel de Florence-2
+Cause : sur la capture de Lo, la rangée Florence-2 est verte (en mémoire), mais le message d'ENTRÉE affiche encore « Florence-2 n'est pas prêt ». Ce message était écrit une fois au moment du refus, et rien ne le remettait à jour quand Florence-2 passait en mémoire.
+Maintenant : le message d'une image choisie est recalculé à chaque chargement ou déchargement de Florence-2 (mediaSyncVis). Il dit « prêt » quand Florence-2 est en mémoire, et « charge Florence-2 » sinon.
+Vérifié : build OK. Test headless : message « attente » sans Florence-2, puis « prêt » après passage de Florence-2 à l'état prêt.
+Non vérifié : sur téléphone.
+
 ## 4.99 : le mode Image tient sans Florence-2 chargé
 Cause : trois retours automatiques au mode Texte (entreeSync, et une garde dans mediaRender) remettaient ENTRÉE en mode Texte dès que Florence-2 n'était pas chargé. Résultat sur le téléphone : la zone de texte restait visible, et la sortie venait de SmolLM2.
 Maintenant : après le choix d'une image, ENTRÉE reste en mode Image, la zone de texte est masquée. Les trois retours automatiques sont retirés. ▶ Générer reste refusé tant que Florence-2 n'est pas prêt.

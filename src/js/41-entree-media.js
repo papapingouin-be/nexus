@@ -40,6 +40,12 @@ function mediaStart(kind, blob, name) {
   mediaRender(); return MEDIA;
 }
 function mediaSet(state, note) { if (!MEDIA.kind) return; MEDIA.state = state; MEDIA.note = note; mediaRender(); }
+/* 4.100 : le message d'une image choisie suit l'état réel de Florence-2 (il restait figé sur « pas prêt »). */
+function mediaSyncVis() {
+  if (MEDIA.kind !== 'image' || MEDIA.busy) return;
+  if (SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready') mediaSet('prêt', 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM');
+  else mediaSet('attente', 'image choisie · charge Florence-2 (rangée ENTRÉE) puis ▶ Générer');
+}
 function mediaClear(keepText) {
   if (MEDIA.url) URL.revokeObjectURL(MEDIA.url);
   MEDIA.kind = null; MEDIA.name = ''; MEDIA.url = null; MEDIA.blob = null; MEDIA.state = ''; MEDIA.note = ''; MEDIA.busy = false;
