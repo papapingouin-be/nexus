@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.72 : popup de chargement enchaîné, cartes SORTIE image et SVG
+
+- Popup : les chargements de modèles spécialisés se suivent dans un même panneau. Il reste ouvert tant qu'un modèle charge, et liste tous les modèles sélectionnés.
+- SORTIE Image · Vectorielle : la réponse du modèle est lue comme SVG (bloc <svg>). La carte est coupée en deux : code SVG à gauche, rendu avec nom, taille et téléchargement à droite. Sans <svg> dans la réponse, le message le dit.
+- SORTIE Image · Matricielle : l'image s'affiche avec nom, taille, dimensions et téléchargement.
+- Vérifié : build 4.72, Chromium headless : file d'attente du popup, carte SVG à deux colonnes avec lien de téléchargement, consigne SVG envoyée sans toucher à la saisie.
+- Non vérifié : génération SVG réelle (le petit LLM peut ne pas produire de <svg>) ; Janus-Pro pour la carte matricielle ; chargement réel des poids.
+
 ## 4.71 : le mode Image est isolé, la description va dans SORTIE
 
 - Choix de Lo : en mode Image, la description de Florence-2 est la sortie. Elle ne passe plus par le LLM de texte, qui ne voit pas les images.

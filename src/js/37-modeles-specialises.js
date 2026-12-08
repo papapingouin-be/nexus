@@ -184,7 +184,7 @@ function specLoad(mid) {
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
-    if (d.type === 'ready') { lvSpecHide(); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.type === 'ready') { lvSpecHide(SPEC_NAME[mid] || mid); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
@@ -198,7 +198,7 @@ function specLoad(mid) {
 function specFail(mid, text) {
   const st = SPEC[mid];
   if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null; st.wasm = st.wasmLoad = st.wasmDelta = null;
-  lvSpecHide(); st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
+  lvSpecHide(SPEC_NAME[mid] || mid); st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
 }
 function specUnload(mid) {
   if (mid === 'img') return imgUnload();

@@ -155,7 +155,11 @@ async function imgGenerate() {
     const fig = document.createElement('figure');
     const img = document.createElement('img'); img.alt = prompt; img.src = URL.createObjectURL(d.blob);
     const cap = document.createElement('figcaption'); cap.textContent = prompt + ' · ' + Math.round(d.ms) + ' ms de calcul (Janus-Pro-1B, WebGPU)';
-    fig.append(img, cap); gal.prepend(fig);
+    const info = document.createElement('small'); info.style.display = 'block';
+    img.onload = () => { info.textContent = 'sortie-image.png · ' + d.blob.size + ' octets · ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px'; };
+    info.textContent = 'sortie-image.png · ' + d.blob.size + ' octets';
+    const dl = document.createElement('a'); dl.href = img.src; dl.download = 'sortie-image.png'; dl.textContent = '⬇ Télécharger l\'image';
+    fig.append(img, cap, info, dl); gal.prepend(fig);
     imgInfo('Image générée : ' + Math.round(d.ms) + ' ms de calcul.');
   } catch (e) { imgInfo('Génération impossible : ' + e.message, 'err'); }
   renderAll();

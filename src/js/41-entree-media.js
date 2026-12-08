@@ -146,7 +146,15 @@ async function imageGenerate() {
   }
 }
 /* Bouton ▶ Générer : en mode Image, la description puis l'envoi ; sinon la génération habituelle. */
-function runEntree() { return IN.mode === 'image' && MEDIA.kind === 'image' ? imageGenerate() : startRun(); }
+function runEntree() {
+  if (IN.mode === 'image' && MEDIA.kind === 'image') return imageGenerate();
+  /* 4.71 : SORTIE Image · Vectorielle : la consigne SVG est ajoutée pour le seul envoi, pas dans la saisie. */
+  if (OUT.mode === 'image' && OUT.sub === 'vectorielle') {
+    const t = (document.getElementById('prompt').value || '').trim();
+    return t ? startRun({text: t + '\n\nRéponds uniquement par un SVG complet, entre <svg> et </svg>, sans autre texte.'}) : startRun();
+  }
+  return startRun();
+}
 
 /* Glisser-déposer d'un son ou d'une image sur la boîte ENTRÉE : même chemin que les boutons de la rangée. */
 (function mediaDrop() {

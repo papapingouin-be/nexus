@@ -95,8 +95,12 @@ function loadVizRender() {
   el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + esc(wasm) + '</span></h5><ol>' + li + '</ol>' + readBar + sesBar + timeBar + lvModelsHtml();
 }
 /* 4.68 : chargement d'un modèle spécialisé : même panneau, avec la liste de tous les modèles sélectionnés. */
+/* 4.71 : file des chargements spécialisés : le panneau reste ouvert tant qu'un modèle charge, et enchaîne les suivants. */
+const LV_SPEC_QUEUE = [];
 function lvSpecShow(name) {
+  if (!LV_SPEC_QUEUE.includes(name)) LV_SPEC_QUEUE.push(name);
   if (LV.on && !LV.specOnly) return;   // le LLM a la priorité
+  if (LV.specOnly && LV.timer) { lvSpecRender(); return; }
   lvCss();
   Object.assign(LV, {specOnly: true, on: true, t0: performance.now(), name, limit: 0, weights: 0, done: new Set(), files: new Map(), wasm0: null});
   let el = document.getElementById('loadViz');
@@ -105,9 +109,12 @@ function lvSpecShow(name) {
 }
 function lvSpecRender() {
   const el = document.getElementById('loadViz'); if (!el || !LV.on || !LV.specOnly) return;
-  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + fmt((performance.now() - LV.t0) / 1000, 0) + ' s</span></h5>' + lvModelsHtml();
+  el.innerHTML = '<h5><span>Chargement · ' + esc(LV_SPEC_QUEUE.join(', ') || LV.name || '') + '</span><span>' + fmt((performance.now() - LV.t0) / 1000, 0) + ' s</span></h5>' + lvModelsHtml();
 }
-function lvSpecHide() { if (LV.specOnly) loadVizStop(); }
+function lvSpecHide(name) {
+  const i = LV_SPEC_QUEUE.indexOf(name); if (i >= 0) LV_SPEC_QUEUE.splice(i, 1);
+  if (!LV_SPEC_QUEUE.length && LV.specOnly) loadVizStop(); else if (LV.specOnly) lvSpecRender();
+}
 /* Étape en cours, pour le message de délai dépassé. */
 function loadVizStageText() {
   const cur = LV_STAGES.find(([k]) => !LV.done.has(k));

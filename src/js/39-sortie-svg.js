@@ -36,22 +36,36 @@ function svgInfo(text, cls = '') {
   info.textContent = text; info.className = cls;
 }
 
-/* Affiche le rendu et le code d'un SVG validé. Une seule sortie à la fois. */
+/* 4.71 : carte SORTIE vectorielle en deux colonnes : code SVG à gauche, rendu avec nom, taille et téléchargement à droite. */
 function svgRender(clean) {
   const host = document.getElementById('output'); if (!host) return;
   let box = document.getElementById('svgOut');
   if (!box) { box = document.createElement('div'); box.id = 'svgOut'; host.after(box); }
   box.innerHTML = '';
-  const fig = document.createElement('figure');
+  box.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px';
+  const size = new TextEncoder().encode(clean).length;
+  const left = document.createElement('div');
+  const lab = document.createElement('small'); lab.textContent = 'Code SVG · ' + clean.length + ' caractères';
+  const pre = document.createElement('pre'); pre.style.cssText = 'max-height:260px;overflow:auto;margin:2px 0 0;font-size:11px;white-space:pre-wrap';
+  const code = document.createElement('code'); code.textContent = clean; pre.appendChild(code);
+  left.append(lab, pre);
+  const right = document.createElement('figure'); right.style.margin = '0';
   const img = document.createElement('img'); img.alt = 'Rendu SVG';
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(clean);
-  const cap = document.createElement('figcaption');
-  cap.textContent = 'Sortie VECTORIELLE (SVG) · rendu du code ci-dessous · ' + clean.length + ' caractères';
-  const det = document.createElement('details'); det.open = true;
-  const sum = document.createElement('summary'); sum.textContent = 'Code SVG';
-  const pre = document.createElement('pre'); const code = document.createElement('code'); code.textContent = clean; pre.appendChild(code);
-  det.append(sum, pre);
-  fig.append(img, cap, det); box.appendChild(fig);
+  img.style.cssText = 'max-width:100%;max-height:260px;background:#fff;border-radius:3px';
+  const info = document.createElement('small'); info.style.display = 'block'; info.textContent = 'sortie.svg · ' + size + ' octets · SVG vectoriel';
+  const dl = document.createElement('a'); dl.href = URL.createObjectURL(new Blob([clean], {type: 'image/svg+xml'})); dl.download = 'sortie.svg'; dl.textContent = '⬇ Télécharger le SVG';
+  right.append(img, info, dl);
+  box.append(left, right);
+}
+/* 4.71 : réponse du modèle en mode SORTIE Image · Vectorielle : le bloc <svg> est extrait et affiché. Sinon, le texte est signalé. */
+function svgAuto() {
+  if (OUT.mode !== 'image' || OUT.sub !== 'vectorielle') return;
+  const text = (R && R.text) || '';
+  const m = text.match(/<svg[\s\S]*<\/svg>/i);
+  if (!m) return svgInfo('Pas de SVG dans la réponse du modèle : le texte reçu n\'est pas une image.', 'err');
+  try { svgRender(svgSanitize(m[0])); svgInfo('SVG généré et affiché.'); }
+  catch (e) { svgInfo('SVG refusé : ' + e.message, 'err'); }
 }
 
 /* Action réelle : valide et affiche le SVG collé dans la zone de saisie. Ne génère rien. */
