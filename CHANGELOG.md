@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.95 : image déposée pendant le chargement de Florence-2
+
+- Cause : déposer une image sans Florence-2 chargé affichait « charger d'abord Florence-2 » et ne faisait rien.
+- Maintenant : l'image est gardée, Florence-2 se charge tout seul, et la description commence dès qu'il est prêt.
+- Vérifié : build 4.95 ; test de la file (test5) inchangé ; aucune erreur de page au démarrage.
+- Non vérifié : dépôt d'une image sur téléphone, avec un vrai Florence-2.
+
 ## 4.94 : worker de modèle identique à la 4.40
 
 - Constat (journaux de 20:49 à 21:18) : avec le worker actuel, Florence-2 puis SmolLM2 plantent pendant la création de session de SmolLM2 (5 essais sur 5). Avec le worker de la 4.40 (copie 4.93-D), les deux passent (2 essais sur 2) : Florence-2 en 8 à 9 s, SmolLM2 en 3 à 8 s.
