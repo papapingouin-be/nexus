@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.86 : lecture des fichiers de modèle un par un
+
+- Cause probable : le worker de Florence-2 laissait transformers.js lire les 4 fichiers en même temps. Sur téléphone, les 4 lectures en parallèle, avec leurs copies, dépassent la mémoire. Les pages de test (lecture séquentielle à 1036 Mo, et lecture parallèle de 1036 Mo) passent, mais elles ne reproduisent pas la création de session de NEXUS.
+- Maintenant : le worker lit les fichiers du modèle l'un après l'autre. Le fichier suivant ne commence qu'à la fin de la lecture du précédent. Un filet de sécurité de 5 minutes évite tout blocage.
+- Vérifié : build 4.86 ; test du mécanisme isolé (ordre start/end/got) en Chromium headless.
+- Non vérifié : le vrai chargement de Florence-2 dans le worker (transformers.js absent de l'environnement), et le téléphone.
+
 ## 4.85 : jalons de lecture dans le journal
 
 - Cause : le journal indiquait le fichier ouvert, mais pas jusqu'où il avait été lu. Après un plantage, on ne savait donc pas si la page s'arrêtait au début ou à la fin de la lecture.

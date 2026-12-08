@@ -53,15 +53,21 @@ function nexusSpecWorker() {
         const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
         send('boot');
         /* 4.75 : progression réelle des octets lus, comme le worker LLM (événements read / progress) */
-        const counted = (n, f) => { let loaded = 0; const total = f.size; send('read', {name: n, size: total});
-          return f.stream().pipeThrough(new TransformStream({transform(c, ctl) { loaded += c.byteLength; send('progress', {file: n, loaded, total}); ctl.enqueue(c); }, flush() { send('progress', {file: n, loaded: total, total, status: 'done'}); }})); };
+        const counted = (n, f, onDone) => { let loaded = 0; const total = f.size; send('read', {name: n, size: total});
+          return f.stream().pipeThrough(new TransformStream({transform(c, ctl) { loaded += c.byteLength; send('progress', {file: n, loaded, total}); ctl.enqueue(c); }, flush() { send('progress', {file: n, loaded: total, total, status: 'done'}); if (onDone) onDone(); }})); };
+        /* 4.86 : les fichiers du modèle sont lus UN PAR UN. Le fichier suivant ne commence qu'à la fin de la lecture du précédent
+           (sur téléphone, les 4 fichiers de Florence-2 lus en même temps dépassent la mémoire). */
+        let readGate = Promise.resolve();
         self.fetch = async (...args) => {
           const u = String(args[0]?.url || args[0]);
           if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
             const n = new URL(u).pathname.split('/').pop(), f = local(n);
             if (!f) return new Response(null, {status: 404});
             if (n.endsWith('.json')) send('mark', {name: 'config'});
-            return new Response(counted(n, f), {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
+            const previous = readGate; let release; readGate = new Promise(r => release = r);
+            await previous;
+            const safety = setTimeout(release, 300000);   // filet de sécurité : jamais de blocage définitif
+            return new Response(counted(n, f, () => { clearTimeout(safety); release(); }), {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
           }
           if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
           throw Error('Accès réseau interdit : ' + u);
