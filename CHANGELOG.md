@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.71 : le mode Image est isolé, la description va dans SORTIE
+
+- Choix de Lo : en mode Image, la description de Florence-2 est la sortie. Elle ne passe plus par le LLM de texte, qui ne voit pas les images.
+- Maintenant : ▶ Générer décrit l'image avec Florence-2 et affiche la description dans SORTIE. Il n'exige pas de LLM chargé. Le mode Texte reste inchangé.
+- Vérifié : build 4.71, Chromium headless : sans LLM, la description apparaît dans SORTIE et le LLM n'est pas appelé.
+- Non vérifié : affichage réel avec le vrai Florence-2.
+
 ## 4.70 : la carte CPU montre Florence-2 pendant la description
 
 - Cause : la carte CPU/GPU ne reliait ses cœurs et ses compteurs qu'au LLM. Pendant la description, Florence-2 n'avait donc aucune trace dans la carte.

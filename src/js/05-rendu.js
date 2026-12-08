@@ -431,7 +431,7 @@ function renderMetrics() {
   $('outMeta').title = R && R.gen ? 'Paramètres du run n°' + R.no + ' : ' + genText(R.gen) : '';
 }
 function renderControls() {
-  $('run').disabled = S.phase !== 'ready' || CIR.running || entreeBlocksRun();
+  $('run').disabled = IN.mode === 'image' ? entreeBlocksRun() : (S.phase !== 'ready' || CIR.running);   // 4.71 : mode Image isolé, sans LLM
   $('stop').disabled = S.phase !== 'running';
   const rb = resumeBlocker(); $('resume').disabled = !!rb; $('resume').title = rb ? 'Reprise impossible : ' + rb : 'Continuer le run n°' + R.no + ' : prefill sur ' + (R.promptIds.length + R.outIds.length) + ' IDs puis ' + gen.max + ' tokens au plus' + (R.gen?.seed != null && gen.sample ? ', même graine (' + R.gen.seed + ')' : '');
   $('genLine').textContent = '⚙ ' + genText({...gen, seed: gen.sample ? gen.seed : null});

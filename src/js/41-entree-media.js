@@ -120,7 +120,6 @@ async function imageGenerate() {
   if (MEDIA.kind !== 'image' || MEDIA.busy) return;
   const blob = MEDIA.blob, name = MEDIA.name;
   if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) { mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return; }
-  if (S.phase !== 'ready' || CIR.running) { mediaSet('prêt', 'aucun LLM prêt : charger un modèle de texte, puis ▶ Générer'); return; }
   MEDIA.busy = true; mediaSet('calcul', 'description en cours (Florence-2)…');
   /* 4.64 : pendant tout le calcul (pas seulement au début), le paquet image part de ENTRÉE vers la case CPU
      à chaque tour, et la case CPU est marquée « calc » tant que le worker n'a pas répondu. */
@@ -134,15 +133,10 @@ async function imageGenerate() {
     if (MEDIA.blob !== blob) return;   // image retirée ou remplacée pendant le calcul
     const desc = (d.text || '').trim();
     if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
-    /* 4.69 : consigne en clair, sans crochets ni marqueur « [Image n] » que le petit LLM recopie en boucle. */
-    const ta = document.getElementById('prompt'), block = 'Image « ' + name + ' » · description automatique (Florence-2, en anglais) : ' + desc + '\nRésume cette image en une ou deux phrases en français, puis arrête-toi.';
-    /* 4.65 : seul le bloc image part au LLM : le texte mis de côté (masqué) n'est pas repris. */
-    ta.value = block;
-    fly(desc.split(/\s+/).filter(Boolean).length + ' mots · CPU → texte', 'cpuBox', 'prompt', 'data', 700);
-    specInfo('Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.');
-    MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · envoi au LLM');
-    const ok = await startRun();
-    if (ok === false) mediaSet('prêt', 'envoi refusé : voir le message sous la saisie');
+    /* 4.71 : mode Image isolé. La description de Florence-2 va dans SORTIE, sans passer par le LLM de texte. */
+    showOutput('Description de « ' + name + ' » (Florence-2, en anglais) : ' + desc);
+    specInfo('Description affichée dans SORTIE · ' + Math.round(d.ms) + ' ms de calcul.');
+    MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · affichée dans SORTIE');
   } catch (e) {
     if (MEDIA.blob === blob) mediaSet('erreur', 'description impossible : ' + e.message);
     specInfo('Description impossible : ' + e.message, 'err');
