@@ -55,7 +55,12 @@ function lvGateOpen(kind, name, start) {
   LV_GATE.queue.push({kind, name, start});
   logPush('info', 'chargement', 'en attente : ' + name + ' (' + LV_GATE.queue.length + ' devant)');
   lvEnsureEl().hidden = false;
-  if (!LV_TIMER) LV_TIMER = setInterval(loadVizRender, 500);
+  if (!LV_TIMER) LV_TIMER = setInterval(lvTick, 500);
+  loadVizRender();
+}
+/* 4.88 : la sécurité de la file est dans le minuteur seulement, pas dans le rendu (sinon elle fait avancer la file deux fois à la fin d'un chargement). */
+function lvTick() {
+  if (LV_GATE.busy && !lvActive().length) lvGateNext();
   loadVizRender();
 }
 function lvGateStart(start, kind) {
@@ -81,7 +86,7 @@ function lvAddJob(name, kind, p) {
   LV_JOBS.push(j);
   logPush('info', 'chargement', 'début : ' + name + ' (' + kind + ')' + (L.ms ? ' · limite ' + Math.round(L.ms / 1000) + ' s' : ''));
   lvEnsureEl().hidden = false;
-  if (!LV_TIMER) LV_TIMER = setInterval(loadVizRender, 500);
+  if (!LV_TIMER) LV_TIMER = setInterval(lvTick, 500);
   loadVizRender(); return j;
 }
 function lvEndJob(j, ok = true) {
@@ -131,7 +136,6 @@ function lvReadOf(j) {
 }
 /* Rendu : structure reconstruite seulement si elle change ; sinon mise à jour des valeurs sur place. */
 function loadVizRender() {
-  if (LV_GATE.busy && !lvActive().length) lvGateNext();   // sécurité : la file ne reste jamais bloquée par un chargement terminé sans signal
   const el = document.getElementById('loadViz'); if (!el || !LV_JOBS.length) return;
   const act = lvActive(), now = performance.now();
   const sig = JSON.stringify([LV_JOBS.map(j => [j.label, j.status]), act.map((j, i) => [i, [...j.done].sort(), [...j.files.keys()].sort(), j.status]), act.map(j => j.files.size ? 1 : 0)]);

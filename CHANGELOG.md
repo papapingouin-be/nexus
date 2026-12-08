@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.88 : correction de la file : un seul chargement démarre à la fois
+
+- Cause (reproduite en test) : quand un chargement se terminait alors que la file contenait deux éléments, la file avançait deux fois. Le deuxième et le troisième chargement démarraient ensemble. C'est ce que montre le journal de 20:27:54 (Florence-2 et SmolLM2 démarrés à la même seconde).
+- Maintenant : la file avance une seule fois par chargement terminé. La sécurité (chargement qui ne signale jamais sa fin) est dans le minuteur du panneau.
+- Vérifié : build 4.88, Chromium headless : fin de MMS avec Florence et SmolLM2 en attente ; seul Florence démarre.
+- Non vérifié : sur téléphone réel.
+
 ## 4.87 : diagnostic mémoire WASM pendant le chargement
 
 - Objectif : trouver où la page s'arrête dans NEXUS, alors que les pages de test passent.
