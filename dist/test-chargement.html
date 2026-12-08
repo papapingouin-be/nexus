@@ -20,6 +20,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#06101a;padding:8px;bo
 <fieldset><legend>Dossier NEXUS (le dossier où NEXUS enregistre les modèles)</legend><input type="file" id="f_dir" webkitdirectory directory multiple></fieldset>
 
 <button id="go">Lancer le test</button>
+<button id="combo">Test combiné (Florence-2 + SmolLM2)</button>
 <button id="dl">Télécharger le rapport</button>
 <div id="status"></div>
 <pre id="out"></pre>
@@ -55,7 +56,7 @@ function line(text) {
 }
 
 /* Charge un modèle dans un worker identique à NEXUS, le décharge, rend le résultat. */
-function runOne(m, files) {
+function runOne(m, files, keep) {
   return new Promise(resolve => {
     const t0 = performance.now(); let last = 'aucune étape reçue';
     const src = m.id === 'llm' ? SRC_LLM : SRC_SPEC;
@@ -63,17 +64,17 @@ function runOne(m, files) {
     let w = null, tm = null, done = false;
     const finish = (ok, msg) => {
       if (done) return; done = true; clearTimeout(tm);
-      try { w && w.terminate(); } catch {}
+      if (!(keep && ok)) { try { w && w.terminate(); } catch {} }   /* keep : le modèle reste chargé pour le test combiné */
       URL.revokeObjectURL(url);
       line(m.label + ' : ' + (ok ? 'RÉUSSI' : 'ÉCHEC') + ' · ' + msg + ' · ' + Math.round((performance.now() - t0) / 1000) + ' s');
-      setTimeout(() => resolve(ok), 1500);   /* laisse la mémoire se libérer */
+      setTimeout(() => resolve({ok, w}), 1500);   /* laisse la mémoire se libérer */
     };
     tm = setTimeout(() => finish(false, 'délai dépassé, dernière étape : ' + last), 900000);
     try { w = new Worker(url); } catch (e) { return finish(false, 'worker impossible : ' + e.message); }
     w.onmessage = ({data: d}) => {
       if (d.type === 'ready') return finish(true, 'modèle chargé');
       if (d.type === 'error') return finish(false, 'erreur : ' + String(d.text || '').split('\n')[0]);
-      if (d.type === 'result' || d.type === 'done' || d.type === 'stopAck') return;
+      if (d.type === 'result' || d.type === 'done' || d.type === 'stopAck' || d.type === 'progress') return;   /* progress : une ligne par fichier suffit (« read ») */
       const parts = [d.type]; if (d.name) parts.push(d.name); if (d.step) parts.push(d.step);
       if (d.text) parts.push(d.text); if (d.size != null) parts.push(Math.round(d.size / 1048576) + ' Mo');
       last = parts.join(' · ');
@@ -83,6 +84,26 @@ function runOne(m, files) {
     if (m.id === 'llm') w.postMessage({type: 'load', device: 'wasm', threads: 1, strict: false, repo: m.repo, files});
     else w.postMessage({type: 'load', task: m.task, repo: m.repo, files});
   });
+}
+
+async function runCombo() {
+  const btn = document.getElementById('combo'); btn.disabled = true;
+  const dir = pickedDir(), rt = RT.map(n => dir.get(n));
+  const vis = MODELS.find(m => m.id === 'vis'), llm = MODELS.find(m => m.id === 'llm');
+  const miss = [vis, llm].flatMap(m => m.need.filter(n => !at(dir, m.folder, n)).map(n => m.label + ' : ' + n));
+  if (miss.length || rt.some(f => !f)) { status.textContent = 'Test combiné impossible, fichiers manquants : ' + (miss.concat(RT.filter(n => !dir.get(n)).map(n => 'moteur : ' + n)).join(', ')); btn.disabled = false; return; }
+  out.textContent = ''; save();
+  line('Test combiné · Florence-2 puis SmolLM2, les deux restent chargés');
+  const files = m => [...m.need.map(n => [n, at(dir, m.folder, n)]), ...RT.map(n => [n, dir.get(n)])];
+  const a = await runOne(vis, files(vis), true);
+  if (!a.ok) { line('Test combiné : ÉCHEC à Florence-2 seul'); btn.disabled = false; return; }
+  const b = await runOne(llm, files(llm), true);
+  line('Test combiné : ' + (b.ok ? 'RÉUSSI, Florence-2 et SmolLM2 chargés ensemble' : 'ÉCHEC à SmolLM2 avec Florence-2 chargé'));
+  try { a.w && a.w.terminate(); } catch {}
+  try { b.w && b.w.terminate(); } catch {}
+  line('Test combiné : modèles déchargés');
+  status.textContent = 'Test combiné : ' + (b.ok ? 'réussi' : 'échec');
+  btn.disabled = false;
 }
 
 async function runAll() {
@@ -98,7 +119,7 @@ async function runAll() {
     const files = [...m.need.map(n => [n, at(dir, m.folder, n)]), ...RT.map(n => [n, dir.get(n)])];
     status.textContent = 'Test en cours : ' + m.label;
     try { localStorage.setItem(KEY + '-etape', m.label); } catch {}
-    const ok = await runOne(m, files);
+    const ok = (await runOne(m, files)).ok;
     summary.push(m.label + ' : ' + (ok ? 'réussi' : 'échec'));
   }
   try { localStorage.removeItem(KEY + '-etape'); } catch {}
@@ -108,6 +129,7 @@ async function runAll() {
 }
 
 document.getElementById('go').onclick = runAll;
+document.getElementById('combo').onclick = runCombo;
 document.getElementById('dl').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([out.textContent], {type: 'text/plain'}));
