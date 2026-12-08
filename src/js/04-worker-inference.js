@@ -344,6 +344,8 @@ function loadModel() {
 function loadModelNow() {
   const p = packById(activeId);
   if (!p) return;
+  /* 4.92 : les modèles de modalité (vision, voix) sont libérés avant le LLM, pour ne pas garder deux gros modèles en mémoire. */
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k] && SPEC[k].w) { specUnload(k); log('Modèle ' + k + ' libéré avant le chargement du LLM'); }
   S.loadT0 = performance.now(); S.loadMs = null; S.loadMarks = {}; pendingFallback = null;
   setPhase('loading', 'CHARGEMENT'); hint('Initialisation du worker et lecture locale des fichiers…'); renderAll();
   loadVizStart(p);   // 4.59 : panneau de mise en mémoire (40-chargement-visuel.js)

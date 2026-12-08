@@ -202,6 +202,8 @@ function specLoad(mid) {
   lvGateOpen(mid, p0 ? p0.name : (SPEC_NAME[mid] || mid), () => specLoadNow(mid));
 }
 function specLoadNow(mid) {
+  /* 4.92 : comme la 4.40, un seul modèle par type en mémoire : celui qui est chargé est libéré avant. */
+  for (const k of Object.keys(SPEC_TASK)) if (k !== mid && SPEC[k] && SPEC[k].w) { specUnload(k); log('Modèle ' + k + ' libéré avant le chargement de ' + mid); }
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');

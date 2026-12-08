@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.92 : un modèle lourd à la fois, comme la 4.40
+
+- Cause : sur téléphone, Florence-2 chargé puis SmolLM2 plante pendant la création de session de SmolLM2, dans les 5 essais (journaux 20:29 à 20:57). SmolLM2 seul passe.
+- Maintenant : avant de charger un modèle de modalité (vision, voix), les autres modèles de modalité en mémoire sont libérés. Avant de charger le LLM, les modèles de modalité sont libérés. Comme la 4.40, qui ne garde qu'un modèle par type.
+- Vérifié : build 4.92 ; libération de Florence-2 (fausse instance) en Chromium headless ; essai de la file (test5) inchangé.
+- Non vérifié : sur téléphone réel. Le chargement réel des modèles n'est pas exécuté dans ce test.
+
 ## 4.90 : journal du moteur ONNX pendant le chargement
 
 - Objectif : voir la dernière étape du moteur avant un plantage, sans ordinateur.
