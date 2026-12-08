@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.98 : choisir une image ne charge plus de modèle
+Cause : demande de Lo (« comportement plus sain »). En 4.96, choisir une image lançait Florence-2 automatiquement, et le glisser-déposer aussi.
+Maintenant : choisir ou déposer une image l'affiche seulement. Florence-2 ne se charge que sur action (rangée ENTRÉE). ▶ Générer reste refusé tant que Florence-2 n'est pas prêt, avec un message qui le dit. Le mécanisme d'attente (PENDING_IMG) est retiré.
+Vérifié : build OK. Test headless : après choix d'une image, aucun worker Florence-2 n'est créé (phase idle), le message demande de charger Florence-2, pas d'erreur de page autre que l'artefact du test (#wizard retiré).
+Non vérifié : sur téléphone.
+
 ## 4.97 : animations du panneau de chargement retirées
 Cause : demande de Lo. Les barres animées du panneau de chargement (rayures défilantes, transition de largeur) sont retirées pour éliminer une source d'animation pendant le chargement. Rien d'autre n'est modifié.
 Maintenant : la barre « indéterminée » reste affichée, sans défilement. Les barres de progression du panneau changent de taille sans transition.

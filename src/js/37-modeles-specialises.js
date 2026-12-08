@@ -187,7 +187,7 @@ function specLoadNow(mid) {
   w.onmessage = ({data: d}) => {
     loadVizEvent(d, mid);   // 4.75 : même panneau et même métrique que le texte
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
-    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); if (mid === 'vis' && PENDING_IMG) { const f = PENDING_IMG; PENDING_IMG = null; visFromFile(f); } return; }   /* 4.95 : image déposée pendant le chargement de Florence-2 */
+    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
@@ -260,11 +260,12 @@ async function sttMicToggle() {
    La description (Florence-2, anglais) est calculée au clic sur ▶ Générer (41-entree-media.js, imageGenerate). */
 async function visFromFile(file) {
   /* 4.96 : image choisie avant Florence-2 : elle attend, Florence-2 se charge (plus de refus). */
-  if (!SPEC.vis.w) { PENDING_IMG = file; specLoad('vis'); return specInfo('Image « ' + file.name + ' » reçue : Florence-2 se charge, puis l\'image sera prête.', 'ok'); }
+  /* 4.98 : choisir une image ne charge plus de modèle. L'image s'affiche ; Florence-2 se charge seulement sur action. */
   entreeSetMode('image');
   mediaStart('image', file, file.name);
-  mediaSet('prêt', 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM');
-  specInfo('Image « ' + file.name + ' » prête : ▶ Générer.');
+  const ok = SPEC.vis.w && SPEC.vis.phase === 'ready';
+  mediaSet('prêt', ok ? 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM' : 'image choisie · charge Florence-2 (rangée ENTRÉE) puis ▶ Générer');
+  specInfo('Image « ' + file.name + ' » prête' + (ok ? ' : ▶ Générer.' : '. Florence-2 n\'est pas chargé : charge-le d\'abord.'), ok ? 'ok' : '');
   renderAll();
 }
 

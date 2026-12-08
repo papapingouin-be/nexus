@@ -79,7 +79,6 @@ function mediaRender() {
   }
   mediaRenderInfo();
 }
-var PENDING_IMG = null;   /* 4.95 : image déposée en attendant Florence-2 */
 /* 4.67 : le mode Image ne tient que si Florence-2 est chargé. Sinon ENTRÉE repasse au texte, et Générer n'est plus bloqué.
    Appelé à chaque rendu (renderAll), pas seulement quand un média change. */
 function entreeSync() {
@@ -168,8 +167,7 @@ function runEntree() {
     if (!k) return;
     e.preventDefault();
     if (k === 'son') { if (!SPEC.stt.w) return specInfo('Son déposé : charger d\'abord Whisper (🎙 Son · charger, rangée ENTRÉE).', 'err'); sttFromBlob(f, f.name); }
-    else if (!SPEC.vis.w) { PENDING_IMG = f; specLoad('vis'); specInfo('Image reçue : Florence-2 se charge, la description commencera dès qu\'il est prêt.', 'ok'); }   /* 4.95 : plus de refus, l'image attend le modèle */
-    else visFromFile(f);
+    else visFromFile(f);   /* 4.98 : pas de chargement automatique */
   });
 })();
 
