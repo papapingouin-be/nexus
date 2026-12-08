@@ -4,8 +4,8 @@ Format : une section par version livrée. Les HTML de chaque version sont dans `
 
 ## 4.97 : animations du panneau de chargement retirées
 Cause : demande de Lo. Les barres animées du panneau de chargement (rayures défilantes, transition de largeur) sont retirées pour éliminer une source d'animation pendant le chargement. Rien d'autre n'est modifié.
-Maintenant : la barre « indéterminée » reste affichée, sans défilement. Les barres de progression changent de taille sans transition.
-Vérifié : build OK, le CSS généré ne contient plus `lvmv` ni `transition:width`.
+Maintenant : la barre « indéterminée » reste affichée, sans défilement. Les barres de progression du panneau changent de taille sans transition.
+Vérifié : build OK, `lvmv` ne figure plus dans le build. Les deux autres transitions de largeur (échelle et barre STG) hors panneau sont conservées.
 Non vérifié : le plantage lui-même n'est pas corrigé par cette version. Test sur téléphone à faire.
 
 ## 4.96 : image choisie avec le bouton, avant Florence-2
