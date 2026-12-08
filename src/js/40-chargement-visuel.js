@@ -31,8 +31,8 @@ function lvCss() {
   const st = document.createElement('style'); st.id = 'lvCss';
   st.textContent = '#loadViz{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:50;width:min(560px,92vw);background:#08141e;border:1px solid #2e5b70;border-radius:8px;padding:10px 12px;box-shadow:0 6px 24px #000a;font:11px var(--mono);color:#bed3df}' +
     '#loadViz h5{margin:0 0 6px;font-size:12px;color:#e8f6fb;display:flex;justify-content:space-between;gap:8px}#loadViz ol{list-style:none;margin:0 0 8px;padding:0}#loadViz li{padding:1px 0;color:#5f7d8c}#loadViz li.done{color:#9fe3b0}#loadViz li.cur{color:#ffd27a}' +
-    '#loadViz .lvbar{position:relative;height:10px;background:#11222e;border-radius:3px;overflow:hidden;margin:3px 0 2px}#loadViz .lvbar i{position:absolute;left:0;top:0;bottom:0;background:var(--purple,#b47cff);transition:width .3s}' +
-    '#loadViz .lvbar.ind i{width:100%;background:repeating-linear-gradient(135deg,#ffd27a 0 6px,#5a4a20 6px 12px);background-size:34px 100%;animation:lvmv 1s linear infinite}@keyframes lvmv{to{background-position:34px 0}}' +
+    '#loadViz .lvbar{position:relative;height:10px;background:#11222e;border-radius:3px;overflow:hidden;margin:3px 0 2px}#loadViz .lvbar i{position:absolute;left:0;top:0;bottom:0;background:var(--purple,#b47cff)}' +
+    '#loadViz .lvbar.ind i{width:100%;background:repeating-linear-gradient(135deg,#ffd27a 0 6px,#5a4a20 6px 12px);background-size:34px 100%}' +
     '#loadViz .lvt{display:flex;justify-content:space-between;gap:8px;color:#86a6b6}';
   document.head.appendChild(st);
 }
