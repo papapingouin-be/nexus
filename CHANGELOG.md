@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.101 : diagnostic du refus « Florence-2 n'est pas prêt »
+Cause : sur le téléphone, Florence-2 apparaît vert en mémoire, mais ▶ Générer refuse. Le code ne montre pas encore pourquoi.
+Maintenant : chaque refus écrit dans le journal l'état réel de Florence-2 (worker, phase, déchargé, mode, média). Aucun comportement n'est changé.
+Vérifié : build OK, la page démarre sans erreur.
+Non vérifié : sur téléphone. Le journal après un refus dira quelle valeur bloque.
+
 ## 4.100 : le message de l'image suit l'état réel de Florence-2
 Cause : sur la capture de Lo, la rangée Florence-2 est verte (en mémoire), mais le message d'ENTRÉE affiche encore « Florence-2 n'est pas prêt ». Ce message était écrit une fois au moment du refus, et rien ne le remettait à jour quand Florence-2 passait en mémoire.
 Maintenant : le message d'une image choisie est recalculé à chaque chargement ou déchargement de Florence-2 (mediaSyncVis). Il dit « prêt » quand Florence-2 est en mémoire, et « charge Florence-2 » sinon.

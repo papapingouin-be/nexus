@@ -116,7 +116,11 @@ async function mediaSend() {
 async function imageGenerate() {
   if (MEDIA.kind !== 'image' || MEDIA.busy) return;
   const blob = MEDIA.blob, name = MEDIA.name;
-  if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) { mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return; }
+  if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) {
+    /* 4.101 : diagnostic — état réel de Florence-2 au moment du refus, écrit dans le journal. */
+    logPush('info', 'ENTRÉE', 'Générer refusé · Florence-2 : worker=' + !!(SPEC.vis && SPEC.vis.w) + ' · phase=' + (SPEC.vis && SPEC.vis.phase) + ' · unl=' + (SPEC.vis && SPEC.vis.unl) + ' · mode=' + IN.mode + ' · média=' + MEDIA.kind + '/' + MEDIA.state);
+    mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return;
+  }
   MEDIA.busy = true; mediaSet('calcul', 'description en cours (Florence-2)…');
   /* 4.64 : pendant tout le calcul (pas seulement au début), le paquet image part de ENTRÉE vers la case CPU
      à chaque tour, et la case CPU est marquée « calc » tant que le worker n'a pas répondu. */
