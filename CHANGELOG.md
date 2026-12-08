@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.74 : la zone SVG est découpée dès le choix du mode
+
+- Cause : la zone en deux colonnes (code, rendu) n'était créée qu'après une réponse du modèle. Sans session, rien n'apparaissait en mode Image · Vectorielle.
+- Maintenant : dès que Vectorielle est choisi, la zone apparaît coupée en deux, avec « en attente » à droite. Elle garde le dernier code ou la dernière réponse, et disparaît en quittant le mode.
+- Vérifié : build 4.74, Chromium headless : zone visible au choix du mode, disparaît hors mode.
+- Non vérifié : génération SVG réelle.
+
 ## 4.73 : échelle RAM proportionnelle, popup enchaîné après le LLM, SVG découpé même sans SVG
 
 - RAM/VRAM : l'échelle commune inclut la mémoire totale déclarée (navigator.deviceMemory). Les estimations des modèles spécialisés gardent ainsi une proportion réelle, au lieu de déborder.
