@@ -12,7 +12,7 @@ function showOutput(text, tail = '') {
   if (tail) { const s = document.createElement('span'); s.className = 'end'; s.textContent = tail; o.append(s); }
   o.scrollTop = o.scrollHeight;
 }
-function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); }
+function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); if (typeof svgDraw === 'function') svgDraw(); }   // 4.74 : zone SVG découpée visible dès le choix du mode
 function renderHeader() {
   document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running; });
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
@@ -162,7 +162,9 @@ function renderRam() {
   /* 4.58 : poids estimés des modèles spécialisés (fichiers .onnx fp32, autre worker) dessinés à la même échelle, en hachures (EST). */
   const spEst = sp.filter(x => x.est > 0), spNoEst = sp.filter(x => !(x.est > 0)), estBytes = spEst.reduce((s, x) => s + x.est, 0);
   const known = vals.reduce((s, v) => s + v[0], 0) + estBytes;
-  const scale = Math.max(known, S.wasm || 0);
+  /* 4.72 : échelle commune = la mémoire totale déclarée (navigator.deviceMemory), pour que les estimations gardent une proportion réelle. */
+  const memTot = (navigator.deviceMemory || 0) * 1024 ** 3;
+  const scale = Math.max(known, S.wasm || 0, memTot);
   /* 4.56 : marqueur des modèles spécialisés chargés sans estimation possible, juste après le Poids. Largeur fixe, taille non mesurée. */
   const spMark = spNoEst.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(spNoEst.map(x => x.name + ' (' + x.backend + ') · ' + specSizeText(x)).join(', ') + ' · marqueur, pas une échelle') + '"></i>' : '';
   $('scaleEmpty').hidden = scale > 0 || sp.length > 0;
@@ -211,7 +213,9 @@ function renderWeights() {
 function renderCpu() {
   renderWeights();
   const p = packById(S.loaded), a = S.arch;
-  $('cpuMeta').textContent = (p ? p.name + (a?.note ? ' · ' + a.note : '') + ' · ' + a.layers + ' couches · d=' + a.hidden + ' · vocab ' + fmt(a.vocab, 0) : 'Aucun modèle en RAM') + (S.device?.used === 'webgpu' ? ' · calcul sur GPU : ' + adapterText(S.device.adapter) : S.device?.fallback ? ' · GPU demandé, repli CPU' : ' · GPU non utilisé');
+  /* 4.70 : Florence-2 en calcul sur le CPU : la capacité WASM de son worker est citée si le worker la renvoie. */
+  const specTxt = SPEC.vis && SPEC.vis.phase === 'busy' ? 'Florence-2 calcule sur le CPU (WASM)' + (SPEC.vis.wasm ? ' · capacité WASM ' + bytes(SPEC.vis.wasm) : '') + ' · ' : '';
+  $('cpuMeta').textContent = specTxt + (p ? p.name + (a?.note ? ' · ' + a.note : '') + ' · ' + a.layers + ' couches · d=' + a.hidden + ' · vocab ' + fmt(a.vocab, 0) : 'Aucun modèle en RAM') + (S.device?.used === 'webgpu' ? ' · calcul sur GPU : ' + adapterText(S.device.adapter) : S.device?.fallback ? ' · GPU demandé, repli CPU' : ' · GPU non utilisé');
   const gpuOn = S.device?.used === 'webgpu';
   $('cpuTtl').textContent = gpuOn ? '◆ GPU · ONNX Runtime WebGPU' : S.device?.fallback ? '▦ CPU · GPU demandé, repli (voir ⌁ Mesures)' : '▦ CPU · ONNX Runtime WASM · ' + thrText();
   renderCores();
@@ -429,7 +433,7 @@ function renderMetrics() {
   $('outMeta').title = R && R.gen ? 'Paramètres du run n°' + R.no + ' : ' + genText(R.gen) : '';
 }
 function renderControls() {
-  $('run').disabled = S.phase !== 'ready' || CIR.running || entreeBlocksRun();
+  $('run').disabled = IN.mode === 'image' ? entreeBlocksRun() : (S.phase !== 'ready' || CIR.running);   // 4.71 : mode Image isolé, sans LLM
   $('stop').disabled = S.phase !== 'running';
   const rb = resumeBlocker(); $('resume').disabled = !!rb; $('resume').title = rb ? 'Reprise impossible : ' + rb : 'Continuer le run n°' + R.no + ' : prefill sur ' + (R.promptIds.length + R.outIds.length) + ' IDs puis ' + gen.max + ' tokens au plus' + (R.gen?.seed != null && gen.sample ? ', même graine (' + R.gen.seed + ')' : '');
   $('genLine').textContent = '⚙ ' + genText({...gen, seed: gen.sample ? gen.seed : null});

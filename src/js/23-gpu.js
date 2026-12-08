@@ -22,6 +22,10 @@ function renderCores() {
   const row = document.getElementById('coreRow'); if (!row) return;
   const N = hwCoreCount(), gpuOn = S.device?.used === 'webgpu', u = thrUsed(), pre = !S.loaded && devPref !== 'webgpu' ? thrPref : 0;
   const k = u ?? pre, cls = i => i < k ? (u != null ? ' on' : ' req') : '';
+  /* 4.70 : Florence-2 calcule sur le CPU (WASM) pendant la description : les cœurs pulsent sans valeur inventée
+     (le worker n'expose ni nombre de threads ni avancement). */
+  const specBusy = typeof SPEC !== 'undefined' && !!SPEC.vis && SPEC.vis.phase === 'busy' && !(S.phase === 'running' || S.phase === 'stopping');
+  row.classList.toggle('specbusy', specBusy);
   row.classList.toggle('busy', u != null && (S.phase === 'running' || S.phase === 'stopping'));
   row.innerHTML = Array.from({length: N}, (_, i) => '<i class="core' + cls(i) + '">' + (i + 1) + '</i>').join('') +
     '<small>' + (gpuOn ? 'calcul du LLM sur GPU : threads CPU non utilisés par le modèle' : u != null ? 'moteur : ' + esc(thrText()) + ' ' + T.obs : S.loaded ? '' : esc(thrText())) + ' · charge par cœur : non accessible ' + T.nd + '</small>';

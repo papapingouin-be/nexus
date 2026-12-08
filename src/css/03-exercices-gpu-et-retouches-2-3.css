@@ -361,5 +361,5 @@
 .cores .core.req{border-color:#3fb6d8;color:#9fc7d6}
 .cores .core.on{border-style:solid;border-color:#3fb6d8;background:#0b2a3a;color:#e8f6fb}
 .cores small{color:var(--dim);font-size:10px;margin-left:4px}
-@media (prefers-reduced-motion:no-preference){.cores.busy .core.on{animation:corepulse 1.1s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){.cores.busy .core.on{animation:corepulse 1.1s ease-in-out infinite},.cores.specbusy .core{animation:corepulse 1.1s ease-in-out infinite;border-style:solid;border-color:#ffd34d}}
 @keyframes corepulse{50%{background:#155a74;box-shadow:0 0 4px #3fb6d8}}

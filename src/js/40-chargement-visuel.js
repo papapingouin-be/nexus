@@ -6,7 +6,12 @@
    avec la capacité WASM relevée par le worker quand elle arrive.
    Délai : 600 s + 1 s par Mo de fichiers .onnx (au lieu de 180 s fixes), rappelé dans le panneau et dans le message d'erreur.
    ===================================================================== */
-const LV = {on: false, t0: 0, limit: 0, weights: 0, stage: '', files: new Map(), timer: null, wasm0: null};
+/* 4.79 : panneau de chargement stable. Chaque chargement (LLM, voix, audio, image) est une tâche avec son propre état.
+   Les tâches en parallèle s'affichent chacune, avec chaque fichier et sa progression.
+   La vue n'est reconstruite que si la structure change (tâche, étape, fichier nouveau) : les barres se mettent à jour sur place,
+   donc les animations ne redémarrent pas à chaque message. */
+const LV_JOBS = [];
+let LV_TIMER = null, LV_SIG = '';
 const LV_STAGES = [
   ['boot', 'Worker démarré'],
   ['config', 'config.json lu'],
@@ -15,9 +20,10 @@ const LV_STAGES = [
   ['read', 'Lecture des poids (.onnx)'],
   ['session', 'Mise en mémoire : session ONNX'],
 ];
+const LV_KIND = {LLM: '', stt: 'Parole · ', tts: 'Voix · ', vis: 'Vision · ', img: 'Image · '};
 /* Limite de chargement en millisecondes, d'après la taille réelle des fichiers .onnx du pack. */
 function loadLimitMs(p) {
-  const w = p ? p.urls.filter(([n]) => /\.onnx(_data)?$/.test(n)).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0) : 0;
+  const w = p && p.urls ? p.urls.filter(([n]) => /\.onnx(_data)?$/.test(n)).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0) : 0;
   return {ms: 600000 + Math.round(w / 1e6) * 1000, weights: w};
 }
 function lvCss() {
@@ -30,62 +36,106 @@ function lvCss() {
     '#loadViz .lvt{display:flex;justify-content:space-between;gap:8px;color:#86a6b6}';
   document.head.appendChild(st);
 }
-function loadVizStart(p) {
+
+function lvActive() { return LV_JOBS.filter(j => j.status === 'en cours'); }
+function lvEnsureEl() {
   lvCss();
-  const L = loadLimitMs(p);
-  Object.assign(LV, {on: true, t0: performance.now(), limit: L.ms, weights: L.weights, stage: '', done: new Set(), files: new Map(), name: p.name, wasm0: null});
   let el = document.getElementById('loadViz');
   if (!el) { el = document.createElement('div'); el.id = 'loadViz'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
-  el.hidden = false;
-  clearInterval(LV.timer); LV.timer = setInterval(loadVizRender, 500);
+  return el;
+}
+function lvJob(kind) { for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS[i].kind === kind && LV_JOBS[i].status === 'en cours') return LV_JOBS[i]; return null; }
+function lvAddJob(name, kind, p) {
+  const L = p ? loadLimitMs(p) : {ms: 0, weights: 0};
+  for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS[i].kind === kind && LV_JOBS[i].status !== 'en cours') LV_JOBS.splice(i, 1);
+  const j = {kind, label: (LV_KIND[kind] ?? (kind + ' · ')) + name, status: 'en cours', limit: L.ms, weights: L.weights, t0: performance.now(), t1: 0, files: new Map(), done: new Set(['boot'])};
+  LV_JOBS.push(j);
+  lvEnsureEl().hidden = false;
+  if (!LV_TIMER) LV_TIMER = setInterval(loadVizRender, 500);
+  loadVizRender(); return j;
+}
+function lvEndJob(j, ok = true) {
+  if (!j || j.status !== 'en cours') return;
+  j.status = ok ? 'terminé' : 'erreur'; j.t1 = performance.now();
+  if (j.kind === 'LLM' || true) j.done.add('session');
   loadVizRender();
+  if (!lvActive().length) {
+    clearInterval(LV_TIMER); LV_TIMER = null;
+    setTimeout(() => { if (!lvActive().length) { const el = document.getElementById('loadViz'); if (el) el.hidden = true; LV_JOBS.length = 0; LV_SIG = ''; } }, 4000);
+  }
 }
-function loadVizStop() {
-  LV.on = false; clearInterval(LV.timer); LV.timer = null;
-  const el = document.getElementById('loadViz'); if (el) el.hidden = true;
-}
-const lvStage = k => { if (!LV.done.has(k)) { LV.done.add(k); } };
-/* Appelé pour chaque message du worker LLM pendant la phase « loading ». */
-function loadVizEvent(d) {
-  if (!LV.on) return;
-  if (d.type === 'boot') lvStage('boot');
-  else if (d.type === 'mark') { lvStage('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') lvStage(d.name); if (d.name === 'session') { lvStage('read'); lvStage('session'); } }
-  else if (d.type === 'read') { const f = LV.files.get(d.name) || {}; LV.files.set(d.name, {total: d.size, loaded: f.loaded || 0}); }
+function loadVizStart(p) { lvAddJob(p.name, 'LLM', p); }
+function loadVizStop() { lvEndJob(lvJob('LLM'), true); }
+function lvSpecShow(mid, p) { return lvAddJob(p ? p.name : (SPEC_NAME[mid] || mid), mid, p); }
+function lvSpecHide(mid, ok = true) { lvEndJob(lvJob(mid), ok); }
+/* Message d'un worker pendant son chargement : routé vers la tâche de ce worker (LLM, stt, tts, vis). */
+function loadVizEvent(d, kind = 'LLM') {
+  const j = lvJob(kind); if (!j) return;
+  if (d.type === 'boot') j.done.add('boot');
+  else if (d.type === 'mark') { j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }
+  else if (d.type === 'read') { const n = String(d.name); j.curFile = n; const f = j.files.get(n) || {loaded: 0}; j.files.set(n, {total: d.size, loaded: f.loaded || 0}); }
   else if (d.type === 'progress' && d.file) {
-    const n = String(d.file).split('/').pop(), f = LV.files.get(n) || {total: d.total || 0, loaded: 0};
+    const n = String(d.file).split('/').pop(); j.curFile = n;
+    const f = j.files.get(n) || {total: d.total || 0, loaded: 0};
     if (d.total) f.total = d.total;
     if (d.loaded != null) f.loaded = d.loaded;
     if (d.status === 'done') f.loaded = f.total;
-    LV.files.set(n, f);
+    j.files.set(n, f);
   }
-  else if (d.type === 'ram' && d.wasm) { if (LV.wasm0 == null) LV.wasm0 = d.wasm; }
+  else return;
   loadVizRender();
 }
-function lvRead() {
+function lvReadOf(j) {
   let tot = 0, got = 0;
-  for (const [n, f] of LV.files) if (/\.onnx(_data)?$/.test(n)) { tot += f.total || 0; got += Math.min(f.loaded || 0, f.total || 0); }
+  for (const [n, f] of j.files) if (/\.onnx(_data)?$/.test(n)) { tot += f.total || 0; got += Math.min(f.loaded || 0, f.total || 0); }
   return {tot, got};
 }
+/* Rendu : structure reconstruite seulement si elle change ; sinon mise à jour des valeurs sur place. */
 function loadVizRender() {
-  const el = document.getElementById('loadViz'); if (!el || !LV.on) return;
-  const el_ms = performance.now() - LV.t0, rd = lvRead();
-  const readDone = rd.tot > 0 && rd.got >= rd.tot;
-  if (readDone) lvStage('read');
-  const cur = LV_STAGES.find(([k]) => !LV.done.has(k))?.[0];
-  const li = LV_STAGES.map(([k, lab]) => {
-    const cls = LV.done.has(k) ? 'done' : k === cur ? 'cur' : '';
-    let extra = '';
-    if (k === 'read' && rd.tot) extra = ' · ' + bytes(rd.got) + ' / ' + bytes(rd.tot) + ' (' + fmt(100 * rd.got / rd.tot, 0) + ' %) ' + T.obs;
-    if (k === 'session' && cls === 'cur') extra = ' · en cours, avancement non exposé par ONNX Runtime ' + T.nd;
-    return '<li class="' + cls + '">' + (cls === 'done' ? '✓ ' : cls === 'cur' ? '▸ ' : '○ ') + esc(lab) + extra + '</li>';
-  }).join('');
-  const inSession = LV.done.has('read') && !LV.done.has('session');
-  const readBar = '<div class="lvt"><span>Poids lus depuis le disque</span><span>' + (rd.tot ? fmt(100 * rd.got / rd.tot, 0) + ' %' : 'en attente') + '</span></div><div class="lvbar"><i style="width:' + (rd.tot ? 100 * rd.got / rd.tot : 0) + '%"></i></div>';
-  const sesBar = '<div class="lvt"><span>Mise en mémoire (création de la session)</span><span>' + (LV.done.has('session') ? 'terminée' : inSession ? 'en cours' : 'à venir') + '</span></div><div class="lvbar' + (inSession ? ' ind' : '') + '"><i style="width:' + (LV.done.has('session') || inSession ? 100 : 0) + '%"></i></div>';
-  const wasm = S.wasm ? 'capacité WASM du worker ' + bytes(S.wasm) + ' (OBS)' : 'capacité WASM : pas encore relevée';
-  const timeBar = '<div class="lvt"><span>Temps écoulé ' + fmt(el_ms / 1000, 0) + ' s</span><span>limite ' + fmt(LV.limit / 1000, 0) + ' s (600 s + 1 s par Mo de poids, ' + bytes(LV.weights) + ')</span></div><div class="lvbar"><i style="width:' + Math.min(100, 100 * el_ms / LV.limit) + '%;background:#4b6b7b"></i></div>';
-  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + esc(wasm) + '</span></h5><ol>' + li + '</ol>' + readBar + sesBar + timeBar;
+  const el = document.getElementById('loadViz'); if (!el || !LV_JOBS.length) return;
+  const act = lvActive(), now = performance.now();
+  const sig = JSON.stringify([LV_JOBS.map(j => [j.label, j.status]), act.map((j, i) => [i, [...j.done].sort(), [...j.files.keys()].sort(), j.status]), act.map(j => j.files.size ? 1 : 0)]);
+  if (sig !== LV_SIG) {
+    LV_SIG = sig;
+    const icon = {'en cours': '▸', 'terminé': '✓', 'erreur': '✕'};
+    const jobs = LV_JOBS.map(j => '<li class="' + (j.status === 'en cours' ? 'cur' : j.status === 'terminé' ? 'done' : '') + '">' + icon[j.status] + ' ' + esc(j.label) + ' <i>· ' + esc(j.status) + '</i></li>').join('');
+    const blocks = act.map((j, i) => {
+      const rd = lvReadOf(j);
+      const stages = LV_STAGES.map(([k, lab]) => {
+        const nxt = LV_STAGES.find(([kk]) => !j.done.has(kk))?.[0];
+        const c = j.done.has(k) ? 'done' : k === nxt ? 'cur' : '';
+        return '<li class="' + c + '">' + (c === 'done' ? '✓ ' : c === 'cur' ? '▸ ' : '○ ') + esc(lab) + '</li>';
+      }).join('');
+      const files = [...j.files.keys()].map((n, fi) => '<div class="lvt"><span>' + esc(n) + ' <small data-k="fs-' + i + '-' + fi + '"></small></span><span data-k="fp-' + i + '-' + fi + '"></span></div><div class="lvbar"><i data-k="fb-' + i + '-' + fi + '" style="width:0%"></i></div>').join('') ||
+        '<div class="lvt"><span>Aucun fichier ouvert pour l\'instant</span><span></span></div>';
+      return '<h6>' + esc(j.label) + '</h6><ol>' + stages + '</ol>' +
+        '<div class="lvt"><span>Poids lus (.onnx) : total</span><span data-k="rd-' + i + '"></span></div><div class="lvbar' + (rd.tot ? '' : ' ind') + '"><i data-k="rdb-' + i + '" style="width:0%"></i></div>' +
+        files +
+        '<div class="lvt"><span>Mise en mémoire (session ONNX)</span><span data-k="ses-' + i + '"></span></div><div class="lvbar' + (j.done.has('read') && !j.done.has('session') ? ' ind' : '') + '"><i style="width:' + (j.done.has('session') ? 100 : 0) + '%"></i></div>' +
+        '<div class="lvt"><span data-k="t-' + i + '"></span><span>limite ' + fmt(j.limit / 1000, 0) + ' s</span></div><div class="lvbar"><i data-k="tb-' + i + '" style="width:0%"></i></div>';
+    }).join('');
+    el.innerHTML = '<h5><span>Chargement</span><span>' + esc(S.wasm ? 'capacité WASM ' + bytes(S.wasm) : 'capacité WASM : pas encore relevée') + '</span></h5>' +
+      '<h6>Modèles à traiter · ' + LV_JOBS.filter(j => j.status === 'terminé').length + ' / ' + LV_JOBS.length + ' terminé(s)</h6><ul class="lvjobs">' + jobs + '</ul>' + blocks;
+  }
+  /* mise à jour des valeurs sans reconstruire la vue */
+  const set = (k, v) => { const e = el.querySelector('[data-k="' + k + '"]'); if (e && e.textContent !== v) e.textContent = v; };
+  const setW = (k, w) => { const e = el.querySelector('[data-k="' + k + '"]'); if (e) e.style.width = w; };
+  act.forEach((j, i) => {
+    const rd = lvReadOf(j), el_ms = now - j.t0;
+    set('rd-' + i, rd.tot ? bytes(rd.got) + ' / ' + bytes(rd.tot) + ' · ' + fmt(100 * rd.got / rd.tot, 0) + ' %' : 'en attente');
+    setW('rdb-' + i, (rd.tot ? 100 * rd.got / rd.tot : 0) + '%');
+    [...j.files.keys()].forEach((n, fi) => {
+      const f = j.files.get(n), pct = f.total ? 100 * Math.min(f.loaded || 0, f.total) / f.total : 0;
+      set('fs-' + i + '-' + fi, '· ' + bytes(f.loaded || 0) + ' / ' + bytes(f.total || 0) + (n === j.curFile ? ' · en cours' : ''));
+      set('fp-' + i + '-' + fi, fmt(pct, 0) + ' %');
+      setW('fb-' + i + '-' + fi, pct + '%');
+    });
+    set('ses-' + i, j.done.has('session') ? 'terminée' : j.done.has('read') ? 'en cours (avancement non exposé)' : 'à venir');
+    set('t-' + i, 'Temps écoulé ' + fmt(el_ms / 1000, 0) + ' s');
+    setW('tb-' + i, Math.min(100, 100 * el_ms / (j.limit || 1)) + '%');
+  });
 }
+
 /* Étape en cours, pour le message de délai dépassé. */
 function loadVizStageText() {
   const cur = LV_STAGES.find(([k]) => !LV.done.has(k));

@@ -51,12 +51,17 @@ function nexusSpecWorker() {
       if (d.type === 'load') {
         const wasmBefore = wasmBytes();
         const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
+        send('boot');
+        /* 4.75 : progression réelle des octets lus, comme le worker LLM (événements read / progress) */
+        const counted = (n, f) => { let loaded = 0; const total = f.size; send('read', {name: n, size: total});
+          return f.stream().pipeThrough(new TransformStream({transform(c, ctl) { loaded += c.byteLength; send('progress', {file: n, loaded, total}); ctl.enqueue(c); }, flush() { send('progress', {file: n, loaded: total, total, status: 'done'}); }})); };
         self.fetch = async (...args) => {
           const u = String(args[0]?.url || args[0]);
           if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
             const n = new URL(u).pathname.split('/').pop(), f = local(n);
             if (!f) return new Response(null, {status: 404});
-            return new Response(f, {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
+            if (n.endsWith('.json')) send('mark', {name: 'config'});
+            return new Response(counted(n, f), {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
           }
           if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
           throw Error('Accès réseau interdit : ' + u);
@@ -65,7 +70,9 @@ function nexusSpecWorker() {
         if (!WebAssembly.validate(bytes)) throw Error('WASM invalide');
         const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
         const glue = await url('ort-wasm-simd-threaded.jsep.mjs'); const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
+        send('mark', {name: 'wasm'});
         lib = await import(await url('transformers.min.js'));
+        send('mark', {name: 'js'});
         lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
@@ -75,6 +82,7 @@ function nexusSpecWorker() {
         } else {
           pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
         }
+        send('mark', {name: 'session'});
         send('ready', {task, wasmBefore, wasm: wasmBytes()});
       } else if (d.type === 'run') {
         const t0 = performance.now(); let text = null, audio = null, sr = null;
@@ -110,6 +118,8 @@ function specState(mid) {
 const SPEC_NAME = {stt: 'Whisper', tts: 'MMS-TTS', vis: 'Florence-2'};
 function modLoadedList() {
   const out = [];
+  /* 4.66 : le LLM de texte manquait dans le récapitulatif, alors que le mode Image l'utilise pour répondre. */
+  if (S.loaded && (S.phase === 'ready' || S.phase === 'running' || S.phase === 'stopping')) out.push('LLM · ' + (packById(S.loaded)?.name || S.loaded));
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push('encodeur');
   for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) out.push(SPEC_NAME[k]);
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push('Janus-Pro-1B');
@@ -177,12 +187,13 @@ function specLoad(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
-  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll();
+  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll(); lvSpecShow(mid, p);
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
+    loadVizEvent(d, mid);   // 4.75 : même panneau et même métrique que le texte
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
-    if (d.type === 'ready') { st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
@@ -196,7 +207,7 @@ function specLoad(mid) {
 function specFail(mid, text) {
   const st = SPEC[mid];
   if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null; st.wasm = st.wasmLoad = st.wasmDelta = null;
-  st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
+  lvSpecHide(mid, false); st.phase = 'error'; st.err = String(text).split('\n')[0]; log('Modèle ' + mid + ' : ' + st.err); specInfo(st.err, 'err'); renderAll();
 }
 function specUnload(mid) {
   if (mid === 'img') return imgUnload();

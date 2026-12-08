@@ -2,6 +2,129 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.79 : panneau de chargement stable, tâches en parallèle
+
+- Cause : le panneau était reconstruit à chaque message. Les barres de SmolLM2 et la liste de fichiers repartaient donc sans cesse, et le fichier en cours n'était pas attaché au bon modèle.
+- Maintenant : chaque chargement (texte, voix, audio, image) a son propre état. Si plusieurs chargements tournent en parallèle, chacun s'affiche avec ses fichiers et leur progression. La vue n'est reconstruite que si la structure change ; les valeurs sont mises à jour sur place.
+- Vérifié : build 4.79, Chromium headless : deux chargements en parallèle, progression par fichier, éléments du panneau conservés entre deux mises à jour.
+- Non vérifié : chargement réel des poids ; affichage sur la machine de Lo.
+
+## 4.78 : panneau de chargement refondu, file des modèles avec statut réel
+
+- Cause : la liste reprenait l'état mémoire des modèles, pas leur place dans la file. Un modèle déjà chargé apparaissait comme traité, et SmolLM2 en cours apparaissait comme téléchargé.
+- Maintenant : chaque modèle demandé est une tâche (en attente, en cours, terminé, erreur). Une seule tâche est en cours à la fois. Le panneau affiche le fichier exact que le worker ouvre, la progression de ce fichier, la mise en mémoire, et le temps écoulé avec sa limite.
+- Vérifié : build 4.78, Chromium headless : statuts de la file (attente, en cours, terminé) et enchaînement des tâches.
+- Non vérifié : chargement réel des poids.
+
+## 4.77 : liste des modèles à traiter en tête du panneau de chargement
+
+- Le panneau commence par la liste des modèles à traiter (texte, parole, voix, vision, image) avec leur état. La liste du bas est supprimée.
+- Chaque modèle passe à son tour : étapes, progression des poids lus (Mo et %), mise en mémoire, puis le suivant.
+- Vérifié : build 4.77, Chromium headless : liste en tête, plus de liste en bas.
+- Non vérifié : chargement réel des poids.
+
+## 4.76 : mise en mémoire commune : progression et métrique identiques pour texte, voix et image
+
+- Cause : le worker LLM envoie des étapes et des octets lus, mais le worker voix, audio et image n'envoyait que le résultat. Le panneau de ces modèles affichait donc une autre métrique.
+- Maintenant : le worker spécialisé envoie les mêmes messages (démarrage, runtime, configuration, poids lus octet par octet, session). Le panneau et la métrique sont les mêmes que pour le texte : étapes, barre des poids lus (Mo et %), temps écoulé et limite.
+- Vérifié : build 4.76, Chromium headless : messages de progression reçus et affichés dans le panneau partagé (pourcentage de poids lus).
+- Non vérifié : lecture réelle des poids Whisper, MMS-TTS et Florence-2 (non disponibles ici).
+
+## 4.75 : chargement voix et audio, même visuel que le texte
+
+- Cause : le panneau de chargement de Whisper, MMS-TTS et Florence-2 était une version simplifiée (titre, liste, secondes). Il n'avait ni les étapes, ni la barre de temps avec sa limite, ni le format du texte.
+- Maintenant : ces chargements utilisent le même panneau que le LLM : mêmes étapes, même barre de temps et sa limite, même liste des modèles sélectionnés. Ils s'enchaînent dans ce panneau.
+- Limite connue : le worker spécialisé n'envoie pas les octets lus. La barre de lecture reste « en attente » au lieu d'afficher une progression inventée.
+- Vérifié : build 4.75, Chromium headless : chargements enchaînés dans le même panneau.
+- Non vérifié : chargement réel des poids.
+
+## 4.74 : la zone SVG est découpée dès le choix du mode
+
+- Cause : la zone en deux colonnes (code, rendu) n'était créée qu'après une réponse du modèle. Sans session, rien n'apparaissait en mode Image · Vectorielle.
+- Maintenant : dès que Vectorielle est choisi, la zone apparaît coupée en deux, avec « en attente » à droite. Elle garde le dernier code ou la dernière réponse, et disparaît en quittant le mode.
+- Vérifié : build 4.74, Chromium headless : zone visible au choix du mode, disparaît hors mode.
+- Non vérifié : génération SVG réelle.
+
+## 4.73 : échelle RAM proportionnelle, popup enchaîné après le LLM, SVG découpé même sans SVG
+
+- RAM/VRAM : l'échelle commune inclut la mémoire totale déclarée (navigator.deviceMemory). Les estimations des modèles spécialisés gardent ainsi une proportion réelle, au lieu de déborder.
+- Popup : un chargement spécialisé mis en attente pendant le LLM reprend le panneau quand le LLM a fini. Whisper, MMS-TTS et Florence-2 s'enchaînent.
+- SORTIE Image · Vectorielle : la consigne demande un bloc svg précis. Sans SVG valide, la carte reste découpée : à gauche le code reçu, à droite le motif de l'échec.
+- Vérifié : build 4.73, Chromium headless : trois chargements enchaînés, reprise après le LLM, carte SVG découpée sans SVG.
+- Non vérifié : le compteur « 1 au lieu de 3 » de Lo (non reproduit : la liste compte bien les trois modèles en test) ; génération SVG réelle.
+
+## 4.72 : popup de chargement enchaîné, cartes SORTIE image et SVG
+
+- Popup : les chargements de modèles spécialisés se suivent dans un même panneau. Il reste ouvert tant qu'un modèle charge, et liste tous les modèles sélectionnés.
+- SORTIE Image · Vectorielle : la réponse du modèle est lue comme SVG (bloc <svg>). La carte est coupée en deux : code SVG à gauche, rendu avec nom, taille et téléchargement à droite. Sans <svg> dans la réponse, le message le dit.
+- SORTIE Image · Matricielle : l'image s'affiche avec nom, taille, dimensions et téléchargement.
+- Vérifié : build 4.72, Chromium headless : file d'attente du popup, carte SVG à deux colonnes avec lien de téléchargement, consigne SVG envoyée sans toucher à la saisie.
+- Non vérifié : génération SVG réelle (le petit LLM peut ne pas produire de <svg>) ; Janus-Pro pour la carte matricielle ; chargement réel des poids.
+
+## 4.71 : le mode Image est isolé, la description va dans SORTIE
+
+- Choix de Lo : en mode Image, la description de Florence-2 est la sortie. Elle ne passe plus par le LLM de texte, qui ne voit pas les images.
+- Maintenant : ▶ Générer décrit l'image avec Florence-2 et affiche la description dans SORTIE. Il n'exige pas de LLM chargé. Le mode Texte reste inchangé.
+- Vérifié : build 4.71, Chromium headless : sans LLM, la description apparaît dans SORTIE et le LLM n'est pas appelé.
+- Non vérifié : affichage réel avec le vrai Florence-2.
+
+## 4.70 : la carte CPU montre Florence-2 pendant la description
+
+- Cause : la carte CPU/GPU ne reliait ses cœurs et ses compteurs qu'au LLM. Pendant la description, Florence-2 n'avait donc aucune trace dans la carte.
+- Maintenant : pendant le calcul de Florence-2, les cœurs pulsent (sans nombre de threads inventé, que le worker n'expose pas), et la ligne de la carte CPU indique « Florence-2 calcule sur le CPU (WASM) », avec la capacité WASM de son worker si elle est connue.
+- Vérifié : build 4.70, Chromium headless : état « busy » de Florence-2 relevé par la carte, puis retiré.
+- Non vérifié : affichage réel sur machine de Lo ; capacité WASM du worker Florence-2 (peut rester absente).
+
+## 4.69 : la description d'image n'est plus recopiée en boucle
+
+- Cause probable : le bloc envoyé au LLM était entre crochets, « [Image « nom » · description : …] ». Le petit LLM (SmolLM2) le prenait pour un format à reproduire et répétait « [Image 1] [Image 2] … » sans s'arrêter.
+- Maintenant : une consigne en clair (description en anglais, puis « Résume cette image en une ou deux phrases en français, puis arrête-toi »). Aucun crochet. Le bloc est écrit une seule fois dans la saisie à chaque Générer ; rien n'est ajouté à chaque pas.
+- Vérifié : build 4.69, Chromium headless : la demande envoyée contient une seule description, sans crochets.
+- Non vérifié : la fin de génération réelle du LLM (le modèle n'est pas disponible ici).
+
+## 4.68 : le popup de chargement liste tous les modèles sélectionnés
+
+- Cause : le panneau de chargement ne décrivait que le LLM de texte (ses étapes). Les autres modèles (Whisper, MMS-TTS, Florence-2, Janus) n'apparaissaient pas.
+- Maintenant : le panneau affiche la liste de tous les modèles sélectionnés dans PARAMÈTRES › Modalités, avec leur état réel (chargé, chargement, téléchargé, déchargé…). Il s'affiche aussi pendant le chargement de Whisper, MMS-TTS ou Florence-2.
+- Vérifié : build 4.68, Chromium headless : panneau spécialisé affiché puis masqué.
+- Non vérifié : chargement réel des poids.
+
+## 4.67 : le mode Image ne reste plus actif sans Florence-2
+
+- Cause probable : si Florence-2 était déchargé pendant que la boîte ENTRÉE était en mode Image, le mode restait Image (la boîte ne se remettait pas au texte à chaque rendu). Générer restait alors désactivé en mode texte.
+- Maintenant : à chaque rendu, sans Florence-2 chargé, ENTRÉE repasse au texte, le texte mis de côté revient, et Générer est de nouveau actif.
+- Vérifié : build 4.67, Chromium headless : mode Image puis déchargement de Florence-2 → mode Texte, Générer actif.
+- Non vérifié : le cas exact signalé par Lo (mode « 1 · LLM direct + système natif ») ; réponse réelle du LLM.
+
+## 4.66 : le récapitulatif des modèles en mémoire inclut le LLM
+
+- Cause : le récapitulatif (PARAMÈTRES › Modalités) listait l'encodeur, Whisper, MMS-TTS, Florence-2 et Janus, mais jamais le LLM de texte, qui répond aussi en mode Image.
+- Maintenant : le LLM chargé apparaît dans le récapitulatif, à côté des autres modèles.
+- Vérifié : build 4.66, Chromium headless ; à confirmer par Lo sur le popup.
+- Non vérifié : le popup exact que Lo voit (le panneau de chargement LLM ne liste que les étapes du LLM) ; vrai chargement.
+
+## 4.65 : la sortie image n'est plus mélangée au texte masqué
+
+- Cause : en mode Image, Générer ajoutait la description à l'ancien texte de la saisie, masqué mais toujours envoyé au LLM. Résultat : une réponse mêlée à l'ancien texte.
+- Maintenant : seul le bloc de description part au LLM. Le texte mis de côté revient au passage en mode Texte, sans être envoyé en mode Image.
+- L'animation CPU de 4.64 est conservée.
+- Vérifié : build 4.65, Chromium headless, Florence-2 simulé : la demande envoyée contient uniquement le bloc image.
+- Non vérifié : réponse réelle du LLM.
+
+## 4.64 : la description d'une image anime le CPU pendant tout le calcul
+
+- Cause : le paquet image partait une seule fois, au début (700 ms) ; ensuite aucun événement réel ne bougeait le CPU, et l'animation de la génération (cœurs, paquets) ne tourne que pendant un run du LLM. Pendant la description, seule l'étiquette « description en cours » changeait.
+- Maintenant : tant que Florence-2 calcule, un paquet image part de ENTRÉE vers la case CPU toutes les 0,9 s, la case CPU s'allume (« calc »), et le compteur de secondes réelles s'affiche. Le paquet de retour vers la saisie part à la fin.
+- Vérifié : build 4.64, Chromium headless, Florence-2 simulé lent (2,5 s) : paquets répétés pendant le calcul, case CPU allumée puis éteinte.
+- Non vérifié : chevauchement de SORTIE signalé par Lo (non reproduit à 1366 et 1000 px par mesure des boîtes) ; vrai Florence-2.
+
+## 4.63 : animation CPU/GPU pendant la description d'une image
+
+- Cause : la description Florence-2 tournait sans paquet animé : seul « description en cours » s'affichait.
+- Le paquet image part de ENTRÉE vers la case CPU (WASM) au lancement du calcul, puis la description revient vers la saisie à la fin : même tracé que pour le texte.
+- Vérifié : build 4.63, Chromium headless, Florence-2 simulé : les deux paquets sont tracés dans l'ordre.
+- Non vérifié : animation sur un vrai calcul Florence-2.
+
 ## 4.62 : mode Image complet dans ENTRÉE, de l'aperçu à la sortie
 
 - Cause : l'image était décrite dès le choix, la zone de texte restait visible en mode image, et l'état « description en cours » pouvait rester affiché.

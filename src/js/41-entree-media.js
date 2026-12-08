@@ -1,5 +1,5 @@
 /* =====================================================================
-   NEXUS 4.62 · ENTRÉE : mode Image complet, de l'aperçu à la sortie
+   NEXUS 4.62 (4.63 : animation CPU pendant la description) · ENTRÉE : mode Image complet, de l'aperçu à la sortie
    Avant (4.61) : une image choisie était décrite tout de suite, la zone de texte restait visible,
    et l'état « description en cours » pouvait rester affiché.
    Maintenant :
@@ -79,7 +79,17 @@ function mediaRender() {
   }
   mediaRenderInfo();
 }
+/* 4.67 : le mode Image ne tient que si Florence-2 est chargé. Sinon ENTRÉE repasse au texte, et Générer n'est plus bloqué.
+   Appelé à chaque rendu (renderAll), pas seulement quand un média change. */
+function entreeSync() {
+  if (IN.mode !== 'image' || (SPEC.vis && SPEC.vis.w)) return;
+  IN.mode = 'texte';
+  const ta = document.getElementById('prompt'); if (ta) ta.value = IN.saved;
+  mediaClear(true);
+  mediaRender();
+}
 function mediaRenderInfo() {
+  entreeSync();
   const h = document.getElementById('inMedia'), info = h && h.querySelector('.iminfo'); if (!info || !MEDIA || !MEDIA.kind) return;
   const meta = MEDIA.kind === 'son' ? (MEDIA.dur ? MEDIA.dur.toFixed(1) + ' s' : '') : (MEDIA.dims || '');
   const ready = S.phase === 'ready' && !CIR.running;
@@ -110,29 +120,41 @@ async function imageGenerate() {
   if (MEDIA.kind !== 'image' || MEDIA.busy) return;
   const blob = MEDIA.blob, name = MEDIA.name;
   if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) { mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return; }
-  if (S.phase !== 'ready' || CIR.running) { mediaSet('prêt', 'aucun LLM prêt : charger un modèle de texte, puis ▶ Générer'); return; }
   MEDIA.busy = true; mediaSet('calcul', 'description en cours (Florence-2)…');
+  /* 4.64 : pendant tout le calcul (pas seulement au début), le paquet image part de ENTRÉE vers la case CPU
+     à chaque tour, et la case CPU est marquée « calc » tant que le worker n'a pas répondu. */
+  const t0 = performance.now(), cpu = document.getElementById('cpuBox');
+  const tick = () => { fly('image → CPU (WASM)', 'inMedia', 'cpuBox', 'data', 800); mediaSet('calcul', 'description en cours (Florence-2, CPU WASM) · ' + Math.round((performance.now() - t0) / 1000) + ' s'); };
+  let timer = null;
   try {
+    cpu?.classList.add('calc'); tick(); timer = setInterval(tick, 900);
     const d = await specRun('vis', {blob});
+    clearInterval(timer); timer = null; cpu?.classList.remove('calc');
     if (MEDIA.blob !== blob) return;   // image retirée ou remplacée pendant le calcul
     const desc = (d.text || '').trim();
     if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
-    const ta = document.getElementById('prompt'), block = '[Image « ' + name + ' » · description (Florence-2, en anglais) : ' + desc + ']';
-    ta.value = IN.saved.trim() ? IN.saved.trim() + '\n\n' + block : block;
-    fly(desc.split(/\s+/).filter(Boolean).length + ' mots · image → texte', 'ms-vis', 'prompt', 'data', 700);
-    specInfo('Description ajoutée au message · ' + Math.round(d.ms) + ' ms de calcul.');
-    MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · envoi au LLM');
-    const ok = await startRun();
-    if (ok === false) mediaSet('prêt', 'envoi refusé : voir le message sous la saisie');
+    /* 4.71 : mode Image isolé. La description de Florence-2 va dans SORTIE, sans passer par le LLM de texte. */
+    showOutput('Description de « ' + name + ' » (Florence-2, en anglais) : ' + desc);
+    specInfo('Description affichée dans SORTIE · ' + Math.round(d.ms) + ' ms de calcul.');
+    MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · affichée dans SORTIE');
   } catch (e) {
     if (MEDIA.blob === blob) mediaSet('erreur', 'description impossible : ' + e.message);
     specInfo('Description impossible : ' + e.message, 'err');
   } finally {
+    if (timer) clearInterval(timer); cpu?.classList.remove('calc');
     MEDIA.busy = false; renderAll();
   }
 }
 /* Bouton ▶ Générer : en mode Image, la description puis l'envoi ; sinon la génération habituelle. */
-function runEntree() { return IN.mode === 'image' && MEDIA.kind === 'image' ? imageGenerate() : startRun(); }
+function runEntree() {
+  if (IN.mode === 'image' && MEDIA.kind === 'image') return imageGenerate();
+  /* 4.71 : SORTIE Image · Vectorielle : la consigne SVG est ajoutée pour le seul envoi, pas dans la saisie. */
+  if (OUT.mode === 'image' && OUT.sub === 'vectorielle') {
+    const t = (document.getElementById('prompt').value || '').trim();
+    return t ? startRun({text: t + '\n\nRéponds uniquement avec le code SVG, qui commence par la balise svg avec xmlns="http://www.w3.org/2000/svg" et viewBox, et finit par la balise de fermeture svg. Pas de balise img, pas de texte autour.'}) : startRun();
+  }
+  return startRun();
+}
 
 /* Glisser-déposer d'un son ou d'une image sur la boîte ENTRÉE : même chemin que les boutons de la rangée. */
 (function mediaDrop() {
