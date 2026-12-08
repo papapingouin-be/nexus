@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.75 : chargement voix et audio, même visuel que le texte
+
+- Cause : le panneau de chargement de Whisper, MMS-TTS et Florence-2 était une version simplifiée (titre, liste, secondes). Il n'avait ni les étapes, ni la barre de temps avec sa limite, ni le format du texte.
+- Maintenant : ces chargements utilisent le même panneau que le LLM : mêmes étapes, même barre de temps et sa limite, même liste des modèles sélectionnés. Ils s'enchaînent dans ce panneau.
+- Limite connue : le worker spécialisé n'envoie pas les octets lus. La barre de lecture reste « en attente » au lieu d'afficher une progression inventée.
+- Vérifié : build 4.75, Chromium headless : chargements enchaînés dans le même panneau.
+- Non vérifié : chargement réel des poids.
+
 ## 4.74 : la zone SVG est découpée dès le choix du mode
 
 - Cause : la zone en deux colonnes (code, rendu) n'était créée qu'après une réponse du modèle. Sans session, rien n'apparaissait en mode Image · Vectorielle.

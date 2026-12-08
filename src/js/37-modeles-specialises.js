@@ -179,7 +179,7 @@ function specLoad(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
-  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll(); lvSpecShow(SPEC_NAME[mid] || mid);
+  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll(); lvSpecShow(SPEC_NAME[mid] || mid, p);
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
