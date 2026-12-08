@@ -15,13 +15,13 @@ pre{white-space:pre-wrap;word-break:break-word;background:#06101a;padding:8px;bo
 </style></head>
 <body>
 <h2>Test de chargement des modèles</h2>
-<p class="note">1. Choisis les fichiers de chaque modèle (sélection multiple). 2. Lance le test : chaque modèle est chargé seul, puis déchargé. Le test s'arrête si la page plante. Chaque étape est écrite dans le rapport dès qu'elle arrive.</p>
+<p class="note">1. Choisis le dossier de chaque modèle (ses fichiers sont lus, les autres sont ignorés). 2. Lance le test : chaque modèle est chargé seul, puis déchargé. Le test s'arrête si la page plante. Chaque étape est écrite dans le rapport dès qu'elle arrive.</p>
 
-<fieldset><legend>Moteur (runtime) : 3 fichiers</legend><input type="file" id="f_rt" multiple></fieldset>
-<fieldset><legend>SmolLM2 135M · Q4</legend><input type="file" id="f_llm" multiple></fieldset>
-<fieldset><legend>Florence-2 base · vision</legend><input type="file" id="f_vis" multiple></fieldset>
-<fieldset><legend>Whisper · son vers texte</legend><input type="file" id="f_stt" multiple></fieldset>
-<fieldset><legend>MMS-TTS français · texte vers voix</legend><input type="file" id="f_tts" multiple></fieldset>
+<fieldset><legend>Moteur (runtime) : 3 fichiers</legend><input type="file" id="f_rt" webkitdirectory directory multiple></fieldset>
+<fieldset><legend>SmolLM2 135M · Q4</legend><input type="file" id="f_llm" webkitdirectory directory multiple></fieldset>
+<fieldset><legend>Florence-2 base · vision</legend><input type="file" id="f_vis" webkitdirectory directory multiple></fieldset>
+<fieldset><legend>Whisper · son vers texte</legend><input type="file" id="f_stt" webkitdirectory directory multiple></fieldset>
+<fieldset><legend>MMS-TTS français · texte vers voix</legend><input type="file" id="f_tts" webkitdirectory directory multiple></fieldset>
 
 <button id="go">Lancer le test</button>
 <button id="dl">Télécharger le rapport</button>
