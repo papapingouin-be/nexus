@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.102 : Florence-2 ne se remet plus « prêt » sans worker
+Cause (journal de Lo, 4.101) : « worker=false · phase=ready · unl=true ». Le worker était déchargé, mais la phase était restée « prêt ». Dans le code, chaque message du worker passait par la ligne qui met la phase à « prêt », y compris les messages de progression et de journal, pendant le chargement comme après un déchargement. Cela explique aussi le vert affiché pour un modèle absent.
+Maintenant : seul un résultat de calcul (type « result ») change la phase, et seulement si le worker est toujours celui du modèle.
+Vérifié : build OK, la page démarre et le test d'image ne produit pas d'erreur de page.
+Non vérifié : sur téléphone. Le test à faire : charger Florence-2, décharger-le (rangée ENTRÉE, ou charger le LLM), puis choisir une image et appuyer sur ▶ Générer.
+
 ## 4.101 : diagnostic du refus « Florence-2 n'est pas prêt »
 Cause : sur le téléphone, Florence-2 apparaît vert en mémoire, mais ▶ Générer refuse. Le code ne montre pas encore pourquoi.
 Maintenant : chaque refus écrit dans le journal l'état réel de Florence-2 (worker, phase, déchargé, mode, média). Aucun comportement n'est changé.

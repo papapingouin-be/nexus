@@ -190,6 +190,8 @@ function specLoadNow(mid) {
     if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
+    /* 4.102 : seul un résultat de calcul change la phase. Avant, tout message (progression, journal, lecture) passait ici et remettait « prêt » pendant le chargement ou après un déchargement. */
+    if (d.type !== 'result' || st.w !== w) return;
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
     if (st.releaseAfter) { st.releaseAfter = false; if (mid === 'tts' && OUT.mode !== 'son') { specUnload('tts'); log('MMS-TTS déchargé après la synthèse (sortie Son quittée)'); return; } }
     renderAll();
