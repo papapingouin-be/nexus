@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.76 : mise en mémoire commune : progression et métrique identiques pour texte, voix et image
+
+- Cause : le worker LLM envoie des étapes et des octets lus, mais le worker voix, audio et image n'envoyait que le résultat. Le panneau de ces modèles affichait donc une autre métrique.
+- Maintenant : le worker spécialisé envoie les mêmes messages (démarrage, runtime, configuration, poids lus octet par octet, session). Le panneau et la métrique sont les mêmes que pour le texte : étapes, barre des poids lus (Mo et %), temps écoulé et limite.
+- Vérifié : build 4.76, Chromium headless : messages de progression reçus et affichés dans le panneau partagé (pourcentage de poids lus).
+- Non vérifié : lecture réelle des poids Whisper, MMS-TTS et Florence-2 (non disponibles ici).
+
 ## 4.75 : chargement voix et audio, même visuel que le texte
 
 - Cause : le panneau de chargement de Whisper, MMS-TTS et Florence-2 était une version simplifiée (titre, liste, secondes). Il n'avait ni les étapes, ni la barre de temps avec sa limite, ni le format du texte.

@@ -104,7 +104,7 @@ function lvSpecShow(name, p) {
   if (p) LV_SPEC_PACK[name] = p;
   if (LV.on && !LV.specOnly) return;   // le LLM a la priorité ; la file reprend après
   lvCss();
-  if (LV.specOnly && LV.timer) { LV.name = LV_SPEC_QUEUE.join(', '); LV.done = new Set(['boot']); loadVizRender(); return; }
+  if (LV.specOnly && LV.timer) { LV.name = LV_SPEC_QUEUE.join(', '); LV.done = new Set(['boot']); LV.files = new Map(); loadVizRender(); return; }
   const L = p ? loadLimitMs(p) : {ms: 0, weights: 0};
   Object.assign(LV, {specOnly: true, on: true, t0: performance.now(), limit: L.ms, weights: L.weights, stage: '', done: new Set(['boot']), files: new Map(), name: LV_SPEC_QUEUE.join(', '), wasm0: null});
   let el = document.getElementById('loadViz');
