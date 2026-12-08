@@ -88,6 +88,7 @@ window.addEventListener('error', ev => {
   function LoggedWorker(url, opts) {
     const w = new Orig(url, opts);
     const name = 'worker ' + (String(url).split('/').pop() || String(url).slice(0, 40));
+    logPush('info', 'worker', 'créé : ' + name);
     w.addEventListener('error', ev => {
       ev.preventDefault();
       logPush('erreur', name, (ev.message || 'erreur sans message') + (ev.filename ? ' (' + ev.filename.split('/').pop() + ':' + ev.lineno + ')' : ''));

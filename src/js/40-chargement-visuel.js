@@ -50,6 +50,7 @@ function lvAddJob(name, kind, p) {
   for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS[i].kind === kind && LV_JOBS[i].status !== 'en cours') LV_JOBS.splice(i, 1);
   const j = {kind, label: (LV_KIND[kind] ?? (kind + ' · ')) + name, status: 'en cours', limit: L.ms, weights: L.weights, t0: performance.now(), t1: 0, files: new Map(), done: new Set(['boot'])};
   LV_JOBS.push(j);
+  logPush('info', 'chargement', 'début : ' + name + ' (' + kind + ')' + (L.ms ? ' · limite ' + Math.round(L.ms / 1000) + ' s' : ''));
   lvEnsureEl().hidden = false;
   if (!LV_TIMER) LV_TIMER = setInterval(loadVizRender, 500);
   loadVizRender(); return j;
@@ -57,6 +58,7 @@ function lvAddJob(name, kind, p) {
 function lvEndJob(j, ok = true) {
   if (!j || j.status !== 'en cours') return;
   j.status = ok ? 'terminé' : 'erreur'; j.t1 = performance.now();
+  logPush(ok ? 'info' : 'erreur', 'chargement', j.label + ' : ' + (ok ? 'terminé' : 'erreur') + ' après ' + Math.round((j.t1 - j.t0) / 1000) + ' s');
   if (j.kind === 'LLM' || true) j.done.add('session');
   loadVizRender();
   if (!lvActive().length) {
@@ -71,9 +73,10 @@ function lvSpecHide(mid, ok = true) { lvEndJob(lvJob(mid), ok); }
 /* Message d'un worker pendant son chargement : routé vers la tâche de ce worker (LLM, stt, tts, vis). */
 function loadVizEvent(d, kind = 'LLM') {
   const j = lvJob(kind); if (!j) return;
+  if (d.type === 'error') logPush('erreur', 'worker ' + kind, String(d.message || d.error || 'erreur du worker'));
   if (d.type === 'boot') j.done.add('boot');
-  else if (d.type === 'mark') { j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }
-  else if (d.type === 'read') { const n = String(d.name); j.curFile = n; const f = j.files.get(n) || {loaded: 0}; j.files.set(n, {total: d.size, loaded: f.loaded || 0}); }
+  else if (d.type === 'mark') { logPush('info', 'chargement ' + kind, 'étape : ' + d.name); j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }
+  else if (d.type === 'read') { const n = String(d.name); if (j.curFile !== n) logPush('info', 'chargement ' + kind, 'lecture : ' + n + (d.size ? ' (' + Math.round(d.size / 1048576) + ' Mo)' : '')); j.curFile = n; const f = j.files.get(n) || {loaded: 0}; j.files.set(n, {total: d.size, loaded: f.loaded || 0}); }
   else if (d.type === 'progress' && d.file) {
     const n = String(d.file).split('/').pop(); j.curFile = n;
     const f = j.files.get(n) || {total: d.total || 0, loaded: 0};

@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.83 : journal du chargement des modèles
+
+- Cause : le chargement des modèles n'écrivait rien dans le journal, donc un plantage pendant le chargement ne laissait pas de trace.
+- Maintenant : le journal note le début et la fin de chaque chargement (avec la limite et la durée), chaque étape (runtime, configuration, session), chaque fichier lu avec sa taille, et chaque worker créé. Les erreurs d'un worker sont aussi notées. Chaque entrée est écrite tout de suite : après un plantage, la dernière ligne indique l'étape ou le fichier en cours.
+- Vérifié : build 4.83, Chromium headless : début, étape, fichier lu et fin en erreur apparaissent dans le journal.
+- Non vérifié : sur téléphone réel, pendant un vrai chargement de modèle.
+
 ## 4.82 : journal des ressources et des workers
 
 - Cause : le journal ne capturait que les exceptions de la page. Un échec de chargement de fichier, ou une erreur dans un worker (chargement des modèles), ne déclenchait pas ces événements et restait donc invisible.
