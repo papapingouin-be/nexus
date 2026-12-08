@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.99 : le mode Image tient sans Florence-2 chargé
+Cause : trois retours automatiques au mode Texte (entreeSync, et une garde dans mediaRender) remettaient ENTRÉE en mode Texte dès que Florence-2 n'était pas chargé. Résultat sur le téléphone : la zone de texte restait visible, et la sortie venait de SmolLM2.
+Maintenant : après le choix d'une image, ENTRÉE reste en mode Image, la zone de texte est masquée. Les trois retours automatiques sont retirés. ▶ Générer reste refusé tant que Florence-2 n'est pas prêt.
+Vérifié : build OK. Test headless : après choix d'une image, mode = image, zone de texte masquée (display none), aucun worker Florence-2 créé.
+Non vérifié : sur téléphone. La sortie texte de SmolLM2 après ▶ Générer est le flux prévu (description puis LLM).
+
 ## 4.98 : choisir une image ne charge plus de modèle
 Cause : demande de Lo (« comportement plus sain »). En 4.96, choisir une image lançait Florence-2 automatiquement, et le glisser-déposer aussi.
 Maintenant : choisir ou déposer une image l'affiche seulement. Florence-2 ne se charge que sur action (rangée ENTRÉE). ▶ Générer reste refusé tant que Florence-2 n'est pas prêt, avec un message qui le dit. Le mécanisme d'attente (PENDING_IMG) est retiré.

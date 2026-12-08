@@ -48,7 +48,6 @@ function mediaClear(keepText) {
 }
 function mediaRender() {
   const box = document.getElementById('inBox'), h = mediaHost(); if (!box || !h) return;
-  if (IN.mode === 'image' && !(SPEC.vis && SPEC.vis.w)) { IN.mode = 'texte'; const ta = document.getElementById('prompt'); if (MEDIA.kind !== 'image' && ta) ta.value = IN.saved; }
   const ttl = box.querySelector('.ttl'), k = MEDIA.kind, imgMode = IN.mode === 'image';
   box.classList.toggle('media-son', k === 'son'); box.classList.toggle('media-image', k === 'image');
   box.classList.toggle('mode-image', imgMode);
@@ -81,15 +80,7 @@ function mediaRender() {
 }
 /* 4.67 : le mode Image ne tient que si Florence-2 est chargé. Sinon ENTRÉE repasse au texte, et Générer n'est plus bloqué.
    Appelé à chaque rendu (renderAll), pas seulement quand un média change. */
-function entreeSync() {
-  if (IN.mode !== 'image' || (SPEC.vis && SPEC.vis.w)) return;
-  IN.mode = 'texte';
-  const ta = document.getElementById('prompt'); if (ta) ta.value = IN.saved;
-  mediaClear(true);
-  mediaRender();
-}
 function mediaRenderInfo() {
-  entreeSync();
   const h = document.getElementById('inMedia'), info = h && h.querySelector('.iminfo'); if (!info || !MEDIA || !MEDIA.kind) return;
   const meta = MEDIA.kind === 'son' ? (MEDIA.dur ? MEDIA.dur.toFixed(1) + ' s' : '') : (MEDIA.dims || '');
   const ready = S.phase === 'ready' && !CIR.running;
