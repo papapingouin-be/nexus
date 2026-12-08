@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.80 : gestion des erreurs et journal technique
+
+- Cause : sur téléphone, une erreur au démarrage ne laissait aucune trace lisible à l'écran. Sans ordinateur, impossible de savoir ce qui échouait.
+- Maintenant : un bouton « Journal (n) » en bas à droite ouvre le journal de la page. Il enregistre les erreurs non gérées, les promesses rejetées, et les messages console.error / console.warn. Il consigne aussi au démarrage l'état utile (protocole, WebAssembly, Worker, cœurs, navigateur). Le bouton « Copier » met tout le texte dans le presse-papiers.
+- Le script de capture est chargé en premier, donc une erreur qui arrête le reste du démarrage est quand même enregistrée.
+- Vérifié : build 4.80, Chromium headless, viewport téléphone : journal au démarrage, erreur console et exception capturées, panneau affiché avec message et pile.
+- Non vérifié : affichage et copie sur téléphone réel ; erreurs des workers (non branchées dans cette version) ; le dialogue d'accueil (#wizard) peut recouvrir le bouton.
+
 ## 4.79 : panneau de chargement stable, tâches en parallèle
 
 - Cause : le panneau était reconstruit à chaque message. Les barres de SmolLM2 et la liste de fichiers repartaient donc sans cesse, et le fichier en cours n'était pas attaché au bon modèle.
