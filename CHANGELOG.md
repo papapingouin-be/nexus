@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.77 : liste des modèles à traiter en tête du panneau de chargement
+
+- Le panneau commence par la liste des modèles à traiter (texte, parole, voix, vision, image) avec leur état. La liste du bas est supprimée.
+- Chaque modèle passe à son tour : étapes, progression des poids lus (Mo et %), mise en mémoire, puis le suivant.
+- Vérifié : build 4.77, Chromium headless : liste en tête, plus de liste en bas.
+- Non vérifié : chargement réel des poids.
+
 ## 4.76 : mise en mémoire commune : progression et métrique identiques pour texte, voix et image
 
 - Cause : le worker LLM envoie des étapes et des octets lus, mais le worker voix, audio et image n'envoyait que le résultat. Le panneau de ces modèles affichait donc une autre métrique.

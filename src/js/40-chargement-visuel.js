@@ -12,7 +12,7 @@ function lvModelsHtml() {
     const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = modShort(packById(cur));
     return '<li class="' + (code === 'calcul' || code === 'chargement' ? 'cur' : code === 'en mémoire' ? 'done' : '') + '"><b>' + esc(sl.label) + '</b> · ' + esc(name) + ' · <i>' + esc(MOD_LABEL[code] || code) + '</i></li>';
   }).join('');
-  return '<h6>Modèles sélectionnés</h6><ul class="lvmods">' + rows + '</ul>';
+  return '<h6>Modèles à traiter · ' + MOD_SLOTS.length + ' types</h6><ul class="lvmods">' + rows + '</ul>';
 }
 const LV = {specOnly: false, on: false, t0: 0, limit: 0, weights: 0, stage: '', files: new Map(), timer: null, wasm0: null};
 const LV_STAGES = [
@@ -94,7 +94,8 @@ function loadVizRender() {
   const sesBar = '<div class="lvt"><span>Mise en mémoire (création de la session)</span><span>' + (LV.done.has('session') ? 'terminée' : inSession ? 'en cours' : 'à venir') + '</span></div><div class="lvbar' + (inSession ? ' ind' : '') + '"><i style="width:' + (LV.done.has('session') || inSession ? 100 : 0) + '%"></i></div>';
   const wasm = S.wasm ? 'capacité WASM du worker ' + bytes(S.wasm) + ' (OBS)' : 'capacité WASM : pas encore relevée';
   const timeBar = '<div class="lvt"><span>Temps écoulé ' + fmt(el_ms / 1000, 0) + ' s</span><span>limite ' + fmt(LV.limit / 1000, 0) + ' s (600 s + 1 s par Mo de poids, ' + bytes(LV.weights) + ')</span></div><div class="lvbar"><i style="width:' + Math.min(100, 100 * el_ms / LV.limit) + '%;background:#4b6b7b"></i></div>';
-  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + esc(wasm) + '</span></h5><ol>' + li + '</ol>' + readBar + sesBar + timeBar + lvModelsHtml();
+  /* 4.77 : la liste des modèles à traiter est en tête de panneau ; chaque modèle passe à son tour (étapes, poids lus, mise en mémoire). */
+  el.innerHTML = '<h5><span>Chargement · ' + esc(LV.name || '') + '</span><span>' + esc(wasm) + '</span></h5>' + lvModelsHtml() + '<ol>' + li + '</ol>' + readBar + sesBar + timeBar;
 }
 /* 4.74 : chargement d'un modèle spécialisé (Whisper, MMS-TTS, Florence-2) : même panneau que le texte, mêmes étapes et même barre de temps.
    Le worker spécialisé n'envoie pas d'octets lus : la barre de lecture reste « en attente » au lieu d'être inventée. */
