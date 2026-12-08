@@ -191,7 +191,7 @@ function specLoad(mid) {
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
-    loadVizEvent(d);   // 4.75 : même panneau et même métrique que le texte
+    loadVizEvent(d, mid);   // 4.75 : même panneau et même métrique que le texte
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
     if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;

@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.79 : panneau de chargement stable, tâches en parallèle
+
+- Cause : le panneau était reconstruit à chaque message. Les barres de SmolLM2 et la liste de fichiers repartaient donc sans cesse, et le fichier en cours n'était pas attaché au bon modèle.
+- Maintenant : chaque chargement (texte, voix, audio, image) a son propre état. Si plusieurs chargements tournent en parallèle, chacun s'affiche avec ses fichiers et leur progression. La vue n'est reconstruite que si la structure change ; les valeurs sont mises à jour sur place.
+- Vérifié : build 4.79, Chromium headless : deux chargements en parallèle, progression par fichier, éléments du panneau conservés entre deux mises à jour.
+- Non vérifié : chargement réel des poids ; affichage sur la machine de Lo.
+
 ## 4.78 : panneau de chargement refondu, file des modèles avec statut réel
 
 - Cause : la liste reprenait l'état mémoire des modèles, pas leur place dans la file. Un modèle déjà chargé apparaissait comme traité, et SmolLM2 en cours apparaissait comme téléchargé.
