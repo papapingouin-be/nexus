@@ -51,6 +51,8 @@ function loadVizStart(p) {
 function loadVizStop() {
   LV.on = false; clearInterval(LV.timer); LV.timer = null;
   const el = document.getElementById('loadViz'); if (el) el.hidden = true;
+  /* 4.72 : un chargement spécialisé mis en attente pendant le LLM reprend le panneau dès que le LLM a fini. */
+  if (!LV.specOnly && LV_SPEC_QUEUE.length) lvSpecShow(LV_SPEC_QUEUE[0]);
 }
 const lvStage = k => { if (!LV.done.has(k)) { LV.done.add(k); } };
 /* Appelé pour chaque message du worker LLM pendant la phase « loading ». */

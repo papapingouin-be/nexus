@@ -151,7 +151,7 @@ function runEntree() {
   /* 4.71 : SORTIE Image · Vectorielle : la consigne SVG est ajoutée pour le seul envoi, pas dans la saisie. */
   if (OUT.mode === 'image' && OUT.sub === 'vectorielle') {
     const t = (document.getElementById('prompt').value || '').trim();
-    return t ? startRun({text: t + '\n\nRéponds uniquement par un SVG complet, entre <svg> et </svg>, sans autre texte.'}) : startRun();
+    return t ? startRun({text: t + '\n\nRéponds uniquement avec le code SVG, qui commence par la balise svg avec xmlns="http://www.w3.org/2000/svg" et viewBox, et finit par la balise de fermeture svg. Pas de balise img, pas de texte autour.'}) : startRun();
   }
   return startRun();
 }

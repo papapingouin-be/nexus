@@ -2,6 +2,14 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.73 : échelle RAM proportionnelle, popup enchaîné après le LLM, SVG découpé même sans SVG
+
+- RAM/VRAM : l'échelle commune inclut la mémoire totale déclarée (navigator.deviceMemory). Les estimations des modèles spécialisés gardent ainsi une proportion réelle, au lieu de déborder.
+- Popup : un chargement spécialisé mis en attente pendant le LLM reprend le panneau quand le LLM a fini. Whisper, MMS-TTS et Florence-2 s'enchaînent.
+- SORTIE Image · Vectorielle : la consigne demande un bloc svg précis. Sans SVG valide, la carte reste découpée : à gauche le code reçu, à droite le motif de l'échec.
+- Vérifié : build 4.73, Chromium headless : trois chargements enchaînés, reprise après le LLM, carte SVG découpée sans SVG.
+- Non vérifié : le compteur « 1 au lieu de 3 » de Lo (non reproduit : la liste compte bien les trois modèles en test) ; génération SVG réelle.
+
 ## 4.72 : popup de chargement enchaîné, cartes SORTIE image et SVG
 
 - Popup : les chargements de modèles spécialisés se suivent dans un même panneau. Il reste ouvert tant qu'un modèle charge, et liste tous les modèles sélectionnés.

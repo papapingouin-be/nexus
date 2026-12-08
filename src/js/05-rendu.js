@@ -162,7 +162,9 @@ function renderRam() {
   /* 4.58 : poids estimés des modèles spécialisés (fichiers .onnx fp32, autre worker) dessinés à la même échelle, en hachures (EST). */
   const spEst = sp.filter(x => x.est > 0), spNoEst = sp.filter(x => !(x.est > 0)), estBytes = spEst.reduce((s, x) => s + x.est, 0);
   const known = vals.reduce((s, v) => s + v[0], 0) + estBytes;
-  const scale = Math.max(known, S.wasm || 0);
+  /* 4.72 : échelle commune = la mémoire totale déclarée (navigator.deviceMemory), pour que les estimations gardent une proportion réelle. */
+  const memTot = (navigator.deviceMemory || 0) * 1024 ** 3;
+  const scale = Math.max(known, S.wasm || 0, memTot);
   /* 4.56 : marqueur des modèles spécialisés chargés sans estimation possible, juste après le Poids. Largeur fixe, taille non mesurée. */
   const spMark = spNoEst.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(spNoEst.map(x => x.name + ' (' + x.backend + ') · ' + specSizeText(x)).join(', ') + ' · marqueur, pas une échelle') + '"></i>' : '';
   $('scaleEmpty').hidden = scale > 0 || sp.length > 0;

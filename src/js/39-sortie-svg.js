@@ -58,12 +58,29 @@ function svgRender(clean) {
   right.append(img, info, dl);
   box.append(left, right);
 }
+/* 4.72 : même découpe sans SVG valide : à gauche la réponse reçue, à droite le motif de l'échec. */
+function svgRenderRaw(text) {
+  const host = document.getElementById('output'); if (!host) return;
+  let box = document.getElementById('svgOut');
+  if (!box) { box = document.createElement('div'); box.id = 'svgOut'; host.after(box); }
+  box.innerHTML = '';
+  box.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px';
+  const left = document.createElement('div');
+  const lab = document.createElement('small'); lab.textContent = 'Code reçu du modèle · ' + text.length + ' caractères';
+  const pre = document.createElement('pre'); pre.style.cssText = 'max-height:260px;overflow:auto;margin:2px 0 0;font-size:11px;white-space:pre-wrap';
+  const code = document.createElement('code'); code.textContent = text || '(vide)'; pre.appendChild(code);
+  left.append(lab, pre);
+  const right = document.createElement('div');
+  const msg = document.createElement('small'); msg.textContent = 'Rendu impossible : aucun bloc svg ... /svg dans la réponse. Le modèle a répondu sans SVG.';
+  right.append(msg);
+  box.append(left, right);
+}
 /* 4.71 : réponse du modèle en mode SORTIE Image · Vectorielle : le bloc <svg> est extrait et affiché. Sinon, le texte est signalé. */
 function svgAuto() {
   if (OUT.mode !== 'image' || OUT.sub !== 'vectorielle') return;
   const text = (R && R.text) || '';
   const m = text.match(/<svg[\s\S]*<\/svg>/i);
-  if (!m) return svgInfo('Pas de SVG dans la réponse du modèle : le texte reçu n\'est pas une image.', 'err');
+  if (!m) { svgRenderRaw(text); return svgInfo('Pas de SVG dans la réponse du modèle : le texte reçu n\'est pas une image.', 'err'); }
   try { svgRender(svgSanitize(m[0])); svgInfo('SVG généré et affiché.'); }
   catch (e) { svgInfo('SVG refusé : ' + e.message, 'err'); }
 }

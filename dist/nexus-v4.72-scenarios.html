@@ -2850,7 +2850,9 @@ function renderRam() {
   /* 4.58 : poids estimés des modèles spécialisés (fichiers .onnx fp32, autre worker) dessinés à la même échelle, en hachures (EST). */
   const spEst = sp.filter(x => x.est > 0), spNoEst = sp.filter(x => !(x.est > 0)), estBytes = spEst.reduce((s, x) => s + x.est, 0);
   const known = vals.reduce((s, v) => s + v[0], 0) + estBytes;
-  const scale = Math.max(known, S.wasm || 0);
+  /* 4.72 : échelle commune = la mémoire totale déclarée (navigator.deviceMemory), pour que les estimations gardent une proportion réelle. */
+  const memTot = (navigator.deviceMemory || 0) * 1024 ** 3;
+  const scale = Math.max(known, S.wasm || 0, memTot);
   /* 4.56 : marqueur des modèles spécialisés chargés sans estimation possible, juste après le Poids. Largeur fixe, taille non mesurée. */
   const spMark = spNoEst.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(spNoEst.map(x => x.name + ' (' + x.backend + ') · ' + specSizeText(x)).join(', ') + ' · marqueur, pas une échelle') + '"></i>' : '';
   $('scaleEmpty').hidden = scale > 0 || sp.length > 0;
@@ -4541,12 +4543,29 @@ function svgRender(clean) {
   right.append(img, info, dl);
   box.append(left, right);
 }
+/* 4.72 : même découpe sans SVG valide : à gauche la réponse reçue, à droite le motif de l'échec. */
+function svgRenderRaw(text) {
+  const host = document.getElementById('output'); if (!host) return;
+  let box = document.getElementById('svgOut');
+  if (!box) { box = document.createElement('div'); box.id = 'svgOut'; host.after(box); }
+  box.innerHTML = '';
+  box.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px';
+  const left = document.createElement('div');
+  const lab = document.createElement('small'); lab.textContent = 'Code reçu du modèle · ' + text.length + ' caractères';
+  const pre = document.createElement('pre'); pre.style.cssText = 'max-height:260px;overflow:auto;margin:2px 0 0;font-size:11px;white-space:pre-wrap';
+  const code = document.createElement('code'); code.textContent = text || '(vide)'; pre.appendChild(code);
+  left.append(lab, pre);
+  const right = document.createElement('div');
+  const msg = document.createElement('small'); msg.textContent = 'Rendu impossible : aucun bloc svg ... /svg dans la réponse. Le modèle a répondu sans SVG.';
+  right.append(msg);
+  box.append(left, right);
+}
 /* 4.71 : réponse du modèle en mode SORTIE Image · Vectorielle : le bloc <svg> est extrait et affiché. Sinon, le texte est signalé. */
 function svgAuto() {
   if (OUT.mode !== 'image' || OUT.sub !== 'vectorielle') return;
   const text = (R && R.text) || '';
   const m = text.match(/<svg[\s\S]*<\/svg>/i);
-  if (!m) return svgInfo('Pas de SVG dans la réponse du modèle : le texte reçu n\'est pas une image.', 'err');
+  if (!m) { svgRenderRaw(text); return svgInfo('Pas de SVG dans la réponse du modèle : le texte reçu n\'est pas une image.', 'err'); }
   try { svgRender(svgSanitize(m[0])); svgInfo('SVG généré et affiché.'); }
   catch (e) { svgInfo('SVG refusé : ' + e.message, 'err'); }
 }
@@ -9929,6 +9948,8 @@ function loadVizStart(p) {
 function loadVizStop() {
   LV.on = false; clearInterval(LV.timer); LV.timer = null;
   const el = document.getElementById('loadViz'); if (el) el.hidden = true;
+  /* 4.72 : un chargement spécialisé mis en attente pendant le LLM reprend le panneau dès que le LLM a fini. */
+  if (!LV.specOnly && LV_SPEC_QUEUE.length) lvSpecShow(LV_SPEC_QUEUE[0]);
 }
 const lvStage = k => { if (!LV.done.has(k)) { LV.done.add(k); } };
 /* Appelé pour chaque message du worker LLM pendant la phase « loading ». */
@@ -10151,7 +10172,7 @@ function runEntree() {
   /* 4.71 : SORTIE Image · Vectorielle : la consigne SVG est ajoutée pour le seul envoi, pas dans la saisie. */
   if (OUT.mode === 'image' && OUT.sub === 'vectorielle') {
     const t = (document.getElementById('prompt').value || '').trim();
-    return t ? startRun({text: t + '\n\nRéponds uniquement par un SVG complet, entre <svg> et </svg>, sans autre texte.'}) : startRun();
+    return t ? startRun({text: t + '\n\nRéponds uniquement avec le code SVG, qui commence par la balise svg avec xmlns="http://www.w3.org/2000/svg" et viewBox, et finit par la balise de fermeture svg. Pas de balise img, pas de texte autour.'}) : startRun();
   }
   return startRun();
 }
