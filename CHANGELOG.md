@@ -2,6 +2,12 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.103 : Florence-2 reste chargé quand SmolLM2 se charge
+Cause : depuis la 4.92, charger le LLM déchargeait Florence-2 sans message visible. D'où le refus « Florence-2 n'est pas prêt » après le chargement de SmolLM2 (journal de 22:16).
+Maintenant : choix de Lo (« garder les deux »). Le chargement du LLM ne décharge plus Florence-2, Whisper ni MMS-TTS.
+Vérifié : build OK, la page démarre et le test d'image ne produit pas d'erreur.
+Non vérifié : sur téléphone. Ce mode a planté sur le téléphone par le passé (Florence-2 puis SmolLM2). Test à faire : Florence-2, puis SmolLM2, puis image et ▶ Générer, avec le journal après chaque étape.
+
 ## 4.102 : Florence-2 ne se remet plus « prêt » sans worker
 Cause (journal de Lo, 4.101) : « worker=false · phase=ready · unl=true ». Le worker était déchargé, mais la phase était restée « prêt ». Dans le code, chaque message du worker passait par la ligne qui met la phase à « prêt », y compris les messages de progression et de journal, pendant le chargement comme après un déchargement. Cela explique aussi le vert affiché pour un modèle absent.
 Maintenant : seul un résultat de calcul (type « result ») change la phase, et seulement si le worker est toujours celui du modèle.
