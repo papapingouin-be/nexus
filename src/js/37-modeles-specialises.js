@@ -40,38 +40,16 @@ let sttRec = null, sttChunks = [];
 function nexusSpecWorker() {
   const send = (type, data = {}, tr = []) => postMessage({type, ...data}, tr);
   let lib = null, pipe = null, proc = null, task = null;
-  /* 4.57 : observation de la mémoire WASM du worker (même méthode que le worker LLM), pour un delta mesuré au chargement. */
-  const observed = new Set(); const NativeMemory = WebAssembly.Memory;
-  try { WebAssembly.Memory = new Proxy(NativeMemory, {construct(t, a) { const m = Reflect.construct(t, a); observed.add(m); return m; }}); } catch {}
-  const observeResult = r => { const inst = r.instance || r; for (const x of Object.values(inst.exports || {})) if (x instanceof NativeMemory) observed.add(x); return r; };
-  for (const key of ['instantiate', 'instantiateStreaming']) { const fn = WebAssembly[key]; if (fn) WebAssembly[key] = async (...a) => observeResult(await fn.apply(WebAssembly, a)); }
-  const wasmBytes = () => { let n = 0; for (const m of observed) n += m.buffer.byteLength; return n; };
-  /* 4.90 : diagnostic — les messages console du worker (transformers.js, ONNX Runtime) remontent dans le journal. */
-  const fwdLog = lvl => (...a) => { try { send('log', {level: lvl, text: a.map(x => typeof x === 'string' ? x : (x && x.message) || String(x)).join(' ').slice(0, 300)}); } catch {} };
-  console.log = fwdLog('info'); console.info = fwdLog('info'); console.warn = fwdLog('attention'); console.error = fwdLog('erreur');
   self.onmessage = async ({data: d}) => {
     try {
       if (d.type === 'load') {
-        const wasmBefore = wasmBytes();
         const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
-        send('boot');
-        /* 4.75 : progression réelle des octets lus, comme le worker LLM (événements read / progress) */
-        /* 4.87 : chaque message de progression indique aussi la mémoire WASM observée (diagnostic de plantage) */
-        const counted = (n, f, onDone) => { let loaded = 0; const total = f.size; send('read', {name: n, size: total, wasm: wasmBytes()});
-          return f.stream().pipeThrough(new TransformStream({transform(c, ctl) { loaded += c.byteLength; send('progress', {file: n, loaded, total, wasm: wasmBytes()}); ctl.enqueue(c); }, flush() { send('progress', {file: n, loaded: total, total, status: 'done', wasm: wasmBytes()}); if (onDone) onDone(); }})); };
-        /* 4.86 : les fichiers du modèle sont lus UN PAR UN. Le fichier suivant ne commence qu'à la fin de la lecture du précédent
-           (sur téléphone, les 4 fichiers de Florence-2 lus en même temps dépassent la mémoire). */
-        let readGate = Promise.resolve();
         self.fetch = async (...args) => {
           const u = String(args[0]?.url || args[0]);
           if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
             const n = new URL(u).pathname.split('/').pop(), f = local(n);
             if (!f) return new Response(null, {status: 404});
-            if (n.endsWith('.json')) send('mark', {name: 'config'});
-            const previous = readGate; let release; readGate = new Promise(r => release = r);
-            await previous;
-            const safety = setTimeout(release, 300000);   // filet de sécurité : jamais de blocage définitif
-            return new Response(counted(n, f, () => { clearTimeout(safety); release(); }), {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
+            return new Response(f, {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
           }
           if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
           throw Error('Accès réseau interdit : ' + u);
@@ -80,11 +58,8 @@ function nexusSpecWorker() {
         if (!WebAssembly.validate(bytes)) throw Error('WASM invalide');
         const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
         const glue = await url('ort-wasm-simd-threaded.jsep.mjs'); const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
-        send('mark', {name: 'wasm', wasm: wasmBytes()});
         lib = await import(await url('transformers.min.js'));
-        send('mark', {name: 'js', wasm: wasmBytes()});
         lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
-        try { const ortEnv = lib.env.backends.onnx.env; if (ortEnv) { ortEnv.logLevel = 'verbose'; ortEnv.debug = true; } } catch {}   // 4.90 : journal détaillé d'ONNX Runtime
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
         if (task === 'florence') {
@@ -93,8 +68,7 @@ function nexusSpecWorker() {
         } else {
           pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
         }
-        send('mark', {name: 'session', wasm: wasmBytes()});
-        send('ready', {task, wasmBefore, wasm: wasmBytes()});
+        send('ready', {task});
       } else if (d.type === 'run') {
         const t0 = performance.now(); let text = null, audio = null, sr = null;
         if (task === 'automatic-speech-recognition') {
@@ -109,8 +83,8 @@ function nexusSpecWorker() {
           text = proc.post_process_generation(gen, P, img.size)[P];
         } else throw Error('tâche inconnue : ' + task);
         const ms = performance.now() - t0;
-        if (audio) send('result', {audio, sr, ms, wasm: wasmBytes()}, [audio.buffer]);
-        else send('result', {text, ms, wasm: wasmBytes()});
+        if (audio) send('result', {audio, sr, ms}, [audio.buffer]);
+        else send('result', {text, ms});
       }
     } catch (e) { send('error', {text: String((e && e.message) || e)}); }
   };

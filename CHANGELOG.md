@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.94 : worker de modèle identique à la 4.40
+
+- Constat (journaux de 20:49 à 21:18) : avec le worker actuel, Florence-2 puis SmolLM2 plantent pendant la création de session de SmolLM2 (5 essais sur 5). Avec le worker de la 4.40 (copie 4.93-D), les deux passent (2 essais sur 2) : Florence-2 en 8 à 9 s, SmolLM2 en 3 à 8 s.
+- Maintenant : le worker de modèle (nexusSpecWorker) reprend le code de la 4.40 : pas de compteur d'octets, pas de file de lecture dans le worker, pas d'observation de la mémoire WASM, pas de journal ONNX verbeux, pas de relais de console.
+- Conservé : la file du panneau, la carte par modèle, le journal, la libération d'un modèle de même type (4.92).
+- Retiré : la progression détaillée par fichier et la mémoire WASM affichée dans la carte (elles dépendaient du worker ajouté).
+- Vérifié : build 4.94, file de chargement (test5) inchangée, aucune erreur de page au démarrage.
+- Non vérifié : sur téléphone réel, à reproduire deux fois.
+
 ## 4.92 : un modèle lourd à la fois, comme la 4.40
 
 - Cause : sur téléphone, Florence-2 chargé puis SmolLM2 plante pendant la création de session de SmolLM2, dans les 5 essais (journaux 20:29 à 20:57). SmolLM2 seul passe.
