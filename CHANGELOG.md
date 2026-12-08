@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.89 : panneau de chargement en cartes séparées, métriques et journal par modèle
+
+- Maintenant : chaque chargement actif a sa propre carte : étapes, mémoire WASM du worker, poids lus, fichier en cours, mise en mémoire, temps écoulé et limite, et un journal propre (10 dernières lignes). La file d'attente reste en tête du panneau.
+- Corrigé : le libellé d'un chargement en attente affichait « undefined ».
+- Vérifié : build 4.89, Chromium headless : carte affichée avec mémoire WASM (482 Mo) et journal ; file et fin de chargement inchangées.
+- Non vérifié : sur téléphone réel.
+
 ## 4.88 : correction de la file : un seul chargement démarre à la fois
 
 - Cause (reproduite en test) : quand un chargement se terminait alors que la file contenait deux éléments, la file avançait deux fois. Le deuxième et le troisième chargement démarraient ensemble. C'est ce que montre le journal de 20:27:54 (Florence-2 et SmolLM2 démarrés à la même seconde).

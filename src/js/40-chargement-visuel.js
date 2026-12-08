@@ -50,7 +50,7 @@ function lvJob(kind) { for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS
 var LV_GATE = {busy: false, queue: []};
 function lvGateOpen(kind, name, start) {
   if (!LV_GATE.busy) { LV_GATE.busy = true; lvGateStart(start, kind); return; }
-  const label = (LV_KIND[kind] ?? (kind + ' · ')) + name;
+  const label = (LV_KIND[kind] || '') + name;
   LV_JOBS.push({kind, label, status: 'en attente', limit: 0, weights: 0, t0: 0, t1: 0, files: new Map(), done: new Set(['boot'])});
   LV_GATE.queue.push({kind, name, start});
   logPush('info', 'chargement', 'en attente : ' + name + ' (' + LV_GATE.queue.length + ' devant)');
@@ -73,18 +73,23 @@ function lvGateNext() {
   LV_GATE.busy = true;
   lvGateStart(n.start, n.kind);
 }
+/* 4.89 : journal propre à chaque chargement (affiché dans sa carte) + le journal général */
+function lvLog(j, msg, level = 'info') {
+  if (j) { j.log = (j.log || []).concat([logStamp(new Date()) + '  ' + msg]).slice(-10); j.logN = (j.logN || 0) + 1; }
+  logPush(level, 'chargement ' + (j ? j.kind : ''), msg);
+}
 function lvAddJob(name, kind, p) {
   const L = p ? loadLimitMs(p) : {ms: 0, weights: 0};
   const queued = LV_JOBS.find(x => x.kind === kind && x.status === 'en attente' && x.label.endsWith(name));
   if (queued) {   // ce chargement attendait son tour : il prend la place de la ligne « en attente »
     queued.status = 'en cours'; queued.limit = L.ms; queued.weights = L.weights; queued.t0 = performance.now();
-    logPush('info', 'chargement', 'début : ' + name + ' (' + kind + ')' + (L.ms ? ' · limite ' + Math.round(L.ms / 1000) + ' s' : ''));
+    lvLog(queued, 'début · limite ' + (L.ms ? Math.round(L.ms / 1000) + ' s' : '?'));
     loadVizRender(); return queued;
   }
   for (let i = LV_JOBS.length - 1; i >= 0; i--) if (LV_JOBS[i].kind === kind && LV_JOBS[i].status !== 'en cours' && LV_JOBS[i].status !== 'en attente') LV_JOBS.splice(i, 1);
   const j = {kind, label: (LV_KIND[kind] ?? (kind + ' · ')) + name, status: 'en cours', limit: L.ms, weights: L.weights, t0: performance.now(), t1: 0, files: new Map(), done: new Set(['boot'])};
   LV_JOBS.push(j);
-  logPush('info', 'chargement', 'début : ' + name + ' (' + kind + ')' + (L.ms ? ' · limite ' + Math.round(L.ms / 1000) + ' s' : ''));
+  lvLog(j, 'début · limite ' + (L.ms ? Math.round(L.ms / 1000) + ' s' : '?'));
   lvEnsureEl().hidden = false;
   if (!LV_TIMER) LV_TIMER = setInterval(lvTick, 500);
   loadVizRender(); return j;
@@ -92,7 +97,7 @@ function lvAddJob(name, kind, p) {
 function lvEndJob(j, ok = true) {
   if (!j || j.status !== 'en cours') return;
   j.status = ok ? 'terminé' : 'erreur'; j.t1 = performance.now();
-  logPush(ok ? 'info' : 'erreur', 'chargement', j.label + ' : ' + (ok ? 'terminé' : 'erreur') + ' après ' + Math.round((j.t1 - j.t0) / 1000) + ' s');
+  lvLog(j, (ok ? 'terminé' : 'erreur') + ' après ' + Math.round((j.t1 - j.t0) / 1000) + ' s', ok ? 'info' : 'erreur');
   if (j.kind === 'LLM' || true) j.done.add('session');
   loadVizRender();
   lvGateNext();   // le suivant de la file démarre maintenant
@@ -110,8 +115,8 @@ function loadVizEvent(d, kind = 'LLM') {
   const j = lvJob(kind); if (!j) return;
   if (d.type === 'error') logPush('erreur', 'worker ' + kind, String(d.message || d.error || 'erreur du worker'));
   if (d.type === 'boot') j.done.add('boot');
-  else if (d.type === 'mark') { logPush('info', 'chargement ' + kind, 'étape : ' + d.name + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }
-  else if (d.type === 'read') { const n = String(d.name); if (j.curFile !== n) logPush('info', 'chargement ' + kind, 'lecture : ' + n + (d.size ? ' (' + Math.round(d.size / 1048576) + ' Mo)' : '') + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); j.curFile = n; const f = j.files.get(n) || {loaded: 0}; j.files.set(n, {total: d.size, loaded: f.loaded || 0}); }
+  else if (d.type === 'mark') { if (d.wasm) j.wasm = d.wasm; lvLog(j, 'étape : ' + d.name + (d.wasm ? ' · WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); j.done.add('boot'); if (d.name === 'config' || d.name === 'wasm' || d.name === 'js') j.done.add(d.name); if (d.name === 'session') { j.done.add('read'); j.done.add('session'); } }
+  else if (d.type === 'read') { const n = String(d.name); if (j.curFile !== n) lvLog(j, 'lecture : ' + n + (d.size ? ' (' + Math.round(d.size / 1048576) + ' Mo)' : '') + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); j.curFile = n; const f = j.files.get(n) || {loaded: 0}; j.files.set(n, {total: d.size, loaded: f.loaded || 0}); }
   else if (d.type === 'progress' && d.file) {
     const n = String(d.file).split('/').pop(); j.curFile = n;
     const f = j.files.get(n) || {total: d.total || 0, loaded: 0};
@@ -123,7 +128,7 @@ function loadVizEvent(d, kind = 'LLM') {
     if (f.total > 0) {
       const pct = Math.floor(f.loaded / f.total * 100), mark = pct >= 100 ? 100 : pct >= 75 ? 75 : pct >= 50 ? 50 : pct >= 25 ? 25 : 0;
       f.mark = f.mark || 0;
-      if (mark > f.mark) { f.mark = mark; logPush('info', 'chargement ' + kind, n + ' : ' + mark + ' % (' + Math.round(f.loaded / 1048576) + ' / ' + Math.round(f.total / 1048576) + ' Mo)' + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); }
+      if (mark > f.mark) { f.mark = mark; lvLog(j, n + ' : ' + mark + ' % (' + Math.round(f.loaded / 1048576) + ' / ' + Math.round(f.total / 1048576) + ' Mo)' + (d.wasm ? ' · mémoire WASM ' + Math.round(d.wasm / 1048576) + ' Mo' : '')); }
     }
   }
   else return;
@@ -138,7 +143,7 @@ function lvReadOf(j) {
 function loadVizRender() {
   const el = document.getElementById('loadViz'); if (!el || !LV_JOBS.length) return;
   const act = lvActive(), now = performance.now();
-  const sig = JSON.stringify([LV_JOBS.map(j => [j.label, j.status]), act.map((j, i) => [i, [...j.done].sort(), [...j.files.keys()].sort(), j.status]), act.map(j => j.files.size ? 1 : 0)]);
+  const sig = JSON.stringify([LV_JOBS.map(j => [j.label, j.status]), act.map((j, i) => [i, [...j.done].sort(), [...j.files.keys()].sort(), j.status, j.logN || 0]), act.map(j => j.files.size ? 1 : 0)]);
   if (sig !== LV_SIG) {
     LV_SIG = sig;
     const icon = {'en cours': '▸', 'terminé': '✓', 'erreur': '✕'};
@@ -152,11 +157,13 @@ function loadVizRender() {
       }).join('');
       const files = [...j.files.keys()].map((n, fi) => '<div class="lvt"><span>' + esc(n) + ' <small data-k="fs-' + i + '-' + fi + '"></small></span><span data-k="fp-' + i + '-' + fi + '"></span></div><div class="lvbar"><i data-k="fb-' + i + '-' + fi + '" style="width:0%"></i></div>').join('') ||
         '<div class="lvt"><span>Aucun fichier ouvert pour l\'instant</span><span></span></div>';
-      return '<h6>' + esc(j.label) + '</h6><ol>' + stages + '</ol>' +
+      return '<section class="lvcard" style="border:1px solid #334155;border-radius:8px;padding:8px;margin:8px 0"><h6>' + esc(j.label) + '</h6><ol>' + stages + '</ol>' +
+        '<div class="lvt"><span>Mémoire WASM du worker</span><span data-k="wm-' + i + '"></span></div>' +
         '<div class="lvt"><span>Poids lus (.onnx) : total</span><span data-k="rd-' + i + '"></span></div><div class="lvbar' + (rd.tot ? '' : ' ind') + '"><i data-k="rdb-' + i + '" style="width:0%"></i></div>' +
         files +
         '<div class="lvt"><span>Mise en mémoire (session ONNX)</span><span data-k="ses-' + i + '"></span></div><div class="lvbar' + (j.done.has('read') && !j.done.has('session') ? ' ind' : '') + '"><i style="width:' + (j.done.has('session') ? 100 : 0) + '%"></i></div>' +
-        '<div class="lvt"><span data-k="t-' + i + '"></span><span>limite ' + fmt(j.limit / 1000, 0) + ' s</span></div><div class="lvbar"><i data-k="tb-' + i + '" style="width:0%"></i></div>';
+        '<div class="lvt"><span data-k="t-' + i + '"></span><span>limite ' + fmt(j.limit / 1000, 0) + ' s</span></div><div class="lvbar"><i data-k="tb-' + i + '" style="width:0%"></i></div>' +
+        '<pre class="lvlog" style="white-space:pre-wrap;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#020617;border-radius:6px;padding:6px;max-height:120px;overflow:auto;margin:6px 0 0">' + esc((j.log || []).join('\n')) + '</pre></section>';
     }).join('');
     el.innerHTML = '<h5><span>Chargement</span><span>' + esc(S.wasm ? 'capacité WASM ' + bytes(S.wasm) : 'capacité WASM : pas encore relevée') + '</span></h5>' +
       '<h6>Modèles à traiter · ' + LV_JOBS.filter(j => j.status === 'terminé').length + ' / ' + LV_JOBS.length + ' terminé(s)</h6><ul class="lvjobs">' + jobs + '</ul>' + blocks;
@@ -176,6 +183,7 @@ function loadVizRender() {
     });
     set('ses-' + i, j.done.has('session') ? 'terminée' : j.done.has('read') ? 'en cours (avancement non exposé)' : 'à venir');
     set('t-' + i, 'Temps écoulé ' + fmt(el_ms / 1000, 0) + ' s');
+    set('wm-' + i, j.wasm ? bytes(j.wasm) : 'pas encore mesurée');
     setW('tb-' + i, Math.min(100, 100 * el_ms / (j.limit || 1)) + '%');
   });
 }
