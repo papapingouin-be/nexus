@@ -21,6 +21,11 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.
 <p class="note">1. Choisis le dossier NEXUS (celui qui contient le dossier « qwen3 »). 2. Charge le modèle sur le GPU. 3. Écris un message et envoie-le.</p>
 
 <fieldset><legend>Dossier NEXUS</legend><input type="file" id="dir" webkitdirectory directory multiple></fieldset>
+<fieldset><legend>Télécharger les poids externes (test 11)</legend>
+<p class="note">Le téléchargement passe par le navigateur (pas par la page) : les fichiers arrivent dans Téléchargements. Mets-les ensuite dans un dossier « qwen3-ext » à côté de « qwen3 », puis choisis le dossier NEXUS.</p>
+<a class="btn" href="https://huggingface.co/econetworkai/Qwen3-0.6B-ONNX-external-data/resolve/main/onnx/model_q4f16.onnx" download="model_q4f16.onnx">Télécharger model_q4f16.onnx (0,3 Mo)</a><br>
+<a class="btn" href="https://huggingface.co/econetworkai/Qwen3-0.6B-ONNX-external-data/resolve/main/onnx/model_q4f16.onnx_data" download="model_q4f16.onnx_data">Télécharger model_q4f16.onnx_data (570 Mo)</a>
+</fieldset>
 <fieldset><legend>Tests (dans l'ordre conseillé : 1, 2, 3, 4, 5)</legend>
 <p class="note">Le dtype sert aux tests 3, 4 et 5. Chaque test écrit son journal avant de commencer.</p>
 <label class="note">Format du modèle (dtype) : <input id="dtype" value="q4" style="font:inherit;width:120px;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:4px"></label><br>
