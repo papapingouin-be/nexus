@@ -33,6 +33,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.
 <button data-t="cpunopt">7 · Session CPU sans optimisation du graphe + journal détaillé</button>
 <button data-t="gpulim">8 · GPU : limites de l'adaptateur, puis session GPU avec les limites maximales</button>
 <button data-t="gpubuf">9 · GPU : plus grand tampon réellement créable (mesuré)</button>
+<button data-t="ext">11 · Chargement avec poids externes (dossier « qwen3-ext », dtype q4f16, CPU)</button>
 <button data-t="adapt">10 · GPU : mesure adaptative (dichotomie entre le dernier succès et 2048 Mo)</button>
 </fieldset>
 <div id="status"></div>
@@ -52,6 +53,7 @@ const MODEL_DIR = 'qwen3';
 const NEED = ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json', 'model_q4.onnx'];
 const REPO = 'https://huggingface.co/demo/qwen3';
 let worker = null, workerUrl = null, files = null;
+const extFiles = new Map();   /* dossier qwen3-ext : graphe + poids externes (test 11) */
 const $ = id => document.getElementById(id);
 const say = t => { $('status').textContent = t; };
 const LOG_KEY = 'demo-qwen3-journal';
@@ -312,14 +314,26 @@ $('dir').onchange = () => {
     const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
     if (parts.length === 1 && RT.includes(parts[0])) files.set(parts[0], f);
     if (parts.length === 2 && parts[0] === MODEL_DIR) files.set(parts[1], f);
+    if (parts.length === 2 && parts[0] === 'qwen3-ext') extFiles.set(parts[1], f);
   }
   const miss = [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
   say(miss.length ? 'Il manque : ' + miss.join(', ') : 'Fichiers trouvés. Tu peux charger le modèle.');
 };
 
-function runTest(mode) {
+/* Test 11 : graphe et poids séparés (format externalData). Les poids ne passent pas par le tas WASM. */
+function runExternal() {
+  logLine('--- test 11 : poids externes ---');
   if (!files) return say('Choisis d\'abord le dossier NEXUS.');
-  const miss = [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
+  const need = ['model_q4f16.onnx', 'model_q4f16.onnx_data'].filter(n => !extFiles.has(n));
+  if (need.length) { logLine('absent du dossier qwen3-ext : ' + need.join(', ')); return say('Fichiers absents : ' + need.join(', ') + ' (dossier « qwen3-ext » à côté de « qwen3 »).'); }
+  const base = ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json'].map(n => [n, files.get(n)]).filter(([, f]) => f);
+  const ext = ['model_q4f16.onnx', 'model_q4f16.onnx_data'].map(n => [n, extFiles.get(n)]);
+  const list = [...RT.map(n => [n, files.get(n)]), ...base, ...ext];
+  runTest('ext', {list, dtype: 'q4f16', modelName: 'model_q4f16.onnx'});
+}
+function runTest(mode, override) {
+  if (!files) return say('Choisis d\'abord le dossier NEXUS.');
+  const miss = override ? [] : [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
   if (miss.length) return say('Il manque : ' + miss.join(', '));
   $('send').disabled = true; say('Test en cours…');
   if (worker) worker.terminate();
@@ -333,9 +347,9 @@ function runTest(mode) {
     else if (d.type === 'error') { logLine('ERREUR : ' + d.text); say('Erreur : ' + d.text); $('send').disabled = false; }
   };
   worker.onerror = e => { logLine('ERREUR worker : ' + (e.message || 'inconnue')); say('Erreur du worker : ' + (e.message || 'inconnue')); };
-  const list = [...RT.map(n => [n, files.get(n)]), ...NEED.map(n => [n, files.get(n)])];
+  const list = override ? override.list : [...RT.map(n => [n, files.get(n)]), ...NEED.map(n => [n, files.get(n)])];
   logLine('fichiers : ' + list.length + ' · ' + list.map(([n, f]) => n + ' ' + Math.round(f.size / 1048576) + ' Mo').join(', '));
-  const dtype = $('dtype').value.trim() || 'q4', modelName = 'model_q4.onnx';
+  const dtype = override ? override.dtype : ($('dtype').value.trim() || 'q4'), modelName = override ? override.modelName : 'model_q4.onnx';
   const verbose = mode === 'cpuv' || mode === 'cpunopt', noopt = mode === 'cpunopt';
   logLine('test : ' + mode + ' · dtype ' + dtype);
   worker.postMessage({type: 'load', repo: REPO, files: list, mode: (mode === 'gpu' || mode === 'gpulim') ? mode : (mode === 'lire' ? 'lire' : 'cpu'), dtype, modelName, verbose, noopt});
@@ -346,6 +360,7 @@ document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   if (t === 'wasm') return limitWasm();
   if (t === 'gpubuf') return limitGpuBuffer();
   if (t === 'adapt') return limitGpuAdaptive();
+  if (t === 'ext') return runExternal();
   runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu', cpuv: 'cpuv', cpunopt: 'cpunopt', gpulim: 'gpulim'}[t]);
 });
 
