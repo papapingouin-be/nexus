@@ -234,7 +234,7 @@ async function sttFromBlob(blob, name = 'enregistrement') {
     const {data, dur} = await specDecode(blob);
     mediaSet('calcul', 'transcription en cours (Whisper, ' + dur.toFixed(1) + ' s d\'audio)…');
     const d = await specRun('stt', {audio: data}, [data.buffer]);
-    const ta = document.getElementById('prompt'), t = (d.text || '').trim();
+    const ta = document.getElementById('prompt'), t = (d.text || '').trim(); var t0ok = !!t, t0text = t;
     ta.value = ta.value.trim() ? ta.value.trim() + ' ' + t : t;
     fly(t.split(/\s+/).filter(Boolean).length + ' mots · son → texte', 'ms-stt', 'prompt', 'io', 700);   // 4.51 : chemin réel, compté sur le texte transcrit
     specInfo('Transcrit : ' + dur.toFixed(1) + ' s d\'audio, ' + Math.round(d.ms) + ' ms de calcul.');
@@ -242,6 +242,35 @@ async function sttFromBlob(blob, name = 'enregistrement') {
     else mediaSet('erreur', 'transcription vide : rien à envoyer');
   } catch (e) { specInfo('Transcription impossible : ' + e.message, 'err'); mediaSet('erreur', 'transcription impossible : ' + e.message); }
   renderAll();
+  /* 4.104 : son entrée + voix sortie = conversation. Un modèle à la fois : Whisper, puis SmolLM2, puis MMS-TTS. */
+  if (t0ok && OUT.mode === 'son') convoTurn(t0text);
+}
+
+/* 4.104 : résolu par onDone (04-worker-inference.js) quand la réponse du LLM est terminée. */
+var CONVO = {done: null};
+function waitFor(cond, ms) {
+  return new Promise(res => { const t0 = Date.now(); const id = setInterval(() => { if (cond()) { clearInterval(id); res(true); } else if (Date.now() - t0 > ms) { clearInterval(id); res(false); } }, 250); });
+}
+async function convoTurn(text) {
+  specUnload('stt');
+  log('Conversation : Whisper déchargé avant le LLM');
+  if (S.phase !== 'ready') {
+    const lp = TXT_NONE ? null : packById(activeId);
+    if (!lp || lp.kind !== 'LLM' || missingFor(lp).length) return specInfo('Conversation : choisis un LLM texte dans Paramètres (SmolLM2) et télécharge-le.', 'err');
+    loadModel();
+    const ok = await waitFor(() => S.phase === 'ready', 900000);
+    if (!ok) return specInfo('Conversation : SmolLM2 n\'est pas chargé (choisis-le dans Paramètres, puis charge-le).', 'err');
+  }
+  const answered = new Promise(res => { CONVO.done = res; });
+  const started = await startRun({text});
+  if (!started) { CONVO.done = null; return specInfo('Conversation : la réponse n\'a pas démarré.', 'err'); }
+  const okRun = await answered;
+  if (!okRun) return specInfo('Conversation : réponse interrompue, pas de voix.', 'err');
+  unloadModel();
+  log('Conversation : SmolLM2 déchargé avant MMS-TTS');
+  specLoad('tts');
+  if (!await waitFor(() => SPEC.tts.phase === 'ready', 900000)) return specInfo('Conversation : MMS-TTS n\'a pas pu se charger.', 'err');
+  ttsReadLast();
 }
 async function sttMicToggle() {
   if (sttRec) { sttRec.stop(); return; }

@@ -336,6 +336,7 @@ function runFail(text) {
 let pendingFallback = null;   // motif du repli GPU -> CPU, affiché quand la session CPU est prête
 /* 4.84 : le LLM passe par la file d'attente (40-chargement-visuel.js), un seul chargement à la fois. */
 function loadModel() {
+  if (TXT_NONE) { hint('Texte : « aucun » est choisi. Choisis un LLM dans Paramètres pour le charger.', 'warn'); return; }   /* 4.105 */
   const p = packById(activeId);
   if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || missingFor(p).length || dl.busy) return;
   if (LV_GATE.queue.some(q => q.kind === 'LLM')) return;
@@ -571,7 +572,8 @@ function onDone(d) {
   if (R.outIds.length !== d.n) log('Contrôle : ' + d.n + ' IDs annoncés par le worker, ' + R.outIds.length + ' reçus par la page.');
   if (R.text.trim() !== d.text.trim()) log('Contrôle : texte final de la bibliothèque différent du décodage incrémental (affiché : décodage incrémental).');
   R.tEnd = performance.now(); archiveRun();
-  if (!d.interrupted && typeof ttsAuto === 'function') ttsAuto();
+  const convo = CONVO.done; CONVO.done = null;   /* 4.104 : conversation en attente de la réponse */
+  if (convo) convo(!d.interrupted); else if (!d.interrupted && typeof ttsAuto === 'function') ttsAuto();
   if (!d.interrupted && typeof svgAuto === 'function') svgAuto();   // 4.71 : SORTIE vectorielle lit le SVG de la réponse   // 4.55 : texte dans le tampon → son créé automatiquement
   if (gen.history && !R.exercise) {
     /* Enregistrement complet : la conversation stockée ne dépend pas de la sélection envoyée au modèle (limite). */

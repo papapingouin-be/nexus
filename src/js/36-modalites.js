@@ -44,7 +44,7 @@ const MOD_LABEL = {aucun: 'aucun', absent: 'absent', 'stocké': 'téléchargé',
 function slotCandidates(slot) { const sl = MOD_SLOTS.find(s => s.slot === slot); return PACKS.filter(p => sl && p.kind === sl.kind); }
 /* Pack effectif d'un type : le choix de l'utilisateur s'il est téléchargé, sinon le premier téléchargé, sinon null. */
 function slotPack(slot) {
-  if (slot === 'txt') { const a = packById(activeId); return a && runtimeReady() && isComplete(a) ? a : null; }   // Texte : le LLM actif (même choix que PARAMÈTRES › LLM)
+  if (slot === 'txt') { if (TXT_NONE) return null; const a = packById(activeId); return a && runtimeReady() && isComplete(a) ? a : null; }   // Texte : le LLM actif (même choix que PARAMÈTRES › LLM)
   if (MOD_CHOICE[slot] === '') return null;   // « aucun » choisi explicitement
   const dl = runtimeReady() ? slotCandidates(slot).filter(p => isComplete(p)) : [];
   return dl.find(p => p.id === MOD_CHOICE[slot]) || dl[0] || null;
@@ -68,9 +68,11 @@ function slotState(slot) {
 /* 4.44 · une ligne compacte par type : icône, nom court du modèle, état réel. Un clic passe au modèle suivant (aucun → modèles téléchargés → aucun). */
 const MOD_ICON = {txt: '⌨', stt: '🎙', tts: '🔊', vis: '👁', img: '🖼'};
 function modShort(p) { return p ? p.name.split(' · ')[0] : 'aucun'; }
+/* 4.105 : LLM texte « aucun » : l'app ne charge plus de LLM texte. Mémorisé dans ce navigateur. */
+var TXT_NONE = (function () { try { return localStorage.getItem('nexus.txtNone') === '1'; } catch { return false; } })();
 function modOptions(slot) {
   const dl = slotCandidates(slot).filter(p => runtimeReady() && isComplete(p)).map(p => p.id);
-  return slot === 'txt' ? dl : [''].concat(dl);   // Texte : toujours un LLM ; modalités : « aucun » possible
+  return [''].concat(dl);   // 4.105 : « aucun » possible pour le texte aussi (plus de LLM imposé)
 }
 function modCurrentId(slot) { const cur = slotPack(slot); return cur ? cur.id : ''; }
 function renderModSlots() {
@@ -127,7 +129,12 @@ document.addEventListener('click', e => {
 });
 /* Choix d'un modèle pour un type (valeur vide = aucun). Libère le modèle en mémoire pour ce type si le choix change. */
 function modSetChoice(slot, value) {
-  if (slot === 'txt') { if (!value) return; if (S.loaded || isBusy()) { log('Texte : décharger le LLM avant de changer de modèle'); renderAll(); return; } activeId = value; log('Texte : LLM actif ' + value); renderAll(); return; }
+  if (slot === 'txt') {
+    if (S.loaded || isBusy()) { log('Texte : décharger le LLM avant de changer de modèle'); renderAll(); return; }
+    TXT_NONE = !value; try { localStorage.setItem('nexus.txtNone', TXT_NONE ? '1' : '0'); } catch {}
+    if (value) { activeId = value; log('Texte : LLM actif ' + value); } else log('Texte : aucun LLM texte (rien ne se charge)');
+    renderAll(); return;
+  }
   const loadedId = slot === 'img' ? (IMG.w ? 'janus' : null) : (SPEC[slot] && SPEC[slot].w ? SPEC[slot].pack : null);
   if (loadedId && loadedId !== value && !isBusy()) specUnload(slot);
   MOD_CHOICE[slot] = value; log('Modalité ' + slot + ' : ' + (value ? modShort(packById(value)) : 'aucun')); renderAll();

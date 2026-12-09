@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.105 : LLM texte « aucun », conversation en 3 modèles
+Demande de Lo : SmolLM2 n'est plus imposé, et la conversation son vers son passe par Whisper, SmolLM2, MMS-TTS.
+- LLM texte : « aucun » est un choix dans PARAMÈTRES. Dans ce cas, aucun LLM ne se charge (mémorisé dans ce navigateur, clé nexus.txtNone).
+- Conversation (son en entrée et voix en sortie) : Whisper transcrit, puis est déchargé ; SmolLM2 répond, puis est déchargé ; MMS-TTS lit la réponse. Un seul modèle en mémoire à la fois. Si SmolLM2 n'est pas choisi, le message le dit.
+- Image vers texte : description seule dans SORTIE, sans LLM (déjà le cas depuis la 4.71).
+Vérifié : build OK, test headless du choix « aucun » (état et mémorisation). Le message de conversation sans LLM est vérifié.
+Non vérifié : la conversation complète (les trois modèles) sur téléphone.
+Reste à faire : tableau en arbre et barre globale du chargeur.
+
 ## 4.103 : Florence-2 reste chargé quand SmolLM2 se charge
 Cause : depuis la 4.92, charger le LLM déchargeait Florence-2 sans message visible. D'où le refus « Florence-2 n'est pas prêt » après le chargement de SmolLM2 (journal de 22:16).
 Maintenant : choix de Lo (« garder les deux »). Le chargement du LLM ne décharge plus Florence-2, Whisper ni MMS-TTS.
