@@ -175,9 +175,11 @@ const DEV = {ramGo: null, bufMo: null};
 function renderMesures() {
   const j = localStorage.getItem(LOG_KEY) || '', lignes = j.split('\n').filter(Boolean);
   const dernier = [...lignes].reverse().find(l => /FIN : modèle chargé|échec à|RÉSULTAT|session .* créée|test : /.test(l)) || 'aucun test dans le journal';
-  const mo = measuredMo();
+  const mo = measuredMo(), ad = localStorage.getItem('demo-qwen3-adapt-mo');
+  $('mesures').dataset.adapt = ad || '';
   const simple = localStorage.getItem('demo-qwen3-mesure-simple') || 'aucune mesure simple';
   $('mesures').textContent = 'Mesure simple : ' + simple + '\n' + 'Tampon GPU mesuré : ' + (mo ? mo + ' Mo' : 'aucun (lancer le test 9)') + '\n'
+    + 'Test 10 (adaptatif, non validé) : ' + (ad ? ad + ' Mo' : 'aucun') + '\n'
     + 'Dernier repère du journal : ' + dernier.replace(/^\d\d:\d\d:\d\d\s+/, '');
 }
 /* Relue depuis le stockage à chaque usage : le tableau ne dépend plus d'un chargement précédent. */
@@ -215,7 +217,7 @@ async function limitGpuAdaptive() {
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) return logLine('aucun adaptateur WebGPU');
   const device = await adapter.requestDevice({requiredLimits: {maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize}});
-  let low = measuredMo() || 64, high = 2048, pas = 64;
+  let low = 64, high = 2048, pas = 64;   /* toujours depuis 64 : pas de progression héritée d'une exécution précédente */
   logLine('bornes : ok ' + low + ' Mo · échec connu ' + high + ' Mo · pas ' + pas + ' Mo');
   while (high - low > pas) {
     const mo = Math.round((low + high) / 2 / pas) * pas;
@@ -228,10 +230,10 @@ async function limitGpuAdaptive() {
     const err = oom || val;
     if (!buf || err) { logLine('échec à ' + mo + ' Mo'); high = mo; continue; }
     buf.destroy(); low = mo;
-    localStorage.setItem('demo-qwen3-tampon-mesure-mo', String(low));
-    logLine('réussi : ' + mo + ' Mo (sauvegardé)');
+    localStorage.setItem('demo-qwen3-adapt-mo', String(low));
+    logLine('réussi : ' + mo + ' Mo (noté pour le test 10)');
   }
-  logLine('RÉSULTAT adaptatif (mesuré) : plus grand tampon GPU créé = ' + low + ' Mo, à ' + pas + ' Mo près');
+  logLine('RÉSULTAT adaptatif (non validé, création seule) : ' + low + ' Mo, à ' + pas + ' Mo près');
   renderMesures();
   if (lastModels) showModels();
 }
