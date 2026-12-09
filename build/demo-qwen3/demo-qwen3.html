@@ -90,7 +90,10 @@ function demoWorker() {
         if (d.verbose) {
           let n = 0; const fwd = (...a) => { if (n++ < 400) post('log', {text: 'ORT · ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ').slice(0, 300)}); };
           self.console.log = fwd; self.console.info = fwd; self.console.warn = fwd; self.console.debug = fwd;
+          const ortEnv = lib.env.backends.onnx.env || lib.env.backends.onnx;   /* réglage d'ONNX Runtime (même chemin que la 4.90 de NEXUS) */
+          if (ortEnv) { ortEnv.logLevel = 'verbose'; ortEnv.debug = true; }
           lib.env.backends.onnx.logLevel = 'verbose';
+          post('log', {text: 'ORT · journal détaillé activé (logLevel verbose, debug)'});
         }
         const opts = {dtype: d.dtype, device: d.mode === 'gpu' ? 'webgpu' : 'wasm'};
         if (d.noopt) opts.session_options = {graphOptimizationLevel: 'disabled'};
