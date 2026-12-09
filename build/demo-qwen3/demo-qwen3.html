@@ -27,6 +27,7 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;backgroun
 <button id="send" disabled>Envoyer</button>
 </fieldset>
 <div id="answer"></div>
+<fieldset><legend>Journal (gardé après un plantage)</legend><pre id="journal" style="white-space:pre-wrap;font:12px ui-monospace,monospace;max-height:40vh;overflow:auto"></pre><button id="clearlog">Effacer le journal</button></fieldset>
 
 <script>
 const RT = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
@@ -36,6 +37,10 @@ const REPO = 'https://huggingface.co/demo/qwen3';
 let worker = null, workerUrl = null, files = null;
 const $ = id => document.getElementById(id);
 const say = t => { $('status').textContent = t; };
+const LOG_KEY = 'demo-qwen3-journal';
+function logLine(t) { const line = new Date().toTimeString().slice(0, 8) + '  ' + t; try { localStorage.setItem(LOG_KEY, (localStorage.getItem(LOG_KEY) || '') + line + '\n'); } catch {} $('journal').textContent += line + '\n'; }
+$('journal') && ($('journal').textContent = localStorage.getItem(LOG_KEY) || '');
+window.addEventListener('error', e => logLine('ERREUR page : ' + e.message));
 
 /* Worker : charge Transformers.js avec les fichiers locaux, puis génère du texte sur le GPU (WebGPU). */
 function demoWorker() {
@@ -49,6 +54,7 @@ function demoWorker() {
           const u = String(args[0]?.url || args[0]);
           if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
             const n = new URL(u).pathname.split('/').pop(), f = local(n);
+            post('log', {text: 'lecture ' + n + ' · ' + (f ? Math.round(f.size / 1048576) + ' Mo' : 'absent')});
             if (!f) return new Response(null, {status: 404});
             return new Response(f, {headers: {'Content-Length': String(f.size)}});
           }
@@ -63,10 +69,11 @@ function demoWorker() {
         const lib = await import(await url('transformers.min.js'));
         lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes});
-        post('log', {text: 'Chargement de Qwen3 sur GPU…'});
+        post('log', {text: 'moteur prêt · création de la session GPU…'});
         pipe = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {dtype: 'q4', device: 'webgpu'});
-        post('ready');
+        post('log', {text: 'session GPU créée'}); post('ready');
       } else if (d.type === 'run') {
+        post('log', {text: 'génération…'});
         const out = await pipe(d.messages, {max_new_tokens: 200, do_sample: false});
         const gen = out[0].generated_text;
         post('result', {text: String(Array.isArray(gen) ? gen.at(-1).content : gen)});
@@ -96,17 +103,20 @@ $('load').onclick = () => {
   if (worker) worker.terminate();
   workerUrl = URL.createObjectURL(new Blob(['(' + demoWorker.toString() + ')()'], {type: 'text/javascript'}));
   worker = new Worker(workerUrl);
+  logLine('--- chargement demandé ---');
   worker.onmessage = ({data: d}) => {
-    if (d.type === 'log') say(d.text);
+    if (d.type === 'log') { say(d.text); logLine(d.text); }
     else if (d.type === 'ready') { say('Qwen3 chargé sur GPU. Tu peux envoyer un message.'); $('send').disabled = false; $('load').disabled = false; }
     else if (d.type === 'result') { $('answer').textContent = d.text; say('Réponse reçue.'); $('send').disabled = false; }
-    else if (d.type === 'error') { say('Erreur : ' + d.text); $('load').disabled = false; $('send').disabled = false; }
+    else if (d.type === 'error') { logLine('ERREUR : ' + d.text); say('Erreur : ' + d.text); $('load').disabled = false; $('send').disabled = false; }
   };
-  worker.onerror = e => { say('Erreur du worker : ' + (e.message || 'inconnue')); $('load').disabled = false; };
+  worker.onerror = e => { logLine('ERREUR worker : ' + (e.message || 'inconnue')); say('Erreur du worker : ' + (e.message || 'inconnue')); $('load').disabled = false; };
   const list = [...RT.map(n => [n, files.get(n)]), ...NEED.map(n => [n, files.get(n)])];
+  logLine('fichiers : ' + list.length + ' · ' + list.map(([n, f]) => n + ' ' + Math.round(f.size / 1048576) + ' Mo').join(', '));
   worker.postMessage({type: 'load', repo: REPO, files: list});
 };
 
+$('clearlog').onclick = () => { localStorage.removeItem(LOG_KEY); $('journal').textContent = ''; };
 $('send').onclick = () => {
   const text = $('prompt').value.trim();
   if (!text || !worker) return;
