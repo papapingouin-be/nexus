@@ -90,7 +90,7 @@ function demoWorker() {
           post('log', {text: 'modèle lu en mémoire · ' + Math.round(buf.byteLength / 1048576) + ' Mo · ' + Math.round(performance.now() - t0) + ' ms'});
           post('ready', {read: true}); return;
         }
-        post('log', {text: 'création de la session ' + (d.mode === 'gpu' ? 'GPU' : 'CPU') + ' · dtype ' + d.dtype + (d.noopt ? ' · sans optimisation' : '') + '…'});
+        post('log', {text: 'création de la session ' + ((d.mode === 'gpu' || d.mode === 'gpulim') ? 'GPU' : 'CPU') + ' · dtype ' + d.dtype + (d.noopt ? ' · sans optimisation' : '') + '…'});
         /* Journal détaillé : les messages d'ONNX Runtime passent dans le journal de la page (une ligne par message, plafonnée). */
         if (d.verbose) {
           let n = 0; const fwd = (...a) => { if (n++ < 400) post('log', {text: 'ORT · ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ').slice(0, 300)}); };
@@ -115,7 +115,7 @@ function demoWorker() {
         const opts = {dtype: d.dtype, device: (d.mode === 'gpu' || d.mode === 'gpulim') ? 'webgpu' : 'wasm'};
         if (d.noopt) opts.session_options = {graphOptimizationLevel: 'disabled'};
         pipe = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), opts);
-        post('log', {text: 'session ' + (d.mode === 'gpu' ? 'GPU' : 'CPU') + ' créée' + (d.noopt ? ' (sans optimisation)' : '')}); post('ready');
+        post('log', {text: 'session ' + ((d.mode === 'gpu' || d.mode === 'gpulim') ? 'GPU' : 'CPU') + ' créée' + (d.noopt ? ' (sans optimisation)' : '')}); post('ready');
       } else if (d.type === 'run') {
         post('log', {text: 'génération…'});
         const out = await pipe(d.messages, {max_new_tokens: 200, do_sample: false});
@@ -188,10 +188,9 @@ async function limitGpuBuffer() {
     const err = oom || val;
     if (!buf || err) { logLine('échec à ' + mo + ' Mo : ' + (err ? err.message : 'création impossible')); break; }
     buf.destroy(); okMo = mo;
-    logLine('réussi : ' + mo + ' Mo');
+    localStorage.setItem('demo-qwen3-tampon-mesure-mo', String(okMo)); DEV.bufMo = okMo;   /* sauvegardé à chaque succès */
+    logLine('réussi : ' + mo + ' Mo (sauvegardé)');
   }
-  localStorage.setItem('demo-qwen3-tampon-mesure-mo', String(okMo));
-  DEV.bufMo = okMo || null;
   logLine('RÉSULTAT (mesuré) : plus grand tampon GPU créé = ' + okMo + ' Mo');
   say('Tampon GPU mesuré : ' + okMo + ' Mo.');
   if (lastModels) showModels();
