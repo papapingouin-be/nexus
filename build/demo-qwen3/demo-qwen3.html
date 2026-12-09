@@ -29,6 +29,7 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;backgroun
 <button data-t="gpu">5 · Session GPU (WebGPU)</button>
 <button data-t="cpuv">6 · Session CPU + journal détaillé ONNX Runtime</button>
 <button data-t="cpunopt">7 · Session CPU sans optimisation du graphe + journal détaillé</button>
+<button data-t="gpulim">8 · GPU : limites de l'adaptateur, puis session GPU avec les limites maximales</button>
 </fieldset>
 <div id="status"></div>
 
@@ -95,7 +96,19 @@ function demoWorker() {
           lib.env.backends.onnx.logLevel = 'verbose';
           post('log', {text: 'ORT · journal détaillé activé (logLevel verbose, debug)'});
         }
-        const opts = {dtype: d.dtype, device: d.mode === 'gpu' ? 'webgpu' : 'wasm'};
+        if (d.mode === 'gpulim') {
+          /* Test 8 : limites réelles du GPU (telles que WebGPU les annonce), puis device demandé avec ces limites. */
+          const adapter = await self.navigator.gpu.requestAdapter();
+          if (!adapter) throw Error('aucun adaptateur WebGPU');
+          const L = adapter.limits, pick = ['maxBufferSize', 'maxStorageBufferBindingSize', 'maxStorageBuffersPerShaderStage', 'maxComputeWorkgroupStorageSize'];
+          post('log', {text: 'GPU · limites annoncées : ' + pick.map(k => k + '=' + L[k]).join(' · ')});
+          const device = await adapter.requestDevice({requiredLimits: {maxBufferSize: L.maxBufferSize, maxStorageBufferBindingSize: L.maxStorageBufferBindingSize}});
+          post('log', {text: 'GPU · device créé avec les limites maximales (maxStorageBufferBindingSize=' + device.limits.maxStorageBufferBindingSize + ')'});
+          const envOnnx = lib.env.backends.onnx.env || lib.env.backends.onnx;
+          if (envOnnx && envOnnx.webgpu) { envOnnx.webgpu.device = device; post('log', {text: 'ORT · device transmis à ONNX Runtime (env.webgpu.device)'}); }
+          else post('log', {text: 'ORT · env.webgpu.device indisponible dans cette version : le device de ONNX Runtime reste celui par défaut'});
+        }
+        const opts = {dtype: d.dtype, device: (d.mode === 'gpu' || d.mode === 'gpulim') ? 'webgpu' : 'wasm'};
         if (d.noopt) opts.session_options = {graphOptimizationLevel: 'disabled'};
         pipe = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), opts);
         post('log', {text: 'session ' + (d.mode === 'gpu' ? 'GPU' : 'CPU') + ' créée' + (d.noopt ? ' (sans optimisation)' : '')}); post('ready');
@@ -143,13 +156,13 @@ function runTest(mode) {
   const dtype = $('dtype').value.trim() || 'q4', modelName = 'model_q4.onnx';
   const verbose = mode === 'cpuv' || mode === 'cpunopt', noopt = mode === 'cpunopt';
   logLine('test : ' + mode + ' · dtype ' + dtype);
-  worker.postMessage({type: 'load', repo: REPO, files: list, mode: mode === 'gpu' ? 'gpu' : (mode === 'lire' ? 'lire' : 'cpu'), dtype, modelName, verbose, noopt});
+  worker.postMessage({type: 'load', repo: REPO, files: list, mode: (mode === 'gpu' || mode === 'gpulim') ? mode : (mode === 'lire' ? 'lire' : 'cpu'), dtype, modelName, verbose, noopt});
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   const t = b.dataset.t;
   if (t === 'buf') return limitBuffer();
   if (t === 'wasm') return limitWasm();
-  runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu', cpuv: 'cpuv', cpunopt: 'cpunopt'}[t]);
+  runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu', cpuv: 'cpuv', cpunopt: 'cpunopt', gpulim: 'gpulim'}[t]);
 });
 
 /* Mesure : réserve de la mémoire par paliers de 128 Mo, en gardant chaque palier, jusqu'à l'échec.
