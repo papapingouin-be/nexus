@@ -17,7 +17,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.
 </style></head>
 <body>
 <h2>Démo Qwen3 0.6B · GPU</h2>
-<fieldset><legend>Mesures</legend><div id="mesures" style="white-space:pre-wrap;font:13px ui-monospace,monospace">chargement…</div></fieldset>
+<fieldset><legend>Mesures</legend><div id="mesures" style="white-space:pre-wrap;font:13px ui-monospace,monospace">chargement…</div><button id="mesuresimple">Mesure simple (tampon GPU 64 Mo)</button></fieldset>
 <p class="note">1. Choisis le dossier NEXUS (celui qui contient le dossier « qwen3 »). 2. Charge le modèle sur le GPU. 3. Écris un message et envoie-le.</p>
 
 <fieldset><legend>Dossier NEXUS</legend><input type="file" id="dir" webkitdirectory directory multiple></fieldset>
@@ -175,10 +175,33 @@ function renderMesures() {
   const j = localStorage.getItem(LOG_KEY) || '', lignes = j.split('\n').filter(Boolean);
   const dernier = [...lignes].reverse().find(l => /FIN : modèle chargé|échec à|RÉSULTAT|session .* créée|test : /.test(l)) || 'aucun test dans le journal';
   const mo = measuredMo();
-  $('mesures').textContent = 'Tampon GPU mesuré : ' + (mo ? mo + ' Mo' : 'aucun (lancer le test 9)') + '\n'
+  const simple = localStorage.getItem('demo-qwen3-mesure-simple') || 'aucune mesure simple';
+  $('mesures').textContent = 'Mesure simple : ' + simple + '\n' + 'Tampon GPU mesuré : ' + (mo ? mo + ' Mo' : 'aucun (lancer le test 9)') + '\n'
     + 'Dernier repère du journal : ' + dernier.replace(/^\d\d:\d\d:\d\d\s+/, '');
 }
 /* Relue depuis le stockage à chaque usage : le tableau ne dépend plus d'un chargement précédent. */
+/* Mesure simple : un seul tampon de 64 Mo, sans boucle, pour valider le processus de bout en bout. */
+$('mesuresimple').onclick = async () => {
+  logLine('--- mesure simple : tampon GPU de 64 Mo ---');
+  try {
+    if (!navigator.gpu) throw new Error('WebGPU absent');
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error('aucun adaptateur WebGPU');
+    const device = await adapter.requestDevice();
+    device.pushErrorScope('validation'); device.pushErrorScope('out-of-memory');
+    const buf = device.createBuffer({size: 64 * 1048576, usage: GPUBufferUsage.STORAGE});
+    const err = (await device.popErrorScope()) || (await device.popErrorScope());
+    if (err) throw new Error(err.message);
+    buf.destroy();
+    const heure = new Date().toTimeString().slice(0, 8);
+    localStorage.setItem('demo-qwen3-mesure-simple', 'OK, 64 Mo créés à ' + heure);
+    logLine('mesure simple : OK, 64 Mo créés');
+  } catch (e) {
+    localStorage.setItem('demo-qwen3-mesure-simple', 'échec : ' + e.message);
+    logLine('mesure simple : échec : ' + e.message);
+  }
+  renderMesures();
+};
 function measuredMo() { const v = Number(localStorage.getItem('demo-qwen3-tampon-mesure-mo')); return v > 0 ? v : null; }
 $('devrefresh').onclick = readDevice;
 /* Test 9 : plus grand tampon GPU que le navigateur accepte réellement (création avec gestion d'erreur), par paliers.
