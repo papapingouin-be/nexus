@@ -173,7 +173,8 @@ function showModels() {
   const groups = new Map();
   for (const f of $('dir').files) {
     const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
-    const key = parts.length > 1 ? parts[0] : '(racine)';
+    if (/\.html?$/i.test(f.name)) continue;   /* pages NEXUS, pas des modèles */
+    const key = parts.length > 1 ? parts[0] : 'racine (smol)';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push([parts.slice(1).join('/') || parts[0], f.size]);
   }
@@ -181,18 +182,18 @@ function showModels() {
   const rows = [];
   for (const [k, list] of groups) {
     const total = list.reduce((t, [, n]) => t + n, 0), big = list.reduce((m, [, n]) => Math.max(m, n), 0);
-    const ramNeedMo = total * 2 + 150;   /* estimation : fichiers lus (×1) + copie de session (×1) + environ 150 Mo de moteur */
+    const ramNeedMo = (total / 1048576) * 2 + 150;   /* estimation : fichiers lus (×1) + copie de session (×1) + environ 150 Mo de moteur. En Mo. */
     const ramPct = DEV.ramGo ? Math.round(ramNeedMo / (DEV.ramGo * 1024) * 100) : null;
     const gpuPct = DEV.bufMo ? Math.round(big / 1048576 / DEV.bufMo * 100) : null;   /* indicateur : plus gros fichier / limite de tampon GPU */
-    rows.push({name: k, total, ramNeedMo, ramPct, gpuPct, big});
+    if (total > 0) rows.push({name: k, total, ramNeedMo, ramPct, gpuPct, big});
   }
   const bar = (pct) => {
     if (pct === null) return '<span class="na">non mesuré</span>';
     const c = pct > 100 ? '#e0605a' : pct >= 70 ? '#ffb347' : '#42eab0';
     return '<div class="bar"><i style="width:' + Math.min(pct, 100) + '%;background:' + c + '"></i></div><b style="color:' + c + '">' + pct + ' %</b>';
   };
-  const table = '<table class="cmp"><tr><th>Modèle</th><th>CPU / RAM (estim.)</th><th>GPU / tampon (indic.)</th></tr>' +
-    rows.map(r => '<tr><td>' + r.name + '<small>' + (r.total / 1048576).toFixed(0) + ' Mo</small></td><td>' + bar(r.ramPct) + '<small>' + (r.ramNeedMo / 1024).toFixed(1) + ' Go / ' + (DEV.ramGo || '?') + ' Go</small></td><td>' + bar(r.gpuPct) + '<small>' + (r.big / 1048576).toFixed(0) + ' Mo / ' + (DEV.bufMo || '?') + ' Mo</small></td></tr>').join('') + '</table>';
+  const table = '<table class="cmp"><tr><th>Modèle</th><th>CPU / RAM (estimé)</th><th>GPU : plus gros tampon (indic.)</th></tr>' +
+    rows.map(r => '<tr><td>' + r.name + '<small>' + (r.total / 1048576).toFixed(0) + ' Mo</small></td><td>' + bar(r.ramPct) + '<small>' + (r.ramNeedMo / 1024).toFixed(1) + ' Go estimés / ' + (DEV.ramGo || '?') + ' Go</small></td><td>' + bar(r.gpuPct) + '<small>' + (r.big / 1048576).toFixed(0) + ' Mo / limite ' + (DEV.bufMo || '?') + ' Mo</small></td></tr>').join('') + '</table>';
   const lines = [];
   for (const [k, list] of groups) {
     const total = list.reduce((t, [, n]) => t + n, 0), big = list.reduce((m, [, n]) => Math.max(m, n), 0);
