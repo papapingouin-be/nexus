@@ -33,6 +33,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.
 <button data-t="cpunopt">7 · Session CPU sans optimisation du graphe + journal détaillé</button>
 <button data-t="gpulim">8 · GPU : limites de l'adaptateur, puis session GPU avec les limites maximales</button>
 <button data-t="gpubuf">9 · GPU : plus grand tampon réellement créable (mesuré)</button>
+<button data-t="adapt">10 · GPU : mesure adaptative (dichotomie entre le dernier succès et 2048 Mo)</button>
 </fieldset>
 <div id="status"></div>
 <fieldset><legend>Appareil (mesuré par le navigateur)</legend><pre id="device" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0"></pre><button id="devrefresh">Relire</button></fieldset>
@@ -206,6 +207,34 @@ function measuredMo() { const v = Number(localStorage.getItem('demo-qwen3-tampon
 $('devrefresh').onclick = readDevice;
 /* Test 9 : plus grand tampon GPU que le navigateur accepte réellement (création avec gestion d'erreur), par paliers.
    Chaque palier est écrit dans le journal avant d'être tenté. Le résultat remplace la limite annoncée. */
+/* Test 10 : dichotomie. Borne basse = dernier succès mémorisé (ou 64 Mo), borne haute = 2048 Mo (échec connu).
+   Chaque essai est écrit dans le journal AVANT d'être tenté, pour savoir où l'onglet s'arrête. Pas de palier au-delà de la borne haute. */
+async function limitGpuAdaptive() {
+  logLine('--- mesure adaptative du tampon GPU (test 10) ---');
+  if (!navigator.gpu) return logLine('WebGPU absent : rien à mesurer');
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return logLine('aucun adaptateur WebGPU');
+  const device = await adapter.requestDevice({requiredLimits: {maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize}});
+  let low = measuredMo() || 64, high = 2048, pas = 64;
+  logLine('bornes : ok ' + low + ' Mo · échec connu ' + high + ' Mo · pas ' + pas + ' Mo');
+  while (high - low > pas) {
+    const mo = Math.round((low + high) / 2 / pas) * pas;
+    if (mo <= low || mo >= high) break;
+    logLine('tente un tampon GPU de ' + mo + ' Mo…');
+    device.pushErrorScope('validation'); device.pushErrorScope('out-of-memory');
+    let buf = null;
+    try { buf = device.createBuffer({size: mo * 1048576, usage: GPUBufferUsage.STORAGE}); } catch (e) { logLine('exception : ' + e.message); }
+    const oom = await device.popErrorScope(), val = await device.popErrorScope();
+    const err = oom || val;
+    if (!buf || err) { logLine('échec à ' + mo + ' Mo'); high = mo; continue; }
+    buf.destroy(); low = mo;
+    localStorage.setItem('demo-qwen3-tampon-mesure-mo', String(low));
+    logLine('réussi : ' + mo + ' Mo (sauvegardé)');
+  }
+  logLine('RÉSULTAT adaptatif (mesuré) : plus grand tampon GPU créé = ' + low + ' Mo, à ' + pas + ' Mo près');
+  renderMesures();
+  if (lastModels) showModels();
+}
 async function limitGpuBuffer() {
   logLine('--- mesure du plus grand tampon GPU ---');
   if (!navigator.gpu) return logLine('WebGPU absent : rien à mesurer');
@@ -314,6 +343,7 @@ document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   if (t === 'buf') return limitBuffer();
   if (t === 'wasm') return limitWasm();
   if (t === 'gpubuf') return limitGpuBuffer();
+  if (t === 'adapt') return limitGpuAdaptive();
   runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu', cpuv: 'cpuv', cpunopt: 'cpunopt', gpulim: 'gpulim'}[t]);
 });
 
