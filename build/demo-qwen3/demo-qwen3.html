@@ -35,7 +35,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.
 </fieldset>
 <div id="status"></div>
 <fieldset><legend>Appareil (mesuré par le navigateur)</legend><pre id="device" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0"></pre><button id="devrefresh">Relire</button></fieldset>
-<fieldset><legend>Modèles trouvés dans le dossier NEXUS</legend><pre id="models" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0">Choisis le dossier NEXUS.</pre></fieldset>
+<fieldset><legend>Modèles trouvés dans le dossier NEXUS</legend><pre id="models" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0">Choisis le dossier NEXUS.</pre><button id="tablerefresh">Relire le tableau</button> <button id="clearmeasure">Effacer la mesure du tampon</button></fieldset>
 
 <fieldset><legend>Message</legend>
 <textarea id="prompt">Explique en deux phrases ce qu'est un relais électrique.</textarea>
@@ -164,10 +164,15 @@ async function readDevice() {
   }
   $('device').textContent = out.join('\n');
   DEV.ramGo = navigator.deviceMemory || null;
-  const saved = Number(localStorage.getItem('demo-qwen3-tampon-mesure-mo')); DEV.bufMo = saved > 0 ? saved : null;
+  DEV.bufMo = measuredMo();
+  logLine('valeur mesurée enregistrée : ' + (DEV.bufMo ? DEV.bufMo + ' Mo' : 'aucune (lancer le test 9)'));
 }
 const DEV = {ramGo: null, bufMo: null};
+/* Relue depuis le stockage à chaque usage : le tableau ne dépend plus d'un chargement précédent. */
+function measuredMo() { const v = Number(localStorage.getItem('demo-qwen3-tampon-mesure-mo')); return v > 0 ? v : null; }
 $('devrefresh').onclick = readDevice;
+$('tablerefresh').onclick = () => { DEV.bufMo = measuredMo(); if (lastModels) showModels(); logLine('tableau relu · tampon mesuré : ' + (DEV.bufMo ? DEV.bufMo + ' Mo' : 'aucun')); };
+$('clearmeasure').onclick = () => { localStorage.removeItem('demo-qwen3-tampon-mesure-mo'); DEV.bufMo = null; logLine('mesure du tampon GPU effacée'); if (lastModels) showModels(); };
 /* Test 9 : plus grand tampon GPU que le navigateur accepte réellement (création avec gestion d'erreur), par paliers.
    Chaque palier est écrit dans le journal avant d'être tenté. Le résultat remplace la limite annoncée. */
 async function limitGpuBuffer() {
@@ -201,6 +206,7 @@ readDevice();
 let lastModels = false;
 function showModels() {
   lastModels = true;
+  DEV.bufMo = measuredMo();
   const groups = new Map();
   for (const f of $('dir').files) {
     const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
