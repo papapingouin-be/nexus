@@ -17,6 +17,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.
 </style></head>
 <body>
 <h2>Démo Qwen3 0.6B · GPU</h2>
+<fieldset><legend>Mesures</legend><div id="mesures" style="white-space:pre-wrap;font:13px ui-monospace,monospace">chargement…</div></fieldset>
 <p class="note">1. Choisis le dossier NEXUS (celui qui contient le dossier « qwen3 »). 2. Charge le modèle sur le GPU. 3. Écris un message et envoie-le.</p>
 
 <fieldset><legend>Dossier NEXUS</legend><input type="file" id="dir" webkitdirectory directory multiple></fieldset>
@@ -53,7 +54,7 @@ let worker = null, workerUrl = null, files = null;
 const $ = id => document.getElementById(id);
 const say = t => { $('status').textContent = t; };
 const LOG_KEY = 'demo-qwen3-journal';
-function logLine(t) { const line = new Date().toTimeString().slice(0, 8) + '  ' + t; try { localStorage.setItem(LOG_KEY, (localStorage.getItem(LOG_KEY) || '') + line + '\n'); } catch {} $('journal').textContent += line + '\n'; }
+function logLine(t) { const line = new Date().toTimeString().slice(0, 8) + '  ' + t; try { localStorage.setItem(LOG_KEY, (localStorage.getItem(LOG_KEY) || '') + line + '\n'); } catch {} $('journal').textContent += line + '\n'; if (typeof renderMesures === 'function') renderMesures(); }
 $('journal') && ($('journal').textContent = localStorage.getItem(LOG_KEY) || '');
 window.addEventListener('error', e => logLine('ERREUR page : ' + e.message));
 
@@ -166,8 +167,17 @@ async function readDevice() {
   DEV.ramGo = navigator.deviceMemory || null;
   DEV.bufMo = measuredMo();
   logLine('valeur mesurée enregistrée : ' + (DEV.bufMo ? DEV.bufMo + ' Mo' : 'aucune (lancer le test 9)'));
+  renderMesures();
 }
 const DEV = {ramGo: null, bufMo: null};
+/* Zone Mesures en haut : relit le stockage à chaque rendu. */
+function renderMesures() {
+  const j = localStorage.getItem(LOG_KEY) || '', lignes = j.split('\n').filter(Boolean);
+  const dernier = [...lignes].reverse().find(l => /FIN : modèle chargé|échec à|RÉSULTAT|session .* créée|test : /.test(l)) || 'aucun test dans le journal';
+  const mo = measuredMo();
+  $('mesures').textContent = 'Tampon GPU mesuré : ' + (mo ? mo + ' Mo' : 'aucun (lancer le test 9)') + '\n'
+    + 'Dernier repère du journal : ' + dernier.replace(/^\d\d:\d\d:\d\d\s+/, '');
+}
 /* Relue depuis le stockage à chaque usage : le tableau ne dépend plus d'un chargement précédent. */
 function measuredMo() { const v = Number(localStorage.getItem('demo-qwen3-tampon-mesure-mo')); return v > 0 ? v : null; }
 $('devrefresh').onclick = readDevice;
@@ -197,6 +207,7 @@ async function limitGpuBuffer() {
   logLine('RÉSULTAT (mesuré) : plus grand tampon GPU créé = ' + okMo + ' Mo');
   say('Tampon GPU mesuré : ' + okMo + ' Mo.');
   if (lastModels) showModels();
+  renderMesures();
 }
 readDevice();
 
