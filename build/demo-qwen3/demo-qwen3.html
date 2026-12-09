@@ -28,6 +28,7 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;backgroun
 <label class="note">Format du modèle (dtype) : <input id="dtype" value="q4" style="font:inherit;width:120px;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:4px"></label>
 </fieldset>
 <button id="load">Lancer le test</button>
+<button id="limit">Mesurer la limite mémoire</button>
 <div id="status"></div>
 
 <fieldset><legend>Message</legend>
@@ -132,6 +133,24 @@ $('load').onclick = () => {
   worker.postMessage({type: 'load', repo: REPO, files: list, mode, dtype, modelName});
 };
 
+/* Mesure : réserve de la mémoire par paliers de 128 Mo, en gardant chaque palier, jusqu'à l'échec.
+   Chaque tentative est écrite dans le journal AVANT l'allocation : si la page meurt, la dernière tentative reste visible. */
+$('limit').onclick = async () => {
+  logLine('--- mesure de la limite mémoire ---');
+  logLine('navigator.deviceMemory : ' + (navigator.deviceMemory || 'non exposé') + ' Go (plafonné par Chrome)');
+  const pm = performance.memory;
+  logLine('performance.memory : ' + (pm ? 'limite tas JS ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' Mo, utilisé ' + Math.round(pm.usedJSHeapSize / 1048576) + ' Mo' : 'non exposé'));
+  const keep = [], STEP = 128;
+  let ok = 0;
+  for (let i = 1; i <= 64; i++) {
+    logLine('tente ' + (i * STEP) + ' Mo de mémoire tampon…');
+    try { keep.push(new Uint8Array(STEP * 1048576)); ok = i * STEP; }
+    catch (e) { logLine('échec à ' + (i * STEP) + ' Mo : ' + e.message); break; }
+  }
+  logLine('RÉSULTAT : ' + ok + ' Mo réservés sans échec (tampon JavaScript, cumulé)');
+  keep.length = 0;
+  say('Mesure terminée : ' + ok + ' Mo. Voir le journal.');
+};
 $('clearlog').onclick = () => { localStorage.removeItem(LOG_KEY); $('journal').textContent = ''; };
 $('send').onclick = () => {
   const text = $('prompt').value.trim();
