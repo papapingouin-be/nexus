@@ -11,6 +11,7 @@ button{font:inherit;padding:12px 16px;margin:6px 6px 6px 0;border-radius:8px;bor
 button:disabled{opacity:.5}
 textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:8px}
 #status{color:#86a6b6;margin:6px 0}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.cmp td{border-bottom:1px solid #1d3a4a;padding:6px;text-align:left;vertical-align:middle}table.cmp small{display:block;color:#86a6b6}.bar{height:10px;background:#11222e;border-radius:3px;overflow:hidden;margin-bottom:2px;width:100%}.bar i{display:block;height:100%}.na{color:#5f7d8c}
 #answer{white-space:pre-wrap;background:#06101a;padding:10px;border-radius:6px;min-height:60px}
 .note{color:#86a6b6;font-size:13px}
 </style></head>
@@ -156,11 +157,14 @@ async function readDevice() {
         for (const k of ['maxBufferSize', 'maxStorageBufferBindingSize', 'maxStorageBuffersPerShaderStage', 'maxComputeWorkgroupStorageSize', 'maxComputeInvocationsPerWorkgroup', 'maxBindGroups']) add('GPU limite ' + k, a.limits[k]);
         add('GPU fonctionnalités (nombre)', a.features ? a.features.size : 'non exposé');
         add('GPU fonctionnalité shader-f16', a.features && a.features.has('shader-f16') ? 'oui' : 'non');
+        DEV.bufMo = Math.round(a.limits.maxStorageBufferBindingSize / 1048576);
       }
     } catch (e) { add('WebGPU', 'erreur : ' + e.message); }
   }
   $('device').textContent = out.join('\n');
+  DEV.ramGo = navigator.deviceMemory || null; DEV.bufMo = DEV.bufMo || null;
 }
+const DEV = {ramGo: null, bufMo: null};
 $('devrefresh').onclick = readDevice;
 readDevice();
 
@@ -173,6 +177,22 @@ function showModels() {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push([parts.slice(1).join('/') || parts[0], f.size]);
   }
+  /* Tableau : pour chaque modèle, deux indicateurs (estimations, formules ci-dessous). */
+  const rows = [];
+  for (const [k, list] of groups) {
+    const total = list.reduce((t, [, n]) => t + n, 0), big = list.reduce((m, [, n]) => Math.max(m, n), 0);
+    const ramNeedMo = total * 2 + 150;   /* estimation : fichiers lus (×1) + copie de session (×1) + environ 150 Mo de moteur */
+    const ramPct = DEV.ramGo ? Math.round(ramNeedMo / (DEV.ramGo * 1024) * 100) : null;
+    const gpuPct = DEV.bufMo ? Math.round(big / 1048576 / DEV.bufMo * 100) : null;   /* indicateur : plus gros fichier / limite de tampon GPU */
+    rows.push({name: k, total, ramNeedMo, ramPct, gpuPct, big});
+  }
+  const bar = (pct) => {
+    if (pct === null) return '<span class="na">non mesuré</span>';
+    const c = pct > 100 ? '#e0605a' : pct >= 70 ? '#ffb347' : '#42eab0';
+    return '<div class="bar"><i style="width:' + Math.min(pct, 100) + '%;background:' + c + '"></i></div><b style="color:' + c + '">' + pct + ' %</b>';
+  };
+  const table = '<table class="cmp"><tr><th>Modèle</th><th>CPU / RAM (estim.)</th><th>GPU / tampon (indic.)</th></tr>' +
+    rows.map(r => '<tr><td>' + r.name + '<small>' + (r.total / 1048576).toFixed(0) + ' Mo</small></td><td>' + bar(r.ramPct) + '<small>' + (r.ramNeedMo / 1024).toFixed(1) + ' Go / ' + (DEV.ramGo || '?') + ' Go</small></td><td>' + bar(r.gpuPct) + '<small>' + (r.big / 1048576).toFixed(0) + ' Mo / ' + (DEV.bufMo || '?') + ' Mo</small></td></tr>').join('') + '</table>';
   const lines = [];
   for (const [k, list] of groups) {
     const total = list.reduce((t, [, n]) => t + n, 0), big = list.reduce((m, [, n]) => Math.max(m, n), 0);
@@ -181,7 +201,7 @@ function showModels() {
     lines.push('   estimation (non mesurée) : lecture ≈ ' + (big / 1048576).toFixed(0) + ' Mo en mémoire ; session ≈ 2 × ' + (big / 1048576).toFixed(0) + ' Mo');
     for (const [n, sz] of list.sort((a, b) => b[1] - a[1]).slice(0, 12)) lines.push('     ' + n + ' · ' + (sz / 1048576).toFixed(1) + ' Mo');
   }
-  $('models').textContent = lines.join('\n') || 'Aucun fichier trouvé.';
+  $('models').innerHTML = (rows.length ? table + '<small class="note">CPU/RAM = (fichiers × 2 + 150 Mo) / RAM annoncée. GPU/tampon = plus gros fichier / limite de tampon GPU. Estimations, pas des mesures de VRAM (WebGPU ne donne pas la VRAM).</small>' : '') + '<pre style="white-space:pre-wrap;font:12px ui-monospace,monospace">' + lines.join('\n') + '</pre>';
 }
 
 $('dir').onchange = () => {
