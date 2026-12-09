@@ -32,6 +32,8 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;backgroun
 <button data-t="gpulim">8 · GPU : limites de l'adaptateur, puis session GPU avec les limites maximales</button>
 </fieldset>
 <div id="status"></div>
+<fieldset><legend>Appareil (mesuré par le navigateur)</legend><pre id="device" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0"></pre><button id="devrefresh">Relire</button></fieldset>
+<fieldset><legend>Modèles trouvés dans le dossier NEXUS</legend><pre id="models" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0">Choisis le dossier NEXUS.</pre></fieldset>
 
 <fieldset><legend>Message</legend>
 <textarea id="prompt">Explique en deux phrases ce qu'est un relais électrique.</textarea>
@@ -124,7 +126,66 @@ function demoWorker() {
   };
 }
 
+/* Mesures de l'appareil : tout ce que le navigateur donne, sans rien envoyer. */
+async function readDevice() {
+  const out = [];
+  const add = (k, v) => out.push(k + ' : ' + (v === undefined || v === null || v === '' ? 'non exposé' : v));
+  add('navigateur', navigator.userAgent.slice(0, 120));
+  add('plateforme', navigator.platform);
+  add('processeur (cœurs logiques)', navigator.hardwareConcurrency);
+  add('RAM annoncée (deviceMemory, Go, plafonnée)', navigator.deviceMemory);
+  add('écran', screen.width + '×' + screen.height + ' · pixel ratio ' + devicePixelRatio);
+  add('points de contact (tactile)', navigator.maxTouchPoints);
+  add('réseau (effectiveType)', navigator.connection && navigator.connection.effectiveType);
+  add('isolation cross-origin (threads WASM)', self.crossOriginIsolated);
+  add('SharedArrayBuffer', typeof SharedArrayBuffer);
+  let simd = 'non testé';
+  try { simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])) ? 'oui' : 'non'; } catch { simd = 'erreur'; }
+  add('WebAssembly SIMD', simd);
+  add('WebAssembly', typeof WebAssembly);
+  if (performance.memory) add('tas JavaScript : limite / utilisé', Math.round(performance.memory.jsHeapSizeLimit / 1048576) + ' Mo / ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' Mo');
+  else add('tas JavaScript', 'non exposé');
+  try { const e = await navigator.storage.estimate(); add('stockage du site : utilisé / quota', Math.round(e.usage / 1048576) + ' Mo / ' + Math.round(e.quota / 1048576) + ' Mo'); } catch { add('stockage', 'non exposé'); }
+  if (!navigator.gpu) add('WebGPU', 'absent (navigator.gpu indisponible)');
+  else {
+    try {
+      const a = await navigator.gpu.requestAdapter();
+      if (!a) add('WebGPU', 'présent, mais aucun adaptateur');
+      else {
+        const info = a.info || {}; add('GPU : fabricant / architecture / modèle', [info.vendor, info.architecture, info.device].filter(Boolean).join(' / ') || 'non exposé');
+        for (const k of ['maxBufferSize', 'maxStorageBufferBindingSize', 'maxStorageBuffersPerShaderStage', 'maxComputeWorkgroupStorageSize', 'maxComputeInvocationsPerWorkgroup', 'maxBindGroups']) add('GPU limite ' + k, a.limits[k]);
+        add('GPU fonctionnalités (nombre)', a.features ? a.features.size : 'non exposé');
+        add('GPU fonctionnalité shader-f16', a.features && a.features.has('shader-f16') ? 'oui' : 'non');
+      }
+    } catch (e) { add('WebGPU', 'erreur : ' + e.message); }
+  }
+  $('device').textContent = out.join('\n');
+}
+$('devrefresh').onclick = readDevice;
+readDevice();
+
+/* Modèles détectés : pour chaque dossier du dossier NEXUS, fichiers et tailles. Les estimations sont marquées comme telles. */
+function showModels() {
+  const groups = new Map();
+  for (const f of $('dir').files) {
+    const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
+    const key = parts.length > 1 ? parts[0] : '(racine)';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push([parts.slice(1).join('/') || parts[0], f.size]);
+  }
+  const lines = [];
+  for (const [k, list] of groups) {
+    const total = list.reduce((t, [, n]) => t + n, 0), big = list.reduce((m, [, n]) => Math.max(m, n), 0);
+    lines.push('▸ ' + k + ' · ' + list.length + ' fichiers · ' + (total / 1048576).toFixed(0) + ' Mo au total');
+    lines.push('   plus gros fichier : ' + (big / 1048576).toFixed(0) + ' Mo');
+    lines.push('   estimation (non mesurée) : lecture ≈ ' + (big / 1048576).toFixed(0) + ' Mo en mémoire ; session ≈ 2 × ' + (big / 1048576).toFixed(0) + ' Mo');
+    for (const [n, sz] of list.sort((a, b) => b[1] - a[1]).slice(0, 12)) lines.push('     ' + n + ' · ' + (sz / 1048576).toFixed(1) + ' Mo');
+  }
+  $('models').textContent = lines.join('\n') || 'Aucun fichier trouvé.';
+}
+
 $('dir').onchange = () => {
+  showModels();
   files = new Map();
   for (const f of $('dir').files) {
     const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
