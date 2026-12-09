@@ -31,6 +31,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.
 <button data-t="cpuv">6 · Session CPU + journal détaillé ONNX Runtime</button>
 <button data-t="cpunopt">7 · Session CPU sans optimisation du graphe + journal détaillé</button>
 <button data-t="gpulim">8 · GPU : limites de l'adaptateur, puis session GPU avec les limites maximales</button>
+<button data-t="gpubuf">9 · GPU : plus grand tampon réellement créable (mesuré)</button>
 </fieldset>
 <div id="status"></div>
 <fieldset><legend>Appareil (mesuré par le navigateur)</legend><pre id="device" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0"></pre><button id="devrefresh">Relire</button></fieldset>
@@ -157,19 +158,50 @@ async function readDevice() {
         for (const k of ['maxBufferSize', 'maxStorageBufferBindingSize', 'maxStorageBuffersPerShaderStage', 'maxComputeWorkgroupStorageSize', 'maxComputeInvocationsPerWorkgroup', 'maxBindGroups']) add('GPU limite ' + k, a.limits[k]);
         add('GPU fonctionnalités (nombre)', a.features ? a.features.size : 'non exposé');
         add('GPU fonctionnalité shader-f16', a.features && a.features.has('shader-f16') ? 'oui' : 'non');
-        DEV.bufMo = Math.round(a.limits.maxStorageBufferBindingSize / 1048576);
+        /* la limite de tampon utilisée dans le tableau est mesurée (bouton 9), pas annoncée */
       }
     } catch (e) { add('WebGPU', 'erreur : ' + e.message); }
   }
   $('device').textContent = out.join('\n');
-  DEV.ramGo = navigator.deviceMemory || null; DEV.bufMo = DEV.bufMo || null;
+  DEV.ramGo = navigator.deviceMemory || null;
+  const saved = Number(localStorage.getItem('demo-qwen3-tampon-mesure-mo')); DEV.bufMo = saved > 0 ? saved : null;
 }
 const DEV = {ramGo: null, bufMo: null};
 $('devrefresh').onclick = readDevice;
+/* Test 9 : plus grand tampon GPU que le navigateur accepte réellement (création avec gestion d'erreur), par paliers.
+   Chaque palier est écrit dans le journal avant d'être tenté. Le résultat remplace la limite annoncée. */
+async function limitGpuBuffer() {
+  logLine('--- mesure du plus grand tampon GPU ---');
+  if (!navigator.gpu) return logLine('WebGPU absent : rien à mesurer');
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return logLine('aucun adaptateur WebGPU');
+  const device = await adapter.requestDevice({requiredLimits: {maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize}});
+  logLine('limite annoncée (non utilisée pour le tableau) : maxBufferSize ' + Math.round(adapter.limits.maxBufferSize / 1048576) + ' Mo · maxStorageBufferBindingSize ' + Math.round(adapter.limits.maxStorageBufferBindingSize / 1048576) + ' Mo');
+  let okMo = 0;
+  const cap = Math.floor(adapter.limits.maxBufferSize / 1048576);
+  for (let mo = 64; mo <= cap; mo *= 2) {
+    logLine('tente un tampon GPU de ' + mo + ' Mo…');
+    device.pushErrorScope('validation'); device.pushErrorScope('out-of-memory');
+    let buf = null;
+    try { buf = device.createBuffer({size: mo * 1048576, usage: GPUBufferUsage.STORAGE}); } catch (e) { logLine('exception : ' + e.message); }
+    const oom = await device.popErrorScope(), val = await device.popErrorScope();
+    const err = oom || val;
+    if (!buf || err) { logLine('échec à ' + mo + ' Mo : ' + (err ? err.message : 'création impossible')); break; }
+    buf.destroy(); okMo = mo;
+    logLine('réussi : ' + mo + ' Mo');
+  }
+  localStorage.setItem('demo-qwen3-tampon-mesure-mo', String(okMo));
+  DEV.bufMo = okMo || null;
+  logLine('RÉSULTAT (mesuré) : plus grand tampon GPU créé = ' + okMo + ' Mo');
+  say('Tampon GPU mesuré : ' + okMo + ' Mo.');
+  if (lastModels) showModels();
+}
 readDevice();
 
 /* Modèles détectés : pour chaque dossier du dossier NEXUS, fichiers et tailles. Les estimations sont marquées comme telles. */
+let lastModels = false;
 function showModels() {
+  lastModels = true;
   const groups = new Map();
   for (const f of $('dir').files) {
     const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
@@ -244,6 +276,7 @@ document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   const t = b.dataset.t;
   if (t === 'buf') return limitBuffer();
   if (t === 'wasm') return limitWasm();
+  if (t === 'gpubuf') return limitGpuBuffer();
   runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu', cpuv: 'cpuv', cpunopt: 'cpunopt', gpulim: 'gpulim'}[t]);
 });
 
