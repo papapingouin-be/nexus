@@ -19,16 +19,15 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;backgroun
 <p class="note">1. Choisis le dossier NEXUS (celui qui contient le dossier « qwen3 »). 2. Charge le modèle sur le GPU. 3. Écris un message et envoie-le.</p>
 
 <fieldset><legend>Dossier NEXUS</legend><input type="file" id="dir" webkitdirectory directory multiple></fieldset>
-<fieldset><legend>Test à lancer</legend>
-<select id="mode" style="font:inherit;padding:8px;width:100%;background:#06101a;color:#dfe9ef">
-<option value="gpu">Session GPU (WebGPU) · défaut</option>
-<option value="cpu">Session CPU (WASM)</option>
-<option value="lire">Lecture seule du modèle (pas de session)</option>
-</select>
-<label class="note">Format du modèle (dtype) : <input id="dtype" value="q4" style="font:inherit;width:120px;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:4px"></label>
+<fieldset><legend>Tests (dans l'ordre conseillé : 1, 2, 3, 4, 5)</legend>
+<p class="note">Le dtype sert aux tests 3, 4 et 5. Chaque test écrit son journal avant de commencer.</p>
+<label class="note">Format du modèle (dtype) : <input id="dtype" value="q4" style="font:inherit;width:120px;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:4px"></label><br>
+<button data-t="buf">1 · Mémoire tampon (JS)</button>
+<button data-t="wasm">2 · Mémoire WebAssembly</button>
+<button data-t="lire">3 · Lecture seule du modèle</button>
+<button data-t="cpu">4 · Session CPU (WASM)</button>
+<button data-t="gpu">5 · Session GPU (WebGPU)</button>
 </fieldset>
-<button id="load">Lancer le test</button>
-<button id="limit">Mesurer la limite mémoire</button>
 <div id="status"></div>
 
 <fieldset><legend>Message</legend>
@@ -110,32 +109,38 @@ $('dir').onchange = () => {
   say(miss.length ? 'Il manque : ' + miss.join(', ') : 'Fichiers trouvés. Tu peux charger le modèle.');
 };
 
-$('load').onclick = () => {
+function runTest(mode) {
   if (!files) return say('Choisis d\'abord le dossier NEXUS.');
   const miss = [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
   if (miss.length) return say('Il manque : ' + miss.join(', '));
-  $('load').disabled = true; $('send').disabled = true; say('Test en cours…');
+  $('send').disabled = true; say('Test en cours…');
   if (worker) worker.terminate();
   workerUrl = URL.createObjectURL(new Blob(['(' + demoWorker.toString() + ')()'], {type: 'text/javascript'}));
   worker = new Worker(workerUrl);
   logLine('--- chargement demandé ---');
   worker.onmessage = ({data: d}) => {
     if (d.type === 'log') { say(d.text); logLine(d.text); }
-    else if (d.type === 'ready') { say(d.read ? 'Lecture terminée. Pas de session créée.' : 'Qwen3 chargé. Tu peux envoyer un message.'); logLine(d.read ? 'FIN lecture seule' : 'FIN : modèle chargé'); $('send').disabled = false; $('load').disabled = false; }
+    else if (d.type === 'ready') { say(d.read ? 'Lecture terminée. Pas de session créée.' : 'Qwen3 chargé. Tu peux envoyer un message.'); logLine(d.read ? 'FIN lecture seule' : 'FIN : modèle chargé'); $('send').disabled = false; }
     else if (d.type === 'result') { $('answer').textContent = d.text; say('Réponse reçue.'); $('send').disabled = false; }
-    else if (d.type === 'error') { logLine('ERREUR : ' + d.text); say('Erreur : ' + d.text); $('load').disabled = false; $('send').disabled = false; }
+    else if (d.type === 'error') { logLine('ERREUR : ' + d.text); say('Erreur : ' + d.text); $('send').disabled = false; }
   };
-  worker.onerror = e => { logLine('ERREUR worker : ' + (e.message || 'inconnue')); say('Erreur du worker : ' + (e.message || 'inconnue')); $('load').disabled = false; };
+  worker.onerror = e => { logLine('ERREUR worker : ' + (e.message || 'inconnue')); say('Erreur du worker : ' + (e.message || 'inconnue')); };
   const list = [...RT.map(n => [n, files.get(n)]), ...NEED.map(n => [n, files.get(n)])];
   logLine('fichiers : ' + list.length + ' · ' + list.map(([n, f]) => n + ' ' + Math.round(f.size / 1048576) + ' Mo').join(', '));
-  const mode = $('mode').value, dtype = $('dtype').value.trim() || 'q4', modelName = 'model_q4.onnx';
+  const dtype = $('dtype').value.trim() || 'q4', modelName = 'model_q4.onnx';
   logLine('test : ' + mode + ' · dtype ' + dtype);
   worker.postMessage({type: 'load', repo: REPO, files: list, mode, dtype, modelName});
-};
+}
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+  const t = b.dataset.t;
+  if (t === 'buf') return limitBuffer();
+  if (t === 'wasm') return limitWasm();
+  runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu'}[t]);
+});
 
 /* Mesure : réserve de la mémoire par paliers de 128 Mo, en gardant chaque palier, jusqu'à l'échec.
    Chaque tentative est écrite dans le journal AVANT l'allocation : si la page meurt, la dernière tentative reste visible. */
-$('limit').onclick = async () => {
+function limitBuffer() {
   logLine('--- mesure de la limite mémoire ---');
   logLine('navigator.deviceMemory : ' + (navigator.deviceMemory || 'non exposé') + ' Go (plafonné par Chrome)');
   const pm = performance.memory;
@@ -150,7 +155,23 @@ $('limit').onclick = async () => {
   logLine('RÉSULTAT : ' + ok + ' Mo réservés sans échec (tampon JavaScript, cumulé)');
   keep.length = 0;
   say('Mesure terminée : ' + ok + ' Mo. Voir le journal.');
-};
+}
+/* Test 2 : mémoire WebAssembly (celle qu'ONNX Runtime utilise), par paliers de 128 Mo, chaque palier journalisé avant le grow. */
+function limitWasm() {
+  logLine('--- mesure mémoire WebAssembly ---');
+  const STEP_PAGES = 2048, MAX_PAGES = 65536;   /* 2048 pages de 64 Ko = 128 Mo ; 65536 pages = 4 Go (limite wasm32) */
+  let mem;
+  try { mem = new WebAssembly.Memory({initial: 0, maximum: MAX_PAGES}); }
+  catch (e) { logLine('mémoire WASM refusée dès le départ : ' + e.message); return; }
+  let mo = 0;
+  for (let i = 1; i * 128 <= 4096; i++) {
+    logLine('tente ' + (i * 128) + ' Mo de mémoire WASM…');
+    try { mem.grow(STEP_PAGES); mo = i * 128; }
+    catch (e) { logLine('échec à ' + (i * 128) + ' Mo : ' + e.message); break; }
+  }
+  logLine('RÉSULTAT : ' + mo + ' Mo de mémoire WASM obtenus sans échec');
+  say('Mesure WASM terminée : ' + mo + ' Mo. Voir le journal.');
+}
 $('clearlog').onclick = () => { localStorage.removeItem(LOG_KEY); $('journal').textContent = ''; };
 $('send').onclick = () => {
   const text = $('prompt').value.trim();
