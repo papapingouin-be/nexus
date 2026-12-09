@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo Qwen3 · GPU</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#0b1620;color:#dfe9ef;margin:0;padding:12px}
+h2{font-size:19px;margin:6px 0 10px}
+fieldset{border:1px solid #2e5b70;border-radius:8px;padding:8px 10px;margin:8px 0}
+legend{color:#ffd27a;padding:0 6px}
+input[type=file]{width:100%}
+button{font:inherit;padding:12px 16px;margin:6px 6px 6px 0;border-radius:8px;border:1px solid #2e5b70;background:#12303f;color:#e8f6fb}
+button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:8px}
+#status{color:#86a6b6;margin:6px 0}
+#answer{white-space:pre-wrap;background:#06101a;padding:10px;border-radius:6px;min-height:60px}
+.note{color:#86a6b6;font-size:13px}
+</style></head>
+<body>
+<h2>Démo Qwen3 0.6B · GPU</h2>
+<p class="note">1. Choisis le dossier NEXUS (celui qui contient le dossier « qwen3 »). 2. Charge le modèle sur le GPU. 3. Écris un message et envoie-le.</p>
+
+<fieldset><legend>Dossier NEXUS</legend><input type="file" id="dir" webkitdirectory directory multiple></fieldset>
+<button id="load">Charger sur GPU</button>
+<div id="status"></div>
+
+<fieldset><legend>Message</legend>
+<textarea id="prompt">Explique en deux phrases ce qu'est un relais électrique.</textarea>
+<button id="send" disabled>Envoyer</button>
+</fieldset>
+<div id="answer"></div>
+
+<script>
+const RT = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const MODEL_DIR = 'qwen3';
+const NEED = ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json', 'model_q4.onnx'];
+const REPO = 'https://huggingface.co/demo/qwen3';
+let worker = null, workerUrl = null, files = null;
+const $ = id => document.getElementById(id);
+const say = t => { $('status').textContent = t; };
+
+/* Worker : charge Transformers.js avec les fichiers locaux, puis génère du texte sur le GPU (WebGPU). */
+function demoWorker() {
+  let pipe = null;
+  const post = (type, data = {}) => postMessage({type, ...data});
+  self.onmessage = async ({data: d}) => {
+    try {
+      if (d.type === 'load') {
+        const files = new Map(d.files), local = n => files.get(n), original = fetch.bind(self);
+        self.fetch = async (...args) => {
+          const u = String(args[0]?.url || args[0]);
+          if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
+            const n = new URL(u).pathname.split('/').pop(), f = local(n);
+            if (!f) return new Response(null, {status: 404});
+            return new Response(f, {headers: {'Content-Length': String(f.size)}});
+          }
+          if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
+          throw Error('Réseau interdit : ' + u);
+        };
+        if (!self.navigator.gpu) throw Error('WebGPU absent dans ce navigateur (navigator.gpu indisponible)');
+        const bytes = new Uint8Array(await local('ort-wasm-simd-threaded.jsep.wasm').arrayBuffer());
+        const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
+        const glue = await url('ort-wasm-simd-threaded.jsep.mjs');
+        const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
+        const lib = await import(await url('transformers.min.js'));
+        lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
+        Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes});
+        post('log', {text: 'Chargement de Qwen3 sur GPU…'});
+        pipe = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {dtype: 'q4', device: 'webgpu'});
+        post('ready');
+      } else if (d.type === 'run') {
+        const out = await pipe(d.messages, {max_new_tokens: 200, do_sample: false});
+        const gen = out[0].generated_text;
+        post('result', {text: String(Array.isArray(gen) ? gen.at(-1).content : gen)});
+      }
+    } catch (e) {
+      post('error', {text: String((e && e.message) || e)});
+    }
+  };
+}
+
+$('dir').onchange = () => {
+  files = new Map();
+  for (const f of $('dir').files) {
+    const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
+    if (parts.length === 1 && RT.includes(parts[0])) files.set(parts[0], f);
+    if (parts.length === 2 && parts[0] === MODEL_DIR) files.set(parts[1], f);
+  }
+  const miss = [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
+  say(miss.length ? 'Il manque : ' + miss.join(', ') : 'Fichiers trouvés. Tu peux charger le modèle.');
+};
+
+$('load').onclick = () => {
+  if (!files) return say('Choisis d\'abord le dossier NEXUS.');
+  const miss = [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
+  if (miss.length) return say('Il manque : ' + miss.join(', '));
+  $('load').disabled = true; $('send').disabled = true; say('Chargement…');
+  if (worker) worker.terminate();
+  workerUrl = URL.createObjectURL(new Blob(['(' + demoWorker.toString() + ')()'], {type: 'text/javascript'}));
+  worker = new Worker(workerUrl);
+  worker.onmessage = ({data: d}) => {
+    if (d.type === 'log') say(d.text);
+    else if (d.type === 'ready') { say('Qwen3 chargé sur GPU. Tu peux envoyer un message.'); $('send').disabled = false; $('load').disabled = false; }
+    else if (d.type === 'result') { $('answer').textContent = d.text; say('Réponse reçue.'); $('send').disabled = false; }
+    else if (d.type === 'error') { say('Erreur : ' + d.text); $('load').disabled = false; $('send').disabled = false; }
+  };
+  worker.onerror = e => { say('Erreur du worker : ' + (e.message || 'inconnue')); $('load').disabled = false; };
+  const list = [...RT.map(n => [n, files.get(n)]), ...NEED.map(n => [n, files.get(n)])];
+  worker.postMessage({type: 'load', repo: REPO, files: list});
+};
+
+$('send').onclick = () => {
+  const text = $('prompt').value.trim();
+  if (!text || !worker) return;
+  $('send').disabled = true; $('answer').textContent = ''; say('Génération sur GPU…');
+  worker.postMessage({type: 'run', messages: [{role: 'user', content: text}]});
+};
+</script>
+</body></html>
