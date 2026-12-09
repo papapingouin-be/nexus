@@ -27,6 +27,8 @@ textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;backgroun
 <button data-t="lire">3 · Lecture seule du modèle</button>
 <button data-t="cpu">4 · Session CPU (WASM)</button>
 <button data-t="gpu">5 · Session GPU (WebGPU)</button>
+<button data-t="cpuv">6 · Session CPU + journal détaillé ONNX Runtime</button>
+<button data-t="cpunopt">7 · Session CPU sans optimisation du graphe + journal détaillé</button>
 </fieldset>
 <div id="status"></div>
 
@@ -83,8 +85,16 @@ function demoWorker() {
           post('log', {text: 'modèle lu en mémoire · ' + Math.round(buf.byteLength / 1048576) + ' Mo · ' + Math.round(performance.now() - t0) + ' ms'});
           post('ready', {read: true}); return;
         }
-        post('log', {text: 'création de la session ' + (d.mode === 'gpu' ? 'GPU' : 'CPU') + ' · dtype ' + d.dtype + '…'});
-        pipe = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {dtype: d.dtype, device: d.mode === 'gpu' ? 'webgpu' : 'wasm'});
+        post('log', {text: 'création de la session ' + (d.mode === 'gpu' ? 'GPU' : 'CPU') + ' · dtype ' + d.dtype + (d.noopt ? ' · sans optimisation' : '') + '…'});
+        /* Journal détaillé : les messages d'ONNX Runtime passent dans le journal de la page (une ligne par message, plafonnée). */
+        if (d.verbose) {
+          let n = 0; const fwd = (...a) => { if (n++ < 400) post('log', {text: 'ORT · ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ').slice(0, 300)}); };
+          self.console.log = fwd; self.console.info = fwd; self.console.warn = fwd; self.console.debug = fwd;
+          lib.env.backends.onnx.logLevel = 'verbose';
+        }
+        const opts = {dtype: d.dtype, device: d.mode === 'gpu' ? 'webgpu' : 'wasm'};
+        if (d.noopt) opts.session_options = {graphOptimizationLevel: 'disabled'};
+        pipe = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), opts);
         post('log', {text: 'session GPU créée'}); post('ready');
       } else if (d.type === 'run') {
         post('log', {text: 'génération…'});
@@ -128,14 +138,15 @@ function runTest(mode) {
   const list = [...RT.map(n => [n, files.get(n)]), ...NEED.map(n => [n, files.get(n)])];
   logLine('fichiers : ' + list.length + ' · ' + list.map(([n, f]) => n + ' ' + Math.round(f.size / 1048576) + ' Mo').join(', '));
   const dtype = $('dtype').value.trim() || 'q4', modelName = 'model_q4.onnx';
+  const verbose = mode === 'cpuv' || mode === 'cpunopt', noopt = mode === 'cpunopt';
   logLine('test : ' + mode + ' · dtype ' + dtype);
-  worker.postMessage({type: 'load', repo: REPO, files: list, mode, dtype, modelName});
+  worker.postMessage({type: 'load', repo: REPO, files: list, mode: mode === 'gpu' ? 'gpu' : (mode === 'lire' ? 'lire' : 'cpu'), dtype, modelName, verbose, noopt});
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   const t = b.dataset.t;
   if (t === 'buf') return limitBuffer();
   if (t === 'wasm') return limitWasm();
-  runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu'}[t]);
+  runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu', cpuv: 'cpuv', cpunopt: 'cpunopt'}[t]);
 });
 
 /* Mesure : réserve de la mémoire par paliers de 128 Mo, en gardant chaque palier, jusqu'à l'échec.
