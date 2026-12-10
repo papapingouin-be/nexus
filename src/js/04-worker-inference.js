@@ -338,7 +338,7 @@ let pendingFallback = null;   // motif du repli GPU -> CPU, affiché quand la se
 function loadModel() {
   if (TXT_NONE) { hint('Texte : « aucun » est choisi. Choisis un LLM dans Paramètres pour le charger.', 'warn'); return; }   /* 4.105 */
   const p = packById(activeId);
-  if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || missingFor(p).length || dl.busy) return;
+  if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || (!isAltPack(p) && missingFor(p).length) || dl.busy) return;   /* 4.106 : un moteur iframe n'a pas de fichiers locaux */
   if (LV_GATE.queue.some(q => q.kind === 'LLM')) return;
   lvGateOpen('LLM', p.name, () => loadModelNow());
 }
@@ -350,6 +350,7 @@ function loadModelNow() {
   S.loadT0 = performance.now(); S.loadMs = null; S.loadMarks = {}; pendingFallback = null;
   setPhase('loading', 'CHARGEMENT'); hint('Initialisation du worker et lecture locale des fichiers…'); renderAll();
   loadVizStart(p);   // 4.59 : panneau de mise en mémoire (40-chargement-visuel.js)
+  if (isAltPack(p)) { altStart(p); return; }   /* 4.106 : nouvelle approche (iframe isolée, 42-moteurs-iframe.js) */
   startWorker(p, devSelDevice());
 }
 function startWorker(p, device) {

@@ -2,6 +2,18 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.106 : nouvelle approche de chargement du LLM (moteurs en iframe isolée)
+Demande de Lo : reprendre l'approche du banc « nouveaux moteurs V4 » (Qwen3 0.6B Q4 a répondu sur smartphone), sans supprimer l'ancien système.
+- PARAMÈTRES › Calcul : nouveau choix du moteur du LLM texte : ONNX local (ancien, inchangé), Wllama GGUF, WebLLM MLC. Bouton « ⚙ Moteur » pour les réglages. Les deux nouveaux moteurs apparaissent aussi dans la ligne Texte des Modalités (état « via réseau »).
+- Chaque moteur tourne dans une iframe sandbox créée au chargement et supprimée au déchargement, avec battement (0,7 s) et arrêt sans signe de vie après N s (30 s par défaut).
+- Wllama : GGUF depuis une URL, ou recherche automatique d'un Q4 dans Qwen/Qwen3-0.6B-GGUF, bartowski, unsloth ; import jsDelivr puis esm.sh.
+- WebLLM : identifiant du catalogue, AUTO = premier Qwen3 0.6B ; un identifiant absent est signalé.
+- Réglages (localStorage nexus.altCfg) : URL GGUF, identifiant MLC, n_ctx, threads, tokens max (= gen.max), délai sans signe de vie, /no_think pour Qwen3.
+- Journal des moteurs : localStorage (nexus.altLog), export JSONL, écriture directe dans un dossier si le navigateur le permet ; une fermeture brutale pendant un chargement ou un run est signalée au démarrage suivant.
+- Génération, arrêt, affichage, historique, outils : chemin existant, via les mêmes messages que le worker. RAG : budget estimé (3,5 caractères par token). Pas de reprise (⏵), pas de logits ni de cache K/V observés avec ces moteurs.
+Vérifié : build OK ; test headless avec moteurs simulés (chargement, génération, arrêt, déchargement, Wllama et WebLLM) ; ancien chemin : la page démarre sans erreur, choix par défaut inchangé.
+Non vérifié : vrai téléchargement et vraie génération (réseau Hugging Face et CDN fermé dans le conteneur), téléphone.
+
 ## 4.105 : LLM texte « aucun », conversation en 3 modèles
 Demande de Lo : SmolLM2 n'est plus imposé, et la conversation son vers son passe par Whisper, SmolLM2, MMS-TTS.
 - LLM texte : « aucun » est un choix dans PARAMÈTRES. Dans ce cas, aucun LLM ne se charge (mémorisé dans ce navigateur, clé nexus.txtNone).

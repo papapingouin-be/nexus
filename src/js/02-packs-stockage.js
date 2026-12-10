@@ -28,10 +28,18 @@ const PACKS = [
    enc: {pooling: 'mean', normalize: true, maxTokens: 512, prefix: {query: 'query: ', passage: 'passage: '}, license: 'MIT (modèle de base ; pas de licence affichée sur le dépôt Xenova)', base: 'intfloat/multilingual-e5-small', src: 'carte : 512 tokens, moyenne, L2, préfixes',
      status: 'chemin testé sur un pack de test ; poids réels NON EXÉCUTÉ'}},
 ];
+/* 4.106 : pseudo-packs de la nouvelle approche (moteurs en iframe isolée, 42-moteurs-iframe.js). Hors PACKS : rien à télécharger dans le dossier. */
+const ALT_PACKS = [
+  {id: 'alt-wllama', engine: 'wllama', name: 'Qwen3 GGUF · Wllama', kind: 'LLM', lang: 'FR / EN', verified: false, urls: [], repo: '',
+   note: 'moteur en iframe isolée · llama.cpp WASM (CPU) · poids GGUF téléchargés depuis une URL (Hugging Face)'},
+  {id: 'alt-webllm', engine: 'webllm', name: 'Qwen3 MLC · WebLLM', kind: 'LLM', lang: 'FR / EN', verified: false, urls: [], repo: '',
+   note: 'moteur en iframe isolée · MLC WebLLM (WebGPU) · modèle du catalogue WebLLM'},
+];
+const isAltPack = p => !!(p && p.engine);
 const rootFiles = new Map();          // fichiers de la racine (runtime + SmolLM2 135M)
 const subFiles = new Map();           // id de pack → Map(basename → File)
 const packFiles = p => p.root ? rootFiles : (subFiles.get(p.id) || subFiles.set(p.id, new Map()).get(p.id));
-const packById = id => PACKS.find(p => p.id === id);
+const packById = id => PACKS.find(p => p.id === id) || ALT_PACKS.find(p => p.id === id);   // 4.106 : pseudo-packs des moteurs iframe
 const fileOf = (p, n) => packFiles(p).get(basename(n));
 /* Un pack encodeur est complet avec la version INT8 du catalogue OU la version FP32 (model.onnx) du même dépôt. */
 const hasFile = (p, n) => fileOf(p, n)?.size > 0 || (!!p.alt && n.endsWith('.onnx') && p.alt.some(a => fileOf(p, a)?.size > 0));
