@@ -2,6 +2,13 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.108 : Qwen3 ONNX en q4f16 avec poids séparés (moins de mémoire au chargement)
+Journal de Lo : model_q4.onnx (877 Mo, un seul fichier, embeddings en fp32) ferme la page à la création de la session (fichier en mémoire JS + copie dans le tas WASM).
+- Nouveau pack « Qwen3 0.6B · q4f16 poids séparés » : graphe onnx/model_q4f16.onnx (0,3 Mo) + onnx/model_q4f16.onnx_data (570 Mo), dépôt econetworkai/Qwen3-0.6B-ONNX-external-data ; config et tokenizer d'onnx-community/Qwen3-0.6B-ONNX. L'ancien pack Qwen3 Q4 reste.
+- Worker : dtype lu sur le pack (q4 par défaut) et use_external_data_format = nombre de fichiers .onnx_data du pack (sert aussi aux LLM du catalogue HF qui en ont).
+Vérifié : en headless, le worker lit model_q4f16.onnx puis model_q4f16.onnx_data et les passe à ONNX Runtime ; ONNX Runtime web 1.22 (celui de Transformers.js 3.8.1) exécute sur CPU (WASM) en float16 MatMulNBits, SimplifiedLayerNormalization, SkipSimplifiedLayerNormalization et GroupQueryAttention (petits graphes de test).
+Non vérifié : les vrais fichiers (huggingface.co fermé dans le conteneur), le pic mémoire réel et le téléphone.
+
 ## 4.107 : Wllama (GGUF) corrigé quand la page est ouverte comme fichier
 Journal de Lo (téléphone, page ouverte en content://) : ONNX Qwen3 ferme la page après la lecture des 877 Mo ; WebLLM MLC fonctionne ; Wllama GGUF en erreur dès l'import du moteur.
 - Import du fichier ESM du paquet @wllama/wllama@2.4.0 (autonome) avant les versions réécrites par jsDelivr (+esm) et esm.sh.

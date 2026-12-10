@@ -18,6 +18,13 @@ const PACKS = [
   mkPack('smol360', 'SmolLM2 360M · Q4', 'LLM', 'onnx-community/SmolLM2-360M-Instruct-ONNX', 'model_q4.onnx', 'EN', 'a produit du texte sur des versions antérieures (captures), non revalidé'),
   mkPack('qwen05', 'Qwen2.5 0.5B · Q4', 'LLM', 'onnx-community/Qwen2.5-0.5B-Instruct', 'model_q4.onnx', 'FR / EN', 'jamais validé dans NEXUS'),
   mkPack('qwen3', 'Qwen3 0.6B · Q4', 'LLM', 'onnx-community/Qwen3-0.6B-ONNX', 'model_q4.onnx', 'FR / EN', 'dépôt et fichier vérifiés sur huggingface.co (919 Mo) ; jamais validé dans NEXUS ; gabarit à vérifier (balises de raisonnement)'),
+  /* 4.108 : même Qwen3 0.6B, en q4f16 avec poids séparés (graphe 0,3 Mo + model_q4f16.onnx_data 570 Mo, dépôt econetworkai).
+     Moins de mémoire au chargement que model_q4.onnx (877 Mo en un seul fichier, embeddings en fp32) ; configuration et tokenizer
+     du dépôt onnx-community (même modèle). Fichiers non vérifiés depuis le conteneur (huggingface.co fermé). */
+  {id: 'qwen3x', name: 'Qwen3 0.6B · q4f16 poids séparés', kind: 'LLM', lang: 'FR / EN', verified: false, dtype: 'q4f16', repo: HF + 'onnx-community/Qwen3-0.6B-ONNX',
+   note: 'q4f16 + poids externes : ~570 Mo au lieu de 877 ; conseillé sur GPU ; non validé dans NEXUS',
+   urls: [...['config.json', 'tokenizer.json', 'tokenizer_config.json', 'generation_config.json'].map(n => [n, HF + 'onnx-community/Qwen3-0.6B-ONNX/resolve/main/' + n]),
+     ...['onnx/model_q4f16.onnx', 'onnx/model_q4f16.onnx_data'].map(n => [n, HF + 'econetworkai/Qwen3-0.6B-ONNX-external-data/resolve/main/' + n])]},
   mkPack('smol17', 'SmolLM2 1.7B · Q4', 'LLM', 'HuggingFaceTB/SmolLM2-1.7B-Instruct', 'model_q4.onnx', 'EN', 'URL et données externes ONNX à vérifier'),
   /* Encodeurs documentaires (0.50). Vérifié en ligne le 4 décembre 2026 : URL des dépôts, fichiers onnx/, licences, réglages de la carte du modèle de base.
      Les dépôts Xenova n'ont pas de dossier 1_Pooling : le pooling est fixé ici d'après la carte du modèle de base. */
