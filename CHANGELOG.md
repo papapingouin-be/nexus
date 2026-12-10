@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.107 : Wllama (GGUF) corrigé quand la page est ouverte comme fichier
+Journal de Lo (téléphone, page ouverte en content://) : ONNX Qwen3 ferme la page après la lecture des 877 Mo ; WebLLM MLC fonctionne ; Wllama GGUF en erreur dès l'import du moteur.
+- Import du fichier ESM du paquet @wllama/wllama@2.4.0 (autonome) avant les versions réécrites par jsDelivr (+esm) et esm.sh.
+- Page sans origine (file://, content://) : le worker de Wllama est lancé en mode classique (le mode module y est refusé sans message).
+- Cache OPFS de Wllama refusé dans ce cas : repli sur un téléchargement direct sans cache.
+- Le panneau de chargement affiche le texte de l'erreur au lieu de « erreur du worker ».
+Vérifié : en headless (file://), avec la vraie bibliothèque Wllama 2.4.0 : import, worker, WASM, et lecture du fichier par llama.cpp (un faux GGUF est refusé proprement). Moteurs simulés : chargement, génération, arrêt OK.
+Non vérifié : un vrai GGUF Qwen3 (Hugging Face fermé dans le conteneur), téléphone.
+
 ## 4.106 : nouvelle approche de chargement du LLM (moteurs en iframe isolée)
 Demande de Lo : reprendre l'approche du banc « nouveaux moteurs V4 » (Qwen3 0.6B Q4 a répondu sur smartphone), sans supprimer l'ancien système.
 - PARAMÈTRES › Calcul : nouveau choix du moteur du LLM texte : ONNX local (ancien, inchangé), Wllama GGUF, WebLLM MLC. Bouton « ⚙ Moteur » pour les réglages. Les deux nouveaux moteurs apparaissent aussi dans la ligne Texte des Modalités (état « via réseau »).

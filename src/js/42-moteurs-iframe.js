@@ -64,7 +64,7 @@ function nexusAltChild() {
     const errors = [];
     for (const url of urls) {
       try { tell('log', {text: 'import du moteur : ' + url}); const m = await import(url); tell('log', {text: 'moteur importé : ' + url}); return m; }
-      catch (e) { errors.push(url + ' : ' + fmtE(e).slice(0, 250)); tell('trace', {ev: 'import_error', url, message: fmtE(e).slice(0, 400)}); }
+      catch (e) { errors.push(url + ' : ' + fmtE(e).slice(0, 250)); tell('trace', {ev: 'import_error', url, message: fmtE(e).slice(0, 400)}); tell('log', {text: 'import refusé : ' + url + ' · ' + String(e?.message || e).slice(0, 200), level: 'attention'}); }
     }
     throw Error('Tous les imports du moteur ont échoué : ' + errors.join(' | '));
   }
@@ -81,19 +81,41 @@ function nexusAltChild() {
     }
     throw Error('Aucun GGUF Q4 trouvé automatiquement. Renseigner une URL directe dans ⚙ Moteur.');
   }
+  /* 4.107 : Wllama crée ses workers en « module » depuis un blob. Quand la page est ouverte comme fichier (file://, content://),
+     l'origine est nulle et Chrome refuse ce worker module sans message clair. Son code n'utilise ni import ni export :
+     on le lance en worker classique, comme l'ancien moteur de NEXUS. */
+  const NativeWorker = self.Worker;
+  if (self.origin === 'null' || location.protocol === 'about:' && parent.location.protocol !== 'http:' && parent.location.protocol !== 'https:') {
+    self.Worker = function (url, opts) { const o = {...(opts || {})}; if (String(url).startsWith('blob:') && o.type === 'module') { delete o.type; tell('log', {text: 'worker Wllama lancé en mode classique (page ouverte comme fichier)'}); } return new NativeWorker(url, o); };
+    self.Worker.prototype = NativeWorker.prototype;
+  }
   const chatml = msgs => msgs.map(m => '<|im_start|>' + m.role + '\n' + m.content + '<|im_end|>\n').join('') + '<|im_start|>assistant\n';
   async function load(cfg) {
     kind = cfg.engine; const t0 = performance.now();
     if (kind === 'wllama') {
       const url = cfg.gguf || await findGGUF(); tell('trace', {ev: 'model_url', url}); tell('log', {text: 'GGUF : ' + url});
-      const mod = await importAny(['https://cdn.jsdelivr.net/npm/@wllama/wllama@2/+esm', 'https://esm.sh/@wllama/wllama@2?bundle']);
+      /* 4.107 : le fichier ESM du paquet (autonome, sans import) d'abord ; la version « +esm » réécrite par jsDelivr a échoué sur le téléphone de Lo. */
+      const mod = await importAny(['https://cdn.jsdelivr.net/npm/@wllama/wllama@2.4.0/esm/index.js', 'https://unpkg.com/@wllama/wllama@2.4.0/esm/index.js', 'https://cdn.jsdelivr.net/npm/@wllama/wllama@2/+esm', 'https://esm.sh/@wllama/wllama@2?bundle']);
       const Wllama = mod.Wllama || mod.default?.Wllama; if (typeof Wllama !== 'function') throw Error('API Wllama introuvable');
-      const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@2/esm';
+      const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@2.4.0/esm';
       engine = new Wllama({'single-thread/wllama.wasm': base + '/single-thread/wllama.wasm', 'multi-thread/wllama.wasm': base + '/multi-thread/wllama.wasm'});
       wl = mod;
       const file = decodeURIComponent(url.split('?')[0].split('/').pop() || 'model.gguf');
       tell('log', {text: 'téléchargement et mise en mémoire du GGUF (n_ctx ' + cfg.nCtx + ', ' + cfg.threads + ' thread(s))'});
-      await engine.loadModelFromUrl(url, {n_ctx: cfg.nCtx, n_threads: cfg.threads, progressCallback: p => tell('progress', {file, status: 'progress', loaded: p.loaded, total: p.total})});
+      const lc = {n_ctx: cfg.nCtx, n_threads: cfg.threads};
+      try { await engine.loadModelFromUrl(url, {...lc, progressCallback: p => tell('progress', {file, status: 'progress', loaded: p.loaded, total: p.total})}); }
+      catch (e) {
+        /* 4.107 : le cache de Wllama (OPFS) est refusé quand la page n'a pas d'origine normale (fichier ouvert en file:// ou content://).
+           Repli : téléchargement direct en mémoire (sans cache), puis chargement depuis ce Blob. */
+        if (!/SecurityError|unsafe|getDirectory|storage|OPFS|not allowed|NotAllowed/i.test(String(e?.name) + ' ' + String(e?.message))) throw e;
+        tell('log', {text: 'cache du navigateur refusé (' + String(e?.message || e).slice(0, 120) + ') → téléchargement direct sans cache', level: 'attention'});
+        const r = await fetch(url); if (!r.ok) throw Error('Téléchargement GGUF : HTTP ' + r.status);
+        const total = Number(r.headers.get('content-length')) || 0, reader = r.body.getReader(), parts = []; let loaded = 0, last = 0;
+        for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); loaded += value.length; if (loaded - last > 4e6) { last = loaded; tell('progress', {file, status: 'progress', loaded, total}); } }
+        tell('log', {text: 'GGUF reçu (' + Math.round(loaded / 1048576) + ' Mo) → mise en mémoire'});
+        const blob = new Blob(parts); parts.length = 0;
+        await engine.loadModel([blob], lc);
+      }
       tell('progress', {file, status: 'done'});
       let meta = {}, hp = {}; try { const m = engine.getModelMetadata(); meta = m.meta || {}; hp = m.hparams || {}; } catch {}
       const arch = meta['general.architecture'] || 'gguf', g = k => Number(meta[arch + '.' + k]) || null;
