@@ -30,7 +30,9 @@ function otherModelsHtml() {
     const sel = '<select id="omDev-' + slot + '"' + (loaded ? ' disabled' : '') + ' aria-label="Calcul ' + esc(name) + '">' +
       '<option value="cpu"' + (cur === 'cpu' ? ' selected' : '') + '>CPU (WASM)</option>' +
       '<option value="gpu"' + (cur === 'gpu' ? ' selected' : '') + (gpuOk ? '' : ' disabled') + '>GPU (WebGPU)' + (gpuOk ? '' : ' : absent ici') + '</option></select>';
-    return '<li><b>' + esc(name) + '</b> · ' + st + '<br>Calcul : ' + sel +
+    /* 4.111 : GPU de Florence essayé sur téléphone : la page redémarre après le chargement. Mention tant que ce n'est pas réglé. */
+    const warn = slot === 'vis' ? '<br><b>GPU testé sur téléphone : la page redémarre après le chargement. Garder CPU.</b>' : '';
+    return '<li><b>' + esc(name) + '</b> · ' + st + '<br>Calcul : ' + sel + warn +
       '<br><small class="muted">' + use + (loaded ? ' Décharger pour changer le calcul.' : '') + '</small></li>';
   }).join('');
   const janus = '<li><b>Texte → image (Janus-Pro-1B)</b> · ' + (packById('janus') && isComplete(packById('janus')) ? '<b>téléchargé</b>' : '<b>non téléchargé</b> : ↓ Téléchargement, pack « Janus-Pro-1B »') +
