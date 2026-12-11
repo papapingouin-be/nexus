@@ -19,7 +19,7 @@ function otherModelsHtml() {
   const gpuOk = !!navigator.gpu;
   /* Florence-2, Whisper, MMS-TTS : CPU ou GPU au choix (un seul moteur chacun, Transformers.js). Janus : GPU seul. */
   const rows = [
-    ['vis', 'florence', 'Image → texte (Florence-2)', 'Dans ENTRÉE, choisir Image puis ▶ Générer.'],
+    ['vis', 'florence', 'Image → texte (Florence-2)', 'Dans ENTRÉE, choisir Image puis ▶ Générer. Téléphone : à vérifier par une génération réelle.'],
     ['stt', 'whisper', 'Son → texte (Whisper)', 'Dans ENTRÉE, choisir Son.'],
     ['tts', 'mmsfra', 'Texte → son (MMS-TTS)', 'Dans SORTIE, choisir Son.'],
   ];
@@ -51,11 +51,11 @@ function openLlmConfig() {
   const thrOpts = [...$('thrSel').options].map(o => '<option value="' + o.value + '"' + (o.value == thrPref ? ' selected' : '') + '>' + esc(o.textContent) + '</option>').join('');
   popup('Configuration du LLM',
     '<p class="muted">Un seul endroit pour le modèle, le moteur, le calcul et la situation. Les réglages se changent avant le chargement.</p>' + llmBusyNote() +
-    '<h4>1 · Modèle texte</h4><label>Modèle ONNX<select id="lcModel"' + (locked || alt ? ' disabled' : '') + '>' + txtOpts + '</select><small>' + (alt ? 'le moteur iframe charge son propre Qwen3 (GGUF ou MLC) : repasser en ONNX local pour choisir un modèle ONNX' : 'Qwen3 q4f16 à poids séparés : le moins gourmand en mémoire ; « aucun » ne charge aucun LLM texte') + '</small></label>' +
+    '<h4>1 · Modèle texte</h4><label>Modèle ONNX<select id="lcModel"' + (locked || alt ? ' disabled' : '') + '>' + txtOpts + '</select><small>' + (alt ? 'le moteur iframe charge son propre Qwen3 (GGUF ou MLC) : repasser en ONNX local pour choisir un modèle ONNX' : 'ONNX local : peut faire planter le téléphone faute de mémoire (877 Mo observés sur Android) ; « aucun » ne charge aucun LLM texte') + '</small></label>' +
     '<h4>2 · Moteur</h4><label>Moteur du LLM<select id="lcEng"' + (locked ? ' disabled' : '') + '>' +
       '<option value="local"' + (engVal === 'local' ? ' selected' : '') + '>ONNX local (fichiers Transformers.js, ancien)</option>' +
       ALT_PACKS.map(p => '<option value="' + p.id + '"' + (engVal === p.id ? ' selected' : '') + '>' + esc(p.name) + ' (iframe, réseau)</option>').join('') +
-      '</select><small>ONNX : fichiers du dossier NEXUS · Wllama / WebLLM : poids pris sur le réseau</small></label>' +
+      '</select><small>ONNX : fichiers du dossier NEXUS · Wllama / WebLLM : poids pris sur le réseau. Téléphone : Wllama testé (462 Mo, OK) ; WebLLM non vérifié (aucun poids lu dans le journal).</small></label>' +
     '<h4>3 · Calcul</h4><div class="prefgrid pg2">' +
       '<label>Backend<select id="lcDev"' + (locked ? ' disabled' : '') + '><option value="wasm"' + (devSelDevice() !== 'webgpu' ? ' selected' : '') + '>CPU (WASM)</option><option value="webgpu"' + (devSelDevice() === 'webgpu' ? ' selected' : '') + '>GPU (WebGPU)</option></select></label>' +
       '<label>Threads CPU<select id="lcThr"' + (locked ? ' disabled' : '') + '>' + thrOpts + '</select></label></div>' +
