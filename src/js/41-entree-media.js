@@ -40,6 +40,12 @@ function mediaStart(kind, blob, name) {
   mediaRender(); return MEDIA;
 }
 function mediaSet(state, note) { if (!MEDIA.kind) return; MEDIA.state = state; MEDIA.note = note; mediaRender(); }
+/* 4.100 : le message d'une image choisie suit l'état réel de Florence-2 (il restait figé sur « pas prêt »). */
+function mediaSyncVis() {
+  if (MEDIA.kind !== 'image' || MEDIA.busy) return;
+  if (SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready') mediaSet('prêt', 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM');
+  else mediaSet('attente', 'image choisie · charge Florence-2 (rangée ENTRÉE) puis ▶ Générer');
+}
 function mediaClear(keepText) {
   if (MEDIA.url) URL.revokeObjectURL(MEDIA.url);
   MEDIA.kind = null; MEDIA.name = ''; MEDIA.url = null; MEDIA.blob = null; MEDIA.state = ''; MEDIA.note = ''; MEDIA.busy = false;
@@ -48,7 +54,6 @@ function mediaClear(keepText) {
 }
 function mediaRender() {
   const box = document.getElementById('inBox'), h = mediaHost(); if (!box || !h) return;
-  if (IN.mode === 'image' && !(SPEC.vis && SPEC.vis.w)) { IN.mode = 'texte'; const ta = document.getElementById('prompt'); if (MEDIA.kind !== 'image' && ta) ta.value = IN.saved; }
   const ttl = box.querySelector('.ttl'), k = MEDIA.kind, imgMode = IN.mode === 'image';
   box.classList.toggle('media-son', k === 'son'); box.classList.toggle('media-image', k === 'image');
   box.classList.toggle('mode-image', imgMode);
@@ -81,15 +86,7 @@ function mediaRender() {
 }
 /* 4.67 : le mode Image ne tient que si Florence-2 est chargé. Sinon ENTRÉE repasse au texte, et Générer n'est plus bloqué.
    Appelé à chaque rendu (renderAll), pas seulement quand un média change. */
-function entreeSync() {
-  if (IN.mode !== 'image' || (SPEC.vis && SPEC.vis.w)) return;
-  IN.mode = 'texte';
-  const ta = document.getElementById('prompt'); if (ta) ta.value = IN.saved;
-  mediaClear(true);
-  mediaRender();
-}
 function mediaRenderInfo() {
-  entreeSync();
   const h = document.getElementById('inMedia'), info = h && h.querySelector('.iminfo'); if (!info || !MEDIA || !MEDIA.kind) return;
   const meta = MEDIA.kind === 'son' ? (MEDIA.dur ? MEDIA.dur.toFixed(1) + ' s' : '') : (MEDIA.dims || '');
   const ready = S.phase === 'ready' && !CIR.running;
@@ -119,7 +116,11 @@ async function mediaSend() {
 async function imageGenerate() {
   if (MEDIA.kind !== 'image' || MEDIA.busy) return;
   const blob = MEDIA.blob, name = MEDIA.name;
-  if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) { mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return; }
+  if (!(SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready')) {
+    /* 4.101 : diagnostic — état réel de Florence-2 au moment du refus, écrit dans le journal. */
+    logPush('info', 'ENTRÉE', 'Générer refusé · Florence-2 : worker=' + !!(SPEC.vis && SPEC.vis.w) + ' · phase=' + (SPEC.vis && SPEC.vis.phase) + ' · unl=' + (SPEC.vis && SPEC.vis.unl) + ' · mode=' + IN.mode + ' · média=' + MEDIA.kind + '/' + MEDIA.state);
+    mediaSet('erreur', 'Florence-2 n\'est pas prêt : charger le modèle image (rangée ENTRÉE)'); return;
+  }
   MEDIA.busy = true; mediaSet('calcul', 'description en cours (Florence-2)…');
   /* 4.64 : pendant tout le calcul (pas seulement au début), le paquet image part de ENTRÉE vers la case CPU
      à chaque tour, et la case CPU est marquée « calc » tant que le worker n'a pas répondu. */
@@ -167,7 +168,7 @@ function runEntree() {
     if (!k) return;
     e.preventDefault();
     if (k === 'son') { if (!SPEC.stt.w) return specInfo('Son déposé : charger d\'abord Whisper (🎙 Son · charger, rangée ENTRÉE).', 'err'); sttFromBlob(f, f.name); }
-    else { if (!SPEC.vis.w) return specInfo('Image déposée : charger d\'abord Florence-2 (🖼 Image · charger, rangée ENTRÉE).', 'err'); visFromFile(f); }
+    else visFromFile(f);   /* 4.98 : pas de chargement automatique */
   });
 })();
 

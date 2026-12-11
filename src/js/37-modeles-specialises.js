@@ -40,28 +40,16 @@ let sttRec = null, sttChunks = [];
 function nexusSpecWorker() {
   const send = (type, data = {}, tr = []) => postMessage({type, ...data}, tr);
   let lib = null, pipe = null, proc = null, task = null;
-  /* 4.57 : observation de la mémoire WASM du worker (même méthode que le worker LLM), pour un delta mesuré au chargement. */
-  const observed = new Set(); const NativeMemory = WebAssembly.Memory;
-  try { WebAssembly.Memory = new Proxy(NativeMemory, {construct(t, a) { const m = Reflect.construct(t, a); observed.add(m); return m; }}); } catch {}
-  const observeResult = r => { const inst = r.instance || r; for (const x of Object.values(inst.exports || {})) if (x instanceof NativeMemory) observed.add(x); return r; };
-  for (const key of ['instantiate', 'instantiateStreaming']) { const fn = WebAssembly[key]; if (fn) WebAssembly[key] = async (...a) => observeResult(await fn.apply(WebAssembly, a)); }
-  const wasmBytes = () => { let n = 0; for (const m of observed) n += m.buffer.byteLength; return n; };
   self.onmessage = async ({data: d}) => {
     try {
       if (d.type === 'load') {
-        const wasmBefore = wasmBytes();
         const files = new Map(d.files), local = n => files.get(n); const original = fetch.bind(self);
-        send('boot');
-        /* 4.75 : progression réelle des octets lus, comme le worker LLM (événements read / progress) */
-        const counted = (n, f) => { let loaded = 0; const total = f.size; send('read', {name: n, size: total});
-          return f.stream().pipeThrough(new TransformStream({transform(c, ctl) { loaded += c.byteLength; send('progress', {file: n, loaded, total}); ctl.enqueue(c); }, flush() { send('progress', {file: n, loaded: total, total, status: 'done'}); }})); };
         self.fetch = async (...args) => {
           const u = String(args[0]?.url || args[0]);
           if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
             const n = new URL(u).pathname.split('/').pop(), f = local(n);
             if (!f) return new Response(null, {status: 404});
-            if (n.endsWith('.json')) send('mark', {name: 'config'});
-            return new Response(counted(n, f), {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
+            return new Response(f, {headers: {'Content-Length': String(f.size), 'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream'}});
           }
           if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
           throw Error('Accès réseau interdit : ' + u);
@@ -70,9 +58,7 @@ function nexusSpecWorker() {
         if (!WebAssembly.validate(bytes)) throw Error('WASM invalide');
         const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
         const glue = await url('ort-wasm-simd-threaded.jsep.mjs'); const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
-        send('mark', {name: 'wasm'});
         lib = await import(await url('transformers.min.js'));
-        send('mark', {name: 'js'});
         lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
@@ -82,8 +68,7 @@ function nexusSpecWorker() {
         } else {
           pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
         }
-        send('mark', {name: 'session'});
-        send('ready', {task, wasmBefore, wasm: wasmBytes()});
+        send('ready', {task});
       } else if (d.type === 'run') {
         const t0 = performance.now(); let text = null, audio = null, sr = null;
         if (task === 'automatic-speech-recognition') {
@@ -98,8 +83,8 @@ function nexusSpecWorker() {
           text = proc.post_process_generation(gen, P, img.size)[P];
         } else throw Error('tâche inconnue : ' + task);
         const ms = performance.now() - t0;
-        if (audio) send('result', {audio, sr, ms, wasm: wasmBytes()}, [audio.buffer]);
-        else send('result', {text, ms, wasm: wasmBytes()});
+        if (audio) send('result', {audio, sr, ms}, [audio.buffer]);
+        else send('result', {text, ms});
       }
     } catch (e) { send('error', {text: String((e && e.message) || e)}); }
   };
@@ -182,8 +167,17 @@ function specInfo(text, cls = '') {
   info.textContent = text; info.className = cls;
 }
 
+/* 4.84 : chaque chargement passe par la file (40-chargement-visuel.js), un seul à la fois. */
 function specLoad(mid) {
   if (mid === 'img') return imgLoad();   // phase 6 : Janus-Pro-1B (38-sortie-image.js)
+  const st0 = SPEC[mid];
+  if (!st0 || st0.w || LV_GATE.queue.some(q => q.kind === mid)) return;
+  const p0 = slotPack(mid);
+  lvGateOpen(mid, p0 ? p0.name : (SPEC_NAME[mid] || mid), () => specLoadNow(mid));
+}
+function specLoadNow(mid) {
+  /* 4.92 : comme la 4.40, un seul modèle par type en mémoire : celui qui est chargé est libéré avant. */
+  for (const k of Object.keys(SPEC_TASK)) if (k !== mid && SPEC[k] && SPEC[k].w) { specUnload(k); log('Modèle ' + k + ' libéré avant le chargement de ' + mid); }
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
@@ -193,9 +187,11 @@ function specLoad(mid) {
   w.onmessage = ({data: d}) => {
     loadVizEvent(d, mid);   // 4.75 : même panneau et même métrique que le texte
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
-    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
+    /* 4.102 : seul un résultat de calcul change la phase. Avant, tout message (progression, journal, lecture) passait ici et remettait « prêt » pendant le chargement ou après un déchargement. */
+    if (d.type !== 'result' || st.w !== w) return;
     st.phase = 'ready'; st.ms = d.ms; if (pen) pen.res(d);
     if (st.releaseAfter) { st.releaseAfter = false; if (mid === 'tts' && OUT.mode !== 'son') { specUnload('tts'); log('MMS-TTS déchargé après la synthèse (sortie Son quittée)'); return; } }
     renderAll();
@@ -213,7 +209,7 @@ function specUnload(mid) {
   if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
-  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; renderAll();
+  st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); renderAll();
 }
 /* Envoie une requête au worker du modèle et attend son résultat. */
 function specRun(mid, msg, tr) {
@@ -238,7 +234,7 @@ async function sttFromBlob(blob, name = 'enregistrement') {
     const {data, dur} = await specDecode(blob);
     mediaSet('calcul', 'transcription en cours (Whisper, ' + dur.toFixed(1) + ' s d\'audio)…');
     const d = await specRun('stt', {audio: data}, [data.buffer]);
-    const ta = document.getElementById('prompt'), t = (d.text || '').trim();
+    const ta = document.getElementById('prompt'), t = (d.text || '').trim(); var t0ok = !!t, t0text = t;
     ta.value = ta.value.trim() ? ta.value.trim() + ' ' + t : t;
     fly(t.split(/\s+/).filter(Boolean).length + ' mots · son → texte', 'ms-stt', 'prompt', 'io', 700);   // 4.51 : chemin réel, compté sur le texte transcrit
     specInfo('Transcrit : ' + dur.toFixed(1) + ' s d\'audio, ' + Math.round(d.ms) + ' ms de calcul.');
@@ -246,6 +242,35 @@ async function sttFromBlob(blob, name = 'enregistrement') {
     else mediaSet('erreur', 'transcription vide : rien à envoyer');
   } catch (e) { specInfo('Transcription impossible : ' + e.message, 'err'); mediaSet('erreur', 'transcription impossible : ' + e.message); }
   renderAll();
+  /* 4.104 : son entrée + voix sortie = conversation. Un modèle à la fois : Whisper, puis SmolLM2, puis MMS-TTS. */
+  if (t0ok && OUT.mode === 'son') convoTurn(t0text);
+}
+
+/* 4.104 : résolu par onDone (04-worker-inference.js) quand la réponse du LLM est terminée. */
+var CONVO = {done: null};
+function waitFor(cond, ms) {
+  return new Promise(res => { const t0 = Date.now(); const id = setInterval(() => { if (cond()) { clearInterval(id); res(true); } else if (Date.now() - t0 > ms) { clearInterval(id); res(false); } }, 250); });
+}
+async function convoTurn(text) {
+  specUnload('stt');
+  log('Conversation : Whisper déchargé avant le LLM');
+  if (S.phase !== 'ready') {
+    const lp = TXT_NONE ? null : packById(activeId);
+    if (!lp || lp.kind !== 'LLM' || missingFor(lp).length) return specInfo('Conversation : choisis un LLM texte dans Paramètres (SmolLM2) et télécharge-le.', 'err');
+    loadModel();
+    const ok = await waitFor(() => S.phase === 'ready', 900000);
+    if (!ok) return specInfo('Conversation : SmolLM2 n\'est pas chargé (choisis-le dans Paramètres, puis charge-le).', 'err');
+  }
+  const answered = new Promise(res => { CONVO.done = res; });
+  const started = await startRun({text});
+  if (!started) { CONVO.done = null; return specInfo('Conversation : la réponse n\'a pas démarré.', 'err'); }
+  const okRun = await answered;
+  if (!okRun) return specInfo('Conversation : réponse interrompue, pas de voix.', 'err');
+  unloadModel();
+  log('Conversation : SmolLM2 déchargé avant MMS-TTS');
+  specLoad('tts');
+  if (!await waitFor(() => SPEC.tts.phase === 'ready', 900000)) return specInfo('Conversation : MMS-TTS n\'a pas pu se charger.', 'err');
+  ttsReadLast();
 }
 async function sttMicToggle() {
   if (sttRec) { sttRec.stop(); return; }
@@ -265,11 +290,13 @@ async function sttMicToggle() {
 /* 4.62 : image choisie = aperçu, nom et dimensions dans la boîte ENTRÉE (mode Image), ▶ Générer actif.
    La description (Florence-2, anglais) est calculée au clic sur ▶ Générer (41-entree-media.js, imageGenerate). */
 async function visFromFile(file) {
-  if (!SPEC.vis.w) return specInfo('Chargez d\'abord Florence-2.', 'err');
+  /* 4.96 : image choisie avant Florence-2 : elle attend, Florence-2 se charge (plus de refus). */
+  /* 4.98 : choisir une image ne charge plus de modèle. L'image s'affiche ; Florence-2 se charge seulement sur action. */
   entreeSetMode('image');
   mediaStart('image', file, file.name);
-  mediaSet('prêt', 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM');
-  specInfo('Image « ' + file.name + ' » prête : ▶ Générer.');
+  const ok = SPEC.vis.w && SPEC.vis.phase === 'ready';
+  mediaSyncVis();
+  specInfo('Image « ' + file.name + ' » prête' + (ok ? ' : ▶ Générer.' : '. Florence-2 n\'est pas chargé : charge-le d\'abord.'), ok ? 'ok' : '');
   renderAll();
 }
 

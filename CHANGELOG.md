@@ -2,6 +2,169 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.105 : LLM texte « aucun », conversation en 3 modèles
+Demande de Lo : SmolLM2 n'est plus imposé, et la conversation son vers son passe par Whisper, SmolLM2, MMS-TTS.
+- LLM texte : « aucun » est un choix dans PARAMÈTRES. Dans ce cas, aucun LLM ne se charge (mémorisé dans ce navigateur, clé nexus.txtNone).
+- Conversation (son en entrée et voix en sortie) : Whisper transcrit, puis est déchargé ; SmolLM2 répond, puis est déchargé ; MMS-TTS lit la réponse. Un seul modèle en mémoire à la fois. Si SmolLM2 n'est pas choisi, le message le dit.
+- Image vers texte : description seule dans SORTIE, sans LLM (déjà le cas depuis la 4.71).
+Vérifié : build OK, test headless du choix « aucun » (état et mémorisation). Le message de conversation sans LLM est vérifié.
+Non vérifié : la conversation complète (les trois modèles) sur téléphone.
+Reste à faire : tableau en arbre et barre globale du chargeur.
+
+## 4.103 : Florence-2 reste chargé quand SmolLM2 se charge
+Cause : depuis la 4.92, charger le LLM déchargeait Florence-2 sans message visible. D'où le refus « Florence-2 n'est pas prêt » après le chargement de SmolLM2 (journal de 22:16).
+Maintenant : choix de Lo (« garder les deux »). Le chargement du LLM ne décharge plus Florence-2, Whisper ni MMS-TTS.
+Vérifié : build OK, la page démarre et le test d'image ne produit pas d'erreur.
+Non vérifié : sur téléphone. Ce mode a planté sur le téléphone par le passé (Florence-2 puis SmolLM2). Test à faire : Florence-2, puis SmolLM2, puis image et ▶ Générer, avec le journal après chaque étape.
+
+## 4.102 : Florence-2 ne se remet plus « prêt » sans worker
+Cause (journal de Lo, 4.101) : « worker=false · phase=ready · unl=true ». Le worker était déchargé, mais la phase était restée « prêt ». Dans le code, chaque message du worker passait par la ligne qui met la phase à « prêt », y compris les messages de progression et de journal, pendant le chargement comme après un déchargement. Cela explique aussi le vert affiché pour un modèle absent.
+Maintenant : seul un résultat de calcul (type « result ») change la phase, et seulement si le worker est toujours celui du modèle.
+Vérifié : build OK, la page démarre et le test d'image ne produit pas d'erreur de page.
+Non vérifié : sur téléphone. Le test à faire : charger Florence-2, décharger-le (rangée ENTRÉE, ou charger le LLM), puis choisir une image et appuyer sur ▶ Générer.
+
+## 4.101 : diagnostic du refus « Florence-2 n'est pas prêt »
+Cause : sur le téléphone, Florence-2 apparaît vert en mémoire, mais ▶ Générer refuse. Le code ne montre pas encore pourquoi.
+Maintenant : chaque refus écrit dans le journal l'état réel de Florence-2 (worker, phase, déchargé, mode, média). Aucun comportement n'est changé.
+Vérifié : build OK, la page démarre sans erreur.
+Non vérifié : sur téléphone. Le journal après un refus dira quelle valeur bloque.
+
+## 4.100 : le message de l'image suit l'état réel de Florence-2
+Cause : sur la capture de Lo, la rangée Florence-2 est verte (en mémoire), mais le message d'ENTRÉE affiche encore « Florence-2 n'est pas prêt ». Ce message était écrit une fois au moment du refus, et rien ne le remettait à jour quand Florence-2 passait en mémoire.
+Maintenant : le message d'une image choisie est recalculé à chaque chargement ou déchargement de Florence-2 (mediaSyncVis). Il dit « prêt » quand Florence-2 est en mémoire, et « charge Florence-2 » sinon.
+Vérifié : build OK. Test headless : message « attente » sans Florence-2, puis « prêt » après passage de Florence-2 à l'état prêt.
+Non vérifié : sur téléphone.
+
+## 4.99 : le mode Image tient sans Florence-2 chargé
+Cause : trois retours automatiques au mode Texte (entreeSync, et une garde dans mediaRender) remettaient ENTRÉE en mode Texte dès que Florence-2 n'était pas chargé. Résultat sur le téléphone : la zone de texte restait visible, et la sortie venait de SmolLM2.
+Maintenant : après le choix d'une image, ENTRÉE reste en mode Image, la zone de texte est masquée. Les trois retours automatiques sont retirés. ▶ Générer reste refusé tant que Florence-2 n'est pas prêt.
+Vérifié : build OK. Test headless : après choix d'une image, mode = image, zone de texte masquée (display none), aucun worker Florence-2 créé.
+Non vérifié : sur téléphone. La sortie texte de SmolLM2 après ▶ Générer est le flux prévu (description puis LLM).
+
+## 4.98 : choisir une image ne charge plus de modèle
+Cause : demande de Lo (« comportement plus sain »). En 4.96, choisir une image lançait Florence-2 automatiquement, et le glisser-déposer aussi.
+Maintenant : choisir ou déposer une image l'affiche seulement. Florence-2 ne se charge que sur action (rangée ENTRÉE). ▶ Générer reste refusé tant que Florence-2 n'est pas prêt, avec un message qui le dit. Le mécanisme d'attente (PENDING_IMG) est retiré.
+Vérifié : build OK. Test headless : après choix d'une image, aucun worker Florence-2 n'est créé (phase idle), le message demande de charger Florence-2, pas d'erreur de page autre que l'artefact du test (#wizard retiré).
+Non vérifié : sur téléphone.
+
+## 4.97 : animations du panneau de chargement retirées
+Cause : demande de Lo. Les barres animées du panneau de chargement (rayures défilantes, transition de largeur) sont retirées pour éliminer une source d'animation pendant le chargement. Rien d'autre n'est modifié.
+Maintenant : la barre « indéterminée » reste affichée, sans défilement. Les barres de progression du panneau changent de taille sans transition.
+Vérifié : build OK, `lvmv` ne figure plus dans le build. Les deux autres transitions de largeur (échelle et barre STG) hors panneau sont conservées.
+Non vérifié : le plantage lui-même n'est pas corrigé par cette version. Test sur téléphone à faire.
+
+## 4.96 : image choisie avec le bouton, avant Florence-2
+
+- Cause : le bouton « Choisir une image » refusait le fichier tant que Florence-2 n'était pas chargé (message « Chargez d'abord Florence-2 »). Le dépôt avait été corrigé en 4.95, pas le bouton.
+- Maintenant : l'image choisie attend, Florence-2 se charge, puis l'image est prête.
+- Vérifié : build 4.96 ; image choisie sans Florence-2 : mise en attente, aucune erreur de page (Chromium headless).
+- Non vérifié : sur téléphone réel, avec les vrais fichiers de Florence-2.
+
+## 4.95 : image déposée pendant le chargement de Florence-2
+
+- Cause : déposer une image sans Florence-2 chargé affichait « charger d'abord Florence-2 » et ne faisait rien.
+- Maintenant : l'image est gardée, Florence-2 se charge tout seul, et la description commence dès qu'il est prêt.
+- Vérifié : build 4.95 ; test de la file (test5) inchangé ; aucune erreur de page au démarrage.
+- Non vérifié : dépôt d'une image sur téléphone, avec un vrai Florence-2.
+
+## 4.94 : worker de modèle identique à la 4.40
+
+- Constat (journaux de 20:49 à 21:18) : avec le worker actuel, Florence-2 puis SmolLM2 plantent pendant la création de session de SmolLM2 (5 essais sur 5). Avec le worker de la 4.40 (copie 4.93-D), les deux passent (2 essais sur 2) : Florence-2 en 8 à 9 s, SmolLM2 en 3 à 8 s.
+- Maintenant : le worker de modèle (nexusSpecWorker) reprend le code de la 4.40 : pas de compteur d'octets, pas de file de lecture dans le worker, pas d'observation de la mémoire WASM, pas de journal ONNX verbeux, pas de relais de console.
+- Conservé : la file du panneau, la carte par modèle, le journal, la libération d'un modèle de même type (4.92).
+- Retiré : la progression détaillée par fichier et la mémoire WASM affichée dans la carte (elles dépendaient du worker ajouté).
+- Vérifié : build 4.94, file de chargement (test5) inchangée, aucune erreur de page au démarrage.
+- Non vérifié : sur téléphone réel, à reproduire deux fois.
+
+## 4.92 : un modèle lourd à la fois, comme la 4.40
+
+- Cause : sur téléphone, Florence-2 chargé puis SmolLM2 plante pendant la création de session de SmolLM2, dans les 5 essais (journaux 20:29 à 20:57). SmolLM2 seul passe.
+- Maintenant : avant de charger un modèle de modalité (vision, voix), les autres modèles de modalité en mémoire sont libérés. Avant de charger le LLM, les modèles de modalité sont libérés. Comme la 4.40, qui ne garde qu'un modèle par type.
+- Vérifié : build 4.92 ; libération de Florence-2 (fausse instance) en Chromium headless ; essai de la file (test5) inchangé.
+- Non vérifié : sur téléphone réel. Le chargement réel des modèles n'est pas exécuté dans ce test.
+
+## 4.90 : journal du moteur ONNX pendant le chargement
+
+- Objectif : voir la dernière étape du moteur avant un plantage, sans ordinateur.
+- Maintenant : les messages console du worker (transformers.js et ONNX Runtime) remontent dans le journal, dans la carte du modèle. ONNX Runtime passe en mode détaillé. Limite de 400 messages par chargement.
+- Vérifié : build 4.90, Chromium headless : deux messages de test remontent dans le journal de la carte, sans erreur de page.
+- Non vérifié : les messages réels d'ONNX Runtime sur téléphone (le moteur n'est pas exécuté dans ce test).
+
+## 4.89 : panneau de chargement en cartes séparées, métriques et journal par modèle
+
+- Maintenant : chaque chargement actif a sa propre carte : étapes, mémoire WASM du worker, poids lus, fichier en cours, mise en mémoire, temps écoulé et limite, et un journal propre (10 dernières lignes). La file d'attente reste en tête du panneau.
+- Corrigé : le libellé d'un chargement en attente affichait « undefined ».
+- Vérifié : build 4.89, Chromium headless : carte affichée avec mémoire WASM (482 Mo) et journal ; file et fin de chargement inchangées.
+- Non vérifié : sur téléphone réel.
+
+## 4.88 : correction de la file : un seul chargement démarre à la fois
+
+- Cause (reproduite en test) : quand un chargement se terminait alors que la file contenait deux éléments, la file avançait deux fois. Le deuxième et le troisième chargement démarraient ensemble. C'est ce que montre le journal de 20:27:54 (Florence-2 et SmolLM2 démarrés à la même seconde).
+- Maintenant : la file avance une seule fois par chargement terminé. La sécurité (chargement qui ne signale jamais sa fin) est dans le minuteur du panneau.
+- Vérifié : build 4.88, Chromium headless : fin de MMS avec Florence et SmolLM2 en attente ; seul Florence démarre.
+- Non vérifié : sur téléphone réel.
+
+## 4.87 : diagnostic mémoire WASM pendant le chargement
+
+- Objectif : trouver où la page s'arrête dans NEXUS, alors que les pages de test passent.
+- Maintenant : chaque étape, chaque fichier lu et chaque jalon de lecture du journal indiquent la mémoire WASM observée dans le worker.
+- Aucun changement de chargement dans cette version.
+- Vérifié : build 4.87, Chromium headless : pas d'erreur de page au démarrage.
+- Non vérifié : sur téléphone réel (le worker de modèle n'est pas exécuté dans ce test).
+
+## 4.86 : lecture des fichiers de modèle un par un
+
+- Cause probable : le worker de Florence-2 laissait transformers.js lire les 4 fichiers en même temps. Sur téléphone, les 4 lectures en parallèle, avec leurs copies, dépassent la mémoire. Les pages de test (lecture séquentielle à 1036 Mo, et lecture parallèle de 1036 Mo) passent, mais elles ne reproduisent pas la création de session de NEXUS.
+- Maintenant : le worker lit les fichiers du modèle l'un après l'autre. Le fichier suivant ne commence qu'à la fin de la lecture du précédent. Un filet de sécurité de 5 minutes évite tout blocage.
+- Vérifié : build 4.86 ; test du mécanisme isolé (ordre start/end/got) en Chromium headless.
+- Non vérifié : le vrai chargement de Florence-2 dans le worker (transformers.js absent de l'environnement), et le téléphone.
+
+## 4.85 : jalons de lecture dans le journal
+
+- Cause : le journal indiquait le fichier ouvert, mais pas jusqu'où il avait été lu. Après un plantage, on ne savait donc pas si la page s'arrêtait au début ou à la fin de la lecture.
+- Maintenant : chaque fichier note ses jalons de lecture (25, 50, 75, 100 %) avec les Mo lus et la taille totale.
+- Vérifié : build 4.85, Chromium headless : les jalons sont écrits une fois chacun.
+- Non vérifié : sur téléphone réel.
+
+## 4.84 : file d'attente des chargements de modèles
+
+- Cause : Florence-2 et SmolLM2 se chargeaient en même temps. Sur téléphone, les deux ensemble dépassent la mémoire, et la page est arrêtée (journal 4.83).
+- Maintenant : un seul chargement à la fois. Les autres demandés passent en « en attente » dans le panneau, et démarrent dès que le précédent est terminé ou en erreur. Un chargement qui ne démarre rien (déjà chargé, fichiers absents) ne bloque pas la file.
+- L'image Janus-Pro (sortie image) n'est pas encore dans la file.
+- Vérifié : build 4.84, Chromium headless : deux chargements, le second attend la fin du premier, puis démarre ; la file se vide.
+- Non vérifié : sur téléphone réel, pendant un vrai chargement.
+
+## 4.83 : journal du chargement des modèles
+
+- Cause : le chargement des modèles n'écrivait rien dans le journal, donc un plantage pendant le chargement ne laissait pas de trace.
+- Maintenant : le journal note le début et la fin de chaque chargement (avec la limite et la durée), chaque étape (runtime, configuration, session), chaque fichier lu avec sa taille, et chaque worker créé. Les erreurs d'un worker sont aussi notées. Chaque entrée est écrite tout de suite : après un plantage, la dernière ligne indique l'étape ou le fichier en cours.
+- Vérifié : build 4.83, Chromium headless : début, étape, fichier lu et fin en erreur apparaissent dans le journal.
+- Non vérifié : sur téléphone réel, pendant un vrai chargement de modèle.
+
+## 4.82 : journal des ressources et des workers
+
+- Cause : le journal ne capturait que les exceptions de la page. Un échec de chargement de fichier, ou une erreur dans un worker (chargement des modèles), ne déclenchait pas ces événements et restait donc invisible.
+- Maintenant : le journal enregistre aussi les ressources qui n'ont pas pu se charger (script, image, feuille de style, avec leur adresse), et les erreurs de chaque worker créé.
+- Vérifié : build 4.82, Chromium headless : image introuvable et worker qui lève une exception, les deux apparaissent une seule fois dans le journal.
+- Non vérifié : sur téléphone réel ; un échec silencieux sans erreur (page bloquée sans exception) reste invisible.
+
+## 4.81 : journal persistant et téléchargeable
+
+- Cause : le journal était seulement en mémoire. Après un plantage ou un rechargement, il ne restait rien.
+- Maintenant : chaque entrée est écrite dans le stockage local du navigateur (synchrone), donc elle survit à un plantage, à un rechargement et à la fermeture de l'onglet. Au démarrage suivant, les entrées de la session précédente sont restaurées, et le bouton passe en rouge si elles contenaient une erreur.
+- Nouveau bouton « Télécharger » : il enregistre le journal dans un fichier .txt (nexus-journal-AAAAMMJJ-HHMMSS.txt), utilisable sur téléphone.
+- « Vider » efface aussi le journal sauvegardé.
+- Vérifié : build 4.81, Chromium headless : erreur, fermeture de la page, rechargement : le journal est restauré et le bouton est rouge ; téléchargement du .txt contient l'erreur ; « Vider » remet à zéro.
+- Non vérifié : téléchargement sur téléphone réel.
+
+## 4.80 : gestion des erreurs et journal technique
+
+- Cause : sur téléphone, une erreur au démarrage ne laissait aucune trace lisible à l'écran. Sans ordinateur, impossible de savoir ce qui échouait.
+- Maintenant : un bouton « Journal (n) » en bas à droite ouvre le journal de la page. Il enregistre les erreurs non gérées, les promesses rejetées, et les messages console.error / console.warn. Il consigne aussi au démarrage l'état utile (protocole, WebAssembly, Worker, cœurs, navigateur). Le bouton « Copier » met tout le texte dans le presse-papiers.
+- Le script de capture est chargé en premier, donc une erreur qui arrête le reste du démarrage est quand même enregistrée.
+- Vérifié : build 4.80, Chromium headless, viewport téléphone : journal au démarrage, erreur console et exception capturées, panneau affiché avec message et pile.
+- Non vérifié : affichage et copie sur téléphone réel ; erreurs des workers (non branchées dans cette version) ; le dialogue d'accueil (#wizard) peut recouvrir le bouton.
+
 ## 4.79 : panneau de chargement stable, tâches en parallèle
 
 - Cause : le panneau était reconstruit à chaque message. Les barres de SmolLM2 et la liste de fichiers repartaient donc sans cesse, et le fichier en cours n'était pas attaché au bon modèle.

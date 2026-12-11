@@ -308,7 +308,7 @@ function wzRender() {
   on('wzImport', () => { importTarget = 'smol'; $('folderInput').click(); });
   on('wzDl', () => { selectedAcq = 'smol'; downloadPack(); });
   on('wzStop', () => dl.abort?.abort());
-  on('wzLoad', () => { activeId = 'smol'; loadModel(); });
+  on('wzLoad', () => { TXT_NONE = false; activeId = 'smol'; loadModel(); });
   on('wzInfer', () => { wzClose(); switchView('infer'); });
   on('wzInfer2', () => { wzClose(); switchView('infer'); });
   on('wzEnc', () => { encActive = 'minilm'; encLoad(); });

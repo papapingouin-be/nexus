@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test de chargement des modèles</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#0b1620;color:#dfe9ef;margin:0;padding:12px}
+h2{margin:6px 0 10px;font-size:19px}
+fieldset{margin:8px 0;border:1px solid #2e5b70;border-radius:8px;padding:8px 10px}
+legend{padding:0 6px;color:#ffd27a}
+input[type=file]{width:100%;color:#dfe9ef}
+button{font:inherit;padding:12px 16px;margin:6px 6px 6px 0;border-radius:8px;border:1px solid #2e5b70;background:#12303f;color:#e8f6fb}
+button:disabled{opacity:.5}
+#status{margin:8px 0;color:#86a6b6}
+pre{white-space:pre-wrap;word-break:break-word;background:#06101a;padding:8px;border-radius:6px;max-height:55vh;overflow:auto;font:12px ui-monospace,monospace}
+.note{color:#86a6b6;font-size:13px}
+</style></head>
+<body>
+<h2>Test de chargement des modèles</h2>
+<p class="note">1. Choisis le dossier NEXUS : le test trouve le moteur et chaque modèle à l'intérieur, comme NEXUS les range. 2. Lance le test : chaque modèle est chargé seul, puis déchargé. Le test s'arrête si la page plante. Chaque étape est écrite dans le rapport dès qu'elle arrive.</p>
+
+<fieldset><legend>Dossier NEXUS (le dossier où NEXUS enregistre les modèles)</legend><input type="file" id="f_dir" webkitdirectory directory multiple></fieldset>
+
+<button id="go">Lancer le test</button>
+<button id="combo">Test combiné : Florence-2 puis SmolLM2</button>
+<button id="combo2">Test combiné : SmolLM2 puis Florence-2</button>
+<button id="dl">Télécharger le rapport</button>
+<div id="status"></div>
+<pre id="out"></pre>
+
+<script>
+const SRC_LLM = __SRC_LLM__;
+const SRC_SPEC = __SRC_SPEC__;
+const KEY = 'nexus-test-chargement';
+const RT = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const MODELS = [
+  {id: 'llm', label: 'SmolLM2 135M · Q4', folder: '', repo: 'https://huggingface.co/test/smollm2',
+   need: ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json', 'model_q4.onnx']},
+  {id: 'vis', label: 'Florence-2 base · vision', folder: 'florence', repo: 'https://huggingface.co/test/florence2', task: 'florence',
+   need: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'vision_encoder.onnx', 'embed_tokens.onnx', 'encoder_model.onnx', 'decoder_model_merged.onnx']},
+  {id: 'stt', label: 'Whisper', folder: 'whisper', repo: 'https://huggingface.co/test/whisper', task: 'automatic-speech-recognition',
+   need: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'encoder_model.onnx', 'decoder_model_merged.onnx']},
+  {id: 'tts', label: 'MMS-TTS français', folder: 'mmsfra', repo: 'https://huggingface.co/test/mms-fra', task: 'text-to-speech',
+   need: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'model.onnx']},
+];
+const out = document.getElementById('out'), status = document.getElementById('status');
+
+/* Clé = chemin relatif au dossier choisi (ex. « florence/config.json », ou « smol » à la racine). */
+function pickedDir() {
+  const m = new Map();
+  for (const f of document.getElementById('f_dir').files) { const parts = (f.webkitRelativePath || f.name).split('/'); m.set(parts.slice(1).join('/'), f); }
+  return m;
+}
+const at = (dir, folder, name) => dir.get((folder ? folder + '/' : '') + name);
+function save() { try { localStorage.setItem(KEY, out.textContent); } catch {} }
+function line(text) {
+  const t = new Date().toTimeString().slice(0, 8);
+  out.textContent += t + '  ' + text + '\n'; out.scrollTop = out.scrollHeight; save();
+}
+
+/* Charge un modèle dans un worker identique à NEXUS, le décharge, rend le résultat. */
+function runOne(m, files, keep) {
+  return new Promise(resolve => {
+    const t0 = performance.now(); let last = 'aucune étape reçue';
+    const src = m.id === 'llm' ? SRC_LLM : SRC_SPEC;
+    const url = URL.createObjectURL(new Blob(['(' + src + ')()'], {type: 'text/javascript'}));
+    let w = null, tm = null, done = false;
+    const finish = (ok, msg) => {
+      if (done) return; done = true; clearTimeout(tm);
+      if (!(keep && ok)) { try { w && w.terminate(); } catch {} }   /* keep : le modèle reste chargé pour le test combiné */
+      URL.revokeObjectURL(url);
+      line(m.label + ' : ' + (ok ? 'RÉUSSI' : 'ÉCHEC') + ' · ' + msg + ' · ' + Math.round((performance.now() - t0) / 1000) + ' s');
+      setTimeout(() => resolve({ok, w}), 1500);   /* laisse la mémoire se libérer */
+    };
+    tm = setTimeout(() => finish(false, 'délai dépassé, dernière étape : ' + last), 900000);
+    try { w = new Worker(url); } catch (e) { return finish(false, 'worker impossible : ' + e.message); }
+    w.onmessage = ({data: d}) => {
+      if (d.type === 'ready') return finish(true, 'modèle chargé');
+      if (d.type === 'error') return finish(false, 'erreur : ' + String(d.text || '').split('\n')[0]);
+      if (d.type === 'result' || d.type === 'done' || d.type === 'stopAck' || d.type === 'progress') return;   /* progress : une ligne par fichier suffit (« read ») */
+      const parts = [d.type]; if (d.name) parts.push(d.name); if (d.step) parts.push(d.step);
+      if (d.text) parts.push(d.text); if (d.size != null) parts.push(Math.round(d.size / 1048576) + ' Mo');
+      last = parts.join(' · ');
+      line('   ' + m.label + ' · ' + last);
+    };
+    w.onerror = e => finish(false, 'erreur du worker : ' + (e.message || 'inconnue'));
+    if (m.id === 'llm') w.postMessage({type: 'load', device: 'wasm', threads: 1, strict: false, repo: m.repo, files});
+    else w.postMessage({type: 'load', task: m.task, repo: m.repo, files});
+  });
+}
+
+async function runCombo(reverse) {
+  const btn = document.getElementById('combo'), btn2 = document.getElementById('combo2'); btn.disabled = true; btn2.disabled = true;
+  const dir = pickedDir(), rt = RT.map(n => dir.get(n));
+  const vis = MODELS.find(m => m.id === 'vis'), llm = MODELS.find(m => m.id === 'llm');
+  const miss = [vis, llm].flatMap(m => m.need.filter(n => !at(dir, m.folder, n)).map(n => m.label + ' : ' + n));
+  if (miss.length || rt.some(f => !f)) { status.textContent = 'Test combiné impossible, fichiers manquants : ' + (miss.concat(RT.filter(n => !dir.get(n)).map(n => 'moteur : ' + n)).join(', ')); btn.disabled = false; btn2.disabled = false; return; }
+  out.textContent = ''; save();
+  const [first, second] = reverse ? [llm, vis] : [vis, llm];
+  const tag = reverse ? 'SmolLM2 puis Florence-2' : 'Florence-2 puis SmolLM2';
+  line('Test combiné · ' + tag + ', les deux restent chargés');
+  const files = m => [...m.need.map(n => [n, at(dir, m.folder, n)]), ...RT.map(n => [n, dir.get(n)])];
+  const a = await runOne(first, files(first), true);
+  if (!a.ok) { line('Test combiné : ÉCHEC au premier modèle (' + first.label + ')'); btn.disabled = false; btn2.disabled = false; return; }
+  const b = await runOne(second, files(second), true);
+  line('Test combiné : ' + (b.ok ? 'RÉUSSI, les deux modèles chargés ensemble (' + tag + ')' : 'ÉCHEC au second modèle (' + second.label + ') avec l\'autre chargé'));
+  try { a.w && a.w.terminate(); } catch {}
+  try { b.w && b.w.terminate(); } catch {}
+  line('Test combiné : modèles déchargés');
+  status.textContent = 'Test combiné : ' + (b.ok ? 'réussi' : 'échec') + ' (' + tag + ')';
+  btn.disabled = false; btn2.disabled = false;
+}
+
+async function runAll() {
+  document.getElementById('go').disabled = true;
+  const dir = pickedDir();
+  if (!RT.every(n => dir.has(n))) { status.textContent = 'Moteur incomplet dans le dossier : il manque ' + RT.filter(n => !dir.has(n)).join(', '); document.getElementById('go').disabled = false; return; }
+  out.textContent = ''; save();
+  line('Début du test · ' + navigator.userAgent.slice(0, 80));
+  const summary = [];
+  for (const m of MODELS) {
+    const missing = m.need.filter(n => !at(dir, m.folder, n));
+    if (missing.length) { line(m.label + ' : non testé, fichiers manquants : ' + missing.join(', ')); summary.push(m.label + ' : non testé'); continue; }
+    const files = [...m.need.map(n => [n, at(dir, m.folder, n)]), ...RT.map(n => [n, dir.get(n)])];
+    status.textContent = 'Test en cours : ' + m.label;
+    try { localStorage.setItem(KEY + '-etape', m.label); } catch {}
+    const ok = (await runOne(m, files)).ok;
+    summary.push(m.label + ' : ' + (ok ? 'réussi' : 'échec'));
+  }
+  try { localStorage.removeItem(KEY + '-etape'); } catch {}
+  line('Fin du test · ' + summary.join(' ; '));
+  status.textContent = 'Terminé : ' + summary.join(' · ');
+  document.getElementById('go').disabled = false;
+}
+
+document.getElementById('go').onclick = runAll;
+document.getElementById('combo').onclick = () => runCombo(false);
+document.getElementById('combo2').onclick = () => runCombo(true);
+document.getElementById('dl').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([out.textContent], {type: 'text/plain'}));
+  a.download = 'rapport-chargement.txt'; a.click();
+};
+
+/* Après un plantage de la page, le dernier rapport reste affiché avec l'étape en cours. */
+try {
+  const prev = localStorage.getItem(KEY), step = localStorage.getItem(KEY + '-etape');
+  if (prev && step) { out.textContent = prev + '\n[Page rechargée pendant : ' + step + ']\n'; status.textContent = 'Le test précédent s\'est arrêté pendant : ' + step; }
+  else if (prev) out.textContent = prev;
+} catch {}
+</script>
+</body></html>

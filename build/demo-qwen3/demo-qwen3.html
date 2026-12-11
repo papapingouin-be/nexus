@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo Qwen3 · GPU</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#0b1620;color:#dfe9ef;margin:0;padding:12px}
+h2{font-size:19px;margin:6px 0 10px}
+fieldset{border:1px solid #2e5b70;border-radius:8px;padding:8px 10px;margin:8px 0}
+legend{color:#ffd27a;padding:0 6px}
+input[type=file]{width:100%}
+button{font:inherit;padding:12px 16px;margin:6px 6px 6px 0;border-radius:8px;border:1px solid #2e5b70;background:#12303f;color:#e8f6fb}
+button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:8px}
+#status{color:#86a6b6;margin:6px 0}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px}table.cmp th,table.cmp td{border-bottom:1px solid #1d3a4a;padding:6px;text-align:left;vertical-align:middle}table.cmp small{display:block;color:#86a6b6}.bar{height:10px;background:#11222e;border-radius:3px;overflow:hidden;margin-bottom:2px;width:100%}.bar i{display:block;height:100%}.na{color:#5f7d8c}
+#answer{white-space:pre-wrap;background:#06101a;padding:10px;border-radius:6px;min-height:60px}
+.note{color:#86a6b6;font-size:13px}
+</style></head>
+<body>
+<h2>Démo Qwen3 0.6B · GPU</h2>
+<fieldset><legend>Mesures</legend><div id="mesures" style="white-space:pre-wrap;font:13px ui-monospace,monospace">chargement…</div><button id="mesuresimple">Mesure simple (tampon GPU 64 Mo)</button></fieldset>
+<p class="note">1. Choisis le dossier NEXUS (celui qui contient le dossier « qwen3 »). 2. Charge le modèle sur le GPU. 3. Écris un message et envoie-le.</p>
+
+<fieldset><legend>Dossier NEXUS</legend><input type="file" id="dir" webkitdirectory directory multiple></fieldset>
+<fieldset><legend>Télécharger les poids externes (test 11)</legend>
+<p class="note">Le téléchargement passe par le navigateur (pas par la page) : les fichiers arrivent dans Téléchargements. Mets-les ensuite dans un dossier « qwen3-ext » à côté de « qwen3 », puis choisis le dossier NEXUS.</p>
+<a class="btn" href="https://huggingface.co/econetworkai/Qwen3-0.6B-ONNX-external-data/resolve/main/onnx/model_q4f16.onnx" download="model_q4f16.onnx">Télécharger model_q4f16.onnx (0,3 Mo)</a><br>
+<a class="btn" href="https://huggingface.co/econetworkai/Qwen3-0.6B-ONNX-external-data/resolve/main/onnx/model_q4f16.onnx_data" download="model_q4f16.onnx_data">Télécharger model_q4f16.onnx_data (570 Mo)</a>
+</fieldset>
+<fieldset><legend>Tests (dans l'ordre conseillé : 1, 2, 3, 4, 5)</legend>
+<p class="note">Le dtype sert aux tests 3, 4 et 5. Chaque test écrit son journal avant de commencer.</p>
+<label class="note">Format du modèle (dtype) : <input id="dtype" value="q4" style="font:inherit;width:120px;background:#06101a;color:#dfe9ef;border:1px solid #2e5b70;border-radius:6px;padding:4px"></label><br>
+<button data-t="buf">1 · Mémoire tampon (JS)</button>
+<button data-t="wasm">2 · Mémoire WebAssembly</button>
+<button data-t="lire">3 · Lecture seule du modèle</button>
+<button data-t="cpu">4 · Session CPU (WASM)</button>
+<button data-t="gpu">5 · Session GPU (WebGPU)</button>
+<button data-t="cpuv">6 · Session CPU + journal détaillé ONNX Runtime</button>
+<button data-t="cpunopt">7 · Session CPU sans optimisation du graphe + journal détaillé</button>
+<button data-t="gpulim">8 · GPU : limites de l'adaptateur, puis session GPU avec les limites maximales</button>
+<button data-t="gpubuf">9 · GPU : plus grand tampon réellement créable (mesuré)</button>
+<button data-t="ext">11 · Chargement avec poids externes (dossier « qwen3-ext », dtype q4f16, CPU)</button>
+<button data-t="adapt">10 · GPU : mesure adaptative (dichotomie entre le dernier succès et 2048 Mo)</button>
+</fieldset>
+<div id="status"></div>
+<fieldset><legend>Appareil (mesuré par le navigateur)</legend><pre id="device" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0"></pre><button id="devrefresh">Relire</button></fieldset>
+<fieldset><legend>Modèles trouvés dans le dossier NEXUS</legend><pre id="models" style="white-space:pre-wrap;font:12px ui-monospace,monospace;margin:0">Choisis le dossier NEXUS.</pre></fieldset>
+
+<fieldset><legend>Message</legend>
+<textarea id="prompt">Explique en deux phrases ce qu'est un relais électrique.</textarea>
+<button id="send" disabled>Envoyer</button>
+</fieldset>
+<div id="answer"></div>
+<fieldset><legend>Journal (gardé après un plantage)</legend><pre id="journal" style="white-space:pre-wrap;font:12px ui-monospace,monospace;max-height:40vh;overflow:auto"></pre><button id="clearlog">Effacer le journal</button></fieldset>
+
+<script>
+const RT = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const MODEL_DIR = 'qwen3';
+const NEED = ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json', 'model_q4.onnx'];
+const REPO = 'https://huggingface.co/demo/qwen3';
+let worker = null, workerUrl = null, files = null;
+const extFiles = new Map();   /* dossier qwen3-ext : graphe + poids externes (test 11) */
+const $ = id => document.getElementById(id);
+const say = t => { $('status').textContent = t; };
+const LOG_KEY = 'demo-qwen3-journal';
+function logLine(t) { const line = new Date().toTimeString().slice(0, 8) + '  ' + t; try { localStorage.setItem(LOG_KEY, (localStorage.getItem(LOG_KEY) || '') + line + '\n'); } catch {} $('journal').textContent += line + '\n'; if (typeof renderMesures === 'function') renderMesures(); }
+$('journal') && ($('journal').textContent = localStorage.getItem(LOG_KEY) || '');
+window.addEventListener('error', e => logLine('ERREUR page : ' + e.message));
+
+/* Worker : charge Transformers.js avec les fichiers locaux, puis génère du texte sur le GPU (WebGPU). */
+function demoWorker() {
+  let pipe = null;
+  const post = (type, data = {}) => postMessage({type, ...data});
+  self.onmessage = async ({data: d}) => {
+    try {
+      if (d.type === 'load') {
+        const files = new Map(d.files), local = n => files.get(n), original = fetch.bind(self);
+        self.fetch = async (...args) => {
+          const u = String(args[0]?.url || args[0]);
+          if (u.startsWith(d.repo + '/') || u.startsWith('https://local.invalid/')) {
+            const n = new URL(u).pathname.split('/').pop(), f = local(n);
+            post('log', {text: 'lecture ' + n + ' · ' + (f ? Math.round(f.size / 1048576) + ' Mo' : 'absent')});
+            if (!f) return new Response(null, {status: 404});
+            return new Response(f, {headers: {'Content-Length': String(f.size)}});
+          }
+          if (u.startsWith('blob:') || u.startsWith('data:')) return original(...args);
+          throw Error('Réseau interdit : ' + u);
+        };
+        if (d.mode === 'gpu' && !self.navigator.gpu) throw Error('WebGPU absent dans ce navigateur (navigator.gpu indisponible)');
+        const bytes = new Uint8Array(await local('ort-wasm-simd-threaded.jsep.wasm').arrayBuffer());
+        const url = async n => URL.createObjectURL(new Blob([(await local(n).text()).replace(/import\.meta\.url/g, JSON.stringify('https://local.invalid/'))], {type: 'text/javascript'}));
+        const glue = await url('ort-wasm-simd-threaded.jsep.mjs');
+        const wasm = URL.createObjectURL(new Blob([bytes], {type: 'application/wasm'}));
+        const lib = await import(await url('transformers.min.js'));
+        lib.env.allowLocalModels = false; lib.env.useBrowserCache = false;
+        Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes});
+        post('log', {text: 'moteur prêt'});
+        if (d.mode === 'lire') {
+          const t0 = performance.now(), buf = await local(d.modelName).arrayBuffer();
+          post('log', {text: 'modèle lu en mémoire · ' + Math.round(buf.byteLength / 1048576) + ' Mo · ' + Math.round(performance.now() - t0) + ' ms'});
+          post('ready', {read: true}); return;
+        }
+        post('log', {text: 'création de la session ' + ((d.mode === 'gpu' || d.mode === 'gpulim') ? 'GPU' : 'CPU') + ' · dtype ' + d.dtype + (d.noopt ? ' · sans optimisation' : '') + '…'});
+        /* Journal détaillé : les messages d'ONNX Runtime passent dans le journal de la page (une ligne par message, plafonnée). */
+        if (d.verbose) {
+          let n = 0; const fwd = (...a) => { if (n++ < 400) post('log', {text: 'ORT · ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ').slice(0, 300)}); };
+          self.console.log = fwd; self.console.info = fwd; self.console.warn = fwd; self.console.debug = fwd;
+          const ortEnv = lib.env.backends.onnx.env || lib.env.backends.onnx;   /* réglage d'ONNX Runtime (même chemin que la 4.90 de NEXUS) */
+          if (ortEnv) { ortEnv.logLevel = 'verbose'; ortEnv.debug = true; }
+          lib.env.backends.onnx.logLevel = 'verbose';
+          post('log', {text: 'ORT · journal détaillé activé (logLevel verbose, debug)'});
+        }
+        if (d.mode === 'gpulim') {
+          /* Test 8 : limites réelles du GPU (telles que WebGPU les annonce), puis device demandé avec ces limites. */
+          const adapter = await self.navigator.gpu.requestAdapter();
+          if (!adapter) throw Error('aucun adaptateur WebGPU');
+          const L = adapter.limits, pick = ['maxBufferSize', 'maxStorageBufferBindingSize', 'maxStorageBuffersPerShaderStage', 'maxComputeWorkgroupStorageSize'];
+          post('log', {text: 'GPU · limites annoncées : ' + pick.map(k => k + '=' + L[k]).join(' · ')});
+          const device = await adapter.requestDevice({requiredLimits: {maxBufferSize: L.maxBufferSize, maxStorageBufferBindingSize: L.maxStorageBufferBindingSize}});
+          post('log', {text: 'GPU · device créé avec les limites maximales (maxStorageBufferBindingSize=' + device.limits.maxStorageBufferBindingSize + ')'});
+          const envOnnx = lib.env.backends.onnx.env || lib.env.backends.onnx;
+          if (envOnnx && envOnnx.webgpu) { envOnnx.webgpu.device = device; post('log', {text: 'ORT · device transmis à ONNX Runtime (env.webgpu.device)'}); }
+          else post('log', {text: 'ORT · env.webgpu.device indisponible dans cette version : le device de ONNX Runtime reste celui par défaut'});
+        }
+        const opts = {dtype: d.dtype, device: (d.mode === 'gpu' || d.mode === 'gpulim') ? 'webgpu' : 'wasm'};
+        if (d.noopt) opts.session_options = {graphOptimizationLevel: 'disabled'};
+        pipe = await lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), opts);
+        post('log', {text: 'session ' + ((d.mode === 'gpu' || d.mode === 'gpulim') ? 'GPU' : 'CPU') + ' créée' + (d.noopt ? ' (sans optimisation)' : '')}); post('ready');
+      } else if (d.type === 'run') {
+        post('log', {text: 'génération…'});
+        const out = await pipe(d.messages, {max_new_tokens: 200, do_sample: false});
+        const gen = out[0].generated_text;
+        post('result', {text: String(Array.isArray(gen) ? gen.at(-1).content : gen)});
+      }
+    } catch (e) {
+      post('error', {text: String((e && e.message) || e)});
+    }
+  };
+}
+
+/* Mesures de l'appareil : tout ce que le navigateur donne, sans rien envoyer. */
+async function readDevice() {
+  const out = [];
+  const add = (k, v) => out.push(k + ' : ' + (v === undefined || v === null || v === '' ? 'non exposé' : v));
+  add('navigateur', navigator.userAgent.slice(0, 120));
+  add('plateforme', navigator.platform);
+  add('processeur (cœurs logiques)', navigator.hardwareConcurrency);
+  add('RAM annoncée (deviceMemory, Go, plafonnée)', navigator.deviceMemory);
+  add('écran', screen.width + '×' + screen.height + ' · pixel ratio ' + devicePixelRatio);
+  add('points de contact (tactile)', navigator.maxTouchPoints);
+  add('réseau (effectiveType)', navigator.connection && navigator.connection.effectiveType);
+  add('isolation cross-origin (threads WASM)', self.crossOriginIsolated);
+  add('SharedArrayBuffer', typeof SharedArrayBuffer);
+  let simd = 'non testé';
+  try { simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])) ? 'oui' : 'non'; } catch { simd = 'erreur'; }
+  add('WebAssembly SIMD', simd);
+  add('WebAssembly', typeof WebAssembly);
+  if (performance.memory) add('tas JavaScript : limite / utilisé', Math.round(performance.memory.jsHeapSizeLimit / 1048576) + ' Mo / ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' Mo');
+  else add('tas JavaScript', 'non exposé');
+  try { const e = await navigator.storage.estimate(); add('stockage du site : utilisé / quota', Math.round(e.usage / 1048576) + ' Mo / ' + Math.round(e.quota / 1048576) + ' Mo'); } catch { add('stockage', 'non exposé'); }
+  if (!navigator.gpu) add('WebGPU', 'absent (navigator.gpu indisponible)');
+  else {
+    try {
+      const a = await navigator.gpu.requestAdapter();
+      if (!a) add('WebGPU', 'présent, mais aucun adaptateur');
+      else {
+        const info = a.info || {}; add('GPU : fabricant / architecture / modèle', [info.vendor, info.architecture, info.device].filter(Boolean).join(' / ') || 'non exposé');
+        for (const k of ['maxBufferSize', 'maxStorageBufferBindingSize', 'maxStorageBuffersPerShaderStage', 'maxComputeWorkgroupStorageSize', 'maxComputeInvocationsPerWorkgroup', 'maxBindGroups']) add('GPU limite ' + k, a.limits[k]);
+        add('GPU fonctionnalités (nombre)', a.features ? a.features.size : 'non exposé');
+        add('GPU fonctionnalité shader-f16', a.features && a.features.has('shader-f16') ? 'oui' : 'non');
+        /* la limite de tampon utilisée dans le tableau est mesurée (bouton 9), pas annoncée */
+      }
+    } catch (e) { add('WebGPU', 'erreur : ' + e.message); }
+  }
+  $('device').textContent = out.join('\n');
+  DEV.ramGo = navigator.deviceMemory || null;
+  DEV.bufMo = measuredMo();
+  logLine('valeur mesurée enregistrée : ' + (DEV.bufMo ? DEV.bufMo + ' Mo' : 'aucune (lancer le test 9)'));
+  renderMesures();
+}
+const DEV = {ramGo: null, bufMo: null};
+/* Zone Mesures en haut : relit le stockage à chaque rendu. */
+function renderMesures() {
+  const j = localStorage.getItem(LOG_KEY) || '', lignes = j.split('\n').filter(Boolean);
+  const dernier = [...lignes].reverse().find(l => /FIN : modèle chargé|échec à|RÉSULTAT|session .* créée|test : /.test(l)) || 'aucun test dans le journal';
+  const mo = measuredMo(), ad = localStorage.getItem('demo-qwen3-adapt-mo');
+  $('mesures').dataset.adapt = ad || '';
+  const simple = localStorage.getItem('demo-qwen3-mesure-simple') || 'aucune mesure simple';
+  $('mesures').textContent = 'Mesure simple : ' + simple + '\n' + 'Tampon GPU mesuré : ' + (mo ? mo + ' Mo' : 'aucun (lancer le test 9)') + '\n'
+    + 'Test 10 (adaptatif, non validé) : ' + (ad ? ad + ' Mo' : 'aucun') + '\n'
+    + 'Dernier repère du journal : ' + dernier.replace(/^\d\d:\d\d:\d\d\s+/, '');
+}
+/* Relue depuis le stockage à chaque usage : le tableau ne dépend plus d'un chargement précédent. */
+/* Mesure simple : un seul tampon de 64 Mo, sans boucle, pour valider le processus de bout en bout. */
+$('mesuresimple').onclick = async () => {
+  logLine('--- mesure simple : tampon GPU de 64 Mo ---');
+  try {
+    if (!navigator.gpu) throw new Error('WebGPU absent');
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error('aucun adaptateur WebGPU');
+    const device = await adapter.requestDevice();
+    device.pushErrorScope('validation'); device.pushErrorScope('out-of-memory');
+    const buf = device.createBuffer({size: 64 * 1048576, usage: GPUBufferUsage.STORAGE});
+    const err = (await device.popErrorScope()) || (await device.popErrorScope());
+    if (err) throw new Error(err.message);
+    buf.destroy();
+    const heure = new Date().toTimeString().slice(0, 8);
+    localStorage.setItem('demo-qwen3-mesure-simple', 'OK, 64 Mo créés à ' + heure);
+    logLine('mesure simple : OK, 64 Mo créés');
+  } catch (e) {
+    localStorage.setItem('demo-qwen3-mesure-simple', 'échec : ' + e.message);
+    logLine('mesure simple : échec : ' + e.message);
+  }
+  renderMesures();
+};
+function measuredMo() { const v = Number(localStorage.getItem('demo-qwen3-tampon-mesure-mo')); return v > 0 ? v : null; }
+$('devrefresh').onclick = readDevice;
+/* Test 9 : plus grand tampon GPU que le navigateur accepte réellement (création avec gestion d'erreur), par paliers.
+   Chaque palier est écrit dans le journal avant d'être tenté. Le résultat remplace la limite annoncée. */
+/* Test 10 : dichotomie. Borne basse = dernier succès mémorisé (ou 64 Mo), borne haute = 2048 Mo (échec connu).
+   Chaque essai est écrit dans le journal AVANT d'être tenté, pour savoir où l'onglet s'arrête. Pas de palier au-delà de la borne haute. */
+async function limitGpuAdaptive() {
+  logLine('--- mesure adaptative du tampon GPU (test 10) ---');
+  if (!navigator.gpu) return logLine('WebGPU absent : rien à mesurer');
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return logLine('aucun adaptateur WebGPU');
+  const device = await adapter.requestDevice({requiredLimits: {maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize}});
+  let low = 64, high = 2048, pas = 64;   /* toujours depuis 64 : pas de progression héritée d'une exécution précédente */
+  logLine('bornes : ok ' + low + ' Mo · échec connu ' + high + ' Mo · pas ' + pas + ' Mo');
+  while (high - low > pas) {
+    const mo = Math.round((low + high) / 2 / pas) * pas;
+    if (mo <= low || mo >= high) break;
+    logLine('tente un tampon GPU de ' + mo + ' Mo…');
+    device.pushErrorScope('validation'); device.pushErrorScope('out-of-memory');
+    let buf = null;
+    try { buf = device.createBuffer({size: mo * 1048576, usage: GPUBufferUsage.STORAGE}); } catch (e) { logLine('exception : ' + e.message); }
+    const oom = await device.popErrorScope(), val = await device.popErrorScope();
+    const err = oom || val;
+    if (!buf || err) { logLine('échec à ' + mo + ' Mo'); high = mo; continue; }
+    buf.destroy(); low = mo;
+    localStorage.setItem('demo-qwen3-adapt-mo', String(low));
+    logLine('réussi : ' + mo + ' Mo (noté pour le test 10)');
+  }
+  logLine('RÉSULTAT adaptatif (non validé, création seule) : ' + low + ' Mo, à ' + pas + ' Mo près');
+  renderMesures();
+  if (lastModels) showModels();
+}
+async function limitGpuBuffer() {
+  logLine('--- mesure du plus grand tampon GPU ---');
+  if (!navigator.gpu) return logLine('WebGPU absent : rien à mesurer');
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return logLine('aucun adaptateur WebGPU');
+  const device = await adapter.requestDevice({requiredLimits: {maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize}});
+  logLine('limite annoncée (non utilisée pour le tableau) : maxBufferSize ' + Math.round(adapter.limits.maxBufferSize / 1048576) + ' Mo · maxStorageBufferBindingSize ' + Math.round(adapter.limits.maxStorageBufferBindingSize / 1048576) + ' Mo');
+  let okMo = 0;
+  const cap = Math.floor(adapter.limits.maxBufferSize / 1048576);
+  for (let mo = 64; mo <= cap; mo *= 2) {
+    logLine('tente un tampon GPU de ' + mo + ' Mo…');
+    device.pushErrorScope('validation'); device.pushErrorScope('out-of-memory');
+    let buf = null;
+    try { buf = device.createBuffer({size: mo * 1048576, usage: GPUBufferUsage.STORAGE}); } catch (e) { logLine('exception : ' + e.message); }
+    const oom = await device.popErrorScope(), val = await device.popErrorScope();
+    const err = oom || val;
+    if (!buf || err) { logLine('échec à ' + mo + ' Mo : ' + (err ? err.message : 'création impossible')); break; }
+    buf.destroy(); okMo = mo;
+    localStorage.setItem('demo-qwen3-tampon-mesure-mo', String(okMo)); DEV.bufMo = okMo;   /* sauvegardé à chaque succès */
+    logLine('réussi : ' + mo + ' Mo (sauvegardé)');
+  }
+  logLine('RÉSULTAT (mesuré) : plus grand tampon GPU créé = ' + okMo + ' Mo');
+  say('Tampon GPU mesuré : ' + okMo + ' Mo.');
+  if (lastModels) showModels();
+  renderMesures();
+}
+readDevice();
+
+/* Modèles détectés : pour chaque dossier du dossier NEXUS, fichiers et tailles. Les estimations sont marquées comme telles. */
+let lastModels = false;
+function showModels() {
+  lastModels = true;
+  DEV.bufMo = measuredMo();
+  const groups = new Map();
+  for (const f of $('dir').files) {
+    const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
+    if (/\.html?$/i.test(f.name)) continue;   /* pages NEXUS, pas des modèles */
+    const key = parts.length > 1 ? parts[0] : 'racine (smol)';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push([parts.slice(1).join('/') || parts[0], f.size]);
+  }
+  /* Tableau : pour chaque modèle, deux indicateurs (estimations, formules ci-dessous). */
+  const rows = [];
+  for (const [k, list] of groups) {
+    const total = list.reduce((t, [, n]) => t + n, 0), big = list.reduce((m, [, n]) => Math.max(m, n), 0);
+    const ramNeedMo = (total / 1048576) * 2 + 150;   /* estimation : fichiers lus (×1) + copie de session (×1) + environ 150 Mo de moteur. En Mo. */
+    const ramPct = DEV.ramGo ? Math.round(ramNeedMo / (DEV.ramGo * 1024) * 100) : null;
+    const gpuPct = DEV.bufMo ? Math.round(big / 1048576 / DEV.bufMo * 100) : null;   /* indicateur : plus gros fichier / limite de tampon GPU */
+    if (total > 0) rows.push({name: k, total, ramNeedMo, ramPct, gpuPct, big});
+  }
+  const bar = (pct) => {
+    if (pct === null) return '<span class="na">non mesuré</span>';
+    const c = pct > 100 ? '#e0605a' : pct >= 70 ? '#ffb347' : '#42eab0';
+    return '<div class="bar"><i style="width:' + Math.min(pct, 100) + '%;background:' + c + '"></i></div><b style="color:' + c + '">' + pct + ' %</b>';
+  };
+  const table = '<table class="cmp"><tr><th>Modèle</th><th>CPU / RAM (estimé)</th><th>GPU : plus gros tampon (indic.)</th></tr>' +
+    rows.map(r => '<tr><td>' + r.name + '<small>' + (r.total / 1048576).toFixed(0) + ' Mo</small></td><td>' + bar(r.ramPct) + '<small>' + (r.ramNeedMo / 1024).toFixed(1) + ' Go estimés / ' + (DEV.ramGo || '?') + ' Go</small></td><td>' + bar(r.gpuPct) + '<small>' + (r.big / 1048576).toFixed(0) + ' Mo / limite ' + (DEV.bufMo || '?') + ' Mo</small></td></tr>').join('') + '</table>';
+  const lines = [];
+  for (const [k, list] of groups) {
+    const total = list.reduce((t, [, n]) => t + n, 0), big = list.reduce((m, [, n]) => Math.max(m, n), 0);
+    lines.push('▸ ' + k + ' · ' + list.length + ' fichiers · ' + (total / 1048576).toFixed(0) + ' Mo au total');
+    lines.push('   plus gros fichier : ' + (big / 1048576).toFixed(0) + ' Mo');
+    lines.push('   estimation (non mesurée) : lecture ≈ ' + (big / 1048576).toFixed(0) + ' Mo en mémoire ; session ≈ 2 × ' + (big / 1048576).toFixed(0) + ' Mo');
+    for (const [n, sz] of list.sort((a, b) => b[1] - a[1]).slice(0, 12)) lines.push('     ' + n + ' · ' + (sz / 1048576).toFixed(1) + ' Mo');
+  }
+  $('models').innerHTML = (rows.length ? table + '<small class="note">CPU/RAM = (fichiers × 2 + 150 Mo) / RAM annoncée. GPU/tampon = plus gros fichier / limite de tampon GPU. Estimations, pas des mesures de VRAM (WebGPU ne donne pas la VRAM).</small>' : '') + '<pre style="white-space:pre-wrap;font:12px ui-monospace,monospace">' + lines.join('\n') + '</pre>';
+}
+
+$('dir').onchange = () => {
+  showModels();
+  files = new Map();
+  for (const f of $('dir').files) {
+    const parts = (f.webkitRelativePath || f.name).split('/').slice(1);
+    if (parts.length === 1 && RT.includes(parts[0])) files.set(parts[0], f);
+    if (parts.length === 2 && parts[0] === MODEL_DIR) files.set(parts[1], f);
+    if (parts.length === 2 && parts[0] === 'qwen3-ext') extFiles.set(parts[1], f);
+  }
+  const miss = [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
+  say(miss.length ? 'Il manque : ' + miss.join(', ') : 'Fichiers trouvés. Tu peux charger le modèle.');
+};
+
+/* Test 11 : graphe et poids séparés (format externalData). Les poids ne passent pas par le tas WASM. */
+function runExternal() {
+  logLine('--- test 11 : poids externes ---');
+  if (!files) return say('Choisis d\'abord le dossier NEXUS.');
+  const need = ['model_q4f16.onnx', 'model_q4f16.onnx_data'].filter(n => !extFiles.has(n));
+  if (need.length) { logLine('absent du dossier qwen3-ext : ' + need.join(', ')); return say('Fichiers absents : ' + need.join(', ') + ' (dossier « qwen3-ext » à côté de « qwen3 »).'); }
+  const base = ['config.json', 'generation_config.json', 'tokenizer.json', 'tokenizer_config.json'].map(n => [n, files.get(n)]).filter(([, f]) => f);
+  const ext = ['model_q4f16.onnx', 'model_q4f16.onnx_data'].map(n => [n, extFiles.get(n)]);
+  const list = [...RT.map(n => [n, files.get(n)]), ...base, ...ext];
+  runTest('ext', {list, dtype: 'q4f16', modelName: 'model_q4f16.onnx'});
+}
+function runTest(mode, override) {
+  if (!files) return say('Choisis d\'abord le dossier NEXUS.');
+  const miss = override ? [] : [...RT.filter(n => !files.has(n)), ...NEED.filter(n => !files.has(n))];
+  if (miss.length) return say('Il manque : ' + miss.join(', '));
+  $('send').disabled = true; say('Test en cours…');
+  if (worker) worker.terminate();
+  workerUrl = URL.createObjectURL(new Blob(['(' + demoWorker.toString() + ')()'], {type: 'text/javascript'}));
+  worker = new Worker(workerUrl);
+  logLine('--- chargement demandé ---');
+  worker.onmessage = ({data: d}) => {
+    if (d.type === 'log') { say(d.text); logLine(d.text); }
+    else if (d.type === 'ready') { say(d.read ? 'Lecture terminée. Pas de session créée.' : 'Qwen3 chargé. Tu peux envoyer un message.'); logLine(d.read ? 'FIN lecture seule' : 'FIN : modèle chargé'); $('send').disabled = false; }
+    else if (d.type === 'result') { $('answer').textContent = d.text; say('Réponse reçue.'); $('send').disabled = false; }
+    else if (d.type === 'error') { logLine('ERREUR : ' + d.text); say('Erreur : ' + d.text); $('send').disabled = false; }
+  };
+  worker.onerror = e => { logLine('ERREUR worker : ' + (e.message || 'inconnue')); say('Erreur du worker : ' + (e.message || 'inconnue')); };
+  const list = override ? override.list : [...RT.map(n => [n, files.get(n)]), ...NEED.map(n => [n, files.get(n)])];
+  logLine('fichiers : ' + list.length + ' · ' + list.map(([n, f]) => n + ' ' + Math.round(f.size / 1048576) + ' Mo').join(', '));
+  const dtype = override ? override.dtype : ($('dtype').value.trim() || 'q4'), modelName = override ? override.modelName : 'model_q4.onnx';
+  const verbose = mode === 'cpuv' || mode === 'cpunopt', noopt = mode === 'cpunopt';
+  logLine('test : ' + mode + ' · dtype ' + dtype);
+  worker.postMessage({type: 'load', repo: REPO, files: list, mode: (mode === 'gpu' || mode === 'gpulim') ? mode : (mode === 'lire' ? 'lire' : 'cpu'), dtype, modelName, verbose, noopt});
+}
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+  const t = b.dataset.t;
+  if (t === 'buf') return limitBuffer();
+  if (t === 'wasm') return limitWasm();
+  if (t === 'gpubuf') return limitGpuBuffer();
+  if (t === 'adapt') return limitGpuAdaptive();
+  if (t === 'ext') return runExternal();
+  runTest({lire: 'lire', cpu: 'cpu', gpu: 'gpu', cpuv: 'cpuv', cpunopt: 'cpunopt', gpulim: 'gpulim'}[t]);
+});
+
+/* Mesure : réserve de la mémoire par paliers de 128 Mo, en gardant chaque palier, jusqu'à l'échec.
+   Chaque tentative est écrite dans le journal AVANT l'allocation : si la page meurt, la dernière tentative reste visible. */
+function limitBuffer() {
+  logLine('--- mesure de la limite mémoire ---');
+  logLine('navigator.deviceMemory : ' + (navigator.deviceMemory || 'non exposé') + ' Go (plafonné par Chrome)');
+  const pm = performance.memory;
+  logLine('performance.memory : ' + (pm ? 'limite tas JS ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' Mo, utilisé ' + Math.round(pm.usedJSHeapSize / 1048576) + ' Mo' : 'non exposé'));
+  const keep = [], STEP = 128;
+  let ok = 0;
+  for (let i = 1; i <= 64; i++) {
+    logLine('tente ' + (i * STEP) + ' Mo de mémoire tampon…');
+    try { keep.push(new Uint8Array(STEP * 1048576)); ok = i * STEP; }
+    catch (e) { logLine('échec à ' + (i * STEP) + ' Mo : ' + e.message); break; }
+  }
+  logLine('RÉSULTAT : ' + ok + ' Mo réservés sans échec (tampon JavaScript, cumulé)');
+  keep.length = 0;
+  say('Mesure terminée : ' + ok + ' Mo. Voir le journal.');
+}
+/* Test 2 : mémoire WebAssembly (celle qu'ONNX Runtime utilise), par paliers de 128 Mo, chaque palier journalisé avant le grow. */
+function limitWasm() {
+  logLine('--- mesure mémoire WebAssembly ---');
+  const STEP_PAGES = 2048, MAX_PAGES = 65536;   /* 2048 pages de 64 Ko = 128 Mo ; 65536 pages = 4 Go (limite wasm32) */
+  let mem;
+  try { mem = new WebAssembly.Memory({initial: 0, maximum: MAX_PAGES}); }
+  catch (e) { logLine('mémoire WASM refusée dès le départ : ' + e.message); return; }
+  let mo = 0;
+  for (let i = 1; i * 128 <= 4096; i++) {
+    logLine('tente ' + (i * 128) + ' Mo de mémoire WASM…');
+    try { mem.grow(STEP_PAGES); mo = i * 128; }
+    catch (e) { logLine('échec à ' + (i * 128) + ' Mo : ' + e.message); break; }
+  }
+  logLine('RÉSULTAT : ' + mo + ' Mo de mémoire WASM obtenus sans échec');
+  say('Mesure WASM terminée : ' + mo + ' Mo. Voir le journal.');
+}
+$('clearlog').onclick = () => { localStorage.removeItem(LOG_KEY); $('journal').textContent = ''; };
+$('send').onclick = () => {
+  const text = $('prompt').value.trim();
+  if (!text || !worker) return;
+  $('send').disabled = true; $('answer').textContent = ''; say('Génération sur GPU…');
+  worker.postMessage({type: 'run', messages: [{role: 'user', content: text}]});
+};
+</script>
+</body></html>
