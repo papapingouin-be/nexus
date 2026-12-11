@@ -58,3 +58,23 @@ function openLlmConfig() {
   const sum = () => { b.textContent = '⚙ ' + llmSummary(); b.disabled = isBusy(); };
   sum(); window.llmRenderSummary = sum;
 })();
+/* 4.110 · bouton « Choix du dossier » (ligne des boutons de PARAMÈTRES, avant ⏏) : rouge clignotant tant qu'aucun dossier
+   n'est choisi, vert ensuite. Dossier = dossier des modèles (chooseDest) ; sans sélecteur de dossier (ex. Android),
+   on passe par l'import de dossier existant (fichiers importés = dossier choisi). */
+function dossierChosen() { return !!dest || totalBytes() > 0; }
+function renderDossierBtn() {
+  const b = $('btnDossier'); if (!b) return;
+  const ok = dossierChosen();
+  b.className = 'dossier-btn ' + (ok ? 'ok' : 'need');
+  b.disabled = isBusy();
+  b.title = ok ? 'Dossier des modèles : ' + (dest ? dest.name : 'fichiers importés') + ' · cliquer pour en choisir un autre' : 'Aucun dossier choisi : cliquer pour choisir le dossier des modèles';
+}
+(function dossierBind() {
+  const b = document.getElementById('btnDossier'); if (!b) return;
+  b.onclick = e => {
+    e.stopPropagation();
+    if (window.showDirectoryPicker) chooseDest();
+    else { importTarget = activeId || 'smol'; $('folderInput').click(); }
+  };
+  renderDossierBtn();
+})();

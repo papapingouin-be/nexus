@@ -28,6 +28,7 @@ function renderStorage() {
   if (S.loaded) { b.textContent = 'Décharger'; b.disabled = isBusy(); }
   else { b.textContent = 'Charger'; b.disabled = isBusy() || !p || (!isAltPack(p) && (!isComplete(p) || !runtimeReady())) || dl.busy; b.title = p && !isAltPack(p) && missingFor(p).length ? 'Manquant : ' + missingFor(p).join(', ') : 'Charger ' + (p?.name || ''); }
   $('transferStatus').textContent = S.phase === 'loading' ? 'stockage → RAM' : S.loaded ? 'session prête' : 'hors session';
+  if (typeof renderDossierBtn === 'function') renderDossierBtn();   // 4.110
 }
 const dtypeBytes = t => ({float32: 4, float16: 2, int8: 1, uint8: 1, bfloat16: 2})[t] || 4;
 function onRam(d) {

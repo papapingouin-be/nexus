@@ -14,6 +14,7 @@
 @@include css/06-cockpit-4-1.css
 @@include css/07-vecteurs-sql-4-34.css
 @@include css/08-modalites-multimodal.css
+@@include css/09-config-llm-4-110.css
 </style>
 </head>
 <body>
@@ -41,8 +42,7 @@
    <div class="prefgrid pg2 calcrow" style="display:none"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
    <div class="prefgrid pg2 calcrow" style="display:none"><select id="engSel" aria-label="Moteur du LLM texte" title="Moteur du LLM texte : ancien (fichiers locaux) ou nouvelle approche en iframe isolée"><option value="local">ONNX local</option><option value="alt-wllama">Wllama GGUF</option><option value="alt-webllm">WebLLM MLC</option></select><button id="btnAltCfg" type="button" title="Réglages de la nouvelle approche : URL GGUF, identifiant MLC, n_ctx, journal">⚙ Moteur</button></div>
    <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
-   <div class="ibar pgsep"><span id="modActs"></span><button type="button" class="ibtn" title="Téléchargement" aria-label="Téléchargement" onclick="document.querySelector('[data-mode=acquire]').click()">↓</button><button type="button" class="ibtn" title="Préférences" aria-label="Préférences" onclick="$('btnSettings').click()">⚙</button><button id="btnWizard" type="button" class="ibtn" title="Assistant de démarrage pas à pas" aria-label="Assistant de démarrage">✦</button></div>
-   <div id="situBox"></div>
+   <div class="ibar pgsep"><span id="situBox"></span><button type="button" id="btnDossier" class="dossier-btn need" title="Choisir le dossier des modèles">▱ Choix du dossier</button><span id="modActs"></span><button type="button" class="ibtn" title="Téléchargement" aria-label="Téléchargement" onclick="document.querySelector('[data-mode=acquire]').click()">↓</button><button type="button" class="ibtn" title="Préférences" aria-label="Préférences" onclick="$('btnSettings').click()">⚙</button><button id="btnWizard" type="button" class="ibtn" title="Assistant de démarrage pas à pas" aria-label="Assistant de démarrage">✦</button></div>
   </section>
   <div class="topr">
   <section class="box" id="storage" title="Stockages : taille et vitesse seulement si le navigateur les donne">
