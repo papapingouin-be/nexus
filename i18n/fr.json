@@ -1,7 +1,7 @@
 {
  "format": "nexus-lang",
  "version": 1,
- "nexus": "4.2",
+ "nexus": "5.0",
  "lang": "fr",
  "name": "Français",
  "reference": "fr",
@@ -3057,6 +3057,10 @@
   "ui.v42_messages_envoyes_modele": "Messages réellement envoyés au modèle",
   "ui.v42_modele_peut_proposer": "Le modèle peut proposer un appel d'outil en JSON quand au moins un outil est proposé",
   "ui.v42_langue_interface": "Langue de l'interface",
-  "ui.v434_vecteurs": "Vecteurs"
+  "ui.v434_vecteurs": "Vecteurs",
+  "ui.choix_du_dossier": "Choix du dossier",
+  "ui.aucun_dossier_choisi_cliquer_pour_choisir_le_dossier_des_modeles": "Aucun dossier choisi : cliquer pour choisir le dossier des modèles",
+  "ui.cliquer_pour_en_choisir_un_autre": " · cliquer pour en choisir un autre",
+  "ui.modele_moteur_cpu_ou_gpu_et_situation_de_la_recette": "Modèle, moteur, CPU ou GPU, et situation de la recette"
  }
 }

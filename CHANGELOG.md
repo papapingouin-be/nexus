@@ -2,6 +2,25 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 5.0 : version consolidée (fusion de la série 4.1 à 4.110)
+Tout le travail des branches de la série 4.x est fusionné dans main. Les branches de travail de cette série sont supprimées après fusion.
+- Configuration du LLM : une seule popup (modèle, moteur, CPU ou GPU, threads, situation 1 à 6) ; la zone PARAMÈTRES › Calcul n'a plus de « ? ».
+- Ligne des boutons : pastille de situation et bouton « Choix du dossier » (icône rouge clignotante, puis verte).
+- Moteurs LLM iframe (Wllama GGUF, WebLLM MLC) : téléchargement GGUF reprenable, WebLLM vérifié par une génération avant « prêt ».
+- Fichiers de langue fr et en-GB mis à jour pour les nouveaux libellés.
+- Démo en ligne : lien en tête du README (GitHub Pages, dossier docs/).
+Non vérifié : téléphone, téléchargements réels, moteurs réels, GitHub Pages (à activer dans les réglages du dépôt).
+
+## 4.110 : configuration du LLM plus lisible, téléchargement GGUF reprenable
+Demandes de Lo (thread « Polish LLM config popup and fix load error ») sur le journal du téléphone (Chrome Android, 12 déc.).
+- PARAMÈTRES › Calcul : le « ? » de la zone Situation est retiré. La pastille Situation est plus petite et place sur la ligne des boutons, avant ⏏.
+- Nouveau bouton « ▱ Choix du dossier » avant ⏏ : rouge clignotant tant qu'aucun dossier de modèles n'est choisi, vert ensuite. Sans sélecteur de dossier (navigateur mobile), il ouvre l'import de dossier existant.
+- Cause de l'erreur Wllama : le cache OPFS est refusé (page ouverte comme fichier), donc téléchargement d'un seul flux ; il s'arrête à 75 % avec « TypeError: network error » (une coupure réseau suffit). Correction : téléchargement par morceaux reprenables (en-tête Range), jusqu'à 6 reprises sans progrès, journal des coupures.
+- WebLLM « prêt en 2 s avec 0 Mo » : le moteur ne se déclarait pas prêt sans preuve. Il génère maintenant un token de test avant « prêt », et journalise le message de chargement de WebLLM.
+- L'ancien chemin ONNX n'est pas modifié.
+Vérifié : build ; test headless (Chromium, 390 px) de la ligne des boutons (pastille, bouton rouge puis vert, plus de « ? ») ; test de la fonction de téléchargement contre un serveur simulé (coupures, reprise, serveur sans Range, abandon après 6 reprises). Le chemin WebLLM (génération de test) n'est pas exécuté : le moteur réel n'est pas chargé ici.
+Non vérifié : téléphone, téléchargement réel depuis Hugging Face, reprise réelle après coupure, sélecteur de dossier sur Android (Chrome mobile ne propose peut-être pas showDirectoryPicker).
+
 ## 4.109 : configuration du LLM dans une seule popup
 Demande de Lo : la zone « choix modèle, situation 1 à 6, CPU ou GPU, moteur » est confuse et bogue avec Qwen3 en ONNX local. Une seule popup, plus cohérente.
 - PARAMÈTRES › Calcul : une ligne résumée (« ⚙ GPU · Qwen3 0.6B · ONNX ») ouvre « Configuration du LLM ». Les anciens contrôles restent masqués et pilotés par la popup.

@@ -1,5 +1,9 @@
 # NEXUS
 
+> **Démo en ligne** : [Ouvrir NEXUS 5.0](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+>
+> Online demo: [Open NEXUS 5.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
 Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun serveur ni compte n'est nécessaire.
@@ -14,18 +18,19 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 ## Utilisation
 
-Version livrable : `dist/nexus-v4.1.html`. Ouvrez ce fichier unique dans un navigateur récent (Chromium ou Firefox récent). Les fichiers de langue sont inclus.
+Version livrable : `dist/nexus-v5.0-scenarios.html`. Ouvrez ce fichier unique dans un navigateur récent (Chromium ou Firefox récent), ou utilisez la [démo en ligne](https://papapingouin-be.github.io/nexus/). Les fichiers de langue (fr, en-GB) sont inclus.
 
 ## Arborescence
 
 ```
-dist/        livrable généré : nexus-v4.1.html (HTML unique, à ouvrir directement)
+dist/        livrable généré : nexus-v5.0-scenarios.html (HTML unique, à ouvrir directement)
+docs/        page GitHub Pages : index.html (NEXUS 5.0) et demo-qwen3/ (démo)
 src/         sources de la version courante, découpées par domaine
   index.html gabarit du document (lignes « @@include » remplacées au build)
   css/       feuilles de style, dans l'ordre de cascade
   js/        code, un fichier par section (coeur, packs, worker, rendu, embedding, documents, RAG, outils, circuits, cockpit 4.1…)
 build/       build.py : fusion de src/ en un seul HTML
-i18n/        traductions fr et en-GB de la version 4.1
+i18n/        traductions fr et en-GB (version 5.0)
 tests/
   recettes/  recettes par version (scripts Playwright ou Node). 4.1 : recette40-v41.js, recette312-v41.js, ui41.js
   diagnostics/ page de diagnostic GPU

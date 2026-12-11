@@ -51,9 +51,9 @@ function renderSituation() {
   const box = $('situBox'); if (!box) return;
   const cur = situLevel();
   const ok = cur <= 5, c = ok ? '#2fbf71' : '#e5484d';
-  const pill = '<span id="situPill" data-situhelp="1" role="button" tabindex="0" title="Position actuelle : cliquer pour voir la situation" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid ' + c + ';background:' + c + ';color:#06111b;font-weight:700;box-shadow:0 0 10px ' + c + '">' + cur + '</span>';
-  const help = '<button type="button" id="situHelpBtn" data-situhelp="1" title="Aide et sélection" style="width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #6aa3c9;color:#6aa3c9">?</button>';
-  box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span class="mini" style="color:#9fb8c6">Situation</span>' + pill + help + '</div>';
+  const pill = '<span id="situPill" data-situhelp="1" role="button" tabindex="0" title="Position actuelle : cliquer pour voir la situation" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid ' + c + ';background:' + c + ';color:#06111b;font:700 10px system-ui;box-shadow:0 0 6px ' + c + '">' + cur + '</span>';
+  /* 4.110 : une seule pastille, sur la ligne des boutons (plus de « ? ») ; le clic ouvre la situation. */
+  box.innerHTML = pill;
   if (situOpen && $('modal').open) $('modalBody').innerHTML = '<h3>Situation de la recette</h3>' + situTable();
 }
 document.addEventListener('click', e => {

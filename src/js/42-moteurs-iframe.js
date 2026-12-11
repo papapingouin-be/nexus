@@ -89,6 +89,33 @@ function nexusAltChild() {
     self.Worker = function (url, opts) { const o = {...(opts || {})}; if (String(url).startsWith('blob:') && o.type === 'module') { delete o.type; tell('log', {text: 'worker Wllama lancé en mode classique (page ouverte comme fichier)'}); } return new NativeWorker(url, o); };
     self.Worker.prototype = NativeWorker.prototype;
   }
+  /* 4.110 : téléchargement du GGUF par morceaux reprenables. Sur le téléphone de Lo, le flux unique (4.107) s'arrêtait à 75 %
+     (« TypeError: network error ») : une coupure réseau faisait tout échouer. Ici, une coupure reprend à l'octet atteint
+     (en-tête Range) ; 6 échecs consécutifs sans progrès arrêtent. Si le serveur ignore Range, on repart de zéro. */
+  async function downloadGGUF(url, file, tell) {
+    const parts = []; let loaded = 0, total = 0, fails = 0, last = 0;
+    for (;;) {
+      try {
+        const r = await fetch(url, loaded ? {headers: {Range: 'bytes=' + loaded + '-'}} : {});
+        if (!r.ok) throw Error('HTTP ' + r.status);
+        if (loaded && r.status !== 206) { tell('log', {text: 'serveur sans reprise (HTTP ' + r.status + ') : nouveau téléchargement depuis 0', level: 'attention'}); parts.length = 0; loaded = 0; last = 0; }
+        if (!total) total = Number(r.headers.get('content-length')) || 0;
+        const reader = r.body.getReader();
+        for (;;) {
+          const {done, value} = await reader.read(); if (done) break;
+          parts.push(value); loaded += value.length; fails = 0;
+          if (loaded - last > 4e6) { last = loaded; tell('progress', {file, status: 'progress', loaded, total}); }
+        }
+        if (total && loaded < total) throw Error('flux fermé à ' + loaded + ' octets sur ' + total);
+        tell('progress', {file, status: 'progress', loaded, total});
+        return new Blob(parts);
+      } catch (e) {
+        if (++fails > 6) throw Error('téléchargement GGUF abandonné après 6 reprises sans progrès à ' + Math.round(loaded / 1048576) + ' Mo : ' + (e.message || e));
+        tell('log', {text: 'coupure à ' + Math.round(loaded / 1048576) + ' Mo (' + String(e.message || e).slice(0, 120) + ') → reprise dans ' + (3 * fails) + ' s', level: 'attention'});
+        await new Promise(res => setTimeout(res, 3000 * fails));
+      }
+    }
+  }
   const chatml = msgs => msgs.map(m => '<|im_start|>' + m.role + '\n' + m.content + '<|im_end|>\n').join('') + '<|im_start|>assistant\n';
   async function load(cfg) {
     kind = cfg.engine; const t0 = performance.now();
@@ -103,17 +130,20 @@ function nexusAltChild() {
       const file = decodeURIComponent(url.split('?')[0].split('/').pop() || 'model.gguf');
       tell('log', {text: 'téléchargement et mise en mémoire du GGUF (n_ctx ' + cfg.nCtx + ', ' + cfg.threads + ' thread(s))'});
       const lc = {n_ctx: cfg.nCtx, n_threads: cfg.threads};
-      try { await engine.loadModelFromUrl(url, {...lc, progressCallback: p => tell('progress', {file, status: 'progress', loaded: p.loaded, total: p.total})}); }
-      catch (e) {
-        /* 4.107 : le cache de Wllama (OPFS) est refusé quand la page n'a pas d'origine normale (fichier ouvert en file:// ou content://).
-           Repli : téléchargement direct en mémoire (sans cache), puis chargement depuis ce Blob. */
-        if (!/SecurityError|unsafe|getDirectory|storage|OPFS|not allowed|NotAllowed/i.test(String(e?.name) + ' ' + String(e?.message))) throw e;
-        tell('log', {text: 'cache du navigateur refusé (' + String(e?.message || e).slice(0, 120) + ') → téléchargement direct sans cache', level: 'attention'});
-        const r = await fetch(url); if (!r.ok) throw Error('Téléchargement GGUF : HTTP ' + r.status);
-        const total = Number(r.headers.get('content-length')) || 0, reader = r.body.getReader(), parts = []; let loaded = 0, last = 0;
-        for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); loaded += value.length; if (loaded - last > 4e6) { last = loaded; tell('progress', {file, status: 'progress', loaded, total}); } }
-        tell('log', {text: 'GGUF reçu (' + Math.round(loaded / 1048576) + ' Mo) → mise en mémoire'});
-        const blob = new Blob(parts); parts.length = 0;
+      const progressCb = p => tell('progress', {file, status: 'progress', loaded: p.loaded, total: p.total});
+      /* 4.110 : cache Wllama (OPFS) quand la page a une origine normale ; sinon, ou si le cache est refusé, téléchargement par morceaux reprenables. */
+      let viaCache = self.origin !== 'null';
+      if (viaCache) {
+        try { await engine.loadModelFromUrl(url, {...lc, progressCallback: progressCb}); }
+        catch (e) {
+          if (!/SecurityError|unsafe|getDirectory|storage|OPFS|not allowed|NotAllowed|network|Failed to fetch|NetworkError|TypeError/i.test(String(e?.name) + ' ' + String(e?.message))) throw e;
+          tell('log', {text: 'cache du navigateur refusé ou réseau coupé (' + String(e?.message || e).slice(0, 120) + ') → téléchargement par morceaux', level: 'attention'});
+          viaCache = false;
+        }
+      } else tell('log', {text: 'page sans origine normale : cache du navigateur non utilisé → téléchargement par morceaux'});
+      if (!viaCache) {
+        const blob = await downloadGGUF(url, file, tell);
+        tell('log', {text: 'GGUF reçu (' + Math.round(blob.size / 1048576) + ' Mo) → mise en mémoire'});
         await engine.loadModel([blob], lc);
       }
       tell('progress', {file, status: 'done'});
@@ -137,7 +167,14 @@ function nexusAltChild() {
       if (!selected) throw Error('Aucun Qwen3 0.6B dans le catalogue WebLLM installé. Modèles Qwen : ' + ids.filter(x => /qwen/i.test(x)).slice(0, 20).join(', '));
       tell('trace', {ev: 'model_selected', id: selected}); tell('log', {text: 'modèle MLC : ' + selected});
       const rec = list.find(x => x.model_id === selected) || {};
-      engine = await webllm.CreateMLCEngine(selected, {initProgressCallback: p => tell('progress', {file: selected, status: p.progress >= 1 ? 'done' : 'progress', loaded: Math.round((p.progress || 0) * 1000), total: 1000, text: p.text})});
+      let lastText = '';
+      engine = await webllm.CreateMLCEngine(selected, {initProgressCallback: p => { lastText = p.text || lastText; tell('progress', {file: selected, status: p.progress >= 1 ? 'done' : 'progress', loaded: Math.round((p.progress || 0) * 1000), total: 1000, text: p.text}); }});
+      tell('log', {text: 'WebLLM : ' + (lastText || 'aucun message de chargement') + ' · durée ' + Math.round(performance.now() - t0) + ' ms'});
+      /* 4.110 : « prêt » seulement si le modèle produit des tokens ; un chargement éclair sans octets était suspect (2 s, 0 Mo). */
+      const probe = await engine.chat.completions.create({messages: [{role: 'user', content: 'Dis oui.'}], max_tokens: 4, temperature: 0});
+      const nTok = probe.usage?.completion_tokens ?? (probe.choices?.[0]?.message?.content ? 1 : 0);
+      tell('log', {text: 'WebLLM : essai de génération, ' + nTok + ' token(s) produit(s)'});
+      if (!nTok) throw Error('WebLLM : modèle chargé mais aucune génération (sortie : ' + JSON.stringify(probe.choices?.[0]?.message?.content || '').slice(0, 80) + ')');
       const ctx = rec.overrides?.context_window_size || null;
       tell('ready', {ms: performance.now() - t0, url: selected, limit: ctx, name: selected, vram: rec.vram_required_MB || null,
         cfg: {model_type: 'mlc', layers: null, heads: null, kvHeads: null, headDim: null, hidden: null, inter: null, vocab: null, maxPos: ctx, tie: null, rope: null, note: 'modèle MLC chargé par WebLLM (iframe) : ' + selected}});
