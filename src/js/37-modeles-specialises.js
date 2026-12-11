@@ -64,8 +64,12 @@ function nexusSpecWorker() {
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
         if (task === 'florence') {
           /* 4.111 : CPU (wasm) ou GPU (webgpu), choisi dans « Configuration du LLM ». Pas de repli silencieux : une erreur remonte. */
-          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: d.device === 'webgpu' ? 'webgpu' : 'wasm'});
+          const dev = d.device === 'webgpu' ? 'webgpu' : 'wasm';
+          send('log', {text: 'Florence-2 : début du chargement · backend ' + dev + ' · WebGPU dans le worker : ' + (navigator.gpu ? 'oui' : 'non')});
+          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: dev});
+          send('log', {text: 'Florence-2 : modèle créé (poids lus)'});
           proc = await lib.AutoProcessor.from_pretrained(repoId);
+          send('log', {text: 'Florence-2 : processeur prêt'});
         } else {
           pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: d.device === 'webgpu' ? 'webgpu' : 'wasm'});
         }
@@ -77,9 +81,13 @@ function nexusSpecWorker() {
         } else if (task === 'text-to-speech') {
           const out = await pipe(d.text); audio = Float32Array.from(out.audio); sr = out.sampling_rate;
         } else if (task === 'florence') {
+          /* 4.111 : étapes écrites dans le journal (localStorage) pour localiser une chute de la page sur téléphone. */
           const img = await lib.RawImage.fromBlob(d.blob), P = '<MORE_DETAILED_CAPTION>';
+          send('log', {text: 'Florence-2 : image lue (' + img.width + '×' + img.height + ')'});
           const inputs = await proc(img, proc.construct_prompts(P));
+          send('log', {text: 'Florence-2 : entrées préparées, première génération lancée'});
           const ids = await pipe.generate({...inputs, max_new_tokens: 128});
+          send('log', {text: 'Florence-2 : génération terminée en ' + Math.round((performance.now() - t0) / 1000) + ' s'});
           const gen = proc.batch_decode(ids, {skip_special_tokens: false})[0];
           text = proc.post_process_generation(gen, P, img.size)[P];
         } else throw Error('tâche inconnue : ' + task);
