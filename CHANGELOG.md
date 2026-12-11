@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 5.0 : version consolidée (fusion de la série 4.1 à 4.110)
+Tout le travail des branches de la série 4.x est fusionné dans main. Les branches de travail de cette série sont supprimées après fusion.
+- Configuration du LLM : une seule popup (modèle, moteur, CPU ou GPU, threads, situation 1 à 6) ; la zone PARAMÈTRES › Calcul n'a plus de « ? ».
+- Ligne des boutons : pastille de situation et bouton « Choix du dossier » (icône rouge clignotante, puis verte).
+- Moteurs LLM iframe (Wllama GGUF, WebLLM MLC) : téléchargement GGUF reprenable, WebLLM vérifié par une génération avant « prêt ».
+- Fichiers de langue fr et en-GB mis à jour pour les nouveaux libellés.
+- Démo en ligne : lien en tête du README (GitHub Pages, dossier docs/).
+Non vérifié : téléphone, téléchargements réels, moteurs réels, GitHub Pages (à activer dans les réglages du dépôt).
+
 ## 4.110 : configuration du LLM plus lisible, téléchargement GGUF reprenable
 Demandes de Lo (thread « Polish LLM config popup and fix load error ») sur le journal du téléphone (Chrome Android, 12 déc.).
 - PARAMÈTRES › Calcul : le « ? » de la zone Situation est retiré. La pastille Situation est plus petite et place sur la ligne des boutons, avant ⏏.
