@@ -12,6 +12,23 @@ function llmSummary() {
   const p = packById(activeId), eng = isAltPack(p) ? (p.engine === 'wllama' ? 'Wllama' : 'WebLLM') : 'ONNX';
   return dev + thr + ' · ' + (isAltPack(p) ? 'Qwen3' : p.name.split(' · ')[0]) + ' · ' + eng;
 }
+/* 4.110 · Autres modèles (image, son) : état, moyen de les obtenir, et calcul réel. Le choix CPU/GPU ci-dessus ne les concerne pas.
+   Florence-2, Whisper et MMS-TTS tournent en CPU (WASM) dans cette version ; Janus-Pro-1B exige WebGPU. Pas de réglage GPU pour eux. */
+function otherModelsHtml() {
+  const rt = runtimeReady() ? 'runtime Transformers.js : téléchargé' : 'runtime Transformers.js : <b>à télécharger une fois</b>';
+  const rows = [
+    ['vis', 'florence', 'Image → texte (Florence-2)', 'CPU (WASM) : pas de réglage GPU dans cette version', 'Dans ENTRÉE, choisir Image puis ▶ Générer.'],
+    ['stt', 'whisper', 'Son → texte (Whisper)', 'CPU (WASM) : pas de réglage GPU', 'Dans ENTRÉE, choisir Son.'],
+    ['tts', 'mmsfra', 'Texte → son (MMS-TTS)', 'CPU (WASM) : pas de réglage GPU', 'Dans SORTIE, choisir Son.'],
+    ['img', 'janus', 'Texte → image (Janus-Pro-1B)', navigator.gpu ? 'GPU (WebGPU) requis : disponible sur cette page' : '<b>GPU (WebGPU) requis : absent sur cette page</b>, donc indisponible ici', 'Dans SORTIE, choisir Image puis charger.'],
+  ];
+  const li = rows.map(([slot, pid, name, calc, use]) => {
+    const p = packById(pid), got = p && isComplete(p);
+    const st = got ? '<b>téléchargé</b>' : '<b>non téléchargé</b> : ↓ Téléchargement, pack « ' + esc(p ? p.name.split(' · ')[0] : pid) + ' »';
+    return '<li><b>' + esc(name) + '</b> · ' + st + '<br><small class="muted">Calcul : ' + calc + '. Usage : ' + use + '</small></li>';
+  }).join('');
+  return '<p class="muted"><small>Étapes : 1) ' + rt + ' (↓ Téléchargement, une seule fois). 2) Télécharger chaque modèle voulu. 3) Le choisir et le charger dans PARAMÈTRES › Modalités (▶). Rien ne se charge sans clic.</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + '</ul>';
+}
 function llmBusyNote() { return (S.loaded || isBusy()) ? '<p class="muted">Décharger le LLM pour changer ces réglages.</p>' : ''; }
 function openLlmConfig() {
   const locked = !!(S.loaded || isBusy());
@@ -32,8 +49,9 @@ function openLlmConfig() {
     '<h4>3 · Calcul</h4><div class="prefgrid pg2">' +
       '<label>Backend<select id="lcDev"' + (locked ? ' disabled' : '') + '><option value="wasm"' + (devSelDevice() !== 'webgpu' ? ' selected' : '') + '>CPU (WASM)</option><option value="webgpu"' + (devSelDevice() === 'webgpu' ? ' selected' : '') + '>GPU (WebGPU)</option></select></label>' +
       '<label>Threads CPU<select id="lcThr"' + (locked ? ' disabled' : '') + '>' + thrOpts + '</select></label></div>' +
-    '<small class="muted">GPU : repli automatique sur CPU si WebGPU est indisponible (dit dans le journal). Threads : sans effet sur GPU.</small>' +
-    '<h4>4 · Situation de la recette</h4>' + situTable() +
+    '<small class="muted">Ce choix ne vaut que pour le LLM texte. GPU : repli automatique sur CPU si WebGPU est indisponible (dit dans le journal). Threads : sans effet sur GPU.</small>' +
+    '<h4>4 · Autres modèles (image, son)</h4>' + otherModelsHtml() +
+    '<h4>5 · Situation de la recette</h4>' + situTable() +
     '<p><button id="lcAlt" type="button">Réglages du moteur iframe (URL GGUF, MLC, n_ctx, journal)…</button></p>');
   const bindChange = (id, fn) => { const el = $(id); if (el) el.onchange = () => { fn(el.value); renderAll(); openLlmConfig(); }; };
   bindChange('lcModel', v => {
