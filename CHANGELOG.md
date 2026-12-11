@@ -2,6 +2,15 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.109 : configuration du LLM dans une seule popup
+Demande de Lo : la zone « choix modèle, situation 1 à 6, CPU ou GPU, moteur » est confuse et bogue avec Qwen3 en ONNX local. Une seule popup, plus cohérente.
+- PARAMÈTRES › Calcul : une ligne résumée (« ⚙ GPU · Qwen3 0.6B · ONNX ») ouvre « Configuration du LLM ». Les anciens contrôles restent masqués et pilotés par la popup.
+- La popup a quatre parties : 1 modèle ONNX (ou aucun), 2 moteur (ONNX local, Wllama, WebLLM), 3 calcul (CPU ou GPU, threads), 4 situation de la recette 1 à 6. Les réglages se changent avant le chargement.
+- Avec un moteur iframe, le modèle est imposé par le moteur ; un lien mène aux réglages iframe (URL GGUF, MLC, journal).
+- Le bug signalé (Qwen3 et ONNX local) n'a pas été reproduit en headless : pas d'erreur de page dans le parcours choix de modèle, moteur, GPU, situation. La cause reste à confirmer avec le journal de Lo.
+Vérifié : build OK ; test headless de la popup (modèle, moteur, aucun, GPU, situation 3, résumé) ; ancien chemin et Wllama : chargement et génération simulés.
+Non vérifié : téléphone, et le plantage ONNX (la mémoire, traitée en 4.108).
+
 ## 4.108 : Qwen3 ONNX en q4f16 avec poids séparés (moins de mémoire au chargement)
 Journal de Lo : model_q4.onnx (877 Mo, un seul fichier, embeddings en fp32) ferme la page à la création de la session (fichier en mémoire JS + copie dans le tas WASM).
 - Nouveau pack « Qwen3 0.6B · q4f16 poids séparés » : graphe onnx/model_q4f16.onnx (0,3 Mo) + onnx/model_q4f16.onnx_data (570 Mo), dépôt econetworkai/Qwen3-0.6B-ONNX-external-data ; config et tokenizer d'onnx-community/Qwen3-0.6B-ONNX. L'ancien pack Qwen3 Q4 reste.

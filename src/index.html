@@ -38,8 +38,8 @@
    <small class="pgl">Modalités</small>
    <div id="modSlots"></div>
    <small class="pgl">Calcul</small>
-   <div class="prefgrid pg2 calcrow"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
-   <div class="prefgrid pg2 calcrow"><select id="engSel" aria-label="Moteur du LLM texte" title="Moteur du LLM texte : ancien (fichiers locaux) ou nouvelle approche en iframe isolée"><option value="local">ONNX local</option><option value="alt-wllama">Wllama GGUF</option><option value="alt-webllm">WebLLM MLC</option></select><button id="btnAltCfg" type="button" title="Réglages de la nouvelle approche : URL GGUF, identifiant MLC, n_ctx, journal">⚙ Moteur</button></div>
+   <div class="prefgrid pg2 calcrow" style="display:none"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
+   <div class="prefgrid pg2 calcrow" style="display:none"><select id="engSel" aria-label="Moteur du LLM texte" title="Moteur du LLM texte : ancien (fichiers locaux) ou nouvelle approche en iframe isolée"><option value="local">ONNX local</option><option value="alt-wllama">Wllama GGUF</option><option value="alt-webllm">WebLLM MLC</option></select><button id="btnAltCfg" type="button" title="Réglages de la nouvelle approche : URL GGUF, identifiant MLC, n_ctx, journal">⚙ Moteur</button></div>
    <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
    <div class="ibar pgsep"><span id="modActs"></span><button type="button" class="ibtn" title="Téléchargement" aria-label="Téléchargement" onclick="document.querySelector('[data-mode=acquire]').click()">↓</button><button type="button" class="ibtn" title="Préférences" aria-label="Préférences" onclick="$('btnSettings').click()">⚙</button><button id="btnWizard" type="button" class="ibtn" title="Assistant de démarrage pas à pas" aria-label="Assistant de démarrage">✦</button></div>
    <div id="situBox"></div>
@@ -661,6 +661,7 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/40-chargement-visuel.js
 @@include js/41-entree-media.js
 @@include js/42-moteurs-iframe.js
+@@include js/43-config-llm.js
 </script>
 </body>
 </html>
