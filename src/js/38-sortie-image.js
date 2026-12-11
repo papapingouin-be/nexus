@@ -90,16 +90,16 @@ function imgState() {
 
 /* Une entrée dans la boîte SORTIE : grisée sans WebGPU, sans pack ou sans runtime ; sinon chargeable à la demande. */
 function imgItem() {
-  const off = t => '<span class="mod in" title="' + esc(t) + '">○ 🖼 Image</span>';
+  const off = t => '<span class="mod in" title="' + esc(t) + '">○ 🖼 Texte → image</span>';
   if (!navigator.gpu) return off('WebGPU absent sur cette page : Janus-Pro-1B ne peut pas tourner ici (aucun repli CPU)');
   if (!runtimeReady()) return off('Runtime Transformers.js absent : à télécharger (page Téléchargement)');
   const p = packById(JANUS.pack);
   if (!p || !isComplete(p)) return off('Non téléchargé : ' + (p ? p.name : 'Janus-Pro-1B') + ' (page Téléchargement)');
-  if (IMG.phase === 'loading') return '<span class="mod in">… 🖼 Image (chargement)</span>';
-  if (IMG.phase === 'busy') return '<span class="mod on">● 🖼 Image (génération)</span>';
+  if (IMG.phase === 'loading') return '<span class="mod in">… 🖼 Texte → image (chargement)</span>';
+  if (IMG.phase === 'busy') return '<span class="mod on">● 🖼 Texte → image (génération)</span>';
   if (IMG.phase === 'ready') return '<button type="button" class="mod on" data-act="img-gen" title="Génère une image à partir du texte de la zone de saisie">🖼 Générer depuis la saisie</button><button type="button" class="mod in" data-act="img-unload" title="Libérer la mémoire de Janus-Pro-1B">décharger</button>';
   const why = IMG.phase === 'error' ? ' · erreur : ' + esc(IMG.err) : '';
-  return '<button type="button" class="mod in" data-act="img-load" title="Charger Janus-Pro-1B (WebGPU) en mémoire, à la demande">○ 🖼 Image · charger' + why + '</button>';
+  return '<button type="button" class="mod in" data-act="img-load" title="Charger Janus-Pro-1B (WebGPU) en mémoire, à la demande">○ 🖼 Texte → image · charger' + why + '</button>';
 }
 
 function imgLoad() {

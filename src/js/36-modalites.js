@@ -33,11 +33,11 @@ function modState(m) {
 
 /* 4.40 · un modèle par type multimodal, choisi dans PARAMÈTRES. Seuls les modèles complètement téléchargés sont proposés. */
 const MOD_SLOTS = [
-  {slot: 'txt', kind: 'LLM', label: 'Texte'},
-  {slot: 'stt', kind: 'STT', label: 'Parole'},
-  {slot: 'tts', kind: 'TTS', label: 'Voix'},
-  {slot: 'vis', kind: 'Vision', label: 'Vision'},
-  {slot: 'img', kind: 'Image', label: 'Image'},
+  {slot: 'txt', kind: 'LLM', label: 'Texte (LLM)'},
+  {slot: 'stt', kind: 'STT', label: 'Son → texte (Whisper)'},
+  {slot: 'tts', kind: 'TTS', label: 'Texte → son (MMS-TTS, voix de sortie)'},
+  {slot: 'vis', kind: 'Vision', label: 'Image → texte (Florence-2)'},
+  {slot: 'img', kind: 'Image', label: 'Texte → image (Janus-Pro-1B, WebGPU)'},
 ];
 const MOD_CHOICE = {};   // type → id du pack choisi par l'utilisateur
 const MOD_LABEL = {aucun: 'aucun', absent: 'absent', 'stocké': 'téléchargé', 'réseau': 'via réseau', 'déchargé': 'déchargé', chargement: 'chargement', 'en mémoire': 'chargé', calcul: 'en cours', erreur: 'erreur'};
@@ -71,6 +71,15 @@ function slotState(slot) {
 /* 4.44 · une ligne compacte par type : icône, nom court du modèle, état réel. Un clic passe au modèle suivant (aucun → modèles téléchargés → aucun). */
 const MOD_ICON = {txt: '⌨', stt: '🎙', tts: '🔊', vis: '👁', img: '🖼'};
 function modShort(p) { return p ? p.name.split(' · ')[0] : 'aucun'; }
+/* Nom court de chaque type, affiché quand aucun modèle n'est choisi (sinon la ligne ne dit pas à quoi elle sert). */
+const MOD_SHORT = {txt: 'Texte', stt: 'Son → texte', tts: 'Texte → son', vis: 'Image → texte', img: 'Texte → image'};
+/* Ligne grisée : dit pourquoi on ne peut pas choisir, et quoi faire (au lieu d'une ligne grisée muette). */
+function slotDisabledReason(slot) {
+  if (slot === 'img' && !navigator.gpu) return 'WebGPU absent sur cette page : Janus-Pro-1B ne peut pas tourner ici (pas de repli CPU).';
+  if (!runtimeReady()) return 'Runtime Transformers.js absent : le télécharger dans ↓ Téléchargement.';
+  const sl = MOD_SLOTS.find(s => s.slot === slot), pk = slotCandidates(slot);
+  return 'Aucun modèle téléchargé pour ce type (' + (pk.length ? pk.map(p => p.name.split(' · ')[0]).join(' ou ') : sl.kind) + '). Le télécharger dans ↓ Téléchargement, puis le choisir ici.';
+}
 /* 4.105 : LLM texte « aucun » : l'app ne charge plus de LLM texte. Mémorisé dans ce navigateur. */
 var TXT_NONE = (function () { try { return localStorage.getItem('nexus.txtNone') === '1'; } catch { return false; } })();
 function modOptions(slot) {
@@ -82,9 +91,9 @@ function renderModSlots() {
   const host = document.getElementById('modSlots'); if (!host) return;
   const busy = !!(S.loaded || isBusy());
   const rows = MOD_SLOTS.map(sl => {
-    const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = modShort(packById(cur)) || 'aucun';
+    const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = cur ? modShort(packById(cur)) : (MOD_SHORT[sl.slot] + ' · aucun');
     const opts = modOptions(sl.slot), disabled = opts.length < 2 || (sl.slot === 'txt' && busy);
-    const tip = sl.label + ' : ' + name + ' · ' + (MOD_LABEL[code] || code) + (disabled ? '' : ' (cliquer pour changer)');
+    const tip = sl.label + ' : ' + name + ' · ' + (MOD_LABEL[code] || code) + (disabled ? ' · ' + slotDisabledReason(sl.slot) : ' (cliquer pour changer)');
     /* 4.49 · action par type : ▶ charge le modèle de ce type (état stocké ou déchargé), ⏏ le libère (état en mémoire). */
     const canLoad = (code === 'stocké' || code === 'déchargé' || code === 'réseau') && !isBusy(), canUnload = code === 'en mémoire';
     const one = canUnload ? '<button type="button" class="ibtn mini" data-modone="unload" data-slot="' + sl.slot + '" title="Décharger ' + esc(sl.label) + '" aria-label="Décharger ' + esc(sl.label) + '">⏏</button>'

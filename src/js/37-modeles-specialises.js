@@ -13,7 +13,7 @@
 const SPEC_TASK = {
   stt: {pack: 'whisper', task: 'automatic-speech-recognition', ic: '🎙', lab: 'Son'},
   tts: {pack: 'mmsfra', task: 'text-to-speech', ic: '🔊', lab: 'Son'},
-  vis: {pack: 'florence', task: 'florence', ic: '🖼', lab: 'Image'},
+  vis: {pack: 'florence', task: 'florence', ic: '🖼', lab: 'Image → texte'},
 };
 const SPEC_FILES = {
   whisper: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
