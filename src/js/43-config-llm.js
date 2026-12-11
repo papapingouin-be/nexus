@@ -30,14 +30,13 @@ function otherModelsHtml() {
     const sel = '<select id="omDev-' + slot + '"' + (loaded ? ' disabled' : '') + ' aria-label="Calcul ' + esc(name) + '">' +
       '<option value="cpu"' + (cur === 'cpu' ? ' selected' : '') + '>CPU (WASM)</option>' +
       '<option value="gpu"' + (cur === 'gpu' ? ' selected' : '') + (gpuOk ? '' : ' disabled') + '>GPU (WebGPU)' + (gpuOk ? '' : ' : absent ici') + '</option></select>';
-    return '<li><b>' + esc(name) + '</b> · ' + st + '<br><small class="muted">Calcul : </small>' + sel +
-      '<br><small class="muted">Moteur : Transformers.js (un seul). ' + (loaded ? 'Décharger ce modèle pour changer le calcul. ' : 'Effet au prochain chargement. ') + 'Usage : ' + use + '</small></li>';
+    return '<li><b>' + esc(name) + '</b> · ' + st + '<br>Calcul : ' + sel +
+      '<br><small class="muted">' + use + (loaded ? ' Décharger pour changer le calcul.' : '') + '</small></li>';
   }).join('');
-  const janusLoaded = !!(IMG && IMG.w);
   const janus = '<li><b>Texte → image (Janus-Pro-1B)</b> · ' + (packById('janus') && isComplete(packById('janus')) ? '<b>téléchargé</b>' : '<b>non téléchargé</b> : ↓ Téléchargement, pack « Janus-Pro-1B »') +
-    '<br><small class="muted">Calcul : GPU (WebGPU) seulement, pas de repli CPU. ' + (gpuOk ? 'WebGPU disponible sur cette page.' : '<b>WebGPU absent sur cette page : indisponible ici.</b>') +
-    ' Moteur : Transformers.js (un seul). Usage : dans SORTIE, choisir Image puis charger.' + (janusLoaded ? ' (chargé)' : '') + '</small></li>';
-  return '<p class="muted"><small>Étapes : 1) runtime Transformers.js : ' + (runtimeReady() ? 'téléchargé' : '<b>à télécharger une fois</b>') + ' (↓ Téléchargement). 2) Télécharger chaque modèle voulu. 3) Le choisir et le charger dans PARAMÈTRES › Modalités (▶). Rien ne se charge sans clic.</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + janus + '</ul>';
+    '<br>Calcul : <b>GPU (WebGPU) seul</b>' + (gpuOk ? '' : ' · <b>absent sur cette page</b>') +
+    '<br><small class="muted">Dans SORTIE, choisir Image puis charger.</small></li>';
+  return '<p class="muted"><small>Un téléchargement (↓ Téléchargement), puis un choix ici, puis ▶ dans PARAMÈTRES › Modalités. Rien ne se charge sans clic.' + (runtimeReady() ? '' : ' Runtime Transformers.js à télécharger une fois.') + '</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + janus + '</ul>';
   return '<p class="muted"><small>Étapes : 1) ' + rt + ' (↓ Téléchargement, une seule fois). 2) Télécharger chaque modèle voulu. 3) Le choisir et le charger dans PARAMÈTRES › Modalités (▶). Rien ne se charge sans clic.</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + '</ul>';
 }
 function llmBusyNote() { return (S.loaded || isBusy()) ? '<p class="muted">Décharger le LLM pour changer ces réglages.</p>' : ''; }
