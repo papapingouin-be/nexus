@@ -4,6 +4,8 @@
 >
 > Online demo: [Open NEXUS 5.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
+![NEXUS 5.0 : inférence, mémoire, entrée et assemblage du contexte](docs/medias/nexus-5.0.png)
+
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
 Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun serveur ni compte n'est nécessaire.
