@@ -148,7 +148,7 @@ function nexusWorker() {
            (crossOriginIsolated, SharedArrayBuffer) et écrit alors 1 dans env.wasm.numThreads : c'est cette valeur qui est rapportée. */
         const thrReq = d.device === 'webgpu' ? 1 : Math.max(1, Math.min(64, Math.floor(Number(d.threads) || 1)));
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: thrReq, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
-        send('log', {text: 'Worker : création session ONNX'});
+        send('log', {text: 'Worker : création session ONNX · dtype ' + (d.dtype || 'q4') + (d.ext ? ' · poids séparés (' + d.ext + ' fichier' + (d.ext > 1 ? 's' : '') + ' .onnx_data)' : '')});
         /* 1.1 : backend demandé (WASM ou WebGPU). En WebGPU, on lit l'adaptateur réel ; en cas d'absence ou d'échec
            de création de la session, repli explicite sur WASM, signalé à la page (jamais silencieux). */
         let device = d.device === 'webgpu' ? 'webgpu' : 'wasm', fallback = null, adapter = null;
@@ -170,7 +170,7 @@ function nexusWorker() {
           } catch (e) { fallback = e.message; if (d.strict) { send('gpuFallback', {text: fallback}); return; } device = 'wasm'; send('log', {text: 'Worker : WebGPU indisponible (' + e.message + ') → repli sur WASM'}); }
         }
         if (device === 'webgpu') lib.env.backends.onnx.logLevel = 'error';   // avertissements d'attribution de nœuds : journal seulement
-        const mkPipe = dev => lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {device: dev, dtype: 'q4', ...(dev === 'webgpu' ? {session_options: {logSeverityLevel: 3}} : {}), progress_callback: p => send('progress', {file: p.file, status: p.status, loaded: p.loaded ?? null, total: p.total ?? null})});
+        const mkPipe = dev => lib.pipeline('text-generation', d.repo.replace('https://huggingface.co/', ''), {device: dev, dtype: d.dtype || 'q4', ...(d.ext ? {use_external_data_format: d.ext} : {}), ...(dev === 'webgpu' ? {session_options: {logSeverityLevel: 3}} : {}), progress_callback: p => send('progress', {file: p.file, status: p.status, loaded: p.loaded ?? null, total: p.total ?? null})});
         try { g = await mkPipe(device); }
         catch (e) {
           if (device !== 'webgpu') throw e;
@@ -338,7 +338,7 @@ let pendingFallback = null;   // motif du repli GPU -> CPU, affiché quand la se
 function loadModel() {
   if (TXT_NONE) { hint('Texte : « aucun » est choisi. Choisis un LLM dans Paramètres pour le charger.', 'warn'); return; }   /* 4.105 */
   const p = packById(activeId);
-  if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || missingFor(p).length || dl.busy) return;
+  if (isBusy() || S.loaded || !p || p.kind !== 'LLM' || (!isAltPack(p) && missingFor(p).length) || dl.busy) return;   /* 4.106 : un moteur iframe n'a pas de fichiers locaux */
   if (LV_GATE.queue.some(q => q.kind === 'LLM')) return;
   lvGateOpen('LLM', p.name, () => loadModelNow());
 }
@@ -350,6 +350,7 @@ function loadModelNow() {
   S.loadT0 = performance.now(); S.loadMs = null; S.loadMarks = {}; pendingFallback = null;
   setPhase('loading', 'CHARGEMENT'); hint('Initialisation du worker et lecture locale des fichiers…'); renderAll();
   loadVizStart(p);   // 4.59 : panneau de mise en mémoire (40-chargement-visuel.js)
+  if (isAltPack(p)) { altStart(p); return; }   /* 4.106 : nouvelle approche (iframe isolée, 42-moteurs-iframe.js) */
   startWorker(p, devSelDevice());
 }
 function startWorker(p, device) {
@@ -365,7 +366,9 @@ function startWorker(p, device) {
     clearTimeout(loadDeadline); loadDeadline = setTimeout(() => fail('Initialisation interrompue après ' + fmt((performance.now() - S.loadT0) / 1000, 0) + ' s d\'attente (limite ' + fmt(lim.ms / 1000, 0) + ' s = 600 s + 1 s par Mo pour ' + bytes(lim.weights) + ' de poids) · étape en cours : ' + loadVizStageText()), lim.ms);
     const names = [...p.urls.map(([n]) => basename(n)), ...RUNTIME];
     S.reqDevice = device;
-    worker.postMessage({type: 'load', device, threads: thrPref, strict: gpu, repo: p.repo, files: names.map(n => [n, RUNTIME.includes(n) ? rootFiles.get(n) : fileOf(p, n)])});
+    /* 4.108 : dtype du pack (q4 par défaut) et nombre de fichiers de poids séparés (.onnx_data, .onnx_data_1…) */
+    const extN = p.urls.filter(([n]) => /\.onnx_data(_\d+)?$/.test(n)).length;
+    worker.postMessage({type: 'load', device, threads: thrPref, strict: gpu, repo: p.repo, dtype: p.dtype || 'q4', ext: extN, files: names.map(n => [n, RUNTIME.includes(n) ? rootFiles.get(n) : fileOf(p, n)])});
   } catch (e) { fail(String(e)); }
 }
 /* GPU refusé dans la page : on libère l'enveloppe (fetch et mémoire restaurés) et on charge sur CPU dans le worker. */

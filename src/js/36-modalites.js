@@ -40,11 +40,13 @@ const MOD_SLOTS = [
   {slot: 'img', kind: 'Image', label: 'Image'},
 ];
 const MOD_CHOICE = {};   // type → id du pack choisi par l'utilisateur
-const MOD_LABEL = {aucun: 'aucun', absent: 'absent', 'stocké': 'téléchargé', 'déchargé': 'déchargé', chargement: 'chargement', 'en mémoire': 'chargé', calcul: 'en cours', erreur: 'erreur'};
-function slotCandidates(slot) { const sl = MOD_SLOTS.find(s => s.slot === slot); return PACKS.filter(p => sl && p.kind === sl.kind); }
+const MOD_LABEL = {aucun: 'aucun', absent: 'absent', 'stocké': 'téléchargé', 'réseau': 'via réseau', 'déchargé': 'déchargé', chargement: 'chargement', 'en mémoire': 'chargé', calcul: 'en cours', erreur: 'erreur'};
+function slotCandidates(slot) { const sl = MOD_SLOTS.find(s => s.slot === slot); return PACKS.filter(p => sl && p.kind === sl.kind).concat(slot === 'txt' ? ALT_PACKS : []); }   // 4.106 : moteurs iframe proposés pour le texte
+/* 4.106 : un LLM est utilisable s'il est téléchargé (ancien moteur) ou s'il passe par un moteur iframe (poids pris sur le réseau). */
+const llmUsable = p => !!p && (isAltPack(p) || (runtimeReady() && isComplete(p)));
 /* Pack effectif d'un type : le choix de l'utilisateur s'il est téléchargé, sinon le premier téléchargé, sinon null. */
 function slotPack(slot) {
-  if (slot === 'txt') { if (TXT_NONE) return null; const a = packById(activeId); return a && runtimeReady() && isComplete(a) ? a : null; }   // Texte : le LLM actif (même choix que PARAMÈTRES › LLM)
+  if (slot === 'txt') { if (TXT_NONE) return null; const a = packById(activeId); return llmUsable(a) ? a : null; }   // Texte : le LLM actif (même choix que PARAMÈTRES › LLM)
   if (MOD_CHOICE[slot] === '') return null;   // « aucun » choisi explicitement
   const dl = runtimeReady() ? slotCandidates(slot).filter(p => isComplete(p)) : [];
   return dl.find(p => p.id === MOD_CHOICE[slot]) || dl[0] || null;
@@ -53,10 +55,11 @@ function slotPack(slot) {
 function txtState() {
   const p = packById(activeId);
   if (!p) return {code: 'absent', text: 'aucun modèle sélectionné'};
-  if (!runtimeReady() || !isComplete(p)) return {code: 'absent', text: p.name + ' · non téléchargé'};
+  if (!llmUsable(p)) return {code: 'absent', text: p.name + ' · non téléchargé'};
   if (S.loaded === p.id && S.phase === 'loading') return {code: 'chargement', text: p.name + ' · chargement en cours'};
   if (S.loaded === p.id && (S.phase === 'running' || S.phase === 'stopping')) return {code: 'calcul', text: p.name + ' · génération en cours'};
   if (S.loaded === p.id) return {code: 'en mémoire', text: p.name + ' · session prête'};
+  if (isAltPack(p)) return {code: 'réseau', text: p.name + ' · moteur iframe, poids pris sur le réseau (cache du navigateur)'};   // 4.106
   return {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
 }
 function slotState(slot) {
@@ -71,7 +74,7 @@ function modShort(p) { return p ? p.name.split(' · ')[0] : 'aucun'; }
 /* 4.105 : LLM texte « aucun » : l'app ne charge plus de LLM texte. Mémorisé dans ce navigateur. */
 var TXT_NONE = (function () { try { return localStorage.getItem('nexus.txtNone') === '1'; } catch { return false; } })();
 function modOptions(slot) {
-  const dl = slotCandidates(slot).filter(p => runtimeReady() && isComplete(p)).map(p => p.id);
+  const dl = slotCandidates(slot).filter(p => isAltPack(p) || (runtimeReady() && isComplete(p))).map(p => p.id);
   return [''].concat(dl);   // 4.105 : « aucun » possible pour le texte aussi (plus de LLM imposé)
 }
 function modCurrentId(slot) { const cur = slotPack(slot); return cur ? cur.id : ''; }
@@ -83,7 +86,7 @@ function renderModSlots() {
     const opts = modOptions(sl.slot), disabled = opts.length < 2 || (sl.slot === 'txt' && busy);
     const tip = sl.label + ' : ' + name + ' · ' + (MOD_LABEL[code] || code) + (disabled ? '' : ' (cliquer pour changer)');
     /* 4.49 · action par type : ▶ charge le modèle de ce type (état stocké ou déchargé), ⏏ le libère (état en mémoire). */
-    const canLoad = (code === 'stocké' || code === 'déchargé') && !isBusy(), canUnload = code === 'en mémoire';
+    const canLoad = (code === 'stocké' || code === 'déchargé' || code === 'réseau') && !isBusy(), canUnload = code === 'en mémoire';
     const one = canUnload ? '<button type="button" class="ibtn mini" data-modone="unload" data-slot="' + sl.slot + '" title="Décharger ' + esc(sl.label) + '" aria-label="Décharger ' + esc(sl.label) + '">⏏</button>'
       : '<button type="button" class="ibtn mini" data-modone="load" data-slot="' + sl.slot + '"' + (canLoad ? '' : ' disabled') + ' title="Charger ' + esc(sl.label) + ' en mémoire" aria-label="Charger ' + esc(sl.label) + '">▶</button>';
     return '<div class="mline"><button type="button" class="msl" id="ms-' + sl.slot + '" data-modcycle="' + sl.slot + '"' + (disabled ? ' disabled' : '') + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
@@ -103,7 +106,7 @@ function modAnyLoaded() {
 function modPendingLoad() {
   const multi = MOD_SLOTS.filter(sl => sl.slot !== 'txt').some(sl => { const st = sl.slot === 'img' ? IMG : SPEC[sl.slot]; return slotPack(sl.slot) && !st.w; });
   const p = packById(activeId);
-  return multi || !!(p && runtimeReady() && isComplete(p) && !S.loaded);
+  return multi || !!(llmUsable(p) && !S.loaded);
 }
 function modUnloadAll() {
   if (isBusy()) return log('Décharger : un calcul est en cours, rien n\'a été déchargé.');
@@ -120,7 +123,7 @@ function modLoadSelection() {
     if (!st.w) specLoad(sl.slot);   // img passe par imgLoad dans specLoad
   }
   const p = packById(activeId);
-  if (!S.loaded && !isBusy() && p && runtimeReady() && isComplete(p)) loadModel();
+  if (!S.loaded && !isBusy() && llmUsable(p)) loadModel();
   renderAll();
 }
 document.addEventListener('click', e => {

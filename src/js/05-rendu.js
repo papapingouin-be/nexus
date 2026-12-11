@@ -16,6 +16,8 @@ function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); co
 function renderHeader() {
   document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running; });
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
+  if (typeof renderAltRow === 'function') renderAltRow();   // 4.106 : choix du moteur LLM
+  if (typeof window.llmRenderSummary === 'function') window.llmRenderSummary();   // 4.109 : résumé de la configuration du LLM
   const eb = $('engineBadge'); if (eb) { const g = S.loaded && S.device?.used === 'webgpu'; eb.textContent = g ? '◆ GPU · WebGPU' : S.loaded ? '▦ CPU · WASM' : 'MOTEUR RÉEL · local'; eb.classList.toggle('gpu', !!g); eb.title = g ? 'Calcul du LLM sur GPU (WebGPU)' : 'Moteur d\'exécution : CPU (WASM) ou GPU (WebGPU) au chargement'; }
 }
 function renderStorage() {
@@ -24,7 +26,7 @@ function renderStorage() {
   const p = packById(activeId);
   const b = $('btnLoad');
   if (S.loaded) { b.textContent = 'Décharger'; b.disabled = isBusy(); }
-  else { b.textContent = 'Charger'; b.disabled = isBusy() || !p || !isComplete(p) || !runtimeReady() || dl.busy; b.title = p && missingFor(p).length ? 'Manquant : ' + missingFor(p).join(', ') : 'Charger ' + (p?.name || ''); }
+  else { b.textContent = 'Charger'; b.disabled = isBusy() || !p || (!isAltPack(p) && (!isComplete(p) || !runtimeReady())) || dl.busy; b.title = p && !isAltPack(p) && missingFor(p).length ? 'Manquant : ' + missingFor(p).join(', ') : 'Charger ' + (p?.name || ''); }
   $('transferStatus').textContent = S.phase === 'loading' ? 'stockage → RAM' : S.loaded ? 'session prête' : 'hors session';
 }
 const dtypeBytes = t => ({float32: 4, float16: 2, int8: 1, uint8: 1, bfloat16: 2})[t] || 4;

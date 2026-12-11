@@ -2,6 +2,43 @@
 
 Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
 
+## 4.109 : configuration du LLM dans une seule popup
+Demande de Lo : la zone « choix modèle, situation 1 à 6, CPU ou GPU, moteur » est confuse et bogue avec Qwen3 en ONNX local. Une seule popup, plus cohérente.
+- PARAMÈTRES › Calcul : une ligne résumée (« ⚙ GPU · Qwen3 0.6B · ONNX ») ouvre « Configuration du LLM ». Les anciens contrôles restent masqués et pilotés par la popup.
+- La popup a quatre parties : 1 modèle ONNX (ou aucun), 2 moteur (ONNX local, Wllama, WebLLM), 3 calcul (CPU ou GPU, threads), 4 situation de la recette 1 à 6. Les réglages se changent avant le chargement.
+- Avec un moteur iframe, le modèle est imposé par le moteur ; un lien mène aux réglages iframe (URL GGUF, MLC, journal).
+- Le bug signalé (Qwen3 et ONNX local) n'a pas été reproduit en headless : pas d'erreur de page dans le parcours choix de modèle, moteur, GPU, situation. La cause reste à confirmer avec le journal de Lo.
+Vérifié : build OK ; test headless de la popup (modèle, moteur, aucun, GPU, situation 3, résumé) ; ancien chemin et Wllama : chargement et génération simulés.
+Non vérifié : téléphone, et le plantage ONNX (la mémoire, traitée en 4.108).
+
+## 4.108 : Qwen3 ONNX en q4f16 avec poids séparés (moins de mémoire au chargement)
+Journal de Lo : model_q4.onnx (877 Mo, un seul fichier, embeddings en fp32) ferme la page à la création de la session (fichier en mémoire JS + copie dans le tas WASM).
+- Nouveau pack « Qwen3 0.6B · q4f16 poids séparés » : graphe onnx/model_q4f16.onnx (0,3 Mo) + onnx/model_q4f16.onnx_data (570 Mo), dépôt econetworkai/Qwen3-0.6B-ONNX-external-data ; config et tokenizer d'onnx-community/Qwen3-0.6B-ONNX. L'ancien pack Qwen3 Q4 reste.
+- Worker : dtype lu sur le pack (q4 par défaut) et use_external_data_format = nombre de fichiers .onnx_data du pack (sert aussi aux LLM du catalogue HF qui en ont).
+Vérifié : en headless, le worker lit model_q4f16.onnx puis model_q4f16.onnx_data et les passe à ONNX Runtime ; ONNX Runtime web 1.22 (celui de Transformers.js 3.8.1) exécute sur CPU (WASM) en float16 MatMulNBits, SimplifiedLayerNormalization, SkipSimplifiedLayerNormalization et GroupQueryAttention (petits graphes de test).
+Non vérifié : les vrais fichiers (huggingface.co fermé dans le conteneur), le pic mémoire réel et le téléphone.
+
+## 4.107 : Wllama (GGUF) corrigé quand la page est ouverte comme fichier
+Journal de Lo (téléphone, page ouverte en content://) : ONNX Qwen3 ferme la page après la lecture des 877 Mo ; WebLLM MLC fonctionne ; Wllama GGUF en erreur dès l'import du moteur.
+- Import du fichier ESM du paquet @wllama/wllama@2.4.0 (autonome) avant les versions réécrites par jsDelivr (+esm) et esm.sh.
+- Page sans origine (file://, content://) : le worker de Wllama est lancé en mode classique (le mode module y est refusé sans message).
+- Cache OPFS de Wllama refusé dans ce cas : repli sur un téléchargement direct sans cache.
+- Le panneau de chargement affiche le texte de l'erreur au lieu de « erreur du worker ».
+Vérifié : en headless (file://), avec la vraie bibliothèque Wllama 2.4.0 : import, worker, WASM, et lecture du fichier par llama.cpp (un faux GGUF est refusé proprement). Moteurs simulés : chargement, génération, arrêt OK.
+Non vérifié : un vrai GGUF Qwen3 (Hugging Face fermé dans le conteneur), téléphone.
+
+## 4.106 : nouvelle approche de chargement du LLM (moteurs en iframe isolée)
+Demande de Lo : reprendre l'approche du banc « nouveaux moteurs V4 » (Qwen3 0.6B Q4 a répondu sur smartphone), sans supprimer l'ancien système.
+- PARAMÈTRES › Calcul : nouveau choix du moteur du LLM texte : ONNX local (ancien, inchangé), Wllama GGUF, WebLLM MLC. Bouton « ⚙ Moteur » pour les réglages. Les deux nouveaux moteurs apparaissent aussi dans la ligne Texte des Modalités (état « via réseau »).
+- Chaque moteur tourne dans une iframe sandbox créée au chargement et supprimée au déchargement, avec battement (0,7 s) et arrêt sans signe de vie après N s (30 s par défaut).
+- Wllama : GGUF depuis une URL, ou recherche automatique d'un Q4 dans Qwen/Qwen3-0.6B-GGUF, bartowski, unsloth ; import jsDelivr puis esm.sh.
+- WebLLM : identifiant du catalogue, AUTO = premier Qwen3 0.6B ; un identifiant absent est signalé.
+- Réglages (localStorage nexus.altCfg) : URL GGUF, identifiant MLC, n_ctx, threads, tokens max (= gen.max), délai sans signe de vie, /no_think pour Qwen3.
+- Journal des moteurs : localStorage (nexus.altLog), export JSONL, écriture directe dans un dossier si le navigateur le permet ; une fermeture brutale pendant un chargement ou un run est signalée au démarrage suivant.
+- Génération, arrêt, affichage, historique, outils : chemin existant, via les mêmes messages que le worker. RAG : budget estimé (3,5 caractères par token). Pas de reprise (⏵), pas de logits ni de cache K/V observés avec ces moteurs.
+Vérifié : build OK ; test headless avec moteurs simulés (chargement, génération, arrêt, déchargement, Wllama et WebLLM) ; ancien chemin : la page démarre sans erreur, choix par défaut inchangé.
+Non vérifié : vrai téléchargement et vraie génération (réseau Hugging Face et CDN fermé dans le conteneur), téléphone.
+
 ## 4.105 : LLM texte « aucun », conversation en 3 modèles
 Demande de Lo : SmolLM2 n'est plus imposé, et la conversation son vers son passe par Whisper, SmolLM2, MMS-TTS.
 - LLM texte : « aucun » est un choix dans PARAMÈTRES. Dans ce cas, aucun LLM ne se charge (mémorisé dans ce navigateur, clé nexus.txtNone).
