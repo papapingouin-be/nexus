@@ -16,17 +16,28 @@ function llmSummary() {
    Florence-2, Whisper et MMS-TTS tournent en CPU (WASM) dans cette version ; Janus-Pro-1B exige WebGPU. Pas de réglage GPU pour eux. */
 function otherModelsHtml() {
   const rt = runtimeReady() ? 'runtime Transformers.js : téléchargé' : 'runtime Transformers.js : <b>à télécharger une fois</b>';
+  const gpuOk = !!navigator.gpu;
+  /* Florence-2, Whisper, MMS-TTS : CPU ou GPU au choix (un seul moteur chacun, Transformers.js). Janus : GPU seul. */
   const rows = [
-    ['vis', 'florence', 'Image → texte (Florence-2)', 'CPU (WASM) : pas de réglage GPU dans cette version', 'Dans ENTRÉE, choisir Image puis ▶ Générer.'],
-    ['stt', 'whisper', 'Son → texte (Whisper)', 'CPU (WASM) : pas de réglage GPU', 'Dans ENTRÉE, choisir Son.'],
-    ['tts', 'mmsfra', 'Texte → son (MMS-TTS)', 'CPU (WASM) : pas de réglage GPU', 'Dans SORTIE, choisir Son.'],
-    ['img', 'janus', 'Texte → image (Janus-Pro-1B)', navigator.gpu ? 'GPU (WebGPU) requis : disponible sur cette page' : '<b>GPU (WebGPU) requis : absent sur cette page</b>, donc indisponible ici', 'Dans SORTIE, choisir Image puis charger.'],
+    ['vis', 'florence', 'Image → texte (Florence-2)', 'Dans ENTRÉE, choisir Image puis ▶ Générer.'],
+    ['stt', 'whisper', 'Son → texte (Whisper)', 'Dans ENTRÉE, choisir Son.'],
+    ['tts', 'mmsfra', 'Texte → son (MMS-TTS)', 'Dans SORTIE, choisir Son.'],
   ];
-  const li = rows.map(([slot, pid, name, calc, use]) => {
-    const p = packById(pid), got = p && isComplete(p);
+  const li = rows.map(([slot, pid, name, use]) => {
+    const p = packById(pid), got = p && isComplete(p), loaded = !!(SPEC[slot] && SPEC[slot].w);
     const st = got ? '<b>téléchargé</b>' : '<b>non téléchargé</b> : ↓ Téléchargement, pack « ' + esc(p ? p.name.split(' · ')[0] : pid) + ' »';
-    return '<li><b>' + esc(name) + '</b> · ' + st + '<br><small class="muted">Calcul : ' + calc + '. Usage : ' + use + '</small></li>';
+    const cur = specDevPref(slot) === 'gpu' && gpuOk ? 'gpu' : 'cpu';
+    const sel = '<select id="omDev-' + slot + '"' + (loaded ? ' disabled' : '') + ' aria-label="Calcul ' + esc(name) + '">' +
+      '<option value="cpu"' + (cur === 'cpu' ? ' selected' : '') + '>CPU (WASM)</option>' +
+      '<option value="gpu"' + (cur === 'gpu' ? ' selected' : '') + (gpuOk ? '' : ' disabled') + '>GPU (WebGPU)' + (gpuOk ? '' : ' : absent ici') + '</option></select>';
+    return '<li><b>' + esc(name) + '</b> · ' + st + '<br><small class="muted">Calcul : </small>' + sel +
+      '<br><small class="muted">Moteur : Transformers.js (un seul). ' + (loaded ? 'Décharger ce modèle pour changer le calcul. ' : 'Effet au prochain chargement. ') + 'Usage : ' + use + '</small></li>';
   }).join('');
+  const janusLoaded = !!(IMG && IMG.w);
+  const janus = '<li><b>Texte → image (Janus-Pro-1B)</b> · ' + (packById('janus') && isComplete(packById('janus')) ? '<b>téléchargé</b>' : '<b>non téléchargé</b> : ↓ Téléchargement, pack « Janus-Pro-1B »') +
+    '<br><small class="muted">Calcul : GPU (WebGPU) seulement, pas de repli CPU. ' + (gpuOk ? 'WebGPU disponible sur cette page.' : '<b>WebGPU absent sur cette page : indisponible ici.</b>') +
+    ' Moteur : Transformers.js (un seul). Usage : dans SORTIE, choisir Image puis charger.' + (janusLoaded ? ' (chargé)' : '') + '</small></li>';
+  return '<p class="muted"><small>Étapes : 1) runtime Transformers.js : ' + (runtimeReady() ? 'téléchargé' : '<b>à télécharger une fois</b>') + ' (↓ Téléchargement). 2) Télécharger chaque modèle voulu. 3) Le choisir et le charger dans PARAMÈTRES › Modalités (▶). Rien ne se charge sans clic.</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + janus + '</ul>';
   return '<p class="muted"><small>Étapes : 1) ' + rt + ' (↓ Téléchargement, une seule fois). 2) Télécharger chaque modèle voulu. 3) Le choisir et le charger dans PARAMÈTRES › Modalités (▶). Rien ne se charge sans clic.</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + '</ul>';
 }
 function llmBusyNote() { return (S.loaded || isBusy()) ? '<p class="muted">Décharger le LLM pour changer ces réglages.</p>' : ''; }
@@ -63,6 +74,7 @@ function openLlmConfig() {
   bindChange('lcEng', v => altSetEngine(v));
   bindChange('lcDev', v => { $('devSel').value = v; $('devSel').dispatchEvent(new Event('change')); });
   if ($('lcAlt')) $('lcAlt').onclick = () => openAltSettings();
+  ['vis', 'stt', 'tts'].forEach(slot => { const s = $('omDev-' + slot); if (s) s.onchange = () => { specSetDev(slot, s.value); openLlmConfig(); }; });
   bindChange('lcThr', v => { $('thrSel').value = v; $('thrSel').dispatchEvent(new Event('change')); });
 }
 /* La zone PARAMÈTRES : une ligne de résumé qui ouvre la popup. Les anciens contrôles restent masqués. */

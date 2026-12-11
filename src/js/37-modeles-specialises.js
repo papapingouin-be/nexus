@@ -63,10 +63,11 @@ function nexusSpecWorker() {
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
         if (task === 'florence') {
-          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: 'wasm'});
+          /* 4.111 : CPU (wasm) ou GPU (webgpu), choisi dans « Configuration du LLM ». Pas de repli silencieux : une erreur remonte. */
+          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: d.device === 'webgpu' ? 'webgpu' : 'wasm'});
           proc = await lib.AutoProcessor.from_pretrained(repoId);
         } else {
-          pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
+          pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: d.device === 'webgpu' ? 'webgpu' : 'wasm'});
         }
         send('ready', {task});
       } else if (d.type === 'run') {
@@ -198,8 +199,13 @@ function specLoadNow(mid) {
   };
   w.onerror = e => specFail(mid, (e.message || 'erreur du worker'));
   const files = [...p.urls.map(([n]) => [basename(n), fileOf(p, n)]), ...RUNTIME.map(n => [n, rootFiles.get(n)])];
-  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files});
+  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files, device: specDeviceOf(mid)});
 }
+/* 4.111 · backend par modèle (Whisper, MMS-TTS, Florence-2) : CPU (WASM) par défaut, GPU (WebGPU) si choisi et disponible.
+   Choix mémorisé dans ce navigateur, appliqué au prochain chargement. */
+function specDevPref(mid) { try { return localStorage.getItem('nexus.specDev.' + mid) === 'gpu' ? 'gpu' : 'cpu'; } catch { return 'cpu'; } }
+function specDeviceOf(mid) { return specDevPref(mid) === 'gpu' && navigator.gpu ? 'webgpu' : 'wasm'; }
+function specSetDev(mid, v) { try { localStorage.setItem('nexus.specDev.' + mid, v === 'gpu' ? 'gpu' : 'cpu'); } catch {} }
 function specFail(mid, text) {
   const st = SPEC[mid];
   if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null; st.wasm = st.wasmLoad = st.wasmDelta = null;
