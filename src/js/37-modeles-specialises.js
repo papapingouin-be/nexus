@@ -13,7 +13,7 @@
 const SPEC_TASK = {
   stt: {pack: 'whisper', task: 'automatic-speech-recognition', ic: '🎙', lab: 'Son'},
   tts: {pack: 'mmsfra', task: 'text-to-speech', ic: '🔊', lab: 'Son'},
-  vis: {pack: 'florence', task: 'florence', ic: '🖼', lab: 'Image'},
+  vis: {pack: 'florence', task: 'florence', ic: '🖼', lab: 'Image → texte'},
 };
 const SPEC_FILES = {
   whisper: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
@@ -63,10 +63,15 @@ function nexusSpecWorker() {
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
         if (task === 'florence') {
-          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: 'wasm'});
+          /* 4.111 : CPU (wasm) ou GPU (webgpu), choisi dans « Configuration du LLM ». Pas de repli silencieux : une erreur remonte. */
+          const dev = d.device === 'webgpu' ? 'webgpu' : 'wasm';
+          send('log', {text: 'Florence-2 : début du chargement · backend ' + dev + ' · WebGPU dans le worker : ' + (navigator.gpu ? 'oui' : 'non')});
+          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: dev});
+          send('log', {text: 'Florence-2 : modèle créé (poids lus)'});
           proc = await lib.AutoProcessor.from_pretrained(repoId);
+          send('log', {text: 'Florence-2 : processeur prêt'});
         } else {
-          pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
+          pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: d.device === 'webgpu' ? 'webgpu' : 'wasm'});
         }
         send('ready', {task});
       } else if (d.type === 'run') {
@@ -76,9 +81,13 @@ function nexusSpecWorker() {
         } else if (task === 'text-to-speech') {
           const out = await pipe(d.text); audio = Float32Array.from(out.audio); sr = out.sampling_rate;
         } else if (task === 'florence') {
+          /* 4.111 : étapes écrites dans le journal (localStorage) pour localiser une chute de la page sur téléphone. */
           const img = await lib.RawImage.fromBlob(d.blob), P = '<MORE_DETAILED_CAPTION>';
+          send('log', {text: 'Florence-2 : image lue (' + img.width + '×' + img.height + ')'});
           const inputs = await proc(img, proc.construct_prompts(P));
+          send('log', {text: 'Florence-2 : entrées préparées, première génération lancée'});
           const ids = await pipe.generate({...inputs, max_new_tokens: 128});
+          send('log', {text: 'Florence-2 : génération terminée en ' + Math.round((performance.now() - t0) / 1000) + ' s'});
           const gen = proc.batch_decode(ids, {skip_special_tokens: false})[0];
           text = proc.post_process_generation(gen, P, img.size)[P];
         } else throw Error('tâche inconnue : ' + task);
@@ -198,8 +207,13 @@ function specLoadNow(mid) {
   };
   w.onerror = e => specFail(mid, (e.message || 'erreur du worker'));
   const files = [...p.urls.map(([n]) => [basename(n), fileOf(p, n)]), ...RUNTIME.map(n => [n, rootFiles.get(n)])];
-  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files});
+  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files, device: specDeviceOf(mid)});
 }
+/* 4.111 · backend par modèle (Whisper, MMS-TTS, Florence-2) : CPU (WASM) par défaut, GPU (WebGPU) si choisi et disponible.
+   Choix mémorisé dans ce navigateur, appliqué au prochain chargement. */
+function specDevPref(mid) { try { return localStorage.getItem('nexus.specDev.' + mid) === 'gpu' ? 'gpu' : 'cpu'; } catch { return 'cpu'; } }
+function specDeviceOf(mid) { return specDevPref(mid) === 'gpu' && navigator.gpu ? 'webgpu' : 'wasm'; }
+function specSetDev(mid, v) { try { localStorage.setItem('nexus.specDev.' + mid, v === 'gpu' ? 'gpu' : 'cpu'); } catch {} }
 function specFail(mid, text) {
   const st = SPEC[mid];
   if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null; st.wasm = st.wasmLoad = st.wasmDelta = null;
