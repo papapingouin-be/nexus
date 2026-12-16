@@ -287,7 +287,7 @@ function openSettings() {
   $('gSave').onclick = () => {
     gen.sample = $('gMode').value === '1'; gen.max = Math.round(clamp($('gMax').value, 1, 1024, 128)); gen.temperature = clamp($('gT').value, 0.05, 2, 0.2);
     gen.top_k = Math.round(clamp($('gK').value, 0, 1000, 50)); gen.top_p = clamp($('gP').value, 0.05, 1, 0.9); gen.penalty = clamp($('gR').value, 1, 2, 1.1);
-    const h = $('gH').value === '1'; if (h !== gen.history) S.history = []; gen.history = h; gen.anim = $('gA').value === '1';
+    const h = $('gH').value === '1'; gen.history = h; gen.anim = $('gA').value === '1';
     const sv = $('gS').value.trim(); gen.seed = sv === '' ? null : Math.round(clamp(sv, 0, 4294967295, 0)) >>> 0;
     saveGen(); $('modal').close(); log('Paramètres : ' + JSON.stringify(gen)); renderAll(); animState();
   };

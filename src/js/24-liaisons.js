@@ -64,7 +64,7 @@ $('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlK
 $('btnLoad').onclick = e => { e.stopPropagation(); S.loaded ? unloadModel() : loadModel(); };
 $('btnManage').onclick = e => { e.stopPropagation(); openStorage(); };
 $('storage').onclick = () => openStorage();
-$('btnSettings').onclick = openSettings; $('btnLearn').onclick = openLearn; $('btnContract').onclick = openContract; 
+$('btnSettings').onclick = openSettings; $('btnLearn').onclick = openLearn; $('btnContract').onclick = openContract;
 /* 2.5 : valeurs réellement lues par le navigateur, affichées dans l'interface avec leur source. Rien n'est estimé. */
 (function fillHardware() {
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -114,7 +114,7 @@ $('cellCtx').onclick = openContext; $('cellCtx').onkeydown = e => { if (e.key ==
 $('btnArch').onclick = openArch; $('btnEvents').onclick = openEvents; $('stSel').onclick = openSelection; $('stOut').onclick = openSelection;
 $('dlGo').onclick = downloadPack; $('dlStop').onclick = () => dl.abort?.abort();
 $('acqDest').onclick = chooseDest; $('acqImport').onclick = () => { importTarget = selectedAcq === 'runtime' ? 'smol' : selectedAcq; $('folderInput').click(); };
-$('toolInput').onchange = async e => { for (const f of [...e.target.files]) { if (!DTOOL_FILE.has(f.name)) { log('Outils · fichier ignoré : ' + f.name); continue; } await toolAdd(f); } e.target.value = ''; renderAll(); };
+$('toolInput').onchange = async e => { for (const f of [...e.target.files]) { if (!DTOOL_FILE.has(f.name)) { log('Outils · fichier ignoré : ' + f.name); continue; } await toolAdd(f); } e.target.value = ''; renderAll(); if ($('modal').open && $('courseReaderFiles')) courseReaders(); };
 $('acqFilesBtn').onclick = () => { importTarget = selectedAcq === 'runtime' ? 'smol' : selectedAcq; $('fileInput').click(); };
 $('acqLoad').onclick = () => { const p = packById(selectedAcq); if (p.kind === 'Embedding') { encActive = p.id; switchView('embed'); encLoad(); } else { activeId = selectedAcq; switchView('infer'); loadModel(); } };
 $('fileInput').onchange = e => { importFiles(e.target.files, importTarget); e.target.value = ''; if ($('modal').open) openStorage(); };

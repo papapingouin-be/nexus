@@ -458,18 +458,18 @@ function ragBlocker() {
 }
 let RF = null;   // flux RAG observé : {no, stage, q, dim, embMs, n, cols, searchMs, cand, inc, used, budget, err}
 const RF_ORDER = ['q', 'enc', 'vec', 'cols', 'rank', 'pass', 'ctx'];
-async function ragRetrieve(question) {
-  const cols = new Set(ragCols().filter(c => colState(c) !== 'incomp').map(c => c.id));
+async function ragRetrieve(question, scope = ragCols(), track = true) {
+  const cols = new Set(scope.filter(c => colState(c) !== 'incomp').map(c => c.id));
   const t0 = performance.now();
-  if (RF) { RF.stage = 'enc'; renderResFlow(); }
+  if (track && RF) { RF.stage = 'enc'; renderResFlow(); }
   const [qr] = await encEmbed([question], {role: 'query'});
   const t1 = performance.now();
-  if (RF) { Object.assign(RF, {stage: 'cols', dim: qr.vec.length, qT: qr.T, embMs: t1 - t0, cols: [...cols].map(id => colById(id)?.name || id)}); renderResFlow(); fly(qr.vec.length + ' dim', 'rfEnc', 'rfVec', 'mem', 380); later(() => fly(cols.size + ' coll.', 'rfVec', 'rfCols', 'mem', 380), 380); }
+  if (track && RF) { Object.assign(RF, {stage: 'cols', dim: qr.vec.length, qT: qr.T, embMs: t1 - t0, cols: [...cols].map(id => colById(id)?.name || id)}); renderResFlow(); fly(qr.vec.length + ' dim', 'rfEnc', 'rfVec', 'mem', 380); later(() => fly(cols.size + ' coll.', 'rfVec', 'rfCols', 'mem', 380), 380); }
   const s = searchIndex(qr.vec, rag.k, rag.min, cols);
   const ranked = s.all.slice(0, Math.max(10, rag.k)).map((x, i) => ({rank: i + 1, id: x.c.id, doc: docOf(x.c.doc)?.name || '?', col: colById(x.c.collection)?.name || x.c.collection, n: x.c.n, start: x.c.start, end: x.c.end, s: x.s,
     state: i >= rag.k ? 'hors top-k' : x.s < rag.min ? 'sous le seuil' : 'candidat'}));
   const cand = ranked.filter(x => x.state === 'candidat').map(x => ({...x, text: chunkText_(X.chunks.find(c => c.id === x.id))}));
-  if (RF) { Object.assign(RF, {stage: 'pass', n: s.n, searchMs: s.ms, cand: cand.length}); renderResFlow(); later(() => fly(s.n + ' pass.', 'rfCols', 'rfRank', 'mem', 380), 760); later(() => fly(cand.length + ' cand.', 'rfRank', 'rfPass', 'mem', 380), 1140); }
+  if (track && RF) { Object.assign(RF, {stage: 'pass', n: s.n, searchMs: s.ms, cand: cand.length}); renderResFlow(); later(() => fly(s.n + ' pass.', 'rfCols', 'rfRank', 'mem', 380), 760); later(() => fly(cand.length + ' cand.', 'rfRank', 'rfPass', 'mem', 380), 1140); }
   return {question, prefix: X.meta.encoder.prefixQuery, qvec: qr.vec, qT: qr.T, embMs: t1 - t0, searchMs: s.ms, n: s.n, ranked, cand, k: rag.k, min: rag.min, budget: rag.budget, instruction: rag.instruction, enc: X.meta.encoder.name, cols: [...cols].map(id => colById(id)?.name || id)};
 }
 const dstamp = t => { const d = new Date(t), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
@@ -519,8 +519,8 @@ function renderResFlow() {
     const ar = '<i class="rfa">→</i>';
     fr.hidden = false;
     fr.innerHTML = '<div class="rfh"><b>FLUX RAG</b> <span>' + (live ? 'en cours' : RF.stage === 'err' ? 'erreur' : 'dernier run') + '</span> · <span>run n°</span>' + RF.no + '</div><div class="rfl">' +
-      node('q', 'rfQ', 'question', RF.qc + ' <span>car.</span>') + ar + node('enc', 'rfEnc', 'encodeur doc.', RF.embMs != null ? (RF.qT + ' tok' + ms(RF.embMs)) : '—') + ar +
-      node('vec', 'rfVec', 'vecteur', RF.dim ? RF.dim + ' dim' : '—') + ar + node('cols', 'rfCols', 'collections actives', RF.cols ? RF.cols.map(n => '<code>' + esc(n) + '</code>').join(', ') : '—') + ar +
+      node('q', 'rfQ', 'question', RF.qc + ' <span>car.</span>') + ar + node('enc', 'rfEnc', RF.lexical ? 'TF-IDF' : 'encodeur doc.', RF.lexical ? RF.qT + ' termes' : RF.embMs != null ? (RF.qT + ' tok' + ms(RF.embMs)) : '—') + ar +
+      node('vec', 'rfVec', 'vecteur', RF.dim ? RF.dim + ' dim' : '—') + ar + node('cols', 'rfCols', RF.lexical ? 'texte actif' : 'collections actives', RF.cols ? RF.cols.map(n => '<code>' + esc(n) + '</code>').join(', ') : '—') + ar +
       node('rank', 'rfRank', 'recherche · classement', RF.n != null ? RF.n + ' <span>pass.</span>' + ms(RF.searchMs) : '—') + ar + node('pass', 'rfPass', 'passages retenus', RF.inc != null ? RF.inc + ' / ' + RF.cand : RF.cand != null ? RF.cand + ' <span>cand.</span>' : '—') + ar +
       node('ctx', 'rfCtx', 'contexte du LLM', RF.used != null ? RF.used + ' / ' + RF.budget + ' tok' : '—') + '</div>' + (RF.err ? '<small class="err">' + esc(RF.err) + '</small>' : '');
   } else fr.hidden = true;
@@ -728,6 +728,10 @@ function renderEmbDst() {
 }
 let IMP_TARGET = null;
 function renderIdx() {
+  if (S.view === 'docs' && X.job) {
+    const j = X.job;
+    $('courseStatus').textContent = j.name + ' · ' + j.step + (j.n ? ' · ' + j.done + ' / ' + j.n : '');
+  }
   if (S.view !== 'embed') return;
   const cp = idxCompat(), prod = EMB_DST === 'index';
   $('viewEmb').classList.toggle('prod', prod);
@@ -819,12 +823,12 @@ function renderDocs() {
   if (S.view !== 'docs') return;
   const n = k => DOCS.filter(d => d.state === k).length, act = DOC_SRC.filter(docSrcOk).length, impl = DOC_SRC.filter(s => !s.na).length;
   $('dSrcMeta').textContent = act + ' / ' + impl + ' active(s) · ' + (DOC_SRC.length - impl) + ' prévue(s)';
-  $('dSrc').innerHTML = DOC_SRC.map(s => {
+  $('dSrc').innerHTML = DOC_SRC.filter(s => !s.na).map(s => {
     const ok = docSrcOk(s), cls = s.na ? 'na' : ok ? '' : 'off';
     const sub = s.na ? 'non implémenté' : ok ? s.ext : 'outil ' + s.need.filter(t => !toolActive(t)).map(t => t === 'pdf' ? 'PDF' : 'OCR').join(' + ') + ' non chargé';
     const tip = s.na ? 'Prévu, non implémenté : convertir en texte ou en PDF' : ok ? (s.id === 'paste' ? 'Coller un texte' : s.id === 'example' ? 'Ajouter trois textes fictifs à la bibliothèque' : 'Choisir un ou plusieurs fichiers : ' + s.ext) + (s.id === 'scan' ? ' · les pages sans texte sont lues par OCR' : '') : 'Téléchargement → Outils documentaires';
     return '<button type="button" class="dtile ' + cls + '" data-dsrc="' + s.id + '"' + (s.na ? ' disabled' : '') + ' title="' + esc(tip) + '"><span class="di">' + esc(s.ic) + '</span><b>' + esc(s.name) + '</b><small>' + esc(sub) + '</small></button>';
-  }).join('') + '<div class="dsleg"><span class="ok">▣ implémenté</span><span class="na">┅ prévu, non implémenté</span><span class="off">▢ outil à charger (Téléchargement)</span></div>';
+  }).join('');
   $('dSrc').querySelectorAll('[data-dsrc]').forEach(b => b.onclick = () => docPick(b.dataset.dsrc));
   $('dListMeta').textContent = DOCS.length + ' document(s) · ' + n('ready') + ' prêt(s) · ' + (LIB.ok ? 'IndexedDB « ' + LIB_DB + ' »' : LIB.ok === false ? 'non persistant : ' + LIB.err : '…');
   $('dLeg').innerHTML = ['wait', 'run', 'ready', 'err'].map(k => '<span class="' + k + '">' + DOC_STATE[k] + ' <b>' + n(k) + '</b></span>').join('');
@@ -836,8 +840,9 @@ function renderDocs() {
       (d.state !== 'run' && redo ? '<button data-dretry="' + d.id + '" title="' + esc(d.edited ? 'Retraiter depuis la source (remplace le texte modifié)' : 'Retraiter depuis la source') + '">↻</button>' : '') +
       (d.state !== 'run' ? '<button data-ddel="' + d.id + '" title="Supprimer de la bibliothèque (ce qui est déjà indexé reste dans ses collections)">✕</button>' : '');
     return '<div class="drow' + (d.id === DQ.sel ? ' on' : '') + '" data-doc="' + d.id + '" role="button" tabindex="0"><span class="dst ' + d.state + '">' + DOC_STATE[d.state] + (cols.length ? ' <span class="dix" title="' + esc('Indexé dans : ' + cols.join(', ')) + '">◆ ' + cols.length + '</span>' : '') + '</span><code class="dnm">' + esc(d.name) + '</code>' + '<span class="dbtns">' + btns + '</span>' + info + '</div>';
-  }).join('') : '<div class="dempty">Bibliothèque vide. Choisir une source à gauche.</div>';
+  }).join('') : '<div class="dempty">Les textes importés apparaîtront ici.</div>';
   $('dList').querySelectorAll('[data-doc]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; DQ.sel = r.dataset.doc; renderDocs(); });
+  $('dList').onkeydown = e => { if (e.target.matches('[data-doc]') && ['Enter', ' '].includes(e.key)) { e.preventDefault(); e.target.click(); } };
   $('dList').querySelectorAll('[data-ddel]').forEach(b => b.onclick = () => docRemove(b.dataset.ddel));
   $('dList').querySelectorAll('[data-dretry]').forEach(b => b.onclick = () => docRedo(b.dataset.dretry));
   $('dList').querySelectorAll('[data-dedit]').forEach(b => b.onclick = () => docEdit(b.dataset.dedit));
@@ -862,11 +867,12 @@ function renderDocs() {
       : '<p class="dim">Sélectionner un document « texte prêt » pour voir ses métadonnées.</p>') +
     '<p class="dim">Documents ne fait que produire du texte. Le découpage, la vectorisation et l\'indexation se font dans Embedding (mode Production).</p>' +
     '<p class="dim">' + (LIB.ok ? 'La bibliothèque est enregistrée dans ce navigateur (IndexedDB « nexus-library ») : elle reste après un rechargement.' : 'Bibliothèque non persistante : ' + esc(LIB.err || '…')) + '</p>';
-  if ($('dToEmb')) $('dToEmb').onclick = () => { if (EMB_DST === 'index') EMB_SEL.add(d.id); else embUseDoc(d.id); switchView('embed'); };
+  if ($('dToEmb')) $('dToEmb').onclick = () => openCourseIndex(d);
   const w = n('wait');
   $('dRun').textContent = '▶ Traiter' + (w ? ' (' + w + ')' : ''); $('dRun').disabled = DQ.busy || !w;
   $('dStop').disabled = !DQ.busy || DQ.stop; $('dClear').disabled = DQ.busy || X.busy || !DOCS.length;
-  $('dHint').className = n('err') ? 'warn' : ''; $('dHint').textContent = DQ.stop && DQ.busy ? 'Arrêt après le document en cours' : n('err') ? n('err') + ' document(s) en erreur : voir la raison dans la liste' : DOCS.length ? '' : 'Choisir une source : le texte extrait apparaît ici, puis dans Embedding';
+  $('dHint').textContent = DQ.stop && DQ.busy ? 'Arrêt après le document en cours' : n('err') ? n('err') + ' document(s) en erreur' : '';
+  if (window.NXAteliers) renderCourse();
 }
 
 /* 4.0 : barre d'actions d'Embedding sous la zone qui défile (bureau), dans le flux (téléphone). Même mécanisme qu'Inférence (3.4) :

@@ -1,10 +1,10 @@
 # NEXUS
 
-> **Démo en ligne** : [Ouvrir NEXUS 6.0](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> **Démo en ligne** : [Ouvrir NEXUS 6.1](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 >
-> Online demo: [Open NEXUS 6.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> Online demo: [Open NEXUS 6.1](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
-![NEXUS 6.0 : Modèles et moteurs, du choix de la transformation jusqu'au CPU, au GPU, à la RAM et à la VRAM](docs/medias/nexus-6.0.png)
+![NEXUS 6.1 · Recherche dans un cours et préparation d’une réponse avec ses sources](docs/medias/nexus-cours-6.1.png)
 
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
@@ -20,15 +20,20 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 ## Utilisation
 
-Version livrable : `dist/nexus-v6.0-scenarios.html`. Ouvrez ce fichier unique dans un navigateur récent (Chromium ou Firefox récent), ou utilisez la [démo en ligne](https://papapingouin-be.github.io/nexus/). L'interface est en français.
+[Télécharger NEXUS 6.1 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v6.1-scenarios.html). Enregistrer le fichier puis l’ouvrir dans un navigateur récent, ou utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/).
 
-Parcours en quatre étapes (en-tête) : **01 Inférence** (Modèles et moteurs, Exécution, Téléchargement), **02 Connaissances** (Documents, Embedding, Vecteurs, SQL, Mémoire IA), **03 Agir** (Outils, Circuits), **04 Vérifier** (Exercices, Scénarios). Les modèles se choisissent et se chargent à un seul endroit : *Modèles et moteurs*.
+**[Parcours enseignant](docs/guide/PARCOURS-ENSEIGNANT.md)** — Dans **02 Connaissances → Mes cours**, essayer le cours de physique, rechercher des passages et explorer leur projection 3D sans modèle. Pour produire une réponse, charger un modèle de texte dans **Modèles et moteurs**.
+
+- **01 Inférence** regroupe Modèles et moteurs, Exécution, Historique et Téléchargement.
+- **02 Connaissances** regroupe Mes cours, Embedding, Vecteurs 3D, SQL et Mémoire IA.
+- **03 Agir** regroupe Outils, la maquette pédagogique Moodle DEV sans connexion et Circuits.
+- **04 Vérifier** regroupe Exercices et Scénarios.
 
 ## Arborescence
 
 ```
-dist/        livrable généré : nexus-v6.0-scenarios.html (HTML unique, à ouvrir directement)
-docs/        page GitHub Pages : index.html (NEXUS 6.0) et demo-qwen3/ (démo)
+dist/        livrable généré : nexus-v6.1-scenarios.html (HTML unique, à ouvrir directement)
+docs/        page GitHub Pages : index.html (NEXUS 6.1) et demo-qwen3/ (démo)
 src/         sources de la version courante, découpées par domaine
   index.html gabarit du document (lignes « @@include » remplacées au build)
   css/       feuilles de style, dans l'ordre de cascade
@@ -56,7 +61,8 @@ outils/      fichiers d'outils documentaires 3.7 (PDF, OCR) et sources du manuel
 Prérequis : Python 3.8 ou plus récent. Aucune dépendance.
 
 ```bash
-python3 build/build.py                      # écrit dist/nexus-v4.1.html
+python3 build/build.py                      # écrit le livrable dist de la version courante
+python3 build/build.py docs/index.html       # régénère aussi la page locale
 python3 build/build.py /tmp/nexus.html      # autre destination
 ```
 
@@ -64,7 +70,13 @@ Le build ne transforme rien : il remplace chaque ligne `@@include chemin` par le
 
 ## Comment tester
 
-Les recettes sont des scripts Node.js qui pilotent Chromium via Playwright. Elles attendent des chemins en arguments et des ressources externes (runtime Transformers.js 3.8.1, encodeur MiniLM-L6-v2, pack de test) placées sous `/root/` : voir l'en-tête de chaque script.
+La recette du parcours enseignant fonctionne hors ligne avec Playwright et Chrome. Elle utilise les lecteurs PDF et OCR fournis, et des doubles pour les deux modèles.
+
+```bash
+node tests/recettes/6.1/parcours-enseignant.cjs
+```
+
+Les anciennes recettes de la version 4.1 attendent des chemins en arguments et des ressources externes placées sous `/root/`. Voir l’en-tête de chaque script.
 
 ```bash
 node tests/recettes/4.1/recette40-v41.js  <base-3.12.html> dist/nexus-v4.1.html <dossier-sortie>
@@ -72,11 +84,11 @@ node tests/recettes/4.1/recette312-v41.js <base-3.12.html> dist/nexus-v4.1.html 
 node tests/recettes/4.1/ui41.js           dist/nexus-v4.1.html <profil> <dossier-sortie>
 ```
 
-Résultats de la dernière exécution : voir `CHANGELOG.md`, section 4.1.
+Pour la recette avec E5 multilingue et SmolLM2 135M Q4, consulter le [guide enseignant](docs/guide/PARCOURS-ENSEIGNANT.md) et le [journal des versions](CHANGELOG.md).
 
 ## Limites
 
-Voir `docs/guide/LIMITES-CONNUES.md`. En bref : la génération avec SmolLM2 réel n'est pas validée par les recettes (elles utilisent un pack de test à poids aléatoires) ; le GPU testé est logiciel (SwiftShader) ; les téléphones réels ne sont pas testés.
+La recherche et la génération ont été testées avec E5 et SmolLM2 sur CPU. Les réponses peuvent être inexactes même avec le bon passage dans le contexte. Comparer les extraits avant utilisation en classe. Moodle DEV reste une maquette sans connexion. La largeur mobile a été contrôlée dans Chrome sur ordinateur. Voir aussi les [limites connues](docs/guide/LIMITES-CONNUES.md).
 
 ## Licence
 

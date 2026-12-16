@@ -1,4 +1,4 @@
-/* ===================================================================== 
+/* =====================================================================
    NEXUS 4.1 · phase 1 : cockpit d'inférence en 3 bandes / 5 cartes.
    Ce module ne fait que représenter des états RÉELS déjà tenus par le moteur
    (modèle chargé, collections, outils proposés, messages envoyés, historique).
@@ -33,9 +33,9 @@ const ni = (k, label) => '<button type="button" class="ni" data-ni="' + k + '" t
 function niInfo(k) { const t = NI_TIP[k]; if (!t) return; popup(t[0], '<p><span class="nitag">Non implémenté</span></p><p>' + t[1] + '</p><p class="muted">Composant affiché pour situer le concept dans l\'architecture. Aucune commande, aucune animation.</p>'); }
 const cdot_ = st => '<i class="cdot ' + st + '"></i>';
 const ROLE_ORIG = (m, R_) => m.role === 'system' ? (R_ && m.content === R_.toolSys ? 'instructions NEXUS · profil et/ou outils' : 'instructions') :
-  m.role === 'user' ? (R_ && R_.rag && R_.rag.used != null ? 'question + consigne RAG + passages récupérés' : 'question') :
+  m.role === 'user' ? (m !== R_?.sent?.at(-1) ? 'question précédente' : R_?.rag?.composed ? 'question + consigne RAG + sources' : 'question') :
   m.role === 'assistant' ? 'réponse précédente (historique ou chaîne d\'outils)' : m.role === 'tool' ? 'résultat d\'outil (rôle « tool » : convention NEXUS)' : '?';
-function histState() { if (!gen.history) return 'off'; return offeredTools().length || !histCfg.inject ? 'skip' : 'on'; }
+function histState() { if (!gen.history) return 'off'; return (harnessOn() && offeredTools().length) || !histCfg.inject ? 'skip' : 'on'; }
 function renderCockpit() {
   const m = $('memTree'); if (!m) return;
   const busy = isBusy(), pk = typeof packById === 'function' ? packById(S.loaded) : null;
@@ -52,7 +52,7 @@ function renderCockpit() {
   /* ---------- CAPACITÉS EXTERNES ---------- */
   const used = offeredTools();
   $('capMcp').innerHTML = '<div class="crow">' + cdot_(used.length ? 'on' : 'in') + '<span class="cn">Simulation pédagogique · format d\'appel JSON</span><button type="button" class="ri" id="capSim" title="Ce que fait (et ne fait pas) la simulation">ⓘ</button></div>' +
-    '<div class="crow nirow">' + ni('mcp', 'Client MCP réel · Tools · Resources · Prompts') + '</div>';
+    '<div class="crow"><button type="button" data-nx-view="moodle">Moodle DEV · projet MCP ›</button></div>';
   $('capMore').innerHTML = ni('api', 'API') + ni('code', 'Code') + ni('web', 'Web') + ni('sens', 'Capteurs') + ni('act', 'Actionneurs');
   $('capMeta').textContent = used.length + ' proposé(s) au modèle';
   /* ---------- INSTRUCTIONS ---------- */
@@ -70,7 +70,12 @@ function renderCockpit() {
   const src = [['ins', 'instructions', sys || ron ? 'on' : 'in'], ['mem', 'passages RAG', ron ? 'on' : 'in'], ['mem', 'historique', hs === 'on' ? 'on' : hs === 'skip' ? 'skip' : 'in'],
     ['cap', 'résultats d\'outils', used.length ? 'in' : 'in'], ['io', 'question', 'on']];
   const live = R && R.sent ? R.sent : null;
-  if (live) { src[3][2] = live.some(x => x.role === 'tool') ? 'on' : 'in'; src[2][2] = live.some(x => x.role === 'assistant') && !live.some(x => x.role === 'tool') ? 'on' : src[2][2]; }
+  if (live) {
+    src[0][2] = R.toolSys || R.rag?.composed ? 'on' : 'in';
+    src[1][2] = R.rag?.composed?.inc.length ? 'on' : 'in';
+    src[2][2] = R.injN ? 'on' : 'in';
+    src[3][2] = live.some(x => x.role === 'tool') ? 'on' : 'in';
+  }
   $('asmSrc').innerHTML = src.map(([f, l, st]) => '<span class="asrc f-' + f + ' ' + st + '" title="' + (st === 'on' ? 'injecté' : st === 'skip' ? 'écarté : non renvoyé quand les outils sont actifs ou que l’injection est désactivée' : 'absent') + '">' + l + '</span>').join('') +
     ni('asm', 'mémoires persistantes') + '<span class="asum">' + (R && R.templCount ? '→ ' + R.templCount + ' <span>tokens après gabarit</span> ' + T.obs : '') + '</span>';
   /* ---------- ENTRÉE / SORTIE ---------- */
@@ -81,7 +86,7 @@ function renderCockpit() {
   document.querySelectorAll('#viewInfer [data-ni]').forEach(b => b.onclick = e => { e.stopPropagation(); niInfo(b.dataset.ni); });
   const a = $('memArch'); if (a) a.onclick = () => $('btnArch').click();
   $('memCtx').onclick = openActiveContext; $('asmInfo').onclick = openActiveContext;
-  $('memHist').onchange = e => { if (isBusy()) { e.target.checked = gen.history; return; } gen.history = e.target.checked; S.history = []; saveGen(); hint(gen.history ? 'Historique actif : les échanges précédents seront renvoyés (sauf avec RAG ou outils).' : 'Historique désactivé : chaque demande est indépendante.'); renderAll(); };
+  $('memHist').onchange = e => { if (isBusy()) return; gen.history = e.target.checked; saveGen(); hint(gen.history ? 'Historique actif. Voir Historique pour choisir les messages renvoyés.' : 'Historique en pause. Échanges conservés dans cet onglet.'); renderAll(); };
   $('capSim').onclick = () => popup('Outils : simulation pédagogique de MCP', '<p>Les 4 outils sont des <b>fonctions JavaScript locales</b>, réellement exécutées dans la page. Le modèle reçoit leur description (nom, paramètres) dans le message <code>system</code> unique, puis peut répondre par un appel au format JSON.</p><p>NEXUS analyse ce JSON, applique la règle d\'autorisation (vue Outils), exécute la fonction et renvoie le résultat selon la convention interne <code>tool</code>, puis relance la génération.</p><p><span class="nitag">Pas un serveur MCP</span> Aucun protocole MCP, aucun client, aucun serveur : seule la <i>forme</i> de l\'échange (description → appel → résultat) est imitée.</p>');
   $('insSysI').onclick = () => { const hasRun = !!(R && R.sent), sent = hasRun ? R.sent.find(m => m.role === 'system')?.content ?? null : null; const shown = sent ?? sys; const label = sent != null ? '<p>Texte exact du message system envoyé au dernier run :</p>' : hasRun ? '<p>Aucun message system n’a été envoyé au dernier run.</p>' : '<p>Aperçu calculé pour le prochain run ; ce texte n’a pas encore été envoyé :</p>'; popup('Message system exact', label + (shown ? '<pre class="asmpre">' + esc(shown) + '</pre>' : '') + '<p class="muted">Le message tool est une convention interne NEXUS. Les rôles du gabarit SmolLM2 restent system, user et assistant. Les passages et consignes RAG sont ajoutés au message user, jamais au system.</p>'); };
   $('insRag').onclick = openRag;
@@ -89,7 +94,7 @@ function renderCockpit() {
 function openActiveContext() {
   if (!R || !R.sent) { popup('Contexte actif', '<p>Aucune génération pour l\'instant. Après ▶, cette fenêtre montre les messages réellement envoyés au modèle (rôle, origine, texte), puis le texte après gabarit et le nombre de tokens.</p>'); return; }
   const rows = R.sent.map((x, i) => '<tr><td>' + (i + 1) + '</td><td><code>' + esc(x.role) + '</code></td><td>' + esc(ROLE_ORIG(x, R)) + '</td><td>' + x.content.length + '</td><td><details><summary>texte</summary><pre class="asmpre">' + esc(x.content) + '</pre></details></td></tr>').join('');
-  const ra = R.rag && R.rag.used != null ? '<p>RAG : ' + R.rag.used + ' / ' + R.rag.budget + ' <span>tokens de passages</span> ' + T.obs + ' · ' + (R.rag.cand || []).filter(c => c.state === 'injecté').length + ' <span>injecté(s)</span>, ' + (R.rag.cand || []).filter(c => c.state && c.state !== 'injecté').length + ' <span>écarté(s)</span> (détail : ⚙ RAG)</p>' : '';
+  const ra = R.rag && R.rag.composed?.used != null ? '<p>RAG : ' + R.rag.composed?.used + ' / ' + R.rag.composed.budget + ' <span>tokens de passages</span> ' + T.obs + ' · ' + (R.rag.cand || []).filter(c => c.state === 'injecté').length + ' <span>injecté(s)</span>, ' + (R.rag.cand || []).filter(c => c.state && c.state !== 'injecté').length + ' <span>écarté(s)</span> (détail : ⚙ RAG)</p>' : '';
   popup('Contexte actif · run n°' + R.no, '<p>Messages réellement envoyés au modèle ' + T.obs + ' :</p><table class="asmt"><tr><th>#</th><th>rôle</th><th>origine</th><th>car.</th><th></th></tr>' + rows + '</table>' + ra +
     (R.templ ? '<p>Après gabarit : ' + R.templCount + ' <span>tokens</span> ' + T.obs + ' · contexte ' + (R.promptIds?.length || 0) + ' + ' + (R.outIds?.length || 0) + ' / ' + (S.limit || '—') + ' <span>IDs</span></p><details><summary>texte après gabarit</summary><pre class="asmpre">' + esc(R.templ) + '</pre></details>' : '') +
     '<p class="muted">Le cache K/V (carte RAM) accélère l\'attention ; ce n\'est pas une source de connaissances. Les poids vont directement aux couches : ils ne passent pas par l\'assemblage.</p>');

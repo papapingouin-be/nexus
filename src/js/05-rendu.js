@@ -12,7 +12,7 @@ function showOutput(text, tail = '') {
   if (tail) { const s = document.createElement('span'); s.className = 'end'; s.textContent = tail; o.append(s); }
   o.scrollTop = o.scrollHeight;
 }
-function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); if (typeof svgDraw === 'function') svgDraw(); }   // 4.74 : zone SVG découpée visible dès le choix du mode
+function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); if (window.NXAteliers) renderAteliers(); if (typeof svgDraw === 'function') svgDraw(); }   // 4.74 : zone SVG découpée visible dès le choix du mode
 function renderHeader() {
   document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running; });
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
@@ -123,9 +123,10 @@ function measures() {
   add('Index', 'Persistance', X.persist === null ? null : X.persist ? 'IndexedDB' : 'indisponible', X.persist ? 'obs' : 'nd', X.persist ? 'base « nexus-index » de l\'origine de la page' : (X.err || ''));
   add('Index', 'Usage / quota de l\'origine', X.estimate ? bytes(X.estimate.usage) + ' / ' + bytes(X.estimate.quota) : null, 'obs', 'navigator.storage.estimate() : tout le stockage de l\'origine, pas seulement l\'index');
   if (r && r.rag && !r.rag.pending) {
-    add('RAG n°' + r.no, 'Encodage de la requête', fmt(r.rag.embMs, 1) + ' ms · ' + r.rag.qT + ' tokens encodeur', 'obs', 'encEmbed (worker encodeur) mesuré par la page', 'page');
+    if (r.rag.lexical) add('RAG n°' + r.no, 'Requête TF-IDF', r.rag.qT + ' termes distincts', 'obs', 'Calcul local sans encodeur', 'page');
+    else add('RAG n°' + r.no, 'Encodage de la requête', fmt(r.rag.embMs, 1) + ' ms · ' + r.rag.qT + ' tokens encodeur', 'obs', 'encEmbed (worker encodeur) mesuré par la page', 'page');
     add('RAG n°' + r.no, 'Recherche', fmt(r.rag.searchMs, 2) + ' ms · ' + r.rag.n + ' passages', 'obs', 'produits scalaires dans la page (force brute)', 'page');
-    if (r.rag.composed) { add('RAG n°' + r.no, 'Passages injectés', r.rag.composed.inc.length + ' / ' + r.rag.cand.length + ' candidats', 'obs', 'composition dans le worker LLM'); add('RAG n°' + r.no, 'Tokens de passages / budget', r.rag.composed.used + ' / ' + r.rag.composed.budget, 'obs', 'différence de longueur du prompt gabarisé avec et sans passages (tokenizer du LLM)', 'worker'); }
+    if (r.rag.composed) { add('RAG n°' + r.no, 'Passages injectés', r.rag.composed.inc.length + ' / ' + r.rag.cand.length + ' candidats', 'obs', 'composition dans le worker LLM'); add('RAG n°' + r.no, 'Tokens de passages / budget', r.rag.composed.used + ' / ' + r.rag.composed.budget, r.rag.composed.est ? 'est' : 'obs', r.rag.composed.est ? 'estimation du moteur alternatif' : 'différence de longueur du prompt gabarisé avec et sans passages (tokenizer du LLM)', 'worker'); }
   }
   if (r && r.tools) {
     add('Outils n°' + r.no, 'Consigne des outils', r.toolSys ? r.toolSys.length + ' caractères (' + enabledTools().length + ' outils)' : null, 'obs', 'message système ajouté au prompt (compté dans les IDs du prompt)');
@@ -312,7 +313,7 @@ function renderAssembler() {
   const rest = Math.max(0, total - ragTok), cSum = sysC + histC + promptC || 1;
   const seg = [
     {k: 'system', label: 'Instructions (message système)', tok: Math.round(rest * sysC / cSum), est: true},
-    {k: 'rag', label: 'Passages RAG', tok: ragTok, est: false},
+    {k: 'rag', label: 'Passages RAG', tok: ragTok, est: !!rag?.est},
     {k: 'hist', label: 'Historique transmis', tok: Math.round(rest * histC / cSum), est: true},
     {k: 'prompt', label: 'Demande', tok: Math.max(0, rest - Math.round(rest * sysC / cSum) - Math.round(rest * histC / cSum)), est: true},
   ];
@@ -344,16 +345,19 @@ try { Object.assign(histCfg, JSON.parse(localStorage.getItem('nexus.histcfg') ||
 const saveHistCfg = () => { try { localStorage.setItem('nexus.histcfg', JSON.stringify(histCfg)); } catch {} };
 /* Messages d'historique réellement transmis au prochain run (hors message utilisateur courant). */
 /* Sélection : messages retenus par la limite (nombre ou budget), avant l'interrupteur d'injection. */
-function histSelect() {
+function histSelection() {
   const sys = S.history.filter(m => m.role === 'system');
   let arr = S.history.filter(m => m.role !== 'system' && !m.off);
-  if (histCfg.mode === 'count') arr = arr.slice(-Math.max(0, histCfg.n | 0));
+  if (histCfg.mode === 'count') arr = histCfg.n > 0 ? arr.slice(-histCfg.n) : [];
   if (histCfg.mode === 'budget') { let tot = 0; const keep = []; for (let i = arr.length - 1; i >= 0; i--) { const t = Math.ceil(String(arr[i].content ?? '').length / 4); if (tot + t > histCfg.budget) break; tot += t; keep.unshift(arr[i]); } arr = keep; }
-  return [...sys, ...arr].map(({role, content}) => ({role, content}));
+  return [...sys, ...arr];
+}
+function histSelect() {
+  return histSelection().map(({role, content}) => ({role, content}));
 }
 /* Injection : ce qui part réellement dans le prochain prompt (interrupteur et outils pris en compte). */
-function histPrepared() {
-  if (!histCfg.inject || !gen.history || (harnessOn() && offeredTools().length > 0)) return [];
+function histPrepared(useTools = harnessOn() && offeredTools().length > 0) {
+  if (!histCfg.inject || !gen.history || useTools) return [];
   return histSelect();
 }
 /* Dernier run : nombre de messages d'historique réellement envoyés (null avant tout run ou après « Nouvelle conversation »). */
@@ -366,7 +370,9 @@ function renderHistory() {
   const sentTok = sentArr.reduce((a, m) => a + Math.ceil(String(m.content ?? '').length / 4), 0);
   let memoN = 0; try { memoN = JSON.parse(localStorage.getItem('nexus.memo') || '[]').length; } catch {}
   $('histMeta').textContent = h.length ? (gen.history ? 'enregistrés ' + recN + ' · sélectionnés ' + selN + ' · injectés ' + (lastInjN == null ? '—' : lastInjN) + ' (dernier run) · ' + sentTok + ' tok (EST)' : 'historique désactivé') : '—';
-  const cyan = '#6aa3c9', dim = '#4a6a7a', green = '#6cc46c';
+  if (S.view !== 'history') return;
+  const selected = new Set(histSelection());
+  const cyan = '#61c9eb', dim = '#304558', green = '#57e7b5';
   const chip = (k, label) => '<button type="button" id="hm-' + k + '" data-hmode="' + k + '"' + (busy ? ' disabled' : '') + ' style="border-radius:999px;padding:3px 10px;margin-right:4px;border:1px solid ' + (histCfg.mode === k ? cyan : dim) + ';background:' + (histCfg.mode === k ? cyan + '33' : 'transparent') + ';color:' + (histCfg.mode === k ? '#e8f4fa' : '#9fb8c6') + ';box-shadow:' + (histCfg.mode === k ? '0 0 10px ' + cyan + '88' : 'none') + '">' + label + '</button>';
   const help = '<button type="button" data-hhelp="1" title="Explication" style="border-radius:999px;width:26px;height:26px;padding:0;border:1px solid ' + cyan + ';color:' + cyan + '">?</button>';
   const head = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0">'
@@ -380,7 +386,7 @@ function renderHistory() {
   const bar = (pct, c) => '<div style="height:8px;background:#0a1620;border-radius:4px;overflow:hidden;border:1px solid ' + dim + '"><i style="display:block;height:100%;width:' + Math.min(100, pct).toFixed(1) + '%;background:' + c + ';box-shadow:0 0 8px ' + c + '"></i></div>';
   const gauge = h.length ? '<div style="border:1px solid ' + dim + ';border-radius:8px;padding:8px;margin:6px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px">'
     + '<div><div class="mini" style="color:#9fb8c6">Quantité prévue au prochain envoi</div>' + bar(qtyPct, cyan) + '<div class="mini">' + sentTok + ' tok (EST)' + (win ? ' sur ' + win + ' · ' + qtyPct.toFixed(1) + ' %' : '') + '</div></div>'
-    + '<div><div class="mini" style="color:#9fb8c6">Qualité : échanges complets</div>' + bar(qPct, green) + '<div class="mini">' + pairs + ' sur ' + userSent + ' demande(s) suivies d\'une réponse · ' + qPct + ' %</div></div></div>' : '';
+    + '<div><div class="mini" style="color:#9fb8c6">Demandes suivies d’une réponse</div>' + bar(qPct, green) + '<div class="mini">' + pairs + ' sur ' + userSent + ' demande(s) suivies d\'une réponse · ' + qPct + ' %</div></div></div>' : '';
   const actions = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center">'
     + '<button id="hNew" type="button"' + (busy ? ' disabled' : '') + '>↺ Nouvelle conversation</button>'
     + '<button id="hMem" type="button"' + (busy || !h.length ? ' disabled' : '') + ' title="' + (h.length ? 'Garder une copie de cette conversation' : 'Disponible après le premier échange') + '">◆ Mémoriser cette conversation</button>'
@@ -388,13 +394,13 @@ function renderHistory() {
     + '<span class="mini" style="color:#9fb8c6">mémorisées : ' + memoN + ' (stockage local)</span></div>';
   let content;
   if (!h.length) {
-    content = '<p class="mini" style="color:#9fb8c6">Aucun échange pour l\'instant. Envoyez une demande dans Inférence : la réponse entrera dans l\'historique.</p>';
+    content = '<p class="mini">Aucun échange enregistré. Activez l’enregistrement puis posez une question dans Exécution.</p>';
   } else {
     const cards = h.map((m, i) => {
       const on = !m.off, col = m.role === 'user' ? green : m.role === 'assistant' ? cyan : '#b07ad6', t = toks[i];
       return '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;margin:5px 0;border:1px solid ' + col + ';border-radius:8px;background:linear-gradient(90deg,' + col + '22,transparent);box-shadow:0 0 10px ' + col + '44;opacity:' + (on ? 1 : 0.45) + '">'
         + '<input type="checkbox" data-hsend="' + i + '"' + (on ? ' checked' : '') + (busy ? ' disabled' : '') + ' title="Envoyer ce message au modèle">'
-        + '<div style="min-width:0"><div style="font:11px ui-monospace,monospace;color:' + col + ';letter-spacing:.08em;text-transform:uppercase">' + esc(m.role) + ' · ' + t + ' tok (EST) · ' + (on ? 'envoyé' : 'exclu') + '</div>'
+        + '<div style="min-width:0"><div style="font:11px ui-monospace,monospace;color:' + col + ';letter-spacing:.08em;text-transform:uppercase">' + esc(m.role) + ' · ' + t + ' tok (EST) · ' + (!on ? 'exclu' : !selected.has(m) ? 'hors limite' : !sentArr.length ? 'en pause' : 'prévu') + '</div>'
         + '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">' + esc(String(m.content ?? '').slice(0, 140)) + '</div>'
         + '<div style="height:4px;margin-top:5px;background:#0a1620;border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:' + (100 * t / maxT).toFixed(1) + '%;background:' + col + ';box-shadow:0 0 8px ' + col + '"></i></div></div>'
         + '<button data-hdel="' + i + '" type="button"' + (busy ? ' disabled' : '') + '>supprimer</button></div>';
@@ -403,6 +409,7 @@ function renderHistory() {
     content = '<div class="mini" style="color:#9fb8c6;margin:4px 0">Ce qui part vers le modèle : ' + sentArr.length + ' message(s), ' + sentTok + ' tok (EST) · ' + limit + '.</div>' + cards;
   }
   box.innerHTML = head + explain + gauge + actions + content;
+  if (window.NXAteliers) renderHistoryPreview(sentArr);
 }
 document.addEventListener('change', e => {
   const t = e.target;
@@ -415,11 +422,11 @@ document.addEventListener('click', e => {
   if (t.dataset.hhelp != null) { histHelp = !histHelp; renderHistory(); return; }
   if (t.dataset.hmode != null) { if (isBusy()) return; histCfg.mode = t.dataset.hmode; saveHistCfg(); renderHistory(); return; }
   if (t.dataset.hdel != null) { if (isBusy()) return; S.history.splice(+t.dataset.hdel, 1); renderAll(); }
-  else if (t.id === 'hNew') { if (isBusy()) return; S.history = []; lastInjN = null; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
+  else if (t.id === 'hNew') { if (isBusy() || (S.history.length && !confirm('Vider les échanges en cours ? Les copies mémorisées seront conservées.'))) return; S.history = []; lastInjN = null; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
   else if (t.id === 'hMem') {
     if (isBusy() || !S.history.length) return;
     let list = []; try { list = JSON.parse(localStorage.getItem('nexus.memo') || '[]'); } catch {}
-    list.push({t: new Date().toISOString(), msgs: S.history.map(({role, content}) => ({role, content}))});
+    list.push({t: new Date().toISOString(), msgs: S.history.map(({role, content, off}) => ({role, content, off: !!off}))});
     if (list.length > 20) list = list.slice(-20);
     try { localStorage.setItem('nexus.memo', JSON.stringify(list)); hint('Conversation mémorisée (' + list.length + ' au total, stockage local).'); } catch { hint('Mémorisation impossible : stockage local plein.', 'err'); }
     renderHistory();

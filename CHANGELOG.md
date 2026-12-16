@@ -1,6 +1,17 @@
 # Changelog
 
-Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
+Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
+
+## 6.1 · Parcours enseignant
+
+- **Mes cours** regroupe les imports PDF, images et textes, la correction, le découpage et la recherche dans un document ou une collection. Le cours de physique intégré fonctionne sans modèle en mode TF-IDF.
+- **Vecteurs 3D** montre la projection de la question et des passages, la variance conservée et les contributions au cosinus.
+- **Historique** permet de choisir les messages transmis, de vérifier le contexte et de reprendre une copie locale. La limite de zéro message est respectée.
+- **Génération** propose des activités pédagogiques et une comparaison avec les extraits effectivement transmis. Les citations manquantes ou inconnues sont signalées.
+- Les vues reprennent le style de Modèles et moteurs. L’import de plusieurs packs distingue leurs sous-dossiers. Les lecteurs PDF et OCR acceptent les fins de ligne Windows après vérification de leur empreinte.
+- **Moodle DEV** présente un projet de connecteur de type MCP, sans client ni accès externe.
+
+[Guide de classe](docs/guide/PARCOURS-ENSEIGNANT.md) · [Fichier HTML](dist/nexus-v6.1-scenarios.html) · [Recettes Chrome](tests/recettes/6.1)
 
 ## 6.0 : refonte visuelle et parcours de l'utilisateur
 Demande de Lo (thread « Plan RAM and VRAM teaching tab ») : reprendre son visuel « Modèles et moteurs » sans le dégrader, refaire le visuel de NEXUS pour que tout ait du sens, supprimer les flux en double, version prête pour la production. Réflexion : `parcours-utilisateur-6.0.md` (fichiers du projet).

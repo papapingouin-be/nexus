@@ -17,6 +17,7 @@
 @@include css/09-config-llm-4-110.css
 @@include css/10-design-6-0.css
 @@include css/11-modeles-moteurs-6-0.css
+@@include css/12-ateliers.css
 </style>
 </head>
 <body>
@@ -156,7 +157,7 @@
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes cours</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="moodle" data-group="act">Moodle DEV</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <svg id="chainSvg" aria-hidden="true"></svg>
@@ -224,8 +225,8 @@
    </div>
   </section>
   <section class="box" id="insBox"><span class="ttl">✎ INSTRUCTIONS</span><span class="meta" id="insMeta">—</span>
-   <div class="erow"><span class="mini">Harnais : OFF n'envoie ni instructions, ni RAG, ni outils. Le modèle reçoit seulement la demande.</span>
-    <button id="harnessToggle" type="button" title="Harnais : ON = profil, RAG et outils ; OFF = la demande seule">Harnais · ON</button>
+    <div class="erow"><span class="mini">Harnais désactivé · les consignes, le RAG et les outils sont écartés. L’historique garde son propre réglage.</span>
+    <button id="harnessToggle" type="button" title="Harnais : ON = profil, RAG et outils ; OFF = sans consignes, RAG ni outils">Harnais · ON</button>
     <button id="compareHarness" type="button" title="Lance la même demande harnais OFF puis ON, même graine, et journalise les deux sorties">Comparer OFF/ON</button></div>
    <div class="ctree">
     <details open><summary>SYSTEM PROMPT <small>· rôle system</small></summary><div id="insSys"></div></details>
@@ -252,7 +253,7 @@
    <div class="tokbar off" id="ragBar" title="RAG : requête, passages retrouvés, budget, prompt final"><b>RAG</b><div class="strip" id="ragBody"><span class="chip ghost">désactivé</span></div><small id="ragNote">génération sans documents</small></div>
    <div class="tokbar" id="tokBar" title="Inspecter la tokenisation"><b>TOKENIZER</b><div class="strip" id="tokStrip"><span class="chip ghost">—</span></div><small id="tokNote">gabarit de conversation + texte → tokens → IDs</small></div>
    <section class="box" id="asmBox"><span class="ttl">ASSEMBLEUR DE CONTEXTE</span><span class="meta" id="asmMeta">—</span><div id="assemblerBox"></div>
-    <details class="mini"><summary>Historique actif <small id="histMeta">—</small></summary><div id="histPanel"></div></details></section>
+    <button id="historyShortcut" data-nx-view="history">Gérer l’historique <small id="histMeta">—</small></button></section>
    </div></div>
  </div>
  <section class="box" id="cpuBox">
@@ -300,7 +301,7 @@
    <ol class="steps" aria-label="Étapes réelles d'un mot">
     <li data-s="1">1 · CPU prépare le mot</li><li data-s="2">2 · copie des IDs vers le GPU</li><li data-s="3">3 · calcul GPU</li><li data-s="4">4 · copie des logits vers le CPU</li><li data-s="5">5 · CPU choisit le mot</li><li data-s="6">6 · mot suivant, on recommence</li>
    </ol>
-   
+
    <p class="mini">Schéma pédagogique : n est illustratif, rien n’est mesuré ici.</p>
   </div>
   <div class="pipe">
@@ -333,6 +334,7 @@
    <div class="tokbar" id="decBar" title="Inspecter le décodage"><b>DÉCODEUR</b><div id="decBody">ID → fragment de texte</div></div>
    <div class="out" id="output" aria-live="polite"></div>
    <div class="srcline" id="srcLine" hidden title="Sources injectées : cliquer pour le détail"></div>
+   <button id="courseCheck" type="button" hidden></button>
    <div class="srcline toolline" id="toolLine" hidden title="Appels d'outils de cette question : cliquer pour le détail (vue Outils)"></div>
    <div class="metrics" id="metrics">
     <div id="mTok" title="Tokens générés / limite"><span>tokens</span><b>0 / 128</b></div>
@@ -350,8 +352,8 @@
   <button id="stop" disabled>■ Arrêter</button>
   <button id="resume" disabled title="Continuer la réponse interrompue (arrêt ou limite) : mêmes IDs, nouveau prefill">⏵ Reprendre</button>
   <button id="clear">↺ Effacer</button>
-  
-  
+
+
   <button id="ragCompare" title="Même question, sans puis avec RAG">⇄ Comparer</button>
   <span id="hint"></span>
   <span class="spacer"></span>
@@ -364,17 +366,46 @@
 </main>
 
 <main id="viewDoc" class="view" hidden>
- <div class="top xtop">
-  <section class="box" id="dSrcBox">
-   <span class="ttl">⇲ SOURCES · ce qui peut devenir du texte</span><span class="meta" id="dSrcMeta">—</span>
-   <div class="dsrc" id="dSrc"></div>
-  </section>
-  <section class="box" id="dListBox">
-   <span class="ttl">▤ BIBLIOTHÈQUE DE TEXTES · persistante</span><span class="meta" id="dListMeta">—</span>
-   <div class="dleg" id="dLeg"></div>
-   <div id="dList" class="xlist"></div>
-  </section>
- </div>
+ <div class="courseLayout">
+  <aside class="nxPanel courseSide">
+   <h2 data-icon="book">Mes documents</h2>
+   <div class="nxBody">
+    <div id="courseDrop">
+     <button id="coursePick" class="nxMain" data-icon="upload">Importer des fichiers</button>
+     <small>Déposer ici un PDF, une image ou un texte</small>
+    </div>
+    <div class="nxRow"><button data-dsrc="paste" data-icon="text">Coller du texte</button><button id="lessonDemo" data-icon="flask">Exemple</button></div>
+    <button id="courseTools" class="nxLink" data-icon="config">Outils PDF et OCR</button>
+    <small id="courseReaders"></small>
+    <details id="dSrcBox"><summary>Formats et autres sources</summary>
+     <small id="dSrcMeta"></small><div class="dsrc" id="dSrc"></div>
+    </details>
+   </div>
+   <div id="dListBox">
+    <h3>Bibliothèque <span id="courseCount"></span></h3>
+    <div id="dList" class="xlist"></div>
+    <small id="dListMeta"></small><div id="dLeg" hidden></div>
+    <div class="nxRow"><button id="dRun" disabled>Traiter</button><button id="dStop" disabled>Interrompre</button><button id="dClear">Vider</button></div>
+    <small id="dHint" role="status"></small>
+   </div>
+  </aside>
+  <div class="courseCenter">
+   <section class="nxPanel courseFlow">
+    <h2 data-icon="diagram">Du cours au contexte <button id="courseGuide" data-icon="bulb">Guide de lecture</button></h2>
+    <div id="courseSteps"></div>
+    <div class="nxFoot" id="courseFoot"></div>
+   </section>
+   <section class="nxPanel courseReader">
+    <h2 id="courseTitle" data-icon="text"><span id="courseName">Aperçu du cours</span><button id="courseEdit">Corriger le texte</button></h2>
+    <div class="nxRow nxTabs" id="courseTabs">
+     <button data-reader="text">Texte extrait</button><button data-reader="chunks">Passages</button><button data-reader="hits">Résultats</button><button data-reader="info">Détails</button>
+    </div>
+    <div class="coursePane" id="courseText"><div id="dPrevBox"><small id="dPrevMeta"></small><pre id="dPrev" class="dprev"></pre></div>
+     <div id="courseEmpty"><strong>Commencez par un support de cours</strong><p>Importez un fichier ou essayez une leçon sur le son. Vous pourrez chercher des passages et explorer leurs vecteurs en 3D sans télécharger de modèle.</p><button id="tryLesson" data-icon="flask">Essayer le cours sur le son</button></div>
+    </div>
+    <div class="coursePane" id="courseChunks" hidden></div>
+    <div class="coursePane" id="courseHits" hidden></div>
+    <div class="coursePane" id="courseInfo" hidden>
  <section class="box" id="dPipeBox">
   <span class="ttl">▦ TRAITEMENT · fichier → conversion → texte → bibliothèque</span><span class="meta" id="dJob">au repos</span>
   <div class="pipe dpipe">
@@ -387,19 +418,42 @@
    <div class="stg" id="dS4"><h4><span>4 · BIBLIOTHÈQUE</span></h4><div class="big" id="dV4">—</div><small id="dN4">IndexedDB · visible dans Embedding</small></div>
   </div>
  </section>
- <div class="io">
-  <section class="box" id="dPrevBox"><span class="ttl">¶ TEXTE EXTRAIT</span><span class="meta" id="dPrevMeta">—</span><pre id="dPrev" class="dprev"></pre></section>
   <section class="box" id="dUseBox"><span class="ttl">ⓘ MÉTADONNÉES · UTILISATION</span><span class="meta" id="dUseMeta">—</span><div id="dUse" class="duse"></div></section>
- </div>
- <div class="bar">
-  <button class="go" id="dRun" disabled>▶ Traiter</button>
-  <button id="dStop" disabled>■ Interrompre</button>
-  <span id="dHint"></span>
-  <span class="spacer"></span>
-  <button id="dClear">Vider la bibliothèque</button>
+    </div>
+   </section>
+  </div>
+  <aside class="nxPanel courseAsk">
+   <h2 data-icon="vector">Interroger un cours</h2>
+   <div class="nxBody">
+    <h3><span>01</span> Source de la recherche</h3>
+    <select id="courseMode" aria-label="Source de la recherche"><option value="words">Document actif · mots (TF-IDF)</option><option value="sense">Collection · sens (encodeur)</option></select>
+    <small id="courseScope"></small>
+    <div id="courseIndex">
+     <div class="nxRow"><select id="courseCol" aria-label="Collection de cours"></select><button id="courseNew" title="Créer une collection" aria-label="Créer une collection">＋</button></div>
+     <div class="nxRow"><button id="courseAdd">Indexer ce document</button><button id="courseAdvanced" title="Découpage et indexation de plusieurs documents">Réglages</button></div>
+     <small id="courseDb"></small>
+    </div>
+    <button id="courseMap" data-icon="cube">Explorer en 3D</button>
+   </div>
+   <div class="nxBody">
+    <h3><span>02</span> Question ou thème</h3>
+    <textarea id="courseQ" rows="3" placeholder="Sur quel point du cours travailler ?" aria-label="Question ou thème"></textarea>
+    <button id="courseSearch" class="nxMain" data-icon="search">Rechercher les passages</button>
+    <small id="courseStatus" role="status"></small>
+   </div>
+   <div class="nxBody">
+    <h3><span>03</span> Travail de l’IA</h3>
+    <select id="courseTask" aria-label="Travail demandé à l’IA"></select>
+    <small id="courseInstruction"></small>
+    <button id="courseGenerate" data-icon="right">Générer avec les sources</button>
+    <small id="courseModel"></small>
+    <button id="courseBudget" class="nxLink" data-icon="config">Paramètres du RAG</button>
+   </div>
+  </aside>
  </div>
 </main>
 <input hidden id="dFileInput" type="file" multiple>
+@@include ateliers.html
 
 <main id="viewEmb" class="view" hidden>
  <div class="top">
@@ -806,6 +860,8 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/43-config-llm.js
 @@include js/44-modeles-moteurs.js
 @@include js/45-parcours-6-0.js
+@@include js/46-ateliers.js
+@@include js/47-cours.js
 </script>
 </body>
 </html>

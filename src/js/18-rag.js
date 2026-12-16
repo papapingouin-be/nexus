@@ -15,7 +15,7 @@ let CMP = null;                 // comparaison avec / sans RAG en cours ou termi
 function onRagComposed(d) {
   if (!R || !R.rag) return;
   R.rag.composed = d;
-  R.sent = (R.toolSys ? [{role: 'system', content: R.toolSys}] : []).concat([{role: 'user', content: d.content}]);   // messages réellement envoyés
+  R.sent = [...R.messages.slice(0, -1), {role: 'user', content: d.content}];
   for (const x of d.inc) { const c = R.rag.cand[x.i]; c.state = 'injecté'; c.label = x.label; c.tok = x.tok; const r = R.rag.ranked.find(y => y.id === c.id); if (r) { r.state = 'injecté'; r.label = x.label; r.tok = x.tok; } }
   for (const x of d.exc) { const c = R.rag.cand[x.i]; c.state = 'dépasse le budget'; c.tok = x.tok; const r = R.rag.ranked.find(y => y.id === c.id); if (r) { r.state = 'dépasse le budget'; r.tok = x.tok; } }
   trace('rag', {inc: d.inc.length, exc: d.exc.length, used: d.used, budget: d.budget});
@@ -33,18 +33,26 @@ function renderRag() {
   const ron = ragOn();
   $('ragToggle').disabled = isBusy(); $('ragCompare').disabled = S.phase !== 'ready' || !!why;
   $('ragCompare').title = why ? 'Comparaison impossible : ' + why : 'Même question, sans puis avec RAG, en greedy';
-  $('ragBar').classList.toggle('off', !ron);
+  $('ragBar').classList.toggle('off', !ron && !R?.rag);
+  $('ragBar').classList.toggle('hasResult', !!R?.rag?.composed);
   updateRagZone(); updateStgZone();
   const r = R && R.rag;
   if (r && r.composed) {
     const c = r.composed;
     b.innerHTML = r.ranked.slice(0, 5).map(x => '<span class="chip ' + (x.state === 'injecté' ? 'ctx' : 'ghost') + '" title="' + esc(x.doc + ' #' + x.n + ' · ' + x.state) + '">' + (x.label ? '[' + x.label + '] ' : '') + x.s.toFixed(2) + '</span>').join('');
-    $('ragNote').innerHTML = 'requête ' + r.qT + ' tok → ' + r.qvec.length + ' dim · ' + r.n + ' passages comparés · ' + c.inc.length + ' injecté(s), ' + c.used + ' / ' + c.budget + ' tok ' + T.obs + (c.exc.length ? ' · ' + c.exc.length + ' hors budget' : '') + ' — cliquer pour le détail';
+    $('ragNote').innerHTML = 'requête ' + r.qT + (r.lexical ? ' termes TF-IDF → ' : ' tok → ') + r.qvec.length + ' dim · ' + r.n + ' passages comparés · ' + c.inc.length + ' injecté(s), ' + c.used + ' / ' + c.budget + ' tok ' + (c.est ? T.est : T.obs) + (c.exc.length ? ' · ' + c.exc.length + ' hors budget' : '') + ' — cliquer pour le détail';
   } else if (r) { b.innerHTML = '<span class="chip ghost">recherche…</span>'; $('ragNote').textContent = 'encodage de la requête et recherche dans l\'index'; }
   else if (ron) { b.innerHTML = why ? '<span class="chip ghost">indisponible</span>' : '<span class="chip ghost">prêt</span>'; $('ragNote').textContent = why ? 'RAG indisponible : ' + why : 'top-' + rag.k + ' · seuil ' + rag.min + ' · budget ' + rag.budget + ' tokens · ' + X.chunks.length + ' passages indexés (' + (X.meta.encoder?.name || '?') + ')'; }
-  else { b.innerHTML = '<span class="chip ghost">désactivé</span>'; $('ragNote').textContent = 'génération sans documents : le modèle ne dispose que de ses poids'; }
+  else { b.innerHTML = '<span class="chip ghost">désactivé</span>'; $('ragNote').textContent = 'génération sans documents : le contexte peut inclure les consignes et l’historique'; }
   // Sources sous la réponse
   const sl = $('srcLine');
+  const check = $('courseCheck');
+  check.hidden = !r?.composed || !R.end || !r.course;
+  if (!check.hidden) {
+    const evidence = courseCitations(R);
+    check.textContent = evidence.message + ' · Comparer avec les extraits ›';
+    check.classList.toggle('warn', evidence.warn);
+  }
   if (r && r.composed) {
     const inj = r.cand.filter(x => x.state === 'injecté');
     sl.hidden = false;
@@ -61,9 +69,10 @@ function openRag() {
   if (!r) { popup('RAG · génération augmentée par recherche', set + '<p class="muted">Aucun run avec RAG pour l\'instant.</p>' + ragLearn()); bindRagSet(); return; }
   const c = r.composed;
   const rows = r.ranked.map(x => '<tr class="' + (x.state === 'injecté' ? 'inj' : '') + '"><td>' + x.rank + '</td><td><span class="scb"><i style="width:' + Math.max(0, 100 * x.s).toFixed(0) + '%"></i></span> ' + x.s.toFixed(4) + '</td><td>' + esc(x.doc) + ' §' + x.n + ' <span class="muted">[' + x.start + '–' + x.end + '[</span></td><td>' + (x.tok ?? '—') + '</td><td>' + (x.label ? '[' + x.label + '] ' : '') + esc(x.state) + '</td></tr>').join('');
-  popup('RAG · run n°' + R.no, '<h4>1. Requête ' + T.obs + '</h4><p><code>' + esc((r.prefix || '') + r.question) + '</code> → ' + r.qT + ' tokens de l\'encodeur → vecteur ' + r.qvec.length + ' dim (' + esc(r.enc) + ') · encodage ' + fmt(r.embMs, 1) + ' ms</p><div class="vbars" style="height:40px">' + vecBars(r.qvec, 96) + '</div>' +
+  const method = r.lexical ? ' termes distincts · TF-IDF local' : ' tokens de l’encodeur ' + esc(r.enc) + ' · ' + fmt(r.embMs, 1) + ' ms';
+  popup('RAG · run n°' + R.no, '<h4>1. Requête ' + T.obs + '</h4><p><code>' + esc((r.prefix || '') + r.question) + '</code> → ' + r.qT + method + ' → vecteur de ' + r.qvec.length + ' dimensions</p><div class="vbars" style="height:40px">' + vecBars(r.qvec, 96) + '</div>' +
     '<h4>2. Recherche ' + T.obs + '</h4><p>Produit scalaire avec ' + r.n + ' passages (vecteurs normalisés : = cosinus) en ' + fmt(r.searchMs, 2) + ' ms · top-' + r.k + ' · seuil ' + r.min + '</p><table class="ragt"><tr><th>rang</th><th>score</th><th>passage</th><th>tokens LLM</th><th>état</th></tr>' + rows + '</table>' +
-    (c ? '<h4>3. Budget de contexte ' + T.obs + '</h4><p>Consigne et question : ' + c.base + ' tokens (gabarit inclus) · passages injectés : <b>' + c.used + '</b> / budget ' + c.budget + ' tokens' + (c.budget < r.budget ? ' (réduit de ' + r.budget + ' pour tenir dans la fenêtre : ' + (S.limit || '?') + ' − ' + gen.max + ' sortie max − ' + c.base + ')' : '') + ' · prompt total : <b>' + c.total + '</b> tokens' + (S.limit ? ' / fenêtre ' + S.limit : '') + '</p><div class="stack">' + [[c.base, 'var(--amber)', 'consigne, question, gabarit'], [c.used, 'var(--green)', 'passages']].map(([v, col, n]) => '<i style="width:' + (100 * v / Math.max(1, S.limit || c.total)) + '%;background:' + col + '" title="' + n + ' · ' + v + ' tokens"></i>').join('') + '</div>' +
+    (c ? '<h4>3. Budget de contexte ' + (c.est ? T.est : T.obs) + '</h4><p>Consigne, historique et question : ' + c.base + ' tokens (gabarit inclus) · passages injectés : <b>' + c.used + '</b> / budget ' + c.budget + ' tokens' + (c.budget < r.budget ? ' (réduit de ' + r.budget + ' pour tenir dans la fenêtre : ' + (S.limit || '?') + ' − ' + gen.max + ' sortie max − ' + c.base + ')' : '') + ' · prompt total : <b>' + c.total + '</b> tokens' + (S.limit ? ' / fenêtre ' + S.limit : '') + '</p><div class="stack">' + [[c.base, 'var(--amber)', 'consigne, question, gabarit'], [c.used, 'var(--green)', 'passages']].map(([v, col, n]) => '<i style="width:' + (100 * v / Math.max(1, S.limit || c.total)) + '%;background:' + col + '" title="' + n + ' · ' + v + ' tokens"></i>').join('') + '</div>' +
       '<h4>4. Message envoyé au LLM ' + T.obs + '</h4><pre>' + esc(c.content) + '</pre>' + (R.templ ? '<details><summary>Texte complet après gabarit (' + (R.templCount ?? '?') + ' tokens)</summary><pre>' + esc(R.templ) + '</pre></details>' : '') : '<p>Composition en cours…</p>') +
     set + ragLearn());
   bindRagSet();

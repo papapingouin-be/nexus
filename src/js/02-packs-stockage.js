@@ -84,15 +84,27 @@ async function chooseDest() {
 function importFiles(list, packId) {
   const p = packById(packId) || packById('smol');
   if (dl.busy || (p.kind === 'Embedding' ? (E.loaded || encBusy()) : (S.phase === 'loading' || S.phase === 'running' || S.loaded))) return;
-  const m = packFiles(p); let n = 0, ignored = [];
-  for (const f of list) {
-    if (RUNTIME.includes(f.name)) { rootFiles.set(f.name, f); n++; }
-    else if (p.kind !== 'Runtime' && (p.urls.some(([u]) => basename(u) === f.name) || (p.alt || []).includes(f.name))) { m.set(f.name, f); n++; }
-    else if (DTOOL_FILE.has(f.name)) { toolAdd(f).then(() => renderAll()); n++; }
-    else ignored.push(f.name);
+  // Un dossier NEXUS peut contenir plusieurs config.json et tokenizer.json.
+  // Une sélection manuelle de fichiers conserve la destination explicite.
+  const entries = Array.from(list, f => ({f, path:(f.webkitRelativePath || '').split('/').slice(1)}));
+  const workspace = entries.some(({f,path}) => path.length === 1 && RUNTIME.includes(f.name))
+    && entries.some(({path}) => path.length > 1 && PACKS.some(x => x.id === path[0]));
+  const ignored = [], received = new Map();
+  for (const {f,path} of entries) {
+    if (DTOOL_FILE.has(f.name)) { toolAdd(f).then(() => renderAll()); continue; }
+    if (RUNTIME.includes(f.name) && path.length <= 1) { rootFiles.set(f.name,f); continue; }
+    const sub = path.length > 1 && path[0] !== 'onnx';
+    const target = sub ? PACKS.find(x => x.id === path[0]) : workspace ? packById('smol') : p;
+    const valid = target && target.kind !== 'Runtime' &&
+      (target.urls.some(([u]) => basename(u) === f.name) || target.alt?.includes(f.name));
+    const busy = target?.kind === 'Embedding' ? E.loaded || encBusy() : S.loaded || isBusy();
+    if (!valid || busy || path.length > (sub ? 3 : 2) ||
+        (path.length === 3 && path[1] !== 'onnx')) { ignored.push(f.name); continue; }
+    packFiles(target).set(f.name, f);
+    received.set(target.name, (received.get(target.name) || 0) + 1);
   }
-  log('Import · ' + p.name + ' · ' + n + ' fichier(s) reconnu(s)' + (ignored.length ? ' · ' + ignored.length + ' ignoré(s)' : ''));
-  if (ignored.length) log('Fichiers ignorés : ' + ignored.slice(0, 12).join(', ') + (ignored.length > 12 ? '…' : ''));
+  for (const [name,n] of received) log('Import · ' + name + ' · ' + n + ' fichier(s) de modèle');
+  if (ignored.length) log('Import · ' + ignored.length + ' fichier(s) ignoré(s)');
   autoSelect(); renderAll();
 }
 function autoSelect() {

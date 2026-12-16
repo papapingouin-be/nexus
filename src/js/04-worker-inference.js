@@ -457,7 +457,7 @@ async function startRun(opt = {}) {
   } }
   if (!opt.cmp && CMP?.active) cmpAbort('nouveau run manuel');
   /* Étape 2 : l'historique est injecté avec le RAG (il précède les passages dans le budget). Avec outils, il reste exclu pour l'instant. */
-  let messages = opt.messages || (gen.history && !useTools && !opt.exercise ? [...histPrepared(), {role: 'user', content: text}] : [{role: 'user', content: text}]);
+  let messages = opt.messages || (gen.history && !useTools && !opt.exercise ? [...histPrepared(useTools), {role: 'user', content: text}] : [{role: 'user', content: text}]);
   /* Mémoire épisodique (phase 4) : seulement les épisodes validés réellement récupérés, dans le message système. */
   const epis = harness && epiOn() && !opt.messages && !opt.exercise ? await epiRetrieve(text).catch(() => []) : [];
   if (epis.length && S.view === 'infer') fly('épisodes · ' + epis.length, 'memBox', 'tokBar', 'mem', 600);   // 4.54 : épisodes réellement récupérés
@@ -468,14 +468,18 @@ async function startRun(opt = {}) {
   R.circuit = !!opt.circuit; R.exercise = !!opt.exercise; R.onEnd = opt.onEnd || null;
   R.sent = messages; R.tools = useTools; R.toolSys = toolSys;
   /* Compteur réel : messages d'historique effectivement envoyés (hors message système et question courante). */
-  R.injN = messages.filter(m => m.role === 'user' || m.role === 'assistant').length - 1; lastInjN = R.injN;
+  R.injN = opt.messages || opt.exercise ? 0 : messages.filter(m => m.role === 'user' || m.role === 'assistant').length - 1;
   R.epi = epis.map(e => ({id: e.id, titre: e.titre, date: e.date}));
   if (useTools && constrainOn()) R.gen = {...R.gen, toolNames: offeredTools().map(t => t.name)};
   if (S.view === 'infer') { if (toolSys && messages[0]?.role === 'system') fly('system · ' + toolSys.length + ' car.', 'insBox', 'tokBar', 'ins', 600); const nh = messages.filter(x => x.role === 'assistant').length; if (nh && !useTools) fly('historique · ' + nh + ' rép.', 'memBox', 'tokBar', 'mem', 600); } R.chain = useTools ? (opt.chain || {calls: [], end: null}) : null; R.chainPrefix = opt.prefix || '';
   if (useRag && opt.ragFound) {
     /* Circuit : la recherche a déjà été faite par les composants ENCODEUR et RECHERCHE. */
     R.rag = opt.ragFound; R.rag.pending = false;
-    trace('ragFound', {n: R.rag.n, cand: R.rag.cand.length, top: R.rag.ranked[0]?.s ?? null, circuit: true});
+    const f = R.rag;
+    RF = {no:R.no, stage:'ctx', qc:text.length, dim:f.qvec.length, qT:f.qT, embMs:f.embMs,
+      lexical:f.lexical, cols:f.cols, n:f.n, searchMs:f.searchMs, cand:f.cand.length};
+    renderResFlow();
+    trace('ragFound', {n:f.n, cand:f.cand.length, top:f.ranked[0]?.s ?? null, circuit:!!opt.circuit});
   } else if (useRag) {
     const run = R;
     R.rag = {question: text, pending: true}; cancelFlow(); clearPipeline(); showOutput('');
@@ -496,6 +500,7 @@ async function startRun(opt = {}) {
   $('stOut').removeAttribute('data-end'); $('loopline').classList.remove('stopped');
   trace('submit', {chars: text.length, text: text.slice(0, 40)});
   const ragMsg = R.rag ? {question: text, budget: R.rag.budget, instruction: R.rag.instruction, system: R.toolSys, history: messages.filter(m => m.role === 'user' || m.role === 'assistant').slice(0, -1), passages: R.rag.cand.map(x => ({source: x.doc + ' §' + x.n, text: x.text}))} : null;
+  lastInjN = R.injN;
   worker.postMessage({type: 'run', messages: nexusToolMessages(messages), rag: ragMsg, limit: S.limit, gen: R.gen});
   log('Run n°' + R.no + (R.circuit ? ' (circuit)' : '') + ' · ' + genText(R.gen));
   renderAll();
@@ -578,7 +583,7 @@ function onDone(d) {
   const convo = CONVO.done; CONVO.done = null;   /* 4.104 : conversation en attente de la réponse */
   if (convo) convo(!d.interrupted); else if (!d.interrupted && typeof ttsAuto === 'function') ttsAuto();
   if (!d.interrupted && typeof svgAuto === 'function') svgAuto();   // 4.71 : SORTIE vectorielle lit le SVG de la réponse   // 4.55 : texte dans le tampon → son créé automatiquement
-  if (gen.history && !R.exercise) {
+  if (gen.history && !R.exercise && !R.cmp) {
     /* Enregistrement complet : la conversation stockée ne dépend pas de la sélection envoyée au modèle (limite). */
     const answer = R.resume ? R.text : d.text;
     if (R.resume && S.history.at(-1)?.role === 'assistant') S.history = [...S.history.slice(0, -1), {role: 'assistant', content: answer}];
@@ -613,6 +618,6 @@ function stopRun() {
 }
 function clearAll() {
   if (isBusy()) return;
-  R = null; S.history = []; cancelFlow(); $('prompt').value = ''; showOutput(''); clearPipeline(); renderAll(); hint('Effacé. L\'historique de conversation est vidé.');
+  R = null; S.history = []; lastInjN = null; cancelFlow(); $('prompt').value = ''; showOutput(''); clearPipeline(); renderAll(); hint('Effacé. L\'historique de conversation est vidé.');
 }
 

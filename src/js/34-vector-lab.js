@@ -36,7 +36,7 @@ function vlPca(rows) {
   const d = rows[0].embedding.length, mean = new Float64Array(d), Xc = rows.map(r => Float64Array.from(r.embedding));
   for (const x of Xc) for (let j = 0; j < d; j++) mean[j] += x[j] / n;
   let total = 0; for (const x of Xc) for (let j = 0; j < d; j++) { x[j] -= mean[j]; total += x[j] * x[j]; }
-  const basis = [], out = Array.from({length: n}, () => [0, 0, 0]); let captured = 0;
+  const basis = [], out = Array.from({length: n}, () => [0, 0, 0]); let captured = 0, captured2 = 0;
   const orth = a => {
     for (const b of basis) { let s = 0; for (let j = 0; j < d; j++) s += a[j] * b[j]; for (let j = 0; j < d; j++) a[j] -= s * b[j]; }
     let nn = 0; for (let j = 0; j < d; j++) nn += a[j] * a[j]; nn = Math.sqrt(nn); if (nn < 1e-14) return false;
@@ -52,9 +52,21 @@ function vlPca(rows) {
     }
     basis.push(v);
     for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < d; j++) s += Xc[i][j] * v[j]; out[i][k] = s; captured += s * s; }
+    if (k < 2) captured2 = captured;
   }
   let scale = 0; for (const p of out) scale = Math.max(scale, Math.hypot(...p));
-  return {coords: out.map(p => p.map(x => x / (scale || 1))), variance: total ? Math.min(100, 100 * captured / total) : 0};
+  // Réutiliser le repère du cours. La question ne déplace aucun passage.
+  const project = q => {
+    if (!total || !scale || q.length !== d) return null;
+    const point = [0,0,0];
+    basis.forEach((axis,k) => {
+      for (let j = 0; j < d; j++) point[k] += (q[j]-mean[j])*axis[j]/scale;
+    });
+    return point;
+  };
+  return {coords: out.map(p => p.map(x => x / (scale || 1))), project,
+    variance2: total ? Math.min(100, 100*captured2/total) : null,
+    variance: total ? Math.min(100, 100*captured/total) : null};
 }
 
 /* ---------- Mesures : cosinus complet et distance euclidienne ---------- */
@@ -79,12 +91,13 @@ function vlTextRank(q) {
 }
 
 /* ---------- Remplacement de la base de la vue ---------- */
-function vlSet(rows, {source, kind, sig = null, inB = 0}) {
+function vlSet(rows, {source, kind, sig = null, inB = 0, terms = null}) {
   const valid = rows.length ? vlNormalize(rows) : [];
+  if (terms && (!Array.isArray(terms) || terms.length !== valid[0]?.embedding.length || terms.some(w => typeof w !== 'string'))) throw Error('Vocabulaire de dimensions incompatibles.');
   const t = performance.now(), p = vlPca(valid);
   vlQueryClear();
-  Object.assign(VL, {rows: valid, coords: p.coords, variance: p.variance, pcaMs: performance.now() - t, source, kind: valid.length ? kind : '', sig: valid.length ? sig : null,
-    inB, outB: 0, searchMs: 0, sel: -1, nb: [], groups: [...new Set(valid.map(r => r.group))]});
+  Object.assign(VL, {rows: valid, coords: p.coords, variance: p.variance, variance2: p.variance2, project: p.project, pcaMs: performance.now() - t, source, kind: valid.length ? kind : '', sig: valid.length ? sig : null,
+    terms, inB, outB: 0, searchMs: 0, sel: -1, nb: [], groups: [...new Set(valid.map(r => r.group))]});
   if (valid.length) vlLog(valid.length + ' vecteurs de ' + valid[0].embedding.length + ' dimensions · ' + source + ' · ACP ' + fmt(VL.pcaMs, 1) + ' ms');
   renderVecLab();
 }
@@ -106,6 +119,7 @@ function vlDemo() {
 
 /* ---------- Encodeur : celui de NEXUS (vue Embedding), ou une fonction fournie par l'API ---------- */
 function vlEncBlocker(forQuery) {
+  if (forQuery && VL.kind === 'lexical') return 'ces vecteurs TF-IDF utilisent un vocabulaire local. Recherchez des mots ou retournez dans Mes cours.';
   if (VL.embedder && forQuery) return null;
   if (!E.loaded || !E.info) return 'aucun encodeur chargé (vue Embedding → Charger)';
   if (E.phase !== 'ready') return 'encodeur occupé';
@@ -183,6 +197,8 @@ async function vlQuery() {
 }
 function vlNeighbors() {
   if (VL.sel < 0) return;
+  if (!VL.rows[VL.sel].embedding.some(Boolean) && $('vlMetric').value === 'cos') { vlHint('Le cosinus est indéfini pour ce vecteur nul.', 'warn'); return; }
+  if (VL.q.active) { vlQueryClear(); vlHint('Voisins du passage sélectionné. Relancez la recherche pour revoir les candidats.'); }
   const m = $('vlMetric').value, k = Math.max(1, Math.min(100, Math.floor(Number($('vlTop').value) || 5))), t = performance.now();
   VL.nb = vlRank(VL.rows[VL.sel].embedding, m).filter(x => x.i !== VL.sel).slice(0, k);
   VL.searchMs = performance.now() - t; VL.outB = vlBytes(VL.nb.map(n => ({id: VL.rows[n.i].id, score: n.s})));
@@ -199,10 +215,11 @@ async function vlImportFile(f) {
     const rows = Array.isArray(raw) ? raw : raw?.vectors;
     const sig = !Array.isArray(raw) && raw?.encoder && typeof raw.encoder.sha === 'string' ? raw.encoder : null;
     if (VL.rows.length && !confirm('Remplacer les vecteurs affichés ?')) return;
-    vlSet(rows, {source: f.name + (sig ? ' · ' + sig.name : ' · encodeur inconnu'), kind: sig ? 'enc' : 'import', sig, inB: f.size});
+    const terms = !sig && raw?.terms || null;
+    vlSet(rows, {source: f.name + (sig ? ' · ' + sig.name : terms ? ' · TF-IDF' : ' · encodeur inconnu'), kind: sig ? 'enc' : terms ? 'lexical' : 'import', terms, sig, inB: f.size});
   } catch (e) { vlHint('Import refusé : ' + e.message, 'err'); vlLog('Import refusé · ' + e.message); }
 }
-function vlExportObj() { return {format: 'nexus-vector-lab', version: 1, nexus: VERSION, source: VL.source, encoder: VL.sig, vectors: VL.rows.map(r => ({id: r.id, text: r.text, group: r.group, embedding: Array.from(r.embedding)}))}; }
+function vlExportObj() { return {format: 'nexus-vector-lab', version: 1, nexus: VERSION, source: VL.source, encoder: VL.sig, terms: VL.kind === 'lexical' ? VL.terms : undefined, vectors: VL.rows.map(r => ({id: r.id, text: r.text, group: r.group, embedding: Array.from(r.embedding)}))}; }
 function vlExport() {
   if (!VL.rows.length) return;
   const s = JSON.stringify(vlExportObj()), u = URL.createObjectURL(new Blob([s], {type: 'application/json'})), a = document.createElement('a');
@@ -223,7 +240,7 @@ async function vlRestore() {
   try {
     const v = await vlIdb(false); if (!v) throw Error('aucune sauvegarde');
     if (VL.rows.length && !confirm('Remplacer les vecteurs affichés par la sauvegarde ?')) return;
-    vlSet(v.vectors, {source: v.source + ' · restauré', kind: v.kind || 'import', sig: v.encoder || null, inB: 0});
+    vlSet(v.vectors, {source: v.source + ' · restauré', kind: v.kind || 'import', sig: v.encoder || null, terms: v.terms, inB: 0});
   } catch (e) { vlHint('Restauration impossible : ' + (e.message || e), 'err'); }
 }
 
@@ -239,7 +256,7 @@ function renderVecLab() {
   const d = VL.rows[0]?.embedding.length || 0, encOk = !!E.loaded && E.phase === 'ready';
   $('vlMeta').innerHTML = VL.rows.length ? VL.rows.length + ' × ' + d + ' · ' + (VL.kind === 'demo' ? 'synthétique ' + T.ill : 'réel ' + T.obs) : 'vide';
   $('vlSig').innerHTML = !VL.rows.length ? 'Aucun vecteur. Commencer par « Index NEXUS » (vecteurs réels) ou « Démo synthétique ».'
-    : '<b>Source :</b> ' + esc(VL.source) + '<br><b>Encodeur :</b> ' + (VL.sig ? esc(VL.sig.name) + ' · ' + esc(VL.sig.weight || '') + ' · ' + VL.sig.dim + ' dim · SHA-256 ' + esc((VL.sig.sha || '').slice(0, 12)) + '…' : VL.kind === 'demo' ? 'aucun (vecteurs tirés au hasard)' : 'inconnu (fichier sans signature)');
+    : '<b>Source :</b> ' + esc(VL.source) + '<br><b>Encodeur :</b> ' + (VL.sig ? esc(VL.sig.name) + ' · ' + esc(VL.sig.weight || '') + ' · ' + VL.sig.dim + ' dim · SHA-256 ' + esc((VL.sig.sha || '').slice(0, 12)) + '…' : VL.kind === 'lexical' ? 'aucun · vocabulaire TF-IDF du document' : VL.kind === 'demo' ? 'aucun (vecteurs tirés au hasard)' : 'inconnu (fichier sans signature)');
   $('vlFromIdx').disabled = VL.busy || !X.chunks.length; $('vlFromIdx').title = X.chunks.length ? 'Copier ' + X.chunks.length + ' passage(s) de l\'index NEXUS' : 'Index NEXUS vide (vue Embedding)';
   $('vlEncRun').disabled = VL.busy || !encOk;
   if (!encOk && $('vlEncNote').textContent === '—') $('vlEncNote').textContent = 'Charger d\'abord un encodeur (vue Embedding → Charger).';
@@ -283,6 +300,7 @@ function renderVecLab() {
   const nb = $('vlNeighbors'); nb.replaceChildren();
   VL.nb.forEach(n => { const e = document.createElement('button'); e.type = 'button'; e.className = 'vlhit'; e.innerHTML = '<span>' + esc(VL.rows[n.i].text.slice(0, 120)) + '</span><span class="vlsc">' + n.s.toFixed(4) + '</span>'; e.onclick = () => vlChoose(n.i); nb.append(e); });
   $('vlLog').textContent = VL.log.join('\n');
+  if (window.NXAteliers) renderCourseWeights();
   vlDraw();
 }
 let vlHelpMode = null;
@@ -306,19 +324,42 @@ function vlDraw() {
   for (let i = -1; i <= 1.01; i += .25) { if (flat) { line([i, -1, 0], [i, 1, 0], '#12293a'); line([-1, i, 0], [1, i, 0], '#12293a'); } else { line([i, -1, -1], [i, -1, 1], '#12293a'); line([-1, -1, i], [1, -1, i], '#12293a'); } }
   [[[1, 0, 0], 'PC1'], [[0, 1, 0], 'PC2'], [[0, 0, 1], 'PC3']].slice(0, flat ? 2 : 3).forEach(([p, t]) => { line([0, 0, 0], p, '#3d6478'); const a = proj(p); ctx.fillStyle = '#86a6b6'; ctx.font = '11px ui-monospace,monospace'; ctx.fillText(t, a.x + 5, a.y - 5); });
   VL.screen = VL.coords.map((p, i) => ({...proj(p), i}));
+  const query = qa && VL.q.last?.qv && VL.project?.(VL.q.last.qv);
+  if (query && Math.hypot(...query) < 2) {
+    const p = proj(query);
+    if ($('vlLinks').checked) {
+      ctx.setLineDash([4,5]); ctx.strokeStyle = '#ffbd6688';
+      for (const i of VL.q.hits) {
+        const b = VL.screen[i];
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.PI/4);
+    ctx.fillStyle = '#b694ff'; ctx.fillRect(-6,-6,12,12); ctx.restore();
+    ctx.fillStyle = '#cfbaff'; ctx.font = '600 12px system-ui';
+    ctx.fillText('Requête',p.x+12,p.y+16);
+  }
   if ($('vlLinks').checked && VL.sel >= 0 && !qa) { const a = VL.screen[VL.sel]; ctx.strokeStyle = '#42eab088'; for (const n of VL.nb) { const b = VL.screen[n.i]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
   const order = [...VL.screen].sort((a, b) => (qa ? Number(VL.q.hits.has(a.i)) - Number(VL.q.hits.has(b.i)) : 0) || b.z - a.z);
   for (const p of order) {
     const qh = VL.q.hits.has(p.i); if (qa && only && !qh) continue;
     const nb = VL.nb.some(n => n.i === p.i), me = p.i === VL.sel, r = me ? 8 : qh ? 7 : nb ? 5 : 3.3;
     ctx.fillStyle = qh ? VL_HIT : vlColor(VL.rows[p.i]);
-    ctx.globalAlpha = qa && !qh ? .1 : VL.sel < 0 || nb || qh || me ? .95 : .45;
+    ctx.globalAlpha = qa && !qh && !me ? .32 : VL.sel < 0 || nb || qh || me ? .95 : .45;
     ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
     if (nb || qh || me) { ctx.strokeStyle = me ? '#ffffff' : qh ? '#ffe1b0' : '#42eab0'; ctx.lineWidth = qh ? 2 : 1; ctx.stroke(); ctx.lineWidth = 1; }
-    if ($('vlLabels').checked || me) { ctx.font = '11px system-ui'; ctx.fillStyle = '#e2f1ff'; ctx.fillText(VL.rows[p.i].text.slice(0, 32), p.x + 8, p.y - 7); }
+    if ($('vlLabels').checked || me) {
+      ctx.font = '11px system-ui'; ctx.fillStyle = '#e2f1ff';
+      const label = VL.rows[p.i].text.slice(0,32);
+      ctx.fillText(label, Math.max(5,Math.min(w-ctx.measureText(label).width-8,p.x+10)),p.y-9);
+    }
   }
-  const msg = VL.rows.length ? 'ACP · ' + (flat ? '2D' : '3D') + ' · variance gardée par PC1–' + (flat ? '2' : '3') + ' (calcul sur 3 axes) : ' + fmt(VL.variance, 1) + ' %' + (qa ? ' · ' + VL.q.hits.size + ' / ' + VL.rows.length + ' résultats' : '') : 'Aucun vecteur à projeter.';
-  $('vlOver').textContent = msg; $('vlPlotMeta').textContent = VL.rows.length ? fmt(VL.variance, 1) + ' % de la variance' : '—';
+  const variance = flat ? VL.variance2 : VL.variance;
+  const kept = variance == null ? 'aucune dispersion' : fmt(variance, 1) + ' % de la variance';
+  const msg = VL.rows.length ? 'ACP · ' + (flat ? '2D' : '3D') + ' · ' + kept + (qa ? ' · ' + VL.q.hits.size + ' / ' + VL.rows.length + ' résultats' : '') : 'Aucun vecteur à projeter.';
+  $('vlOver').textContent = msg;
+  $('vlPlotMeta').textContent = VL.rows.length ? kept : '—';
 }
 
 /* ---------- Liaisons ---------- */
@@ -354,7 +395,7 @@ function vlDraw() {
   $('vlQClear').onclick = () => { $('vlQText').value = ''; $('vlQVec').value = ''; vlQueryClear(); vlHelpMode = null; renderVecLab(); };
   $('vlMetric').onchange = () => { if (VL.sel >= 0 && VL.nb.length) vlNeighbors(); };
   $('vlNear').onclick = vlNeighbors;
-  $('vlDel').onclick = () => { if (VL.sel < 0) return; const keep = VL.rows.filter((_, i) => i !== VL.sel); vlSet(keep, {source: VL.source + ' · modifié', kind: VL.kind, sig: VL.sig, inB: VL.inB}); };
+  $('vlDel').onclick = () => { if (VL.sel < 0) return; const keep = VL.rows.filter((_, i) => i !== VL.sel); vlSet(keep, {source: VL.source + ' · modifié', kind: VL.kind, sig: VL.sig, terms: VL.terms, inB: VL.inB}); };
 })();
 
 /* API de la page (compatible avec le prototype Vector Lab 0.4). */

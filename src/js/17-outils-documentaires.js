@@ -36,6 +36,11 @@ function dtoolRecount(t) {
 async function toolAdd(file, quiet) {
   const hit = DTOOL_FILE.get(file.name); if (!hit) return false;
   const [t, f] = hit, s = DTS[t.id]; if (s.state === 'active') return true;
+  // Certains clones Windows ont traduit LF en CRLF. Le fichier rétabli
+  // doit encore avoir exactement la taille et le SHA-256 de la publication.
+  if (/\.m?js$/.test(f.n) && file.size > f.size && file.size <= 2 * f.size) {
+    file = new File([(await file.text()).replace(/\r\n/g, '\n')], f.n, {type:file.type});
+  }
   if (file.size !== f.size) { s.ok.set(f.n, false); s.err = f.n + ' : ' + file.size + ' octets, ' + f.size + ' attendus'; log('Outil ' + t.name + ' · ' + s.err); dtoolRecount(t); return false; }
   const h = await sha256Blob(file);
   if (h !== f.sha) { s.ok.set(f.n, false); s.err = f.n + ' : empreinte SHA-256 différente de celle attendue'; log('Outil ' + t.name + ' · ' + s.err); dtoolRecount(t); return false; }
@@ -111,16 +116,29 @@ async function ocrImage(src) { const r = await DTS.ocr.worker.recognize(src); re
 async function pdfExtract(f, onPage) {
   const doc = await DTS.pdf.lib.getDocument({data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false}).promise;
   let text = '', byOcr = 0, empty = 0;
-  for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i); const c = await page.getTextContent(); let po = false;
-    let t = c.items.map(x => x.str + (x.hasEOL ? '\n' : '')).join('');
-    if (!t.trim()) {
-      if (toolActive('ocr')) { const vp = page.getViewport({scale: 2}); const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise; t = (await ocrImage(cv)).text; byOcr++; po = true; }
-      else empty++;
+  try {
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      try {
+        const c = await page.getTextContent();
+        let t = c.items.map(x => (x.str || '') + (x.hasEOL ? '\n' : '')).join('');
+        const po = !t.trim() && toolActive('ocr');
+        if (po) {
+          const vp = page.getViewport({scale: 2});
+          const cv = document.createElement('canvas');
+          cv.width = vp.width; cv.height = vp.height;
+          try {
+            await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+            t = (await ocrImage(cv)).text; byOcr++;
+          } finally { cv.width = cv.height = 0; }
+        }
+        if (!t.trim()) empty++;
+        text += t + '\n\n'; onPage?.(i, doc.numPages, po);
+      } finally { page.cleanup(); }
     }
-    text += t + '\n\n'; onPage?.(i, doc.numPages, po);
-  }
-  return {text, how: 'PDF · pdf.js 4.10.38 · ' + doc.numPages + ' page(s)' + (byOcr ? ' · ' + byOcr + ' par OCR' : ''), warn: empty ? empty + ' page(s) sans texte (scannée ?) : activer l\'outil OCR pour les lire' : null};
+    const warn = empty ? empty + ' page(s) sans texte' + (byOcr ? ' malgré l’OCR' : ' · activez l’OCR puis relancez la lecture') : null;
+    return {text, how: 'PDF · pdf.js 4.10.38 · ' + doc.numPages + ' page(s)' + (byOcr ? ' · ' + byOcr + ' par OCR' : ''), warn};
+  } finally { await doc.destroy(); }
 }
 
 /* ----- Panneau des outils (vue Téléchargement) ----- */

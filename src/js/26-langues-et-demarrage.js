@@ -259,6 +259,7 @@ function wzRender() {
   if (step === 'bienvenue') {
     h += '<h3 id="wzTitle">Bienvenue dans NEXUS</h3>'
       + '<p class="why">NEXUS fait tourner un petit modèle de langage sur ton appareil. Rien n’est envoyé ailleurs.</p>'
+      + '<button type="button" id="wzCourse">Explorer un cours sans modèle ›</button>'
       + '<p class="why">Cet assistant te guide en quelques étapes. Tu peux passer celles qui sont facultatives.</p>';
   } else if (step === 'dossier') {
     h += '<h3 id="wzTitle">1. Choisir le dossier des modèles</h3>'
@@ -309,6 +310,7 @@ function wzRender() {
   on('wzDl', () => { selectedAcq = 'smol'; downloadPack(); });
   on('wzStop', () => dl.abort?.abort());
   on('wzLoad', () => { TXT_NONE = false; activeId = 'smol'; loadModel(); });
+  on('wzCourse', () => { wzClose(); switchView('docs'); });
   on('wzInfer', () => { wzClose(); switchView('infer'); });
   on('wzInfer2', () => { wzClose(); switchView('infer'); });
   on('wzEnc', () => { encActive = 'minilm'; encLoad(); });
