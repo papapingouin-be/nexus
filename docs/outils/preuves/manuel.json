@@ -1,8 +1,8 @@
 {
   "format": "nexus-tool-proof",
-  "version": "__NEXUS_VERSION__",
-  "created": "2026-12-16T11:23:49.641Z",
-  "htmlSha256": "553bd877fbea496175067e61c63f51ab94b872c29a0bff4b3d26d2675aaa3497",
+  "version": "4.1",
+  "created": "2026-12-06T14:47:08.363Z",
+  "htmlSha256": "b9964cad29241b10a87715ca9164e531c6c3c618c0bee8034e6dd985652944f7",
   "mode": "MANUEL",
   "execution": "fait",
   "beforeExact": "{\"expression\":\"(12 + 3) * 4\"}",
