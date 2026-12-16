@@ -1279,23 +1279,824 @@ button.msl .mstate{font-size:9px}
 @keyframes dossierBlink{0%,100%{background:#e5484d66;box-shadow:0 0 8px #e5484d}50%{background:transparent;box-shadow:none}}
 @media (prefers-reduced-motion: reduce){#prefsBox .dossier-btn.need{animation:none;background:#e5484d33}}
 #prefsBox .ibar button.dossier-btn{width:auto;min-width:0;max-width:none}
+/* NEXUS 6.0 — base visuelle commune, reprise du visuel de référence « Modèles et moteurs ».
+   Palette, panneaux et en-tête en deux rangées : étapes du parcours (01 à 04) puis vues de l'étape.
+   Les vues existantes gardent leur disposition ; seule leur peau change. */
+:root{
+ --bg:#060b12;--panel:#0b141f;--soft:#101e2b;--border:#223343;--edge:#304558;
+ --line:#2b4457;--txt:#c0cfde;--dim:#91a5b9;--faint:#758ca1;--white:#eef6ff;
+ --cyan:#47dfff;--purple:#bb98ff;--amber:#ffbd66;--green:#57e7b5;--mint:#57e7b5;--blue:#68bdff;
+ --mono:Consolas,ui-monospace,"Cascadia Mono","DejaVu Sans Mono",monospace;
+}
+body{background:radial-gradient(ellipse 120% 80% at 50% 0%,#0c1826 0,#060b12 62%);color:var(--txt);-webkit-font-smoothing:antialiased}
+button{background:#0f1d2b;border:1px solid var(--edge);border-radius:6px}
+button:hover:not(:disabled),button:focus-visible{border-color:var(--cyan);box-shadow:0 0 0 1px #47dfff33;color:var(--white)}
+select,input:not([type=checkbox]):not([type=radio]),textarea{background:#08111b;border:1px solid var(--edge);border-radius:6px}
+
+/* Panneaux : même matière que le visuel de référence */
+.box{border:1px solid var(--border);border-radius:11px;background:var(--panel);box-shadow:0 1px 0 #ffffff05 inset}
+.box>.ttl{background:var(--panel);color:var(--cyan);border-radius:4px;letter-spacing:1.2px}
+.box>.meta{background:var(--panel);color:var(--dim)}
+footer{background:#09111b;border-top:1px solid var(--border);color:var(--faint)}
+
+/* En-tête : rangée 1 = marque, étapes, état et utilitaires ; rangée 2 = vues de l'étape */
+header{height:auto;flex-wrap:wrap;gap:0 10px;padding:0 clamp(12px,1.6vw,30px);background:#09111b;border-bottom:1px solid var(--border);overflow:visible;row-gap:0}
+header>*{flex:none}
+header .brand{display:flex;align-items:center;gap:9px;height:50px;margin-right:6px;font:700 19px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:4px;color:var(--white)}
+header .brand .hd-logo{width:28px;height:28px;flex:none}
+header .brand small{color:var(--faint);font:12px var(--mono);letter-spacing:0;align-self:flex-end;padding-bottom:15px;margin-left:-4px}
+#navGroups{display:flex;gap:4px;align-items:center;border-left:1px solid var(--edge);padding-left:14px;height:30px}
+#navGroups button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:7px;border-color:transparent;background:none;color:var(--dim);font-size:13px;font-weight:500}
+#navGroups button .hd-n{font:11px var(--mono);color:var(--faint)}
+#navGroups button.on{background:#0f1d2b;border-color:var(--edge);color:var(--white)}
+#navGroups button.on .hd-n{color:var(--cyan)}
+#navGroups button:hover:not(:disabled){color:var(--white)}
+header>button{height:30px;padding:0 11px;font-size:12.5px;color:var(--txt)}
+header .badge{border-radius:6px;border-color:#24604f;color:var(--mint);padding:4px 8px}
+header .badge.gpu{border-color:#3d5d8c;color:var(--blue)}
+#phase{color:var(--mint)}
+#modes{order:99;flex:1 0 100%;display:flex;align-items:stretch;gap:2px;height:38px;margin:0 calc(-1 * clamp(12px,1.6vw,30px));padding:0 clamp(12px,1.6vw,30px);border-top:1px solid #16232f;background:#070e17;overflow-x:auto;scrollbar-width:none}
+#modes::-webkit-scrollbar{display:none}
+#modes .hd-crumb{display:flex;align-items:center;gap:8px;padding-right:14px;margin-right:6px;border-right:1px solid var(--border);font:11px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+#modes button{position:relative;flex:none;height:38px;padding:0 14px;border:0;border-radius:0;background:none;color:var(--dim);font-size:13px}
+#modes button:hover:not(:disabled){color:var(--white);box-shadow:none}
+#modes button.on{color:var(--white);background:none}
+#modes button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--cyan);box-shadow:0 0 10px #47dfff88}
+#modes button[data-hide]{display:none}
+
+/* Paramètres de l'Exécution : résumé de la configuration active, la configuration se fait dans « Modèles et moteurs » */
+.cfg6{display:flex;flex-direction:column;gap:6px;margin:2px 0 4px}
+.cfg6 .c6row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;align-items:baseline;font-size:12px;line-height:1.3}
+.cfg6 .c6row b{font:10px var(--mono);letter-spacing:.8px;color:var(--faint);font-weight:normal;text-transform:uppercase}
+.cfg6 .c6row span{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfg6 .c6row span.c6on{color:var(--mint)}
+.cfg6 .c6row span.c6off{color:var(--faint)}
+.cfg6 .c6go{margin-top:2px;width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-size:12.5px}
+#prefsBox.v6 #modSlots,#prefsBox.v6 .calcrow,#prefsBox.v6 #modActs,#prefsBox.v6>small.pgl{display:none!important}
+
+/* Bandeau de redirection posé dans les vues qui chargeaient elles-mêmes un modèle (flux en double retirés) */
+.go6{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:4px 0;border:1px dashed var(--edge);border-radius:8px;font-size:12px;color:var(--dim)}
+.go6 button{color:var(--cyan);white-space:nowrap}
+
+/* Ordinateur de bureau : la ligne haute de l'Exécution perd la case Stockage (déplacée dans Téléchargement) */
+@media (min-width:1200px){#topInf{grid-template-columns:minmax(190px,.8fr) 1.45fr 1.15fr 1.1fr}}
+@media (min-width:641px) and (max-width:1199px){
+ #topInf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #topInf>#prefsBox,#topInf>#memBox,#topInf>#capBox,#topInf>#insBox{grid-column:auto}
+}
+#viewAcq>#storage{grid-column:1/-1}
+
+@media (max-width:1279px) and (min-width:641px){
+ #navGroups button .hd-n{display:none}
+ header .badge#engineBadge{display:none}
+ #btnContract,#btnLearn{font-size:0!important}
+ #btnContract::before{content:"OBS · EST";font-size:11.5px}
+ #btnLearn::before{content:"?";font-size:13px;font-weight:600}
+}
+@media (max-width:1100px) and (min-width:641px){
+ header .brand{font-size:16px;letter-spacing:2px}
+ header .brand small{display:none}
+ #navGroups button{padding:0 8px;font-size:12px}
+ header>button{padding:0 7px;font-size:11.5px}
+ #modes button{padding:0 10px;font-size:12.5px}
+}
+@media (max-width:640px){
+ header{padding:6px 8px 0;gap:6px 8px}
+ header .brand{height:auto;font-size:16px;letter-spacing:2px}
+ header .brand small{padding-bottom:2px}
+ #navGroups{order:10;flex:0 0 calc(100% + 16px);margin:0 -8px;height:auto;padding:6px 8px;border-left:0;border-top:1px solid #16232f;overflow-x:auto}
+ #navGroups button{min-height:40px;height:40px;font-size:14px}
+ #modes{order:11;height:44px;margin:0 -8px;padding:0 8px;flex:0 0 calc(100% + 16px)}
+ #modes button{height:44px;min-height:44px;font-size:14px}
+ #modes .hd-crumb{display:none}
+ #navGroups button .hd-n{display:none}
+ #btnHw{display:none;order:20}
+ body.menuOpen #btnHw{display:block;flex:1 1 100%;text-align:left;min-height:48px;font-size:15px;order:22}
+}
+#prefsBox.v6 #btnLlmCfg{display:none!important}
+/* =====================================================================
+   NEXUS 6.0 · « Modèles et moteurs »
+   Visuel de référence fourni par Lo (maquette « NEXUS · Modèles et moteurs », testée sur plusieurs écrans).
+   Feuille reprise telle quelle, portée sous #viewModels et préfixée mm- pour ne pas croiser les classes
+   historiques (.flow, .blocks, .chips…). Les règles de scénario (:has sur des radios simulées) sont remplacées
+   par un rendu JavaScript branché sur l'état réel (44-modeles-moteurs.js).
+   ===================================================================== */
+.mm-sprite{position:absolute;width:1px;height:1px;padding:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+main#viewModels{display:block;padding:var(--gap) clamp(18px,2.1vw,40px);overflow:auto;min-height:0}
+main#viewModels[hidden]{display:none}
+#viewModels {
+  --bg:#060b12; --panel:#0b141f; --soft:#101e2b; --border:#223343; --edge:#304558;
+  --white:#eef6ff; --text:#c0cfde; --dim:#91a5b9; --muted:#758ca1;
+  --cyan:#47dfff; --purple:#bb98ff; --amber:#ffbd66; --mint:#57e7b5; --blue:#68bdff;
+  --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  --pad:clamp(16px,1.35vw,26px); --gap:clamp(14px,1.3vw,24px);
+}
+#viewModels * { box-sizing:border-box }
+#viewModels,
+#viewModels h1,
+#viewModels h2,
+#viewModels h3,
+#viewModels p,
+#viewModels fieldset,
+#viewModels figure { margin:0 }
+#viewModels {
+  background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+#viewModels button,
+#viewModels input { font:inherit; color:inherit }
+#viewModels button,
+#viewModels label { cursor:pointer; -webkit-tap-highlight-color:transparent }
+#viewModels button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:none; border:0; padding:0 }
+#viewModels fieldset { min-width:0; padding:0; border:0 }
+#viewModels legend { padding:0 }
+#viewModels svg { display:block; flex:none }
+#viewModels .mm-ico { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+#viewModels .mm-sprite,
+#viewModels .mm-sr {
+  position:absolute; width:1px; height:1px; padding:0; border:0; clip-path:inset(50%); overflow:hidden; white-space:nowrap
+}
+#viewModels :focus-visible,
+#viewModels label:has(input:focus-visible) { outline:2px solid #e8fbff; outline-offset:3px }
+#viewModels h1,
+#viewModels h2,
+#viewModels h3,
+#viewModels strong,
+#viewModels b { color:var(--white) }
+#viewModels h2 { font-size:17px; font-weight:600; letter-spacing:-.3px }
+#viewModels .mm-heading,
+#viewModels .mm-heading h2,
+#viewModels .mm-motion,
+#viewModels .mm-selection,
+#viewModels .mm-hardware h3,
+#viewModels .mm-stats,
+#viewModels .mm-memory h3,
+#viewModels .mm-legend,
+#viewModels .mm-status { display:flex; align-items:center }
+#viewModels .mm-reset { color:var(--text); font-weight:500; font-size:13px }
+#viewModels .mm-reset .mm-ico { width:16px; height:16px }
+#viewModels .mm-reset:hover { color:var(--cyan) }
+#viewModels .mm-explain {
+  background:var(--panel); width:min(520px,92vw); max-height:calc(100dvh - 28px); overflow:auto; overscroll-behavior:contain; margin:auto; padding:24px;
+  color:var(--text); border:1px solid var(--edge); border-radius:14px; box-shadow:0 25px 100px #000b
+}
+#viewModels .mm-explain::backdrop { background:#02070dd6; backdrop-filter:blur(4px) }
+#viewModels .mm-explain h2 { display:flex; gap:14px; align-items:center; justify-content:space-between; margin-bottom:18px }
+#viewModels .mm-explain p { margin-top:12px; line-height:1.6 }
+#viewModels .mm-explain strong { color:var(--cyan) }
+#viewModels .mm-explain button { flex:none; height:30px; width:30px; border-radius:6px; background:var(--soft) }
+#viewModels .mm-explain .mm-fine { margin-top:20px; padding-top:16px; border-top:1px solid var(--border); font-size:13px; color:var(--dim) }
+#viewModels .mm-form { display:grid; grid-template-columns:clamp(318px,23vw,398px) minmax(0,1fr); gap:var(--gap) }
+#viewModels .mm-panel { background:var(--panel); border:1px solid var(--border); border-radius:13px; min-width:0; overflow:hidden }
+#viewModels .mm-heading { min-height:59px; padding:12px var(--pad); justify-content:space-between; border-bottom:1px solid var(--border); gap:12px }
+#viewModels .mm-heading h2 { gap:11px }
+#viewModels .mm-heading h2 .mm-ico { color:var(--cyan) }
+#viewModels .mm-reset { gap:6px; color:var(--dim); font-size:12px; min-height:30px }
+#viewModels .mm-config,
+#viewModels .mm-controls,
+#viewModels .mm-diagram { display:flex; flex-direction:column }
+#viewModels .mm-controls { flex:1; padding-inline:var(--pad); justify-content:space-evenly }
+#viewModels .mm-controls section { padding-block:clamp(14px,1.9vh,22px) }
+#viewModels .mm-controls section+section { border-top:1px solid var(--border) }
+#viewModels .mm-selection { font-size:14px; color:var(--white); font-weight:600; gap:9px; margin-bottom:11px }
+#viewModels .mm-num { font:600 12px var(--mono); color:var(--cyan); letter-spacing:.4px }
+#viewModels .mm-pick { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+#viewModels .mm-choice {
+  position:relative; border:1px solid #293b4b; background:#0e1b28; border-radius:8px;
+  transition:border-color .15s,background .15s; display:flex; align-items:center; gap:10px;
+  --sel:var(--cyan); min-width:0
+}
+#viewModels .mm-choice:hover { background:#132838; border-color:#476077 }
+#viewModels .mm-choice:has(input:checked) {
+  border-color:color-mix(in srgb,var(--sel) 83%,#0d1620);
+  background:color-mix(in srgb,var(--sel) 9%,#0c1825); color:var(--sel);
+  box-shadow:inset 0 0 20px color-mix(in srgb,var(--sel) 4%,transparent)
+}
+#viewModels .mm-choice:has(input:checked) b { color:var(--sel) }
+#viewModels .mm-type { flex-direction:column; gap:6px; padding:10px 4px; font-size:13px; font-weight:500; justify-content:center }
+#viewModels .mm-pictos { display:flex; align-items:center; gap:9px; color:#aabed2 }
+#viewModels .mm-pictos .mm-ico { width:21px; height:21px; stroke-width:1.7 }
+#viewModels .mm-pictos .mm-ico:nth-child(2) { width:15px; color:#668199 }
+#viewModels .mm-type:has(:checked) .mm-pictos,
+#viewModels .mm-type:has(:checked) .mm-ico { color:inherit }
+#viewModels .mm-type .mm-tick {
+  display:none; position:absolute; right:6px; top:6px; border-radius:50%; width:14px;
+  height:14px; background:var(--cyan); place-items:center
+}
+#viewModels .mm-type:has(:checked) .mm-tick { display:grid }
+#viewModels .mm-type .mm-tick .mm-ico { color:#052332; stroke-width:3; width:11px; height:11px }
+#viewModels .mm-options { display:grid; gap:8px }
+#viewModels .mm-option { padding:10px 12px; font-size:13.5px; min-height:46px }
+#viewModels .mm-option b,
+#viewModels .mm-device b { font-weight:600 }
+#viewModels .mm-option .mm-ico { height:19px; width:19px }
+#viewModels .mm-option .mm-meta { font:12px var(--mono); margin-left:auto; color:var(--dim); white-space:nowrap }
+#viewModels .mm-option:has(:checked) .mm-meta { color:inherit }
+#viewModels .mm-option::before {
+  content:""; width:13px; height:13px; border:1.4px solid #597083; border-radius:50%; flex:none; box-sizing:border-box
+}
+#viewModels .mm-option:has(:checked)::before { border-color:var(--sel); background:radial-gradient(circle,var(--sel) 0 3px,transparent 3.6px) }
+#viewModels .mm-option.mm-model { --sel:var(--purple) }
+#viewModels .mm-engine { --sel:var(--amber) }
+#viewModels .mm-engine .mm-meta { font-size:11px; border:1px solid #3b4a57; border-radius:4px; padding:2px 6px; letter-spacing:.4px }
+#viewModels .mm-engine:has(:checked) .mm-meta { border-color:#785734 }
+#viewModels .mm-unavailable { color:var(--muted); background:#0a131e; border-style:dashed; cursor:default }
+#viewModels .mm-unavailable b,
+#viewModels .mm-unavailable .mm-meta { color:inherit }
+#viewModels .mm-unavailable:hover { background:#0a131e; border-color:var(--edge) }
+#viewModels .mm-unavailable .mm-ico { height:15px; width:15px }
+#viewModels .mm-hint { color:var(--dim); font-size:12px; margin-top:8px }
+#viewModels .mm-device { justify-content:center; padding:11px 6px; gap:10px; font-size:14px }
+#viewModels .mm-device .mm-ico { width:24px; height:24px }
+#viewModels .mm-device small { display:block; color:var(--dim); font:12px/1.3 var(--mono); margin-top:2px }
+#viewModels .mm-device:has(:checked) small { color:inherit }
+#viewModels .mm-device.mm-gpu { --sel:var(--blue) }
+#viewModels .mm-motion { gap:10px; font-size:12.5px; color:var(--text); border-radius:5px; min-height:30px }
+#viewModels .mm-switch { width:32px; height:18px; background:#273a49; border-radius:20px; padding:3px; transition:background .18s }
+#viewModels .mm-switch::before { content:""; display:block; width:12px; height:12px; border-radius:50%; background:var(--dim); transition:transform .18s }
+#viewModels .mm-motion:has(:checked) .mm-switch { background:var(--cyan) }
+#viewModels .mm-motion:has(:checked) .mm-switch::before { transform:translateX(14px); background:#0b2232 }
+#viewModels .mm-info {
+  display:inline-grid; place-items:center; vertical-align:middle; font:600 10px/1 var(--mono); letter-spacing:0;
+  border:1px solid; border-radius:50%; color:var(--dim); width:14px; height:14px; text-transform:none; flex:none
+}
+#viewModels .mm-role button { color:inherit; font:inherit; letter-spacing:inherit; text-transform:inherit; padding:4px; margin:-4px; border-radius:4px }
+#viewModels .mm-role .mm-info { color:color-mix(in srgb,var(--hue) 65%,#586779); font-weight:400 }
+#viewModels .mm-hardware .mm-info { margin-left:-3px; position:relative }
+#viewModels .mm-hardware .mm-info::after { content:""; position:absolute; inset:-7px }
+#viewModels .mm-hardware .mm-info:hover,
+#viewModels .mm-role button:hover .mm-info { color:var(--white); background:#253f53 }
+#viewModels .mm-explain { --accent:var(--cyan) }
+#viewModels .mm-explain h2 { font-size:19px; line-height:1.3 }
+#viewModels .mm-explain strong { color:var(--accent) }
+#viewModels .mm-example { border:1px solid var(--border); background:#070f18; border-radius:9px; padding:16px; margin:18px 0; color:var(--accent); line-height:1.6 }
+#viewModels .mm-example.mm-gist { display:flex; align-items:center; flex-wrap:wrap; gap:7px 12px; font:600 14px/1.6 var(--mono) }
+#viewModels .mm-example.mm-gist .mm-ico { width:17px }
+#viewModels .mm-example .mm-label { font:12px var(--mono); color:var(--dim); margin-bottom:12px }
+#viewModels .mm-example .mm-compare { display:grid; grid-template-columns:1fr auto; gap:5px 16px; align-items:center; color:var(--text); font-size:13px }
+#viewModels .mm-compare + .mm-compare { margin-top:12px }
+#viewModels .mm-compare b { color:var(--purple); font:14px var(--mono) }
+#viewModels .mm-example .mm-track { height:9px; background:#213348; grid-column:1/-1; border-radius:2px; overflow:hidden }
+#viewModels .mm-example .mm-track i { display:block; height:100%; background:var(--purple) }
+#viewModels .mm-example .mm-meter { margin:8px 0 15px }
+#viewModels .mm-example .mm-part { font:13px var(--mono); color:var(--text); display:flex; justify-content:space-between; margin-block:8px }
+#viewModels .mm-part:last-child { margin-bottom:0 }
+#viewModels .mm-example .mm-part:first-child b { color:var(--purple) }
+#viewModels .mm-example .mm-part:nth-child(3) b { color:var(--amber) }
+#viewModels #weights { --accent:var(--purple) }
+#viewModels #engine-guide { --accent:var(--amber) }
+#viewModels #result { --accent:var(--mint) }
+#viewModels #result .mm-example { display:flex; align-items:center; gap:18px }
+#viewModels #result svg.mm-sample { width:76px; height:61px }
+#viewModels #result .mm-label { margin-bottom:2px }
+#viewModels .mm-spectrum { display:block; width:100%; height:86px; border-radius:4px }
+#viewModels .mm-scale { display:flex; justify-content:space-between; gap:8px; margin:5px 0 -4px; font:12px var(--mono); color:var(--dim) }
+@media (max-width:520px) {
+#viewModels .mm-explain { padding:18px }
+#viewModels .mm-explain h2 { font-size:17px }
+#viewModels .mm-example { padding:12px }
+}
+#viewModels .mm-board {
+  --side:clamp(16px,1.8vw,32px); padding:0 var(--side) var(--side);
+  display:flex; flex:1; flex-direction:column; position:relative; isolation:isolate;
+  background:radial-gradient(ellipse at 42% 23%,#11203166,transparent 58%),#08111b
+}
+#viewModels .mm-board::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(#6f9dbe28 .85px,transparent 1px) center top / 16px 16px;
+  mask-image:linear-gradient(black 40%,#0004)
+}
+#viewModels .mm-flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-top:clamp(24px,3.8vh,46px); flex:auto; align-items:start }
+#viewModels .mm-node { --hue:var(--cyan); text-align:center; display:flex; flex-direction:column; align-items:center; min-width:0; position:relative }
+#viewModels .mm-node:nth-child(2) { --hue:var(--purple) }
+#viewModels .mm-node:nth-child(3) { --hue:var(--amber); align-self:stretch }
+#viewModels .mm-node:nth-child(4) { --hue:var(--mint) }
+#viewModels .mm-role { display:flex; align-items:center; justify-content:center; gap:9px; font:600 12px/1.2 var(--mono); letter-spacing:1.75px; text-transform:uppercase; color:var(--hue) }
+#viewModels .mm-art {
+  width:100%; height:clamp(136px,min(12vw,20vh),210px); margin-block:7px; color:var(--hue);
+  position:relative; display:grid; place-items:center;
+  background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--hue) 11%,transparent),transparent)
+}
+#viewModels .mm-artwork { display:block; width:78%; height:100%; position:absolute; overflow:visible }
+#viewModels .mm-node:nth-child(2) .mm-artwork,
+#viewModels .mm-node:nth-child(3) .mm-artwork { width:82% }
+#viewModels .mm-node strong { font-size:clamp(16px,1.23vw,22px); line-height:1.3; font-weight:600; letter-spacing:-.3px; margin-inline:5px }
+#viewModels .mm-caption { color:#a0b6ca; font:clamp(12px,.88vw,14px)/1.45 var(--mono); margin-top:6px; padding-inline:4px; max-width:100% }
+#viewModels .mm-caption .mm-quote { font:italic clamp(13px,1vw,16px)/1.4 "Segoe UI",sans-serif; color:#bcd8d0 }
+#viewModels .mm-cable {
+  --hue:var(--cyan); position:absolute; top:50%; left:85%; width:30%; height:2px; color:var(--hue);
+  background:color-mix(in srgb,currentColor 53%,transparent); filter:drop-shadow(0 0 6px color-mix(in srgb,currentColor 45%,transparent)); z-index:1
+}
+#viewModels .mm-node:nth-child(2) .mm-cable { --hue:var(--purple) }
+#viewModels .mm-node:nth-child(3) .mm-cable { --hue:var(--mint) }
+#viewModels .mm-cable::before,
+#viewModels .mm-cable::after,
+#viewModels .mm-junction::before,
+#viewModels .mm-wire::after { content:""; position:absolute }
+#viewModels .mm-cable::before { width:6px; height:6px; border-radius:50%; border:1.5px solid; background:#0a1321; left:0; top:50%; transform:translateY(-50%) }
+#viewModels .mm-cable::after { right:0; top:50%; transform:translateY(-50%) rotate(45deg); width:7px; height:7px; border:solid currentColor; border-width:2px 2px 0 0 }
+#viewModels .mm-cable i,
+#viewModels .mm-wire i { height:2px; display:block; width:22%; position:absolute; left:34%; background:currentColor; border-radius:2px; box-shadow:0 0 10px currentColor }
+#viewModels .mm-node:nth-child(3)::after {
+  content:""; flex:1; width:2px; margin-top:13px;
+  background:linear-gradient(var(--amber),var(--wire)); min-height:10px
+}
+#viewModels .mm-junction { position:relative; height:62px; flex:none; margin-bottom:0 }
+#viewModels .mm-junction::before { left:62.5%; top:0; width:9px; height:9px; box-sizing:border-box; border:2px solid var(--wire); border-radius:50%; background:#0f1a28; transform:translate(-50%,-40%); z-index:2 }
+#viewModels .mm-wire {
+  position:absolute; height:100%; top:0; color:var(--wire); border:2px solid;
+  border-bottom:0; filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 25%,transparent))
+}
+#viewModels .mm-leftwire { left:calc(25% - var(--gap)/4); right:37.5%; border-right:0; border-top-left-radius:14px }
+#viewModels .mm-rightwire { left:62.5%; right:calc(25% - var(--gap)/4); border-left:0; border-top-right-radius:14px }
+#viewModels .mm-wire::after { bottom:3px; width:7px; height:7px; transform:rotate(45deg); border:solid; border-width:0 2px 2px 0 }
+#viewModels .mm-leftwire::after { left:-5.5px }
+#viewModels .mm-rightwire::after { right:-5.5px }
+#viewModels .mm-wire span {
+  position:absolute; top:46%; transform:translate(-50%,-50%); left:-1px; border:1px solid;
+  background:#10232d; color:inherit; font:600 12px/1.2 var(--mono); letter-spacing:.45px; border-radius:5px; padding:4px 11px
+}
+#viewModels .mm-rightwire span { left:calc(100% + 1px); background:#102030 }
+#viewModels .mm-wire i { top:-2px; width:24px; background:#f6fcff }
+#viewModels .mm-offline { border-style:dashed; color:#405365; filter:none }
+#viewModels .mm-offline i { display:none }
+#viewModels .mm-offline span { color:var(--dim); background:#0c1622; border-color:#374958 }
+#viewModels .mm-machines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap) }
+#viewModels .mm-hardware {
+  --lit:var(--cyan); --inset:clamp(15px,1.35vw,25px);
+  display:flex; flex-direction:column; padding:var(--inset); border-radius:11px; position:relative;
+  border:1px solid color-mix(in srgb,var(--lit) 44%,#132532);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--lit) 4%,#0b1722),transparent 74%),#0a1622;
+  box-shadow:inset 0 1px 14px #40d7ff05, 0 8px 26px #0001
+}
+#viewModels .mm-hardware.mm-graphics { --lit:var(--blue) }
+#viewModels .mm-hardware.mm-sleep { --lit:#8ca1b4; border-color:#293948; background:#0c1621; box-shadow:none }
+#viewModels .mm-hardware h3,
+#viewModels .mm-memory h3 { font-weight:600; font-size:18px; letter-spacing:.4px; gap:10px }
+#viewModels .mm-hardware .mm-ico { width:23px; height:23px; color:var(--lit) }
+#viewModels .mm-hardware h3 small { font-size:13px; font-weight:400; color:var(--dim); letter-spacing:0 }
+#viewModels .mm-status,
+#viewModels .mm-amount { margin-left:auto; letter-spacing:0; white-space:nowrap; font-family:var(--mono) }
+#viewModels .mm-status { gap:7px; font-size:12px; color:var(--mint); font-weight:400 }
+#viewModels .mm-status::before { width:6px; height:6px; content:""; background:currentColor; border-radius:50%; box-shadow:0 0 7px #55ffc977 }
+#viewModels .mm-sleep h3,
+#viewModels .mm-sleep .mm-amount { color:#a1b4c8 }
+#viewModels .mm-sleep .mm-status { color:#93a6b8 }
+#viewModels .mm-sleep .mm-status::before { background:none; border:1px solid; box-shadow:none }
+#viewModels .mm-stats { gap:7px; justify-content:space-between; color:var(--dim); font-size:13px; margin-top:14px; flex-wrap:wrap }
+#viewModels .mm-stats b { font-weight:600 }
+#viewModels .mm-stats .mm-load { color:var(--lit); font:600 14px var(--mono) }
+#viewModels .mm-chips { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-top:12px; height:clamp(35px,4.7vh,54px) }
+#viewModels .mm-chips span {
+  background:#142535; color:var(--muted); border:1px solid #293d50; border-radius:5px;
+  font:13px var(--mono); display:grid; place-items:center; position:relative
+}
+#viewModels .mm-chips span.mm-busy {
+  background:linear-gradient(150deg,#105069,#0c3042); color:#86f4ff; border:1px solid #288aa5;
+  box-shadow:inset 0 0 12px #25e3ff0b
+}
+#viewModels .mm-chips .mm-busy::after { content:""; width:38%; height:2px; background:var(--cyan); box-shadow:0 0 7px #42e1ff80; position:absolute; bottom:0; border-radius:2px }
+#viewModels .mm-blocks { gap:5px; grid-template-columns:repeat(4,1fr) }
+#viewModels .mm-blocks span { display:grid; grid-template:repeat(3,1fr)/repeat(8,1fr); padding:5px; gap:3px; background:#0a1622; border-color:#233545 }
+#viewModels .mm-blocks i { width:100%; height:100%; background:#283e51; border-radius:1px }
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks i { background:#327fbd }
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks i:nth-child(3n),
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks i:nth-child(5n+1) { background:#61bdff }
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks span { border-color:#315776; background:#0c253a }
+#viewModels .mm-stats.mm-idle { color:#91a5b8 }
+#viewModels .mm-bridge { display:flex; align-items:center; gap:7px; margin-block:clamp(10px,1.6vh,20px) }
+#viewModels .mm-bridge::before,
+#viewModels .mm-bridge::after { content:""; height:1px; background:#233647 }
+#viewModels .mm-bridge::before { width:16px }
+#viewModels .mm-bridge::after { flex:1 }
+#viewModels .mm-bridge .mm-ico { width:18px; height:22px; stroke-width:2 }
+#viewModels .mm-sleep .mm-bridge .mm-ico { color:#496177 }
+#viewModels .mm-memory { margin-top:auto }
+#viewModels .mm-amount { font-size:17px; font-weight:600; color:var(--white) }
+#viewModels .mm-hardware .mm-amount small { margin-right:8px; font:12px "Segoe UI",sans-serif }
+@media (max-width:1310px) {
+#viewModels .mm-hardware .mm-amount small { display:none }
+}
+#viewModels .mm-meter { display:flex; height:clamp(18px,2.4vh,30px); border-radius:4px; overflow:hidden; background:#25384a; margin:15px 0 12px; position:relative }
+#viewModels .mm-meter::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(2% - 2px),#0b1a26 calc(2% - 2px) 2%) }
+#viewModels .mm-meter i { width:var(--w); background:var(--purple) }
+#viewModels .mm-meter i+i { width:var(--scratch); background:var(--amber) }
+#viewModels .mm-meter.mm-idle { background:repeating-linear-gradient(125deg,#142332 0 5px,#203142 5px 8px) }
+#viewModels .mm-meter.mm-idle::after { display:none }
+#viewModels .mm-legend { gap:5px 15px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); min-height:21px }
+#viewModels .mm-legend > span { display:flex; align-items:center; gap:6px }
+#viewModels .mm-legend b { font:13px var(--mono); color:var(--text); white-space:nowrap }
+#viewModels .mm-legend > span::before { content:""; background:var(--purple); width:8px; height:8px; flex:none; border-radius:2px }
+#viewModels .mm-legend > span:nth-child(2)::before,
+#viewModels .mm-legend > .mm-prep::before { background:var(--amber) }
+#viewModels .mm-legend > span:last-child::before { background:#3a526a }
+#viewModels .mm-lesson { display:flex; gap:13px; padding:17px var(--side, var(--pad)); border-top:1px solid var(--border); background:#0d1a26; align-items:flex-start }
+#viewModels .mm-lesson .mm-ico { color:var(--cyan); margin-top:1px }
+#viewModels .mm-lesson p { line-height:1.6; font-size:14px; text-wrap:pretty }
+#viewModels .mm-lesson strong { font-weight:600 }
+#viewModels .mm-lesson .mm-weights { color:var(--purple); font-weight:600 }
+#viewModels .mm-lesson .mm-target { color:var(--wire); font-weight:600 }
+@keyframes mm-packet { from { left:6%; opacity:0 } 15%,78% { opacity:1 } to { left:76%; opacity:0 } }
+@keyframes mm-signal { 0%,100% { transform:scaleY(.75) } 48% { transform:scaleY(1.05) } }
+@media (prefers-reduced-motion:no-preference) {
+#viewModels.mm-anim .mm-cable i,
+#viewModels.mm-anim .mm-wire i { animation:mm-packet 2.4s ease-in-out infinite }
+#viewModels.mm-anim .mm-leftwire i { animation-direction:reverse; animation-duration:2.9s }
+#viewModels.mm-anim .mm-node:nth-child(2) .mm-cable i { animation-delay:.4s }
+#viewModels.mm-anim .mm-node:nth-child(3) .mm-cable i { animation-delay:.8s }
+#viewModels.mm-anim .mm-sound path { transform-origin:center; animation:mm-signal 1.4s ease-in-out infinite alternate }
+#viewModels.mm-anim .mm-sound path:nth-child(even) { animation-delay:-.85s }
+#viewModels.mm-anim .mm-sound path:nth-child(3n) { animation-delay:-.45s }
+}
+@media (prefers-reduced-motion:reduce) {
+#viewModels .mm-motion { display:none }
+#viewModels * { transition:none !important }
+}
+#viewModels .mm-form { --wire:var(--cyan) }
+#viewModels .mm-in-task,
+#viewModels .mm-in-run,
+#viewModels .mm-if-gpu,
+#viewModels .mm-if-gg,
+#viewModels .mm-if-chat { display:none }
+@media (max-width:1230px) {
+#viewModels .mm-board { --side:15px }
+#viewModels .mm-hardware { --inset:14px }
+#viewModels .mm-hardware h3 { gap:8px; font-size:16px }
+#viewModels .mm-hardware h3 small,
+#viewModels .mm-legend,
+#viewModels .mm-stats { font-size:12px }
+#viewModels .mm-legend { column-gap:10px }
+#viewModels .mm-legend b { font-size:12px }
+#viewModels .mm-legend > span { gap:4px }
+#viewModels .mm-chips { gap:4px }
+#viewModels .mm-blocks span { padding:4px; gap:2px }
+#viewModels .mm-amount { font-size:15px }
+#viewModels .mm-flow { padding-top:34px }
+#viewModels .mm-art { height:136px }
+}
+@media (min-width:981px) and (max-width:1110px) {
+#viewModels .mm-hardware h3 small { display:none }
+#viewModels .mm-legend { display:grid; grid-template-columns:repeat(3,1fr) }
+#viewModels .mm-legend > span { display:grid; grid-template-columns:auto 1fr; gap:1px 5px }
+#viewModels .mm-legend b { grid-column:2 }
+#viewModels .mm-legend > span::before { align-self:center }
+#viewModels .mm-art { height:115px }
+#viewModels .mm-caption,
+#viewModels .mm-caption .mm-quote { font-size:12px }
+#viewModels .mm-node strong { font-size:15px }
+#viewModels .mm-stats { min-height:36px; align-content:center; gap:0 12px }
+#viewModels .mm-chips:not(.mm-blocks) span { font-size:11px }
+#viewModels .mm-board { --side:13px }
+}
+@media (min-width:981px) {
+#viewModels {
+    --rh:clamp(0px,1vh - 7.2px,3.6px);
+    --top-h:min(66px,50px + 9 * var(--rh));
+    --gap:clamp(12px,min(1.3vw,12px + 3.5 * var(--rh)),24px)
+  }
+#viewModels .mm-form { min-height:100% }
+#viewModels .mm-heading { min-height:calc(44px + 6 * var(--rh)); padding-block:6px }
+#viewModels .mm-controls section { padding-block:calc(8px + 4 * var(--rh)) }
+#viewModels .mm-selection { margin-bottom:calc(6px + 2 * var(--rh)) }
+#viewModels .mm-type { padding-block:calc(5px + 2 * var(--rh)); gap:calc(4px + var(--rh)) }
+#viewModels .mm-pick,
+#viewModels .mm-options { gap:calc(6px + var(--rh)) }
+#viewModels .mm-option { min-height:calc(36px + 4 * var(--rh)); padding-block:6px }
+#viewModels .mm-device { padding-block:calc(5px + 2.5 * var(--rh)) }
+#viewModels .mm-hint { margin-top:calc(4px + var(--rh)) }
+#viewModels .mm-lesson { padding-block:calc(10px + 3 * var(--rh)) }
+#viewModels .mm-flow { padding-top:calc(16px + 6 * var(--rh)) }
+#viewModels .mm-art { height:min(13vw,106px + 31 * var(--rh)); margin-block:calc(4px + var(--rh)) }
+#viewModels .mm-junction { height:calc(50px + 4.5 * var(--rh)) }
+#viewModels .mm-board { padding-bottom:min(var(--side),15px + 5 * var(--rh)) }
+#viewModels .mm-hardware { padding-block:calc(12px + 3.2 * var(--rh)) }
+#viewModels .mm-stats,
+#viewModels .mm-chips,
+#viewModels .mm-meter { margin-top:calc(9px + 2 * var(--rh)) }
+#viewModels .mm-bridge { margin-block:calc(6px + 3 * var(--rh)) }
+#viewModels .mm-meter { margin-bottom:calc(8px + 1.5 * var(--rh)) }
+}
+@media (min-width:981px) and (max-width:1110px) and (max-height:805px) {
+#viewModels .mm-art { height:105px }
+#viewModels .mm-stats { min-height:20px; font-size:11.5px }
+#viewModels .mm-lesson { padding-block:8px; font-size:13px }
+#viewModels .mm-stats .mm-load { font-size:12px }
+}
+@media (max-width:980px) {
+#viewModels { --gap:14px }
+#viewModels .mm-form { grid-template-columns:100% }
+#viewModels .mm-heading { padding-block:8px; min-height:48px }
+#viewModels .mm-controls { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-block:14px }
+#viewModels .mm-controls section { padding:0; border-top:none !important }
+#viewModels .mm-controls section:first-child,
+#viewModels .mm-controls section:last-child { grid-column:1/-1 }
+#viewModels .mm-controls section:first-child .mm-pick { grid-template-columns:repeat(6,1fr) }
+#viewModels .mm-type { padding:8px 2px; font-size:12px; gap:4px }
+#viewModels .mm-type .mm-tick { top:3px; right:3px; width:12px; height:12px }
+#viewModels .mm-pictos { gap:6px }
+#viewModels .mm-pictos .mm-ico { width:18px; height:18px }
+#viewModels .mm-selection { margin-bottom:7px }
+#viewModels .mm-option { min-height:40px; padding:8px 10px }
+#viewModels .mm-hint { font-size:11.5px }
+#viewModels .mm-device { padding-block:10px }
+#viewModels .mm-device small { display:inline; margin-left:9px }
+#viewModels .mm-board { --side:16px }
+#viewModels .mm-flow { padding-top:24px }
+#viewModels .mm-art { height:clamp(110px,16vw,144px) }
+}
+@media (max-width:780px) {
+#viewModels .mm-controls section:first-child .mm-pick { grid-template-columns:repeat(3,1fr) }
+#viewModels .mm-type .mm-tick { top:5px; right:5px }
+#viewModels .mm-hardware h3 small { display:none }
+#viewModels .mm-legend { display:grid; grid-template-columns:repeat(3,1fr) }
+#viewModels .mm-legend > span { display:grid; grid-template-columns:auto 1fr; gap:2px 6px }
+#viewModels .mm-legend b { grid-column:2 }
+#viewModels .mm-legend > span::before { align-self:center }
+#viewModels .mm-caption,
+#viewModels .mm-caption .mm-quote { font-size:12px }
+#viewModels .mm-node strong { font-size:14px }
+#viewModels .mm-node:nth-child(3)::after { min-height:18px }
+#viewModels .mm-stats { min-height:35px; align-content:center; gap:0 12px }
+#viewModels .mm-chips:not(.mm-blocks) span { font-size:11px }
+#viewModels .mm-art { margin-block:3px }
+#viewModels .mm-legend:not(:has(span)) { display:block }
+}
+@media (max-width:650px) {
+#viewModels h2 { font-size:15px }
+#viewModels .mm-heading h2 { gap:7px }
+#viewModels .mm-controls { grid-template-columns:1fr; padding:12px; gap:12px }
+#viewModels .mm-controls section:first-child .mm-pick { gap:6px }
+#viewModels .mm-selection { font-size:13px }
+#viewModels .mm-option { min-height:44px }
+#viewModels .mm-pictos { gap:4px }
+#viewModels .mm-type { font-size:11.5px }
+#viewModels .mm-type .mm-tick { top:3px; right:3px }
+#viewModels .mm-device { gap:5px }
+#viewModels .mm-device b { font-size:13px }
+#viewModels .mm-device small { margin-left:6px }
+#viewModels .mm-device .mm-ico { width:18px; height:18px }
+#viewModels .mm-board { --side:12px }
+#viewModels .mm-flow { grid-template-columns:1fr; gap:18px; padding:16px 0 }
+#viewModels .mm-node { display:grid; grid-template-columns:35% minmax(0,1fr); align-content:center; column-gap:14px; text-align:left }
+#viewModels .mm-art { grid-column:1; grid-row:1/4; height:88px; width:100%; margin:0 }
+#viewModels .mm-node .mm-artwork,
+#viewModels .mm-node:nth-child(2) .mm-artwork,
+#viewModels .mm-node:nth-child(3) .mm-artwork { width:100% }
+#viewModels .mm-node strong { margin:2px 0 0; font-size:16px }
+#viewModels .mm-role { justify-content:flex-start; font-size:11px; align-self:end }
+#viewModels .mm-caption { padding:0; margin:2px 0 0; align-self:start }
+#viewModels .mm-caption,
+#viewModels .mm-caption .mm-quote { font-size:13px }
+#viewModels .mm-node:nth-child(3)::after,
+#viewModels .mm-junction { display:none }
+#viewModels .mm-cable { width:24px; left:calc(50% - 12px); transform:rotate(90deg); top:calc(100% + 8px) }
+#viewModels .mm-machines { grid-template-columns:1fr; gap:10px }
+#viewModels .mm-hardware h3 small { display:block }
+#viewModels .mm-hardware h3 { font-size:15px; gap:7px }
+#viewModels .mm-hardware .mm-ico { width:19px }
+#viewModels .mm-stats { min-height:0; margin-top:10px; gap:4px }
+#viewModels .mm-chips { margin-top:9px }
+#viewModels .mm-bridge { margin-block:7px }
+#viewModels .mm-lesson { gap:9px; padding:13px 12px }
+#viewModels .mm-lesson p { font-size:13px }
+#viewModels .mm-motion { font-size:0; gap:0 }
+#viewModels .mm-heading { padding-inline:12px }
+}
+@media (max-width:385px) {
+#viewModels .mm-controls { padding-inline:9px }
+#viewModels .mm-type { font-size:11px }
+#viewModels .mm-type .mm-tick { display:none !important }
+#viewModels .mm-device small { display:block; margin-left:0 }
+#viewModels .mm-hardware h3 small { display:none }
+#viewModels .mm-type:has(:checked) { font-weight:700; text-decoration:underline; text-underline-offset:3px }
+#viewModels .mm-hardware { --inset:11px }
+#viewModels .mm-board { --side:9px }
+}
+
+/* ---------- 6.0 : compléments au visuel de référence (état réel, actions) ---------- */
+#viewModels .mm-form.mm-gpu { --wire:var(--blue) }
+#viewModels .mm-tools { display:flex; align-items:center; gap:16px }
+#viewModels .mm-guide { color:var(--text); font-weight:500; font-size:13px; gap:8px; background:#0f1d2b; border:1px solid var(--edge); padding:6px 11px; border-radius:7px }
+#viewModels .mm-guide .mm-ico { width:16px; height:16px; color:var(--cyan) }
+#viewModels .mm-guide:hover { color:var(--cyan) }
+#viewModels .mm-reset:disabled { opacity:.45; cursor:default }
+/* Pastille d'état sur une transformation : modèle chargé (vert), en chargement (ambre). */
+#viewModels .mm-type .mm-dot { position:absolute; left:7px; top:7px; width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 7px #55ffc977 }
+#viewModels .mm-type .mm-dot.mm-wait { background:var(--amber); box-shadow:0 0 7px #ffbd6677 }
+#viewModels .mm-type .mm-dot.mm-err { background:#ff6b6b; box-shadow:none }
+/* Option non téléchargée : verrou + lien vers Téléchargement. */
+#viewModels .mm-option .mm-go { margin-left:auto; font:12px var(--mono); color:var(--cyan); border:1px solid #2b5468; border-radius:4px; padding:2px 7px; white-space:nowrap }
+#viewModels .mm-option .mm-go:hover { background:#11303f }
+#viewModels .mm-option.mm-unavailable .mm-why { margin-left:auto; font:11px var(--mono); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#viewModels .mm-option > b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#viewModels .mm-option.mm-unavailable::before { border-style:dashed }
+#viewModels .mm-device.mm-unavailable small { color:var(--muted) }
+/* Réglages fins sous la cible : threads WASM, réglages du moteur iframe. */
+#viewModels .mm-fine { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--dim) }
+#viewModels .mm-fine select { background:#0e1b28; border:1px solid #293b4b; border-radius:6px; color:var(--white); font:12px var(--mono); padding:4px 6px }
+#viewModels .mm-fine select:disabled { opacity:.5 }
+#viewModels .mm-link { color:var(--cyan); font-size:12px; text-decoration:underline; text-underline-offset:3px }
+/* Mémoire : état et action du modèle sélectionné. */
+#viewModels .mm-act { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+#viewModels .mm-state { font:12px/1.4 var(--mono); color:var(--dim); flex:1 1 150px; min-width:0 }
+#viewModels .mm-state b { color:var(--white); font-weight:600 }
+#viewModels .mm-state.mm-ok b { color:var(--mint) }
+#viewModels .mm-state.mm-warn b { color:var(--amber) }
+#viewModels .mm-state.mm-bad b { color:#ff8b8b }
+#viewModels .mm-btn { border:1px solid color-mix(in srgb,var(--cyan) 70%,#0d1620); background:color-mix(in srgb,var(--cyan) 12%,#0c1825); color:var(--cyan); font-weight:600; font-size:13.5px; padding:9px 16px; border-radius:8px; min-height:40px }
+#viewModels .mm-btn:hover:not(:disabled) { background:color-mix(in srgb,var(--cyan) 20%,#0c1825) }
+#viewModels .mm-btn.mm-quiet { border-color:var(--edge); background:var(--soft); color:var(--text); font-weight:500 }
+#viewModels .mm-btn:disabled { opacity:.45; cursor:default }
+#viewModels .mm-note { font-size:12px; color:var(--dim); margin-top:8px }
+/* Étiquettes de mesure : même contrat que le reste de NEXUS. */
+#viewModels .mm-t { display:inline-block; font:600 9.5px/1.3 var(--mono); letter-spacing:.3px; border:1px solid; border-radius:3px; padding:0 3px; margin-left:5px; vertical-align:1px }
+#viewModels .mm-t.obs { color:var(--mint); border-color:#2f7d63 }
+#viewModels .mm-t.est { color:var(--amber); border-color:#7d5a2f }
+#viewModels .mm-t.nd { color:var(--muted); border-color:#3b4a57 }
+#viewModels .mm-t.ill { color:var(--purple); border-color:#5b4a85 }
+/* Cœurs : threads prévus au prochain chargement (contour), threads de la session (éclairés). */
+#viewModels .mm-chips span.mm-plan { border-style:dashed; border-color:#2f7b93; color:#7fd2e6 }
+/* Jauge sans échelle connue : la longueur n'est pas proportionnelle à une capacité. */
+#viewModels .mm-meter.mm-np { background:repeating-linear-gradient(125deg,#142332 0 5px,#203142 5px 8px) }
+#viewModels .mm-meter.mm-np::after { display:none }
+#viewModels .mm-meter.mm-np i { border-right:2px dashed #e7dcff99 }
+#viewModels .mm-legend > span.mm-other::before { background:#6d5aa0 }
+#viewModels .mm-legend .mm-nd { color:var(--muted) }
+#viewModels .mm-caption .mm-dim { color:var(--muted) }
+#viewModels .mm-hardware .mm-stats .mm-load small { font:11px var(--mono); color:var(--dim) }
+#viewModels .mm-explain .mm-src { font:12px var(--mono); color:var(--dim) }
+#viewModels .mm-more{border-style:dashed;color:var(--dim);font-size:12.5px;justify-content:space-between;display:flex;align-items:center;gap:8px}
+#viewModels .mm-more::before{display:none}
+#viewModels .mm-more span{line-height:1.3}
+/* 6.0 : sur ordinateur, le schéma occupe la hauteur de la fenêtre ; la configuration défile dans son panneau si elle dépasse */
+@media (min-width:981px) and (min-height:620px){
+ /* la hauteur de la rangée vient du schéma (ou de la fenêtre) ; le panneau de configuration s'y ajuste sans l'agrandir */
+ #viewModels .mm-form{min-height:100%}
+ #viewModels .mm-config{contain:size;min-height:0}
+ #viewModels .mm-controls{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+ #viewModels .mm-diagram{min-height:0}
+}
+#viewModels .mm-actbar{flex:none;padding:12px var(--pad);border-top:1px solid var(--border);background:#0d1a26}
+#viewModels .mm-actbar:empty{display:none}
+/* capacité inconnue : les poids sont présents mais la barre n'est pas à l'échelle (hachures, pas d'aplat « plein ») */
+#viewModels .mm-meter.mm-np i{background:repeating-linear-gradient(125deg,#bb98ffaa 0 6px,#bb98ff38 6px 10px);border-right:0}
 </style>
 </head>
 <body>
+<svg class="mm-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="mm-i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"></path></symbol>
+<symbol id="mm-i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></symbol>
+<symbol id="mm-i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 19q-1 2 1.5 2h13q2.5 0 1.5-2l-6-9V3M7 14h10"></path></symbol>
+<symbol id="mm-i-wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"></path></symbol>
+<symbol id="mm-i-text" viewBox="0 0 24 24"><path d="M4.5 7V4h15v3M12 4v16m-4 0h8"></path></symbol>
+<symbol id="mm-i-image" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="3"></rect><circle cx="8" cy="8.5" r="1.7"></circle><path d="m21 16-5-5L6 21"></path></symbol>
+<symbol id="mm-i-vector" viewBox="0 0 24 24"><path d="M6 3H3v18h3M18 3h3v18h-3M8 9v6m4-9v12m4-10v8"></path></symbol>
+<symbol id="mm-i-right" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"></path></symbol>
+<symbol id="mm-i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></symbol>
+<symbol id="mm-i-tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="mm-i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"></path></symbol>
+<symbol id="mm-i-config" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"></path><circle cx="8.5" cy="7" r="2.5"></circle><circle cx="15.5" cy="17" r="2.5"></circle></symbol>
+<symbol id="mm-i-diagram" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"></rect><rect x="2" y="16" width="7" height="6" rx="1"></rect><rect x="15" y="16" width="7" height="6" rx="1"></rect><path d="M12 8v4m-6.5 4v-4h13v4"></path></symbol>
+<symbol id="mm-i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></symbol>
+<symbol id="mm-i-stack" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"></path></symbol>
+<symbol id="mm-i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"></rect><path d="M9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"></path></symbol>
+<symbol id="mm-i-gpu" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19.5" height="13" rx="1.5"></rect><path d="M1 3h1.5v17m5-2v2h9v-2"></path><circle cx="8.5" cy="11.5" r="3"></circle><circle cx="16.5" cy="11.5" r="3"></circle></symbol>
+<symbol id="mm-i-ram" viewBox="0 0 24 24"><path d="M2 5h20v12H2zM5 9v4m3-4v4m4-4v4m4-4v4m3-4v4M5 17v2m3-2v2m3-2v2m4-2v2m3-2v2"></path></symbol>
+<symbol id="mm-i-exchange" viewBox="0 0 24 24"><path d="M8 20V4L4 8m12-4v16l4-4"></path></symbol>
+<symbol id="mm-i-bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4.5-4-9a7 7 0 0 1 14 0c0 4.5-4 5-4 9ZM10 21h4m-2-4v-6m-2-2 2 2 2-2"></path></symbol>
+<linearGradient id="mm-glass" x2="1" y2="1">
+  <stop stop-color="#aa79ff" stop-opacity=".85"></stop><stop offset=".46" stop-color="#7547c7" stop-opacity=".74"></stop><stop offset="1" stop-color="#26184d" stop-opacity=".9"></stop>
+</linearGradient>
+<linearGradient id="mm-side" x2="1" y2=".15">
+  <stop stop-color="#412178"></stop><stop offset=".49" stop-color="#7c42d8"></stop><stop offset=".51" stop-color="#391b74"></stop><stop offset="1" stop-color="#462482"></stop>
+</linearGradient>
+<linearGradient id="mm-metal" x2="1" y2=".4">
+  <stop stop-color="#4f3826"></stop><stop offset=".52" stop-color="#211e1a"></stop><stop offset="1" stop-color="#54301b"></stop>
+</linearGradient>
+<linearGradient id="mm-gold" x2="0.5" y2="1">
+  <stop stop-color="#ffedba"></stop><stop offset="1" stop-color="#f8973a"></stop>
+</linearGradient>
+<linearGradient id="mm-paper" x2=".8" y2="1">
+  <stop stop-color="currentColor" stop-opacity=".29"></stop><stop offset="1" stop-color="currentColor" stop-opacity=".04"></stop>
+</linearGradient>
+<linearGradient id="mm-sound" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+  <stop stop-color="#22c6ef"></stop><stop offset=".3" stop-color="#45e7ff"></stop><stop offset=".58" stop-color="#b3f4ff"></stop><stop offset="1" stop-color="#21d8f8"></stop>
+</linearGradient>
+<filter id="mm-shine" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="3"></feGaussianBlur>
+</filter>
+<pattern id="mm-grid" width="18" height="9" patternUnits="userSpaceOnUse">
+  <path d="m0 0 18 9m0-9L0 9" stroke="#dac6ff" stroke-width=".5" opacity=".6"></path>
+</pattern>
+<g id="mm-slab" stroke="#b288ff" stroke-linejoin="round">
+  <path d="M25 51v9l75 38 75-38v-9l-75 38Z" fill="url(#mm-side)" stroke-width="1.5"></path>
+  <path d="M25 51 100 13l75 38-75 38Z" stroke="#e1caff" stroke-width="1.6" fill="url(#mm-glass)"></path>
+  <path d="M34 51 100 18l66 33-66 33Z" fill="url(#mm-grid)" stroke-width=".8"></path>
+  <path d="M25 52 100 90l75-38" stroke-width="3" fill="none" filter="url(#mm-shine)"></path>
+  <path d="M38 61 54 69m4 2 5 2.5m48 14 31-15.5" stroke="#e2caff" stroke-width="1.6"></path>
+  <path d="M100 89v9m62-36 1-.5 3-1.5" stroke="#c598ff" stroke-width="1.6"></path>
+</g>
+<symbol id="mm-layers" viewBox="0 0 200 160">
+  <path d="m14 111 86 43 86-43" fill="none" stroke="#8851df" stroke-dasharray="3 4" opacity=".6"></path>
+  <use href="#mm-slab" y="52" opacity=".87"></use>
+  <use href="#mm-slab" y="26"></use>
+  <use href="#mm-slab"></use>
+  <g stroke="#e9dbff" fill="none" stroke-width="1.5">
+    <path d="m64 51 36-18 36 18-36 18ZM64 51h72M100 33v36" opacity=".85"></path>
+    <path d="M25 51v61m150-61v61m-75-22v58" stroke-dasharray="1 4"></path>
+  </g>
+  <g fill="#f3edff">
+    <circle cx="64" cy="51" r="3.3"></circle><circle cx="100" cy="33" r="3.3"></circle><circle cx="136" cy="51" r="3.3"></circle><circle cx="100" cy="69" r="3.3"></circle>
+    <path d="m87 51 13-7 13 7-13 7Z" filter="url(#mm-shine)"></path><path d="m87 51 13-7 13 7-13 7Z"></path>
+  </g>
+</symbol>
+<g id="mm-pins" stroke="url(#mm-gold)" stroke-width="3.2" fill="none" stroke-linejoin="round">
+  <path d="M35 89l-9 4.5v5l-4 2 M41.4 92.2l-9 4.5v5l-4 2 M47.8 95.4l-9 4.5v5l-4 2 M54.2 98.6l-9 4.5v5l-4 2 M60.6 101.8l-9 4.5v5l-4 2 M67 105l-9 4.5v5l-4 2 M73.4 108.2l-9 4.5v5l-4 2 M79.80000000000001 111.4l-9 4.5v5l-4 2 M86.2 114.6l-9 4.5v5l-4 2 M92.6 117.8l-9 4.5v5l-4 2"></path>
+</g>
+<g id="mm-trace" fill="none" stroke="#db863d" stroke-width="1">
+  <path d="m48 83-34 17m40-12-27 14v7l-9 4m44-20-26 13v9m35-17-25 13v13l-10 5m45-27-23 13v13m34-19-22 11v17" opacity=".72"></path>
+  <g fill="#f9ba6e"><circle cx="18" cy="113" r="2"></circle><circle cx="36" cy="129" r="2"></circle><circle cx="58" cy="128" r="2"></circle><circle cx="70" cy="137" r="2"></circle></g>
+</g>
+<symbol id="mm-runtime" viewBox="0 0 200 160">
+  <use href="#mm-trace"></use><use href="#mm-trace" transform="translate(200) scale(-1 1)"></use>
+  <g transform="translate(0 154) scale(1 -1)">
+    <use href="#mm-trace"></use><use href="#mm-trace" transform="translate(200) scale(-1 1)"></use>
+    <use href="#mm-pins" transform="translate(0 5)"></use><use href="#mm-pins" transform="translate(200 5) scale(-1 1)"></use>
+  </g>
+  <g stroke-linejoin="round" stroke="#ffb75c" stroke-width="1.55">
+    <path d="M27 72v17l73 37 73-37V72l-73 37Z" fill="#503421"></path>
+    <path d="M27 82l73 37 73-37" fill="none" opacity=".7"></path>
+    <path d="M27 72 100 35l73 37-73 37Z" fill="url(#mm-metal)"></path>
+    <path d="M37 72 100 40l63 32-63 32Z" fill="none" stroke-width="1"></path>
+    <path d="M48 63v12l52 26 52-26V63l-52 26Z" fill="#844d20"></path>
+    <path d="M48 63 100 37l52 26-52 26Z" fill="#54361b" stroke="#ffe0a2"></path>
+    <path d="m59 63 41-20 41 20-41 20Z" fill="#fe8918" filter="url(#mm-shine)" stroke-width="3"></path>
+    <path d="m59 63 41-20 41 20-41 20Z" fill="url(#mm-gold)" stroke="#fff4cc"></path>
+    <path d="m79 53 42 21m0-21L79 74" stroke="#a8621f" stroke-width="2.2"></path>
+    <path d="M100 90v10m0 10v15m-38-48 24 12m26 1 36-18" fill="none" stroke="#ffca72"></path>
+  </g>
+  <use href="#mm-pins"></use><use href="#mm-pins" transform="translate(200) scale(-1 1)"></use>
+</symbol>
+<symbol id="mm-audio" viewBox="0 0 200 160">
+  <path d="M10 80h180M25 47h150M25 113h150" stroke="currentColor" stroke-dasharray="1 4" opacity=".36"></path>
+  <path d="M20 46V30h16m128 0h16v16m0 68v16h-16m-128 0H20v-16" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".58"></path>
+  <g transform="translate(7 5.6) scale(.93)"><g class="mm-sound" fill="none" stroke="url(#mm-sound)" stroke-linecap="round" stroke-width="3.5">
+    <path d="M15 77v6"></path><path d="M20 75v10"></path><path d="M25 70v20"></path><path d="M30 74.5v11"></path><path d="M35 66v28"></path><path d="M40 56.5v47"></path><path d="M45 70.5v19"></path><path d="M50 64v32"></path><path d="M55 73v14"></path><path d="M60 53v54"></path><path d="M65 41v78"></path><path d="M70 60v40"></path><path d="M75 46.5v67"></path><path d="M80 65v30"></path><path d="M85 68.5v23"></path><path d="M90 52v56"></path><path d="M95 37v86"></path><path d="M100 24.5v111"></path><path d="M105 46.5v67"></path><path d="M110 34v92"></path><path d="M115 52.5v55"></path><path d="M120 63.5v33"></path><path d="M125 68.5v23"></path><path d="M130 59v42"></path><path d="M135 71v18"></path><path d="M140 64.5v31"></path><path d="M145 48v64"></path><path d="M150 58.5v43"></path><path d="M155 72v16"></path><path d="M160 65v30"></path><path d="M165 70.5v19"></path><path d="M170 75.5v9"></path><path d="M175 72.5v15"></path><path d="M180 76.5v7"></path><path d="M185 77.5v5"></path>
+  </g></g>
+</symbol>
+<symbol id="mm-sheet" viewBox="0 0 200 160">
+  <g stroke="currentColor" stroke-linejoin="round" fill="url(#mm-paper)">
+    <path d="M55 32h54l27 28v73a7 7 0 0 1-7 7H55a7 7 0 0 1-7-7V39a7 7 0 0 1 7-7Z" opacity=".34"></path>
+    <path d="M69 20h54l28 28v73a7 7 0 0 1-7 7H69a7 7 0 0 1-7-7V27a7 7 0 0 1 7-7Z" stroke-width="2.3" fill="#0b242a"></path>
+    <path d="M69 20h54l28 28v73a7 7 0 0 1-7 7H69a7 7 0 0 1-7-7V27a7 7 0 0 1 7-7Z"></path>
+    <path d="M123 20v22a6 6 0 0 0 6 6h22Z" stroke-width="2"></path>
+    <path d="M80 48h20M80 67h52M80 80h42M80 93h52M80 106h30" fill="none" stroke-width="3.4" stroke-linecap="round"></path>
+  </g>
+</symbol>
+<symbol id="mm-picture" viewBox="0 0 200 160">
+  <g stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="url(#mm-paper)">
+    <rect x="26" y="28" width="148" height="104" rx="8"></rect>
+    <circle cx="71" cy="57" r="12" fill="currentColor"></circle>
+    <path d="m26 101 38-26 20 13 36-39 54 52zm0 0h148l-53 20-36-14-24 8Z"></path>
+    <path d="m99 72 13-4 9 5 8-7 12 3-21-20Z" fill="currentColor"></path>
+  </g>
+</symbol>
+<symbol id="mm-embedding" viewBox="0 0 200 160">
+  <path d="M39 26H24v108h15m122-108h15v108h-15M35 80h130" fill="none" stroke="currentColor" stroke-width="2"></path>
+  <path d="M48 80V52m13 28v32m13-32V32m13 48V68m13 12v18m13-18V48m13 32v46m13-46V62m13 18v12" fill="none" stroke="currentColor" stroke-width="7"></path>
+</symbol>
+</defs>
+</svg>
 <header>
- <span class="brand">◈ NEXUS <small data-nexus-version style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)"></small></span>
- <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="memory">Mémoire</button><button data-mode="vectors" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs</button><button data-mode="sql" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="scenarios">Scénarios</button><button data-mode="acquire">Téléchargement</button></nav>
+ <span class="brand"><svg class="hd-logo" viewBox="0 0 36 36" fill="none" stroke-width="3.3" stroke-linejoin="round" aria-hidden="true"><path stroke="#45defe" d="M25 25 18 32 4 18 18 4l7 7-7 7"/><path stroke="#8beaff" d="m11 11 7-7 14 14-7 7-7-7-7 7"/><path stroke="#45defe" d="m11 11 7 7"/></svg>NEXUS <small data-nexus-version></small></span>
+ <nav id="navGroups" aria-label="Étapes du parcours"><button type="button" data-group="inf" title="Choisir les modèles, les charger, exécuter"><span class="hd-n">01</span>Inférence</button><button type="button" data-group="kno" title="Documents, embedding, base vectorielle, SQL, mémoire de l'IA"><span class="hd-n">02</span>Connaissances</button><button type="button" data-group="act" title="Outils et circuits"><span class="hd-n">03</span>Agir</button><button type="button" data-group="chk" title="Exercices et scénarios de recette"><span class="hd-n">04</span>Vérifier</button></nav>
  <span class="spacer"></span>
  <span class="badge" id="engineBadge" title="Moteur d'exécution">MOTEUR RÉEL · local</span>
  <span id="phase">● VEILLE</span>
  <button id="btnContract" title="Que signifient OBS, EST, ILL, N.D. ?">Contrat de mesure</button>
-    <button id="btnHw" title="Matériel lu par le navigateur, sans rien inventer">Matériel</button>
+ <button id="btnHw" title="Matériel lu par le navigateur, sans rien inventer">Matériel</button>
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <svg id="chainSvg" aria-hidden="true"></svg>
+<main id="viewModels" class="mm-anim" hidden>
+ <div class="mm-form">
+  <section class="mm-config mm-panel" aria-labelledby="mmCfgTitle">
+   <div class="mm-heading"><h2 id="mmCfgTitle"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-config"></use></svg>Configuration</h2><button class="mm-reset" type="button" id="mmUnloadAll" title="Décharger tous les modèles en mémoire"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-reset"></use></svg>Tout décharger</button></div>
+   <div class="mm-controls" id="mmControls"></div><div class="mm-actbar" id="mmAction" aria-live="polite"></div>
+  </section>
+  <section class="mm-diagram mm-panel" aria-labelledby="mmDiaTitle">
+   <div class="mm-heading"><h2 id="mmDiaTitle"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-diagram"></use></svg>Parcours de l’inférence</h2><span class="mm-tools"><button class="mm-guide" type="button" data-mmpop="help" aria-label="Guide de lecture"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-book"></use></svg><span>Guide de lecture</span></button><label class="mm-motion"><input class="mm-sr" type="checkbox" id="mmAnimate" checked>Animer le flux<span class="mm-switch"></span></label></span></div>
+   <div class="mm-board" id="mmBoard"></div>
+   <div class="mm-lesson" aria-live="polite" aria-atomic="true"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-bulb"></use></svg><p id="mmLesson"></p></div>
+  </section>
+ </div>
+ <aside class="mm-explain" id="mmPop" popover aria-labelledby="mmPopTitle"></aside>
+</main>
 <main id="viewInfer"><svg id="flows" aria-hidden="true"><defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffb347"/></marker></defs></svg>
  <div class="top" id="topInf">
   <section class="box" id="prefsBox"><span class="ttl">⚙ PARAMÈTRES NEXUS</span>
@@ -2094,7 +2895,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '5.0';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '6.0';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2954,6 +3755,8 @@ function renderHeader() {
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
   if (typeof renderAltRow === 'function') renderAltRow();   // 4.106 : choix du moteur LLM
   if (typeof window.llmRenderSummary === 'function') window.llmRenderSummary();   // 4.109 : résumé de la configuration du LLM
+  if (window.NX6) navRender();   // 6.0 : étapes du parcours et résumé de la configuration active
+  if (window.NX6) mmRender();   // 6.0 : Modèles et moteurs
   const eb = $('engineBadge'); if (eb) { const g = S.loaded && S.device?.used === 'webgpu'; eb.textContent = g ? '◆ GPU · WebGPU' : S.loaded ? '▦ CPU · WASM' : 'MOTEUR RÉEL · local'; eb.classList.toggle('gpu', !!g); eb.title = g ? 'Calcul du LLM sur GPU (WebGPU)' : 'Moteur d\'exécution : CPU (WASM) ou GPU (WebGPU) au chargement'; }
 }
 function renderStorage() {
@@ -3988,7 +4791,7 @@ function switchView(v) {
   if (isBusy() || dl.busy || encBusy() || X.busy || CIR.running || ((EXS.running || GB.running) && v !== 'exercises')) return;
   if (CIR.replaying && v !== 'circuits') CIR.replaying = false;
   S.view = v; cancelFlow();
-  $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewScen').hidden = v !== 'scenarios'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises'; $('viewVec').hidden = v !== 'vectors'; $('viewSql').hidden = v !== 'sql';
+  $('viewModels').hidden = v !== 'models'; $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewScen').hidden = v !== 'scenarios'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises'; $('viewVec').hidden = v !== 'vectors'; $('viewSql').hidden = v !== 'sql';
   if (v === 'memory') setMemTab(document.querySelector('[data-memtab].on')?.dataset.memtab || 'epi');
   if (v === 'acquire') { const p = packById(selectedAcq); if (p) scanPack(p).then(renderAcq); }
   renderAll();
@@ -9963,7 +10766,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '5.0';
+  const SCENARIOS_VERSION = '6.0';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -11054,6 +11857,538 @@ function renderDossierBtn() {
   };
   renderDossierBtn();
 })();
+/* =====================================================================
+   NEXUS 6.0 · « Modèles et moteurs » : l'unique endroit où l'on choisit
+   la transformation, le modèle, le moteur et la cible de calcul, puis où l'on charge.
+   Visuel : maquette de référence de Lo (11-modeles-moteurs-6-0.css), sans dégradation.
+   Données : état réel du moteur. Rien n'est simulé :
+   - tailles des poids = taille des fichiers .onnx présents (OBS) ;
+   - capacité WASM = mémoire linéaire relevée par le worker (OBS) ; travail = capacité − poids (EST) ;
+   - threads = valeur lue dans la session (OBS) ou demandée au prochain chargement ;
+   - charge CPU/GPU, RAM totale, VRAM : non accessibles depuis le navigateur (N.D.).
+   Les commandes passent par les fonctions existantes (modSetChoice, altSetEngine, devSel, encDevPref,
+   loadModel, encLoad, specLoad…) : aucun second chemin de chargement.
+   ===================================================================== */
+const MM_TASKS = [
+  {id: 'stt', label: 'Parole → texte', icons: ['i-wave', 'i-text'], kind: 'STT', artIn: 'audio', artOut: 'sheet', inName: 'Signal audio', outName: 'Transcription'},
+  {id: 'txt', label: 'Texte → texte', icons: ['i-text', 'i-text'], kind: 'LLM', artIn: 'sheet', artOut: 'sheet', inName: 'Demande', outName: 'Réponse'},
+  {id: 'vis', label: 'Image → texte', icons: ['i-image', 'i-text'], kind: 'Vision', artIn: 'picture', artOut: 'sheet', inName: 'Image', outName: 'Description'},
+  {id: 'tts', label: 'Texte → parole', icons: ['i-text', 'i-wave'], kind: 'TTS', artIn: 'sheet', artOut: 'audio', inName: 'Texte', outName: 'Voix de synthèse'},
+  {id: 'enc', label: 'Texte → vecteur', icons: ['i-text', 'i-vector'], kind: 'Embedding', artIn: 'sheet', artOut: 'embedding', inName: 'Passages', outName: 'Vecteurs'},
+  {id: 'img', label: 'Texte → image', icons: ['i-text', 'i-image'], kind: 'Image', artIn: 'sheet', artOut: 'picture', inName: 'Consigne', outName: 'Image générée'},
+];
+const MM_ENGINES = [
+  {id: 'onnx', value: 'local', name: 'ONNX Runtime', fmt: 'ONNX', note: 'Transformers.js · fichiers du dossier'},
+  {id: 'wllama', value: 'alt-wllama', name: 'wllama', fmt: 'GGUF', note: 'llama.cpp en WASM · iframe isolée'},
+  {id: 'webllm', value: 'alt-webllm', name: 'WebLLM', fmt: 'MLC', note: 'MLC · WebGPU · iframe isolée'},
+  {id: 'mediapipe', value: null, name: 'MediaPipe LLM', fmt: 'LiteRT', note: 'non intégré à NEXUS'},
+];
+const MM = {task: 'txt', sig: {}, pop: null};
+try { const t = localStorage.getItem('nexus.mmTask'); if (MM_TASKS.some(x => x.id === t)) MM.task = t; } catch {}
+const mmTask = (id = MM.task) => MM_TASKS.find(t => t.id === id);
+const mmIco = (id, cls = 'mm-ico') => '<svg class="' + cls + '" aria-hidden="true"><use href="#mm-' + id + '"></use></svg>';
+const mmTag = k => '<i class="mm-t ' + k + '">' + ({obs: 'OBS', est: 'EST', nd: 'N.D.', ill: 'ILL'})[k] + '</i>';
+const mmMo = n => n == null ? '—' : bytes(n);
+const mmShort = p => p ? p.name.split(' · ')[0] : 'Aucun';
+const mmHasGpu = () => !!navigator.gpu;
+
+/* ---------- état réel, par transformation ---------- */
+function mmCandidates(t) {
+  if (t.id === 'txt') { const e = altEngineValue(); return e === 'local' ? PACKS.filter(p => p.kind === 'LLM' && !isAltPack(p)) : [packById(e)]; }
+  return PACKS.filter(p => p.kind === t.kind);
+}
+function mmCurrentId(t) {
+  if (t.id === 'txt') return TXT_NONE ? '' : activeId;
+  if (t.id === 'enc') return encActive;
+  if (MOD_CHOICE[t.id] === '') return '';
+  return slotPack(t.id)?.id || MOD_CHOICE[t.id] || (t.id === 'img' ? 'janus' : SPEC_TASK[t.id]?.pack) || '';
+}
+const mmUsable = p => !!p && (isAltPack(p) || (runtimeReady() && isComplete(p)));
+function mmState(t) {
+  if (t.id === 'txt') return txtState();
+  if (t.id === 'enc') return modState({id: 'enc'});
+  if (t.id === 'img') return MOD_CHOICE.img === '' ? {code: 'aucun', text: 'aucun modèle choisi'} : imgState();
+  return specState(t.id);
+}
+const mmIsLoaded = t => ['en mémoire', 'calcul'].includes(mmState(t).code);
+const mmIsLoading = t => mmState(t).code === 'chargement';
+function mmLocked(t) {
+  if (t.id === 'txt') return !!(S.loaded || isBusy());
+  if (t.id === 'enc') return !!(E.loaded || encBusy());
+  if (t.id === 'img') return !!IMG.w;
+  return !!(SPEC[t.id] && (SPEC[t.id].w || SPEC[t.id].phase === 'loading'));
+}
+function mmEngineId(t) {
+  if (t.id !== 'txt') return 'onnx';
+  const v = altEngineValue(); return v === 'alt-wllama' ? 'wllama' : v === 'alt-webllm' ? 'webllm' : 'onnx';
+}
+/* Appareil : celui de la session si le modèle est chargé, sinon celui du prochain chargement. */
+function mmDevice(t) {
+  const eng = mmEngineId(t);
+  if (t.id === 'txt') {
+    if (S.loaded && S.device) return {dev: S.device.used === 'webgpu' ? 'webgpu' : 'wasm', live: true, fallback: S.device.fallback, adapter: S.device.adapter};
+    return {dev: eng === 'wllama' ? 'wasm' : eng === 'webllm' ? 'webgpu' : devSelDevice(), live: false};
+  }
+  if (t.id === 'enc') {
+    if (E.loaded && E.dev) return {dev: E.dev.used === 'webgpu' ? 'webgpu' : 'wasm', live: true, fallback: E.dev.fallback, adapter: E.dev.adapter};
+    return {dev: encDevPref === 'webgpu' ? 'webgpu' : 'wasm', live: false};
+  }
+  if (t.id === 'img') return {dev: 'webgpu', live: mmIsLoaded(t)};
+  return {dev: 'wasm', live: mmIsLoaded(t)};
+}
+function mmTargets(t) {
+  const eng = mmEngineId(t), gpu = mmHasGpu(), noGpu = 'WebGPU absent sur ce navigateur';
+  if (t.id === 'txt' && eng === 'wllama') return {cpu: {ok: true}, gpu: {ok: false, why: 'wllama : CPU uniquement'}};
+  if (t.id === 'txt' && eng === 'webllm') return {cpu: {ok: false, why: 'WebLLM : WebGPU uniquement'}, gpu: {ok: gpu, why: gpu ? '' : noGpu}};
+  if (t.id === 'txt' || t.id === 'enc') return {cpu: {ok: true}, gpu: {ok: gpu, why: gpu ? '' : noGpu}};
+  if (t.id === 'img') return {cpu: {ok: false, why: 'Janus-Pro : WebGPU requis'}, gpu: {ok: gpu, why: gpu ? '' : noGpu}};
+  return {cpu: {ok: true}, gpu: {ok: false, why: 'NEXUS exécute ce modèle en WASM'}};
+}
+/* Poids : somme des fichiers .onnx / .onnx_data présents (taille mesurée par le navigateur). */
+function mmWeights(p) {
+  if (!p || isAltPack(p)) return null;
+  let n = 0; for (const [f] of p.urls) if (/\.onnx(_data)?$/.test(f)) n += fileOf(p, f)?.size || 0;
+  return n || null;
+}
+function mmWasm(t) {
+  if (t.id === 'txt') return S.loaded ? S.wasm ?? null : null;
+  if (t.id === 'enc') return E.loaded ? E.wasm ?? null : null;
+  if (SPEC[t.id]) return SPEC[t.id].w ? SPEC[t.id].wasm ?? null : null;
+  return null;
+}
+function mmThreads(t) {
+  const d = mmDevice(t);
+  if (d.dev === 'webgpu') return {n: 1, obs: false, note: 'le CPU prépare et commande le GPU'};
+  if (t.id === 'txt') {
+    if (S.loaded && S.device?.threads) return {n: S.device.threads.used || 1, obs: true, req: S.device.threads.requested};
+    if (mmEngineId(t) === 'wllama') return {n: ALT_CFG.threads || 1, obs: false};
+    return {n: thrPref, obs: false};
+  }
+  if (t.id === 'enc') return {n: 1, obs: false};
+  return {n: null, obs: false};
+}
+const mmOthers = t => modLoadedList().filter(n => {
+  const p = packById(mmCurrentId(t));
+  return !(mmIsLoaded(t) && ((t.id === 'txt' && /^LLM/.test(n)) || (t.id === 'enc' && n === 'encodeur') || (SPEC_NAME[t.id] && n === SPEC_NAME[t.id]) || (t.id === 'img' && n === 'Janus-Pro-1B') || (p && n.includes(p.name))));
+});
+
+/* ---------- commandes : elles passent par les fonctions existantes ---------- */
+function mmSetModel(t, id) {
+  if (mmLocked(t)) return;
+  if (t.id === 'txt') {
+    if (!id) { modSetChoice('txt', ''); return; }
+    if (isAltPack(packById(id))) { altSetEngine(id); return; }
+    if (altEngineValue() !== 'local') altSetEngine('local');
+    if (TXT_NONE) { TXT_NONE = false; try { localStorage.setItem('nexus.txtNone', '0'); } catch {} }
+    modSetChoice('txt', id); return;
+  }
+  if (t.id === 'enc') { encActive = id; renderAll(); return; }
+  modSetChoice(t.id, id);
+}
+function mmSetEngine(t, value) {
+  if (t.id !== 'txt' || !value || mmLocked(t)) return;
+  if (TXT_NONE && value === 'local') { TXT_NONE = false; try { localStorage.setItem('nexus.txtNone', '0'); } catch {} }
+  altSetEngine(value);
+}
+function mmSetTarget(t, dev) {
+  if (mmLocked(t)) return;
+  if (t.id === 'txt' && mmEngineId(t) === 'onnx') { const s = $('devSel'); s.value = dev; s.dispatchEvent(new Event('change')); renderAll(); return; }
+  if (t.id === 'enc') { encDevPref = dev; try { localStorage.setItem('nexus.encDevice', dev); } catch {} renderAll(); }
+}
+function mmLoad(t) {
+  const p = packById(mmCurrentId(t));
+  if (!mmUsable(p)) return;
+  if (t.id === 'txt') { if (!S.loaded && !isBusy()) loadModel(); }
+  else if (t.id === 'enc') { if (!E.loaded && !encBusy()) encLoad(); }
+  else { if (MOD_CHOICE[t.id] === undefined) MOD_CHOICE[t.id] = p.id; specLoad(t.id); }
+  renderAll();
+}
+function mmUnload(t) {
+  if (t.id === 'txt') { if (S.loaded && !isBusy()) unloadModel(); }
+  else if (t.id === 'enc') { if (E.loaded && !encBusy()) encUnload(); }
+  else if (t.id === 'img') imgUnload();
+  else specUnload(t.id);
+  renderAll();
+}
+function mmOpen(task, packId) {
+  if (task && mmTask(task)) { MM.task = task; try { localStorage.setItem('nexus.mmTask', task); } catch {} }
+  if (packId) mmSetModel(mmTask(), packId);
+  switchView('models');
+  mmRender(true);
+}
+
+/* ---------- rendu : panneau de configuration ---------- */
+function mmControlsHtml() {
+  const t = mmTask(), locked = mmLocked(t), cur = mmCurrentId(t), eng = mmEngineId(t), dv = mmDevice(t), tg = mmTargets(t);
+  const tasks = MM_TASKS.map(x => {
+    const st = mmState(x).code, dot = ['en mémoire', 'calcul'].includes(st) ? '<span class="mm-dot" title="modèle chargé"></span>' : st === 'chargement' ? '<span class="mm-dot mm-wait" title="chargement en cours"></span>' : st === 'erreur' ? '<span class="mm-dot mm-err" title="erreur"></span>' : '';
+    return '<label class="mm-choice mm-type"><input class="mm-sr" type="radio" name="mmTask" value="' + x.id + '"' + (x.id === t.id ? ' checked' : '') + '>' +
+      '<span class="mm-pictos">' + mmIco(x.icons[0]) + mmIco('i-right') + mmIco(x.icons[1]) + '</span><span>' + esc(x.label) + '</span>' +
+      '<span class="mm-tick">' + mmIco('i-tick') + '</span>' + dot + '</label>';
+  }).join('');
+  /* 02 · modèles : présents = choisissables ; absents = proposés au téléchargement */
+  /* Liste courte : modèles présents + modèle choisi ; les autres sont résumés en une ligne vers Téléchargement. */
+  const all = mmCandidates(t), shown = all.filter(p => mmUsable(p) || p.id === cur), rest = all.filter(p => !shown.includes(p));
+  const models = shown.map(p => {
+    const ok = mmUsable(p), meta = isAltPack(p) ? 'réseau' : ok ? bytes(packBytes(p)) : '';
+    if (!ok) return '<div class="mm-choice mm-option mm-model mm-unavailable"><b>' + esc(mmShort(p)) + '</b>' + (runtimeReady() || isComplete(p) ? '' : '') +
+      '<button type="button" class="mm-go" data-mmdl="' + esc(p.id) + '" title="Ouvrir Téléchargement sur ce modèle">' + (isComplete(p) ? 'runtime manquant ›' : 'Télécharger ›') + '</button></div>';
+    return '<label class="mm-choice mm-option mm-model" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><input class="mm-sr" type="radio" name="mmModel" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>' + esc(mmShort(p)) + '</b><span class="mm-meta">' + esc(meta) + '</span></label>';
+  }).join('') + (rest.length ? '<div class="mm-choice mm-option mm-model mm-more"><span>' + rest.length + ' autre' + (rest.length > 1 ? 's' : '') + ' modèle' + (rest.length > 1 ? 's' : '') + ' au catalogue</span><button type="button" class="mm-go" data-mmdl="' + esc(rest[0].id) + '" title="' + esc(rest.map(mmShort).join(', ')) + '">Téléchargement ›</button></div>' : '') + (t.id === 'enc' ? '' : '<label class="mm-choice mm-option mm-model"><input class="mm-sr" type="radio" name="mmModel" value=""' + (cur === '' ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>Aucun</b><span class="mm-meta">rien ne se charge</span></label>');
+  const modelHint = locked ? 'Décharger le modèle pour en changer.' : !runtimeReady() && t.id !== 'txt' ? 'Runtime Transformers.js absent : il se télécharge dans Téléchargement.' : t.id === 'txt' && eng !== 'onnx' ? 'Le moteur ' + (eng === 'wllama' ? 'wllama' : 'WebLLM') + ' prend Qwen3 sur le réseau (cache du navigateur).' : 'Taille : fichiers présents dans le dossier.';
+  /* 03 · moteurs : tous visibles ; ceux qui ne servent pas cette transformation restent verrouillés */
+  const engines = MM_ENGINES.map(e => {
+    const can = e.value && (t.id === 'txt' || e.id === 'onnx');
+    const why = !e.value ? e.note : !can ? 'Texte → texte seulement' : e.id === 'webllm' && !mmHasGpu() ? 'WebGPU absent' : '';
+    if (!can || (e.id === 'webllm' && !mmHasGpu())) return '<div class="mm-choice mm-option mm-engine mm-unavailable" title="' + esc(e.note) + '"><b>' + esc(e.name) + '</b>' + mmIco('i-lock') + '<span class="mm-why">' + esc(why) + '</span><span class="mm-meta">' + e.fmt + '</span></div>';
+    return '<label class="mm-choice mm-option mm-engine" title="' + esc(e.note) + '"><input class="mm-sr" type="radio" name="mmEngine" value="' + e.value + '"' + (e.id === eng ? ' checked' : '') + (locked || t.id !== 'txt' ? ' disabled' : '') + '><b>' + esc(e.name) + '</b><span class="mm-meta">' + e.fmt + '</span></label>';
+  }).join('');
+  const engHint = t.id === 'txt' ? 'Le moteur détermine le format du fichier utilisé.' : 'wllama et WebLLM sont proposés en mode Texte → texte.';
+  /* 04 · cible de calcul */
+  const dev = (k, d) => {
+    const o = tg[k], on = dv.dev === d;
+    if (!o.ok) return '<div class="mm-choice mm-device' + (k === 'gpu' ? ' mm-gpu' : '') + ' mm-unavailable" title="' + esc(o.why) + '">' + mmIco('i-lock') + '<span><b>' + (k === 'gpu' ? 'GPU' : 'CPU') + '</b><small>' + esc(o.why) + '</small></span></div>';
+    const fixed = locked || !(t.id === 'enc' || (t.id === 'txt' && mmEngineId(t) === 'onnx'));
+    return '<label class="mm-choice mm-device' + (k === 'gpu' ? ' mm-gpu' : '') + '"><input class="mm-sr" type="radio" name="mmTarget" value="' + d + '"' + (on ? ' checked' : '') + (fixed && !on ? ' disabled' : '') + '>' + mmIco(k === 'gpu' ? 'i-gpu' : 'i-cpu') + '<span><b>' + (k === 'gpu' ? 'GPU' : 'CPU') + '</b><small>' + (k === 'gpu' ? 'WebGPU' : 'WASM') + '</small></span></label>';
+  };
+  let fine = '';
+  if (t.id === 'txt' && eng === 'onnx') {
+    const N = hwCoreCount(), th = mmThreads(t), dis = locked || dv.dev === 'webgpu';
+    fine = '<div class="mm-fine"><span>Threads WASM</span><select id="mmThr" aria-label="Threads WASM"' + (dis ? ' disabled' : '') + '>' + Array.from({length: N}, (_, i) => '<option value="' + (i + 1) + '"' + ((S.loaded ? th.req || th.n : thrPref) === i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select><span>sur ' + N + ' cœurs logiques</span></div>';
+  } else if (t.id === 'txt') fine = '<div class="mm-fine"><button type="button" class="mm-link" data-mmalt>Réglages du moteur (URL GGUF, MLC, n_ctx, threads)</button></div>';
+  const devHint = dv.live && dv.fallback ? 'GPU demandé, repli sur CPU : ' + dv.fallback : locked ? 'Décharger le modèle pour changer de cible.' : t.id === 'txt' && eng === 'onnx' ? 'WebGPU : repli automatique sur CPU si le GPU refuse la session.' : '';
+  return '<section><fieldset><legend class="mm-selection"><span class="mm-num">01</span> Entrée et sortie</legend><div class="mm-pick">' + tasks + '</div></fieldset></section>' +
+    '<section><fieldset><legend class="mm-selection"><span class="mm-num">02</span> Modèle</legend><div class="mm-options">' + models + '</div><p class="mm-hint">' + esc(modelHint) + '</p></fieldset></section>' +
+    '<section><fieldset><legend class="mm-selection"><span class="mm-num">03</span> Moteur d’inférence</legend><div class="mm-options">' + engines + '</div><p class="mm-hint">' + esc(engHint) + '</p></fieldset></section>' +
+    '<section><fieldset><legend class="mm-selection"><span class="mm-num">04</span> Cible de calcul</legend><div class="mm-pick">' + dev('cpu', 'wasm') + dev('gpu', 'webgpu') + '</div>' + fine + (devHint ? '<p class="mm-hint">' + esc(devHint) + '</p>' : '') + '</fieldset></section>' +
+    '';   // 05 · action : barre fixe (mmActionHtml)
+}
+/* Barre d'action, toujours visible en bas du panneau : état réel du modèle choisi et action principale. */
+function mmActionHtml() {
+  const t = mmTask(), cur = mmCurrentId(t), st = mmState(t), p = packById(cur), cls = st.code === 'en mémoire' || st.code === 'calcul' ? 'mm-ok' : st.code === 'chargement' ? 'mm-warn' : st.code === 'erreur' ? 'mm-bad' : '';
+  const lbl = MOD_LABEL[st.code] || st.code;
+  let act;
+  if (!cur) act = '<button type="button" class="mm-btn" disabled>Charger en mémoire</button>';
+  else if (mmIsLoaded(t)) act = '<button type="button" class="mm-btn mm-quiet" data-mmact="unload"' + (st.code === 'calcul' || (t.id === 'txt' && isBusy()) ? ' disabled' : '') + '>Décharger</button>';
+  else if (st.code === 'chargement') act = '<button type="button" class="mm-btn" disabled>Chargement…</button>';
+  else if (!mmUsable(p)) act = '<button type="button" class="mm-btn" data-mmdl="' + esc(cur) + '">Télécharger ›</button>';
+  else act = '<button type="button" class="mm-btn" data-mmact="load"' + ((t.id === 'txt' && isBusy()) || (t.id === 'enc' && encBusy()) || (t.id === 'img' && !mmHasGpu()) ? ' disabled' : '') + '>Charger en mémoire</button>';
+  const go = mmIsLoaded(t) && t.id !== 'enc' ? '<button type="button" class="mm-btn mm-quiet" data-mmgo="infer">Exécution ›</button>' : mmIsLoaded(t) ? '<button type="button" class="mm-btn mm-quiet" data-mmgo="embed">Embedding ›</button>' : '';
+  return '<div class="mm-act"><div class="mm-state ' + cls + '"><b>' + esc(cur ? lbl.charAt(0).toUpperCase() + lbl.slice(1) : 'Aucun modèle') + '</b><br>' + esc(cur ? st.text : 'rien ne sera chargé') + '</div>' + act + go + '</div>';
+}
+
+/* ---------- rendu : parcours et infrastructure ---------- */
+function mmInput(t) {
+  const q = s => '<span class="mm-quote">« ' + esc(s.length > 46 ? s.slice(0, 45) + '…' : s) + ' »</span>';
+  const pr = ($('prompt')?.value || '').trim();
+  if (t.id === 'stt') return MEDIA.kind === 'son' && MEDIA.name ? [MEDIA.name, 'fichier choisi dans Exécution'] : ['Micro ou fichier', '<span class="mm-dim">aucun son choisi</span>'];
+  if (t.id === 'vis') return MEDIA.kind === 'image' && MEDIA.name ? [MEDIA.name, 'image choisie dans Exécution'] : ['Image', '<span class="mm-dim">aucune image choisie</span>'];
+  if (t.id === 'txt' || t.id === 'img') return [t.inName, pr ? q(pr) : '<span class="mm-dim">zone de saisie vide</span>'];
+  if (t.id === 'tts') return ['Texte', 'la réponse du LLM'];
+  return ['Passages', DOCS.length ? DOCS.length + ' document(s) dans la bibliothèque' : '<span class="mm-dim">bibliothèque vide</span>'];
+}
+function mmOutput(t) {
+  const out = ($('output')?.textContent || '').trim();
+  if (t.id === 'txt' && out && S.runs.length) return '<span class="mm-quote">« ' + esc(out.length > 46 ? out.slice(0, 45) + '…' : out) + ' »</span>';
+  return {stt: 'texte, ajouté à la demande', vis: 'texte en anglais', tts: 'échantillons audio', enc: 'un vecteur par passage', img: 'pixels', txt: '<span class="mm-dim">aucune réponse pour l’instant</span>'}[t.id];
+}
+function mmBoardHtml() {
+  const t = mmTask(), p = packById(mmCurrentId(t)), eng = MM_ENGINES.find(e => e.id === mmEngineId(t)), d = mmDevice(t), gpu = d.dev === 'webgpu';
+  const loaded = mmIsLoaded(t), busy = mmState(t).code === 'calcul', w = mmWeights(p), cap = mmWasm(t), th = mmThreads(t), N = hwCoreCount();
+  const [inName, inCap] = mmInput(t);
+  const node = (role, pop, art, name, cap2, cable) => '<div class="mm-node"><h3 class="mm-role"><button type="button" data-mmpop="' + pop + '">' + role + '<span aria-hidden="true" class="mm-info">i</span></button></h3>' +
+    '<div class="mm-art" aria-hidden="true"><svg class="mm-artwork" viewBox="0 0 200 160" aria-hidden="true"><use href="#mm-' + art + '"></use></svg>' + (cable ? '<span class="mm-cable"><i></i></span>' : '') + '</div>' +
+    '<strong>' + name + '</strong><div class="mm-caption">' + cap2 + '</div></div>';
+  const fmtTxt = p ? (isAltPack(p) ? eng.fmt + ' · réseau' : eng.fmt + ' · ' + (w ? bytes(w) : 'fichiers absents')) : 'aucun modèle';
+  const devTxt = gpu ? 'WebGPU · GPU' : 'WASM · CPU';
+  const flow = '<div class="mm-flow">' +
+    node('Entrée', 'prepare', t.artIn, esc(inName), inCap, true) +
+    node('Modèle', 'weights', 'layers', esc(p ? mmShort(p) : 'Aucun'), esc(fmtTxt), true) +
+    node('Moteur', 'engine', 'runtime', esc(eng.name), esc(devTxt) + (d.live && d.fallback ? ' · <span class="mm-dim">repli</span>' : ''), true) +
+    node('Sortie', 'result', t.artOut, esc(t.outName), mmOutput(t), false) + '</div>';
+  const junction = '<div class="mm-junction" aria-hidden="true"><div class="mm-wire mm-leftwire' + (gpu ? ' mm-offline' : '') + '"><span>WASM</span><i></i></div><div class="mm-wire mm-rightwire' + (gpu ? '' : ' mm-offline') + '"><span>WebGPU</span><i></i></div></div>';
+  /* CPU */
+  const cpuOn = !gpu && loaded, cpuStatus = !p ? 'Au repos' : gpu ? (loaded ? 'Appui' : 'Au repos') : busy ? 'Calcul' : loaded ? 'Actif' : 'Prévu';
+  const nChips = Math.min(N, 16), lit = gpu ? (loaded ? 1 : 0) : th.n || 0;
+  const chips = Array.from({length: nChips}, (_, i) => '<span class="' + (i < lit ? (loaded ? 'mm-busy' : 'mm-plan') : '') + '">' + String(i + 1).padStart(2, '0') + '</span>').join('');
+  const last = S.runs.length ? S.runs[S.runs.length - 1] : null;
+  const rate = t.id === 'txt' && !gpu && last && last.dec ? '<span>Débit <b class="mm-load">' + fmt(last.dec, 1) + ' tok/s</b>' + mmTag('obs') + '</span>' : '<span title="Le navigateur ne donne pas la charge du processeur">Charge <b class="mm-load">N.D.</b></span>';
+  const thrTxt = gpu ? '<b>1 thread</b> de commande' : th.n ? '<b>' + thrPlural(th.n) + '</b>' + (th.obs ? mmTag('obs') : loaded ? '' : ' <small>prévus</small>') : '<b>threads</b> ' + mmTag('nd');
+  const ramBudget = cap ? bytes(cap) : '—';
+  let meter, legend;
+  if (gpu) {
+    meter = '<div class="mm-meter mm-idle" aria-hidden="true"></div>';
+    legend = '<p class="mm-legend">Le CPU prépare les données en RAM. Les poids vont en VRAM.</p>';
+  } else if (cap && w) {
+    const wp = Math.min(100, 100 * w / cap), sp = Math.max(0, 100 - wp);
+    meter = '<div class="mm-meter" aria-hidden="true" style="--w:' + wp.toFixed(2) + '%;--scratch:' + sp.toFixed(2) + '%"><i></i><i></i></div>';
+    legend = '<div class="mm-legend"><span>Poids <b>' + bytes(w) + '</b>' + mmTag('obs') + '</span><span>Travail <b>' + bytes(Math.max(0, cap - w)) + '</b>' + mmTag('est') + '</span><span>Libre <b class="mm-nd">N.D.</b></span></div>';
+  } else if (w) {
+    meter = '<div class="mm-meter mm-np" title="Capacité inconnue : barre hachurée, pas à l’échelle" aria-hidden="true" style="--w:' + (loaded ? 100 : 62) + '%;--scratch:0%"><i></i><i></i></div>';
+    legend = '<div class="mm-legend"><span>' + (loaded ? 'Poids' : 'Poids à charger') + ' <b>' + bytes(w) + '</b>' + mmTag('obs') + '</span><span>Travail <b class="mm-nd">N.D.</b></span><span>Capacité <b class="mm-nd">' + (loaded ? 'N.D.' : 'au chargement') + '</b></span></div>';
+  } else {
+    meter = '<div class="mm-meter mm-idle" aria-hidden="true"></div>';
+    legend = '<p class="mm-legend">' + (p && isAltPack(p) ? 'Poids pris sur le réseau : taille non connue avant le chargement.' : 'Aucun poids présent pour ce modèle.') + '</p>';
+  }
+  const others = mmOthers(t);
+  const cpu = '<article class="mm-hardware' + (cpuOn || (!gpu && p) ? '' : ' mm-sleep') + '"><h3>' + mmIco('i-cpu') + 'CPU <small>Processeur</small><button type="button" class="mm-info" data-mmpop="cores" aria-label="Comprendre le CPU">i</button><span class="mm-status">' + cpuStatus + '</span></h3>' +
+    '<div class="mm-stats"><span>' + thrTxt + ' · ' + N + ' cœurs logiques' + mmTag('obs') + '</span>' + rate + '</div>' +
+    '<div class="mm-chips" aria-hidden="true" style="grid-template-columns:repeat(' + nChips + ',1fr)">' + chips + '</div>' +
+    '<div class="mm-bridge" aria-hidden="true">' + mmIco('i-exchange') + '</div>' +
+    '<div class="mm-memory"><h3>' + mmIco('i-ram') + 'RAM <small>Mémoire système</small><button type="button" class="mm-info" data-mmpop="budget" aria-label="Comprendre la mémoire">i</button><span class="mm-amount"><small>Capacité WASM</small>' + ramBudget + '</span></h3>' + meter + legend +
+    (others.length ? '<p class="mm-legend" style="margin-top:6px">Aussi en mémoire : ' + esc(others.join(', ')) + '</p>' : '') + '</div></article>';
+  /* GPU */
+  const ad = d.adapter, gpuOn = gpu && loaded, gStatus = !mmHasGpu() ? 'Absent' : gpuOn ? (busy ? 'Calcul' : 'Actif') : gpu && p ? 'Prévu' : 'Au repos';
+  const gStats = !mmHasGpu() ? 'WebGPU absent sur ce navigateur.' : gpuOn ? '<span><b>Calcul parallèle</b> · ' + esc(ad ? adapterText(ad) : 'WebGPU') + (ad ? mmTag('obs') : '') + '</span><span>Charge <b class="mm-load">N.D.</b></span>' : gpu ? 'WebGPU choisi : le GPU recevra le calcul au chargement.' : 'Aucun calcul envoyé au GPU.';
+  const blk = '<span>' + '<i></i>'.repeat(24) + '</span>';
+  const gw = gpu && w ? w : null;
+  const vMeter = gpuOn && gw ? '<div class="mm-meter mm-np" title="Capacité VRAM inconnue : barre hachurée, pas à l’échelle" aria-hidden="true" style="--w:100%;--scratch:0%"><i></i><i></i></div>' : '<div class="mm-meter mm-idle" aria-hidden="true"></div>';
+  const vLegend = gpuOn ? '<div class="mm-legend"><span>Poids <b>' + (gw ? '≈ ' + bytes(gw) : 'N.D.') + '</b>' + mmTag(gw ? 'est' : 'nd') + '</span><span>Tampons <b class="mm-nd">N.D.</b></span><span>Capacité <b class="mm-nd">N.D.</b></span></div>'
+    : '<p class="mm-legend">' + (gpu && p ? 'Au chargement, les poids' + (w ? ' (' + bytes(w) + ')' : '') + ' seront copiés vers le GPU.' : 'Aucun poids ni tampon alloué au GPU.') + '</p>';
+  const gpuCard = '<article class="mm-hardware mm-graphics' + (gpuOn || (gpu && p) ? '' : ' mm-sleep') + '"><h3>' + mmIco('i-gpu') + 'GPU <small>Processeur graphique</small><button type="button" class="mm-info" data-mmpop="cores" aria-label="Comprendre le GPU">i</button><span class="mm-status">' + gStatus + '</span></h3>' +
+    '<div class="mm-stats' + (gpuOn ? '' : ' mm-idle') + '">' + gStats + '</div>' +
+    '<div class="mm-chips mm-blocks" aria-hidden="true">' + blk + blk + blk + blk + '</div>' +
+    '<div class="mm-bridge" aria-hidden="true">' + mmIco('i-exchange') + '</div>' +
+    '<div class="mm-memory"><h3>' + mmIco('i-ram') + 'VRAM <small>Mémoire graphique</small><button type="button" class="mm-info" data-mmpop="budget" aria-label="Comprendre la mémoire">i</button><span class="mm-amount">' + (gpuOn ? 'N.D.' : '—') + '</span></h3>' + vMeter + vLegend + '</div></article>';
+  return flow + junction + '<div class="mm-machines">' + cpu + gpuCard + '</div>';
+}
+const MM_PREP = {stt: 'L’audio est converti en spectrogramme.', txt: 'La demande est découpée en tokens.', vis: 'L’image est redimensionnée puis découpée en régions.', tts: 'La phrase est convertie en sons élémentaires.', enc: 'Le texte est découpé en tokens.', img: 'La consigne est encodée en vecteurs.'};
+const MM_DO = {stt: 'transcrit le message', txt: 'génère la réponse token par token', vis: 'décrit la scène en quelques mots', tts: 'synthétise la voix à partir de ces sons', enc: 'représente le sens du texte par une suite de nombres', img: 'construit l’image en plusieurs étapes'};
+function mmLessonHtml() {
+  const t = mmTask(), p = packById(mmCurrentId(t)), eng = MM_ENGINES.find(e => e.id === mmEngineId(t)), d = mmDevice(t), gpu = d.dev === 'webgpu', w = mmWeights(p), th = mmThreads(t), loaded = mmIsLoaded(t);
+  if (!p) return 'Aucun modèle choisi pour <strong>' + esc(t.label) + '</strong> : rien ne sera chargé.';
+  if (!mmUsable(p)) return 'Les fichiers de <strong>' + esc(mmShort(p)) + '</strong> ne sont pas dans le dossier. Ils se téléchargent depuis <strong>Téléchargement</strong>.';
+  const wt = w ? '<span class="mm-weights">' + bytes(w) + ' de poids</span>' : '<span class="mm-weights">poids</span>';
+  const where = gpu ? 'en VRAM' : 'en RAM', who = '<span class="mm-target">' + (gpu ? 'GPU' : 'CPU') + '</span>';
+  const how = gpu ? ' via WebGPU. Le CPU prépare les données.' : th.n ? ' avec ' + thrPlural(th.n) + ' WASM.' : ' en WASM.';
+  return esc(MM_PREP[t.id]) + ' <strong>' + esc(eng.name) + '</strong> ' + (loaded ? 'a chargé les ' : 'chargera les ') + wt + ' ' + where + '. Le ' + who + ' ' + esc(MM_DO[t.id]) + how +
+    (d.live && d.fallback ? ' <span class="mm-dim">GPU demandé, repli sur CPU.</span>' : '');
+}
+
+/* ---------- fiches ⓘ : une seule popover, contenu calculé à l'ouverture ---------- */
+const MM_SPECTRO = '<div class="mm-example"><div class="mm-label">Spectrogramme simplifié · fréquence ↑ · illustration ' + '<i class="mm-t ill">ILL</i></div><svg class="mm-spectrum" viewBox="0 0 400 86" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mm-timbre" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b388ff" stop-opacity=".1"/><stop offset=".6" stop-color="#25c8e8" stop-opacity=".52"/><stop offset="1" stop-color="#9dffff"/></linearGradient><pattern id="mm-timebins" width="4" height="86" patternUnits="userSpaceOnUse"><path d="M1 0v86" stroke="#051621" opacity=".6"/></pattern></defs><rect width="400" height="86" fill="#121e32"/><g fill="url(#mm-timbre)"><path d="M12 86V62l12-30 6 17 10-24 14 14 10-5 5 38 6-14 3 28ZM86 86V39l8-5 9 10 5-33 10 9 16-8 12 41 12-11 5 44ZM179 86l10-65 12 28 11 4 2-36 17 3 10 46 8-17 8 37ZM275 86V32l14 7 11 11 6-20 13 14 5-34 10 22 9 20 17-11 20 45Z"/></g><g fill="none" stroke="#bef8ff" stroke-width="2.3"><path id="mm-vowel" d="M17 76q32-20 52-1m19 2q20-18 40-7t31 3m29 0q1-3 15-2t35-5l11 6m32-2q18-11 39-2t48-3"/><use href="#mm-vowel" y="-8" opacity=".76"/><use href="#mm-vowel" y="-17" opacity=".41"/><use href="#mm-vowel" y="-26" opacity=".26"/></g><rect width="400" height="86" fill="url(#mm-timebins)"/></svg><div class="mm-scale"><span>0 s</span><span>Temps →</span><span>fin</span></div></div>';
+const mmGist = parts => '<div class="mm-example mm-gist">' + parts.map(esc).join(mmIco('i-right')) + '</div>';
+function mmPopHtml(kind) {
+  const t = mmTask(), p = packById(mmCurrentId(t)), eng = MM_ENGINES.find(e => e.id === mmEngineId(t)), d = mmDevice(t), gpu = d.dev === 'webgpu', w = mmWeights(p), cap = mmWasm(t), th = mmThreads(t);
+  const h = (title, accent, body) => ({title, accent, body});
+  if (kind === 'help') return h('Lire le schéma', 'var(--cyan)',
+    '<p><strong>1 · Choisissez une transformation.</strong> Le signal d’entrée et le résultat attendu déterminent la famille de modèles proposée. Un point vert signale une transformation dont le modèle est en mémoire.</p>' +
+    '<p><strong>2 · Choisissez le modèle.</strong> Les poids sont les valeurs apprises pendant l’entraînement. Un modèle absent du dossier se télécharge depuis Téléchargement.</p>' +
+    '<p><strong>3 · Choisissez le moteur.</strong> Il lit les poids et exécute les opérations du modèle. En mode texte → texte, ONNX Runtime, wllama (GGUF) et WebLLM (MLC) lisent des formats différents.</p>' +
+    '<p><strong>4 · Choisissez la cible.</strong> WASM utilise le CPU et la RAM. WebGPU confie le calcul principal au GPU ; le CPU prépare toujours les données en RAM. La ligne pointillée indique le chemin non retenu.</p>' +
+    '<p><strong>5 · Chargez.</strong> Le schéma passe alors des valeurs prévues aux valeurs de la session.</p>' +
+    '<p class="mm-fine">Étiquettes : <b>OBS</b> mesuré, <b>EST</b> estimé, <b>N.D.</b> non disponible dans un navigateur, <b>ILL</b> illustration. La RAM totale, la VRAM et la charge du CPU ou du GPU ne sont pas lisibles depuis une page web.</p>');
+  if (kind === 'prepare') {
+    const body = {
+      stt: '<p>Le signal audio indique comment le son varie dans le temps. Pour Whisper, on le transforme en <strong>spectrogramme</strong>. Plus une zone est claire, plus la fréquence est présente à cet instant.</p>' + MM_SPECTRO,
+      txt: '<p>Le moteur prépare la demande avec le format de conversation du modèle. Le <strong>tokeniseur</strong> associe ensuite un numéro à chaque morceau de texte. Un mot peut occuper plusieurs tokens.</p>' + mmGist(['Demande', 'Tokens', 'Modèle']),
+      vis: '<p>Le système met les pixels à la taille et à l’échelle attendues par le modèle. Il en extrait des <strong>caractéristiques visuelles</strong>.</p>' + mmGist(['Image', 'Pixels normalisés', 'Vision']),
+      tts: '<p>Le système transforme les mots en <strong>phonèmes</strong>, les sons élémentaires de la parole. Le modèle s’appuie sur cette séquence pour produire la voix.</p>' + mmGist(['Phrase', 'Phonèmes', 'Modèle']),
+      enc: '<p>Le texte est découpé en <strong>tokens</strong>. Le modèle calcule une représentation de chacun en tenant compte des mots qui l’entourent, puis les réunit en un vecteur.</p>' + mmGist(['Passage', 'Tokens', 'Modèle']),
+      img: '<p>Un encodeur transforme la consigne en <strong>vecteurs</strong>. Ces nombres guident la génération de l’image.</p>' + mmGist(['Consigne', 'Vecteurs', 'Modèle']),
+    }[t.id];
+    return h('Que reçoit le modèle ?', 'var(--cyan)', body + '<p class="mm-fine">Changer de transformation modifie la préparation des données et la liste des modèles proposés.</p>');
+  }
+  if (kind === 'weights') {
+    const c = mmCandidates(t).filter(x => !isAltPack(x)).map(x => [x, mmWeights(x)]), max = Math.max(1, ...c.map(([, n]) => n || 0));
+    const rows = c.length ? c.map(([x, n]) => '<div class="mm-compare">' + esc(mmShort(x)) + '<b>' + (n ? bytes(n) : 'absent') + '</b><div class="mm-track"><i style="width:' + (n ? (100 * n / max).toFixed(1) : 0) + '%"></i></div></div>').join('') : '<div class="mm-label">Poids pris sur le réseau par le moteur : taille connue après chargement.</div>';
+    return h('Que contient le modèle ?', 'var(--purple)', '<p>Les <strong>poids</strong> sont les nombres appris pendant l’entraînement. Le moteur les utilise pour transformer l’entrée en résultat. Leur taille dépend du nombre de paramètres et de la précision choisie.</p>' +
+      '<div class="mm-example"><div class="mm-label">Taille des fichiers de poids · ' + esc(t.label) + ' ' + mmTag('obs') + '</div>' + rows + '</div>' +
+      (p && w ? '<p>Pour <strong>' + esc(mmShort(p)) + '</strong>, les poids occupent <strong>' + bytes(w) + '</strong> en ' + (gpu ? 'VRAM' : 'RAM') + '. Il faut aussi de la place pour les données du calcul.</p>' : '') +
+      '<p class="mm-fine">Un fichier plus léger facilite le chargement. Sa taille seule ne prédit ni la vitesse ni la qualité du résultat.</p>');
+  }
+  if (kind === 'engine') {
+    const gist = eng.id === 'wllama' ? ['Fichier GGUF', 'wllama', 'WASM sur CPU'] : eng.id === 'webllm' ? ['Modèle MLC', 'WebLLM', 'WebGPU sur GPU'] : ['Fichier ONNX', 'ONNX Runtime', gpu ? 'WebGPU sur GPU' : 'WASM sur CPU'];
+    const txt = eng.id === 'wllama' ? '<p>wllama ouvre la version GGUF du modèle dans une iframe isolée. Cette configuration utilise uniquement le CPU.</p>'
+      : eng.id === 'webllm' ? '<p>WebLLM exécute un modèle compilé au format MLC, uniquement sur le GPU (WebGPU), dans une iframe isolée.</p>'
+      : '<p>Avec ce moteur, vous pouvez garder le même modèle et changer la cible de calcul. Les poids passent alors de la RAM à la VRAM.</p>';
+    return h('Que fait le moteur ?', 'var(--amber)', '<p>Le moteur lit le fichier du modèle, prépare la mémoire et organise les opérations à exécuter. Son choix dépend du <strong>format du fichier</strong> et des moyens de calcul disponibles.</p>' + mmGist(gist) + txt +
+      '<p class="mm-fine">En WebGPU, ONNX Runtime peut confier au CPU, nœud par nœud, les opérations que le GPU ne prend pas en charge. NEXUS ne mesure pas ce partage.' + (d.live && d.fallback ? ' Session actuelle : GPU refusé, repli complet sur CPU (' + esc(d.fallback) + ').' : '') + '</p>');
+  }
+  if (kind === 'result') {
+    const body = {
+      stt: 'Le modèle prédit des fragments de texte à partir du spectrogramme. Le décodeur les assemble pour former la transcription, ajoutée à la demande dans Exécution.',
+      txt: 'Le modèle propose des suites possibles. À chaque étape, le système retient un token et le réinjecte pour produire la suite. Le détail (logits, sélection) est dans Exécution.',
+      vis: 'Le modèle génère une légende à partir des caractéristiques de l’image. Elle peut omettre des détails ou en inventer. Florence-2 décrit en anglais.',
+      tts: 'Le résultat est une suite d’échantillons sonores. Le lecteur audio de la sortie les convertit en son.',
+      enc: 'Le résultat est un vecteur de nombres. On le compare à ceux des documents encodés par le même modèle pour retrouver des textes proches (RAG, Vecteurs).',
+      img: 'Le modèle affine une représentation de l’image à partir de bruit. Un décodeur la convertit en pixels.',
+    }[t.id];
+    return h('Comment lire la sortie ?', 'var(--mint)', '<p>' + esc(body) + '</p>');
+  }
+  if (kind === 'cores') {
+    return h('Qui effectue les calculs ?', 'var(--cyan)', '<p>Le <strong>CPU</strong> traite les étapes générales et coordonne le run. Le <strong>GPU</strong> peut effectuer en parallèle un grand nombre d’opérations similaires, par exemple des multiplications de matrices.</p>' +
+      (gpu ? mmGist(['CPU', 'WebGPU', 'GPU']) + '<p>Un thread CPU prépare les données et commande le GPU. Les blocs bleus illustrent le parallélisme ' + mmTag('ill') + ', sans compter les unités physiques.</p>'
+        : mmGist([th.n ? thrPlural(th.n) + ' WASM' : 'threads WASM', hwCoreCount() + ' cœurs logiques']) + '<p>Une case par cœur logique déclaré par le navigateur ' + mmTag('obs') + '. Les cases éclairées comptent les threads de la session ; en contour, ceux demandés pour le prochain chargement. Le système choisit les cœurs : leur position est illustrative.</p>') +
+      '<p class="mm-fine">Le multithread WASM exige une page isolée (crossOriginIsolated : ' + (self.crossOriginIsolated ? 'oui' : 'non') + '). Sinon ONNX Runtime revient à un thread. La charge du CPU et du GPU n’est pas lisible depuis le navigateur.</p>');
+  }
+  /* budget */
+  const parts = gpu ? '<div class="mm-part"><span>Poids en VRAM</span><b>' + (w ? '≈ ' + bytes(w) : 'N.D.') + '</b></div><div class="mm-part">Capacité VRAM<b>N.D.</b></div>'
+    : '<div class="mm-part"><span>Poids en RAM</span><b>' + (w ? bytes(w) : '—') + '</b></div><div class="mm-part">Données de travail<b>' + (cap && w ? '≈ ' + bytes(Math.max(0, cap - w)) : 'N.D.') + '</b></div><div class="mm-part">Capacité WASM du worker<b>' + (cap ? bytes(cap) : '—') + '</b></div>';
+  return h('Où vont les données ?', 'var(--purple)', '<p>La <strong>RAM</strong> est la mémoire de travail du système. La <strong>VRAM</strong> désigne la mémoire utilisée par le GPU. Selon le matériel, ces deux espaces peuvent partager les mêmes composants.</p>' +
+    '<div class="mm-example">' + parts + '</div>' +
+    '<p>Les poids restent disponibles pendant l’inférence. L’espace de travail contient les entrées, les résultats intermédiaires et les caches (K/V pour un LLM).</p>' +
+    '<p class="mm-fine">Poids : taille des fichiers ' + mmTag('obs') + '. Capacité WASM : mémoire linéaire relevée par le worker après chargement ' + mmTag('obs') + '. Travail : capacité moins poids ' + mmTag('est') + '. RAM totale et VRAM : non accessibles depuis le navigateur ' + mmTag('nd') + '.</p>');
+}
+function mmShowPop(kind) {
+  const el = $('mmPop'); if (!el) return;
+  const c = mmPopHtml(kind); MM.pop = kind;
+  el.style.setProperty('--accent', c.accent);
+  el.innerHTML = '<h2 id="mmPopTitle">' + esc(c.title) + '<button type="button" data-mmclose aria-label="Fermer">' + mmIco('i-close') + '</button></h2>' + c.body;
+  if (typeof el.showPopover === 'function') { try { el.showPopover(); } catch {} }
+  else popup(c.title, c.body);   // navigateur sans popover : fenêtre NEXUS
+}
+
+/* ---------- rendu global ---------- */
+function mmSet(id, html, force) {
+  const el = $(id); if (!el) return;
+  if (!force && MM.sig[id] === html) return;
+  const a = document.activeElement, keep = a && el.contains(a) ? {name: a.name, value: a.value, id: a.id, mm: a.dataset?.mmact} : null;
+  MM.sig[id] = html; el.innerHTML = html;
+  if (keep) { const f = (keep.id && $(keep.id)) || (keep.name && el.querySelector('[name="' + keep.name + '"][value="' + CSS.escape(keep.value || '') + '"]')) || (keep.mm && el.querySelector('[data-mmact="' + keep.mm + '"]')); if (f) f.focus(); }
+}
+function mmRender(force) {
+  const v = $('viewModels'); if (!v || (S.view !== 'models' && !force)) return;
+  const t = mmTask(), d = mmDevice(t), anim = $('mmAnimate')?.checked !== false && mmIsLoaded(t);
+  v.classList.toggle('mm-anim', !!anim);
+  v.querySelector('.mm-form').classList.toggle('mm-gpu', d.dev === 'webgpu');
+  const u = $('mmUnloadAll'); if (u) u.disabled = !modAnyLoaded() || isBusy();
+  mmSet('mmControls', mmControlsHtml(), force);
+  mmSet('mmAction', mmActionHtml(), force);
+  mmSet('mmBoard', mmBoardHtml(), force);
+  mmSet('mmLesson', mmLessonHtml(), force);
+  if (MM.pop && $('mmPop')?.matches?.(':popover-open')) { const c = mmPopHtml(MM.pop); const b = $('mmPop'); const s = '<h2 id="mmPopTitle">' + esc(c.title) + '<button type="button" data-mmclose aria-label="Fermer">' + mmIco('i-close') + '</button></h2>' + c.body; if (b.innerHTML !== s) b.innerHTML = s; }
+}
+(function mmBind() {
+  const v = $('viewModels'); if (!v) return;
+  v.addEventListener('change', e => {
+    const el = e.target, t = mmTask();
+    if (el.name === 'mmTask') { MM.task = el.value; try { localStorage.setItem('nexus.mmTask', el.value); } catch {} mmRender(true); return; }
+    if (el.name === 'mmModel') mmSetModel(t, el.value);
+    else if (el.name === 'mmEngine') mmSetEngine(t, el.value);
+    else if (el.name === 'mmTarget') mmSetTarget(t, el.value);
+    else if (el.id === 'mmThr') { const s = $('thrSel'); s.value = el.value; s.dispatchEvent(new Event('change')); renderAll(); }
+    else if (el.id === 'mmAnimate') { /* rendu ci-dessous */ }
+    mmRender(true);
+  });
+  v.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const t = mmTask();
+    if (b.dataset.mmdl) { selectedAcq = b.dataset.mmdl; dl.msg = ''; switchView('acquire'); return; }
+    if (b.dataset.mmact === 'load') return mmLoad(t);
+    if (b.dataset.mmact === 'unload') return mmUnload(t);
+    if (b.dataset.mmgo) return switchView(b.dataset.mmgo);
+    if (b.dataset.mmpop) return mmShowPop(b.dataset.mmpop);
+    if (b.hasAttribute('data-mmclose')) { const p = $('mmPop'); MM.pop = null; if (p.hidePopover) try { p.hidePopover(); } catch {} return; }
+    if (b.hasAttribute('data-mmalt')) return openAltSettings();
+    if (b.id === 'mmUnloadAll') { modUnloadAll(); mmRender(true); }
+  });
+  $('mmPop')?.addEventListener('toggle', e => { if (e.newState === 'closed') MM.pop = null; });
+  /* Les workers changent d'état sans toujours passer par renderAll : relecture légère tant que la vue est ouverte. */
+  setInterval(() => { if (S.view === 'models' && !document.hidden) mmRender(); }, 700);
+})();
+/* =====================================================================
+   NEXUS 6.0 · parcours de l'utilisateur
+   1. Navigation en quatre étapes (Inférence, Connaissances, Agir, Vérifier) ; la rangée du dessous
+      ne montre que les vues de l'étape courante. Arrivée sur « Modèles et moteurs ».
+   2. Un seul endroit pour choisir et charger un modèle : « Modèles et moteurs ».
+      Les anciens points d'entrée (popup de configuration du LLM, PARAMÈTRES › Modalités,
+      Téléchargement › Charger, Embedding › encodeur et CPU/GPU, fenêtre Stockage › Sélectionner/Charger)
+      y renvoient au lieu de refaire le même travail ailleurs.
+   3. PARAMÈTRES de l'Exécution devient un résumé de la configuration active.
+   4. La carte Stockage quitte l'Exécution pour Téléchargement (où sont les fichiers).
+   ===================================================================== */
+const NAV = {last: {inf: 'models', kno: 'docs', act: 'tools', chk: 'exercises'}, label: {inf: 'Inférence', kno: 'Connaissances', act: 'Agir', chk: 'Vérifier'}};
+const navGroupOf = v => document.querySelector('#modes button[data-mode="' + v + '"]')?.dataset.group || 'inf';
+const navLocked = () => isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running;
+function navRender() {
+  const g = navGroupOf(S.view), lock = navLocked();
+  NAV.last[g] = S.view;
+  document.querySelectorAll('#navGroups button').forEach(b => { b.classList.toggle('on', b.dataset.group === g); b.disabled = lock && b.dataset.group !== g; b.setAttribute('aria-current', b.dataset.group === g ? 'step' : 'false'); });
+  document.querySelectorAll('#modes button').forEach(b => { if (b.dataset.group === g) b.removeAttribute('data-hide'); else b.setAttribute('data-hide', ''); });
+  const c = $('crGroup'); if (c) c.textContent = NAV.label[g];
+  cfgRender();
+}
+(function navBind() {
+  document.querySelectorAll('#navGroups button').forEach(b => b.onclick = () => { const g = b.dataset.group; if (navGroupOf(S.view) !== g) switchView(NAV.last[g]); });
+})();
+
+/* ---------- PARAMÈTRES (Exécution) : résumé de la configuration active ---------- */
+const CFG_ROWS = [['txt', 'LLM'], ['stt', 'Parole'], ['vis', 'Vision'], ['tts', 'Voix'], ['enc', 'Encodeur'], ['img', 'Image']];
+function cfgRender() {
+  const box = $('prefsBox'); if (!box) return;
+  let el = $('cfg6');
+  if (!el) {
+    box.classList.add('v6');
+    el = document.createElement('div'); el.id = 'cfg6'; el.className = 'cfg6';
+    box.querySelector('.ttl').after(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-cfg6]'); if (b && !b.disabled) mmOpen(b.dataset.cfg6 || null); });
+  }
+  const rows = CFG_ROWS.map(([id, lbl]) => {
+    const t = mmTask(id), cur = mmCurrentId(t);
+    if (!cur && id !== 'txt') return '';
+    const p = packById(cur), st = mmState(t), on = mmIsLoaded(t), d = mmDevice(t);
+    const where = d.dev === 'webgpu' ? 'GPU' : 'CPU';
+    const eng = id === 'txt' && p ? ' · ' + MM_ENGINES.find(e => e.id === mmEngineId(t)).name : '';
+    const txt = !p ? 'aucun' : mmShort(p) + eng + ' · ' + where + ' · ' + (on ? 'en mémoire' : st.code === 'chargement' ? 'chargement…' : mmUsable(p) ? 'non chargé' : 'à télécharger');
+    return '<div class="c6row"><b>' + lbl + '</b><span class="' + (on ? 'c6on' : 'c6off') + '" title="' + esc(txt) + '">' + esc(txt) + '</span></div>';
+  }).join('');
+  const html = rows + '<button type="button" class="c6go" data-cfg6="" title="Choisir, charger ou décharger les modèles">Modèles et moteurs <span aria-hidden="true">›</span></button>';
+  if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; }
+  const go = el.querySelector('.c6go'); if (go) go.disabled = navLocked();
+}
+
+/* ---------- flux en double : un seul chemin de configuration et de chargement ---------- */
+const KIND_TASK = {LLM: 'txt', Embedding: 'enc', STT: 'stt', Vision: 'vis', TTS: 'tts', Image: 'img'};
+/* popup « Configuration du LLM » (4.109) → Modèles et moteurs */
+openLlmConfig = () => mmOpen('txt');
+/* Téléchargement : le bouton de chargement ouvre la configuration sur le modèle choisi */
+(function acqBind() {
+  const b = $('acqLoad'); if (!b) return;
+  b.textContent = 'Configurer et charger ›';
+  b.title = 'Ouvrir Modèles et moteurs sur ce modèle : moteur, CPU ou GPU, puis chargement';
+  b.onclick = () => { const p = packById(selectedAcq); if (p && KIND_TASK[p.kind]) mmOpen(KIND_TASK[p.kind], p.id); };
+  const base = renderAcq;
+  renderAcq = function () { base(); const p = packById(selectedAcq); b.disabled = dl.busy || !p || !KIND_TASK[p.kind] || !isComplete(p); };
+})();
+/* Embedding : choix de l'encodeur, CPU/GPU et chargement → Modèles et moteurs (l'atelier garde les mesures et l'index) */
+(function embBind() {
+  const v = $('viewEmb'); if (!v) return;
+  v.addEventListener('click', e => {
+    const t = e.target.closest('[data-enc],[data-encdev],#eBtnLoad'); if (!t || !v.contains(t)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (encBusy() || X.busy) return;
+    mmOpen('enc', t.dataset.enc && !E.loaded ? t.dataset.enc : null);
+  }, true);
+  const relabel = () => { const b = $('eBtnLoad'); if (b && b.textContent !== 'Configurer ›') { b.textContent = 'Configurer ›'; b.title = 'Encodeur, CPU ou GPU, chargement : dans Modèles et moteurs'; } if (b) b.disabled = encBusy() || X.busy; };
+  const base = renderAll;
+  renderAll = function () { base(); relabel(); };
+  relabel();
+})();
+/* Fenêtre Stockage : la gestion des fichiers reste ; sélection et chargement → Modèles et moteurs */
+(function storageBind() {
+  const base = openStorage;
+  openStorage = function () {
+    base();
+    const close = () => $('modal').close();
+    document.querySelectorAll('#modalBody [data-use]').forEach(b => b.onclick = () => { close(); mmOpen('txt', b.dataset.use); });
+    document.querySelectorAll('#modalBody [data-enc-use]').forEach(b => b.onclick = () => { close(); mmOpen('enc', b.dataset.encUse); });
+    const l = $('sLoad'); if (l) { l.textContent = 'Modèles et moteurs ›'; l.disabled = false; l.onclick = () => { close(); mmOpen('txt'); }; }
+  };
+  /* le gestionnaire du clic sur la carte Stockage appelait l'ancienne fonction par sa référence */
+  const s = $('storage'); if (s) s.onclick = () => openStorage();
+})();
+
+/* ---------- la carte Stockage rejoint Téléchargement ---------- */
+(function moveStorage() {
+  const s = $('storage'), acq = $('viewAcq'); if (!s || !acq) return;
+  acq.append(s);
+})();
+
+/* ---------- arrivée : Modèles et moteurs ---------- */
+/* Les rendus 6.0 ne s'activent qu'ici : avant, les constantes des modules 44 et 45 ne sont pas encore initialisées. */
+window.NX6 = true;
+switchView('models');
 </script>
 </body>
 </html>

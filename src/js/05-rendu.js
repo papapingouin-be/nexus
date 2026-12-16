@@ -18,6 +18,8 @@ function renderHeader() {
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
   if (typeof renderAltRow === 'function') renderAltRow();   // 4.106 : choix du moteur LLM
   if (typeof window.llmRenderSummary === 'function') window.llmRenderSummary();   // 4.109 : résumé de la configuration du LLM
+  if (window.NX6) navRender();   // 6.0 : étapes du parcours et résumé de la configuration active
+  if (window.NX6) mmRender();   // 6.0 : Modèles et moteurs
   const eb = $('engineBadge'); if (eb) { const g = S.loaded && S.device?.used === 'webgpu'; eb.textContent = g ? '◆ GPU · WebGPU' : S.loaded ? '▦ CPU · WASM' : 'MOTEUR RÉEL · local'; eb.classList.toggle('gpu', !!g); eb.title = g ? 'Calcul du LLM sur GPU (WebGPU)' : 'Moteur d\'exécution : CPU (WASM) ou GPU (WebGPU) au chargement'; }
 }
 function renderStorage() {

@@ -1,0 +1,95 @@
+/* NEXUS 6.0 — base visuelle commune, reprise du visuel de référence « Modèles et moteurs ».
+   Palette, panneaux et en-tête en deux rangées : étapes du parcours (01 à 04) puis vues de l'étape.
+   Les vues existantes gardent leur disposition ; seule leur peau change. */
+:root{
+ --bg:#060b12;--panel:#0b141f;--soft:#101e2b;--border:#223343;--edge:#304558;
+ --line:#2b4457;--txt:#c0cfde;--dim:#91a5b9;--faint:#758ca1;--white:#eef6ff;
+ --cyan:#47dfff;--purple:#bb98ff;--amber:#ffbd66;--green:#57e7b5;--mint:#57e7b5;--blue:#68bdff;
+ --mono:Consolas,ui-monospace,"Cascadia Mono","DejaVu Sans Mono",monospace;
+}
+body{background:radial-gradient(ellipse 120% 80% at 50% 0%,#0c1826 0,#060b12 62%);color:var(--txt);-webkit-font-smoothing:antialiased}
+button{background:#0f1d2b;border:1px solid var(--edge);border-radius:6px}
+button:hover:not(:disabled),button:focus-visible{border-color:var(--cyan);box-shadow:0 0 0 1px #47dfff33;color:var(--white)}
+select,input:not([type=checkbox]):not([type=radio]),textarea{background:#08111b;border:1px solid var(--edge);border-radius:6px}
+
+/* Panneaux : même matière que le visuel de référence */
+.box{border:1px solid var(--border);border-radius:11px;background:var(--panel);box-shadow:0 1px 0 #ffffff05 inset}
+.box>.ttl{background:var(--panel);color:var(--cyan);border-radius:4px;letter-spacing:1.2px}
+.box>.meta{background:var(--panel);color:var(--dim)}
+footer{background:#09111b;border-top:1px solid var(--border);color:var(--faint)}
+
+/* En-tête : rangée 1 = marque, étapes, état et utilitaires ; rangée 2 = vues de l'étape */
+header{height:auto;flex-wrap:wrap;gap:0 10px;padding:0 clamp(12px,1.6vw,30px);background:#09111b;border-bottom:1px solid var(--border);overflow:visible;row-gap:0}
+header>*{flex:none}
+header .brand{display:flex;align-items:center;gap:9px;height:50px;margin-right:6px;font:700 19px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:4px;color:var(--white)}
+header .brand .hd-logo{width:28px;height:28px;flex:none}
+header .brand small{color:var(--faint);font:12px var(--mono);letter-spacing:0;align-self:flex-end;padding-bottom:15px;margin-left:-4px}
+#navGroups{display:flex;gap:4px;align-items:center;border-left:1px solid var(--edge);padding-left:14px;height:30px}
+#navGroups button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:7px;border-color:transparent;background:none;color:var(--dim);font-size:13px;font-weight:500}
+#navGroups button .hd-n{font:11px var(--mono);color:var(--faint)}
+#navGroups button.on{background:#0f1d2b;border-color:var(--edge);color:var(--white)}
+#navGroups button.on .hd-n{color:var(--cyan)}
+#navGroups button:hover:not(:disabled){color:var(--white)}
+header>button{height:30px;padding:0 11px;font-size:12.5px;color:var(--txt)}
+header .badge{border-radius:6px;border-color:#24604f;color:var(--mint);padding:4px 8px}
+header .badge.gpu{border-color:#3d5d8c;color:var(--blue)}
+#phase{color:var(--mint)}
+#modes{order:99;flex:1 0 100%;display:flex;align-items:stretch;gap:2px;height:38px;margin:0 calc(-1 * clamp(12px,1.6vw,30px));padding:0 clamp(12px,1.6vw,30px);border-top:1px solid #16232f;background:#070e17;overflow-x:auto;scrollbar-width:none}
+#modes::-webkit-scrollbar{display:none}
+#modes .hd-crumb{display:flex;align-items:center;gap:8px;padding-right:14px;margin-right:6px;border-right:1px solid var(--border);font:11px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+#modes button{position:relative;flex:none;height:38px;padding:0 14px;border:0;border-radius:0;background:none;color:var(--dim);font-size:13px}
+#modes button:hover:not(:disabled){color:var(--white);box-shadow:none}
+#modes button.on{color:var(--white);background:none}
+#modes button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--cyan);box-shadow:0 0 10px #47dfff88}
+#modes button[data-hide]{display:none}
+
+/* Paramètres de l'Exécution : résumé de la configuration active, la configuration se fait dans « Modèles et moteurs » */
+.cfg6{display:flex;flex-direction:column;gap:6px;margin:2px 0 4px}
+.cfg6 .c6row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;align-items:baseline;font-size:12px;line-height:1.3}
+.cfg6 .c6row b{font:10px var(--mono);letter-spacing:.8px;color:var(--faint);font-weight:normal;text-transform:uppercase}
+.cfg6 .c6row span{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfg6 .c6row span.c6on{color:var(--mint)}
+.cfg6 .c6row span.c6off{color:var(--faint)}
+.cfg6 .c6go{margin-top:2px;width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-size:12.5px}
+#prefsBox.v6 #modSlots,#prefsBox.v6 .calcrow,#prefsBox.v6 #modActs,#prefsBox.v6>small.pgl{display:none!important}
+
+/* Bandeau de redirection posé dans les vues qui chargeaient elles-mêmes un modèle (flux en double retirés) */
+.go6{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:4px 0;border:1px dashed var(--edge);border-radius:8px;font-size:12px;color:var(--dim)}
+.go6 button{color:var(--cyan);white-space:nowrap}
+
+/* Ordinateur de bureau : la ligne haute de l'Exécution perd la case Stockage (déplacée dans Téléchargement) */
+@media (min-width:1200px){#topInf{grid-template-columns:minmax(190px,.8fr) 1.45fr 1.15fr 1.1fr}}
+@media (min-width:641px) and (max-width:1199px){
+ #topInf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #topInf>#prefsBox,#topInf>#memBox,#topInf>#capBox,#topInf>#insBox{grid-column:auto}
+}
+#viewAcq>#storage{grid-column:1/-1}
+
+@media (max-width:1279px) and (min-width:641px){
+ #navGroups button .hd-n{display:none}
+ header .badge#engineBadge{display:none}
+ #btnContract,#btnLearn{font-size:0!important}
+ #btnContract::before{content:"OBS · EST";font-size:11.5px}
+ #btnLearn::before{content:"?";font-size:13px;font-weight:600}
+}
+@media (max-width:1100px) and (min-width:641px){
+ header .brand{font-size:16px;letter-spacing:2px}
+ header .brand small{display:none}
+ #navGroups button{padding:0 8px;font-size:12px}
+ header>button{padding:0 7px;font-size:11.5px}
+ #modes button{padding:0 10px;font-size:12.5px}
+}
+@media (max-width:640px){
+ header{padding:6px 8px 0;gap:6px 8px}
+ header .brand{height:auto;font-size:16px;letter-spacing:2px}
+ header .brand small{padding-bottom:2px}
+ #navGroups{order:10;flex:0 0 calc(100% + 16px);margin:0 -8px;height:auto;padding:6px 8px;border-left:0;border-top:1px solid #16232f;overflow-x:auto}
+ #navGroups button{min-height:40px;height:40px;font-size:14px}
+ #modes{order:11;height:44px;margin:0 -8px;padding:0 8px;flex:0 0 calc(100% + 16px)}
+ #modes button{height:44px;min-height:44px;font-size:14px}
+ #modes .hd-crumb{display:none}
+ #navGroups button .hd-n{display:none}
+ #btnHw{display:none;order:20}
+ body.menuOpen #btnHw{display:block;flex:1 1 100%;text-align:left;min-height:48px;font-size:15px;order:22}
+}
+#prefsBox.v6 #btnLlmCfg{display:none!important}
