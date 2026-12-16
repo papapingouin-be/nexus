@@ -1,10 +1,10 @@
 # NEXUS
 
-> **Démo en ligne** : [Ouvrir NEXUS 5.0](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> **Démo en ligne** : [Ouvrir NEXUS 6.0](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 >
-> Online demo: [Open NEXUS 5.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> Online demo: [Open NEXUS 6.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
-![NEXUS 5.0 : inférence, mémoire, entrée et assemblage du contexte](docs/medias/nexus-5.0.png)
+![NEXUS 6.0 : Modèles et moteurs, du choix de la transformation jusqu'au CPU, au GPU, à la RAM et à la VRAM](docs/medias/nexus-6.0.png)
 
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
@@ -20,13 +20,15 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 ## Utilisation
 
-Version livrable : `dist/nexus-v5.0-scenarios.html`. Ouvrez ce fichier unique dans un navigateur récent (Chromium ou Firefox récent), ou utilisez la [démo en ligne](https://papapingouin-be.github.io/nexus/). Les fichiers de langue (fr, en-GB) sont inclus.
+Version livrable : `dist/nexus-v6.0-scenarios.html`. Ouvrez ce fichier unique dans un navigateur récent (Chromium ou Firefox récent), ou utilisez la [démo en ligne](https://papapingouin-be.github.io/nexus/). L'interface est en français.
+
+Parcours en quatre étapes (en-tête) : **01 Inférence** (Modèles et moteurs, Exécution, Téléchargement), **02 Connaissances** (Documents, Embedding, Vecteurs, SQL, Mémoire IA), **03 Agir** (Outils, Circuits), **04 Vérifier** (Exercices, Scénarios). Les modèles se choisissent et se chargent à un seul endroit : *Modèles et moteurs*.
 
 ## Arborescence
 
 ```
-dist/        livrable généré : nexus-v5.0-scenarios.html (HTML unique, à ouvrir directement)
-docs/        page GitHub Pages : index.html (NEXUS 5.0) et demo-qwen3/ (démo)
+dist/        livrable généré : nexus-v6.0-scenarios.html (HTML unique, à ouvrir directement)
+docs/        page GitHub Pages : index.html (NEXUS 6.0) et demo-qwen3/ (démo)
 src/         sources de la version courante, découpées par domaine
   index.html gabarit du document (lignes « @@include » remplacées au build)
   css/       feuilles de style, dans l'ordre de cascade
@@ -37,7 +39,7 @@ tests/
   recettes/  recettes par version (scripts Playwright ou Node). 4.1 : recette40-v41.js, recette312-v41.js, ui41.js
   diagnostics/ page de diagnostic GPU
 versions/
-  html/      toutes les versions HTML livrées, de 0.12 à 4.1 (aucune n'a été écrasée)
+  html/      versions HTML livrées antérieures (0.12 à 4.1, 5.0) (aucune n'a été écrasée)
   i18n-1.2/  traductions de la version 1.2
 docs/
   rapports/  rapports de recette par version
