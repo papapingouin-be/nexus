@@ -5529,11 +5529,11 @@ function modState(m) {
 
 /* 4.40 · un modèle par type multimodal, choisi dans PARAMÈTRES. Seuls les modèles complètement téléchargés sont proposés. */
 const MOD_SLOTS = [
-  {slot: 'txt', kind: 'LLM', label: 'Texte'},
-  {slot: 'stt', kind: 'STT', label: 'Parole'},
-  {slot: 'tts', kind: 'TTS', label: 'Voix'},
-  {slot: 'vis', kind: 'Vision', label: 'Vision'},
-  {slot: 'img', kind: 'Image', label: 'Image'},
+  {slot: 'txt', kind: 'LLM', label: 'Texte (LLM)'},
+  {slot: 'stt', kind: 'STT', label: 'Son → texte (Whisper)'},
+  {slot: 'tts', kind: 'TTS', label: 'Texte → son (MMS-TTS, voix de sortie)'},
+  {slot: 'vis', kind: 'Vision', label: 'Image → texte (Florence-2)'},
+  {slot: 'img', kind: 'Image', label: 'Texte → image (Janus-Pro-1B, WebGPU)'},
 ];
 const MOD_CHOICE = {};   // type → id du pack choisi par l'utilisateur
 const MOD_LABEL = {aucun: 'aucun', absent: 'absent', 'stocké': 'téléchargé', 'réseau': 'via réseau', 'déchargé': 'déchargé', chargement: 'chargement', 'en mémoire': 'chargé', calcul: 'en cours', erreur: 'erreur'};
@@ -5567,6 +5567,15 @@ function slotState(slot) {
 /* 4.44 · une ligne compacte par type : icône, nom court du modèle, état réel. Un clic passe au modèle suivant (aucun → modèles téléchargés → aucun). */
 const MOD_ICON = {txt: '⌨', stt: '🎙', tts: '🔊', vis: '👁', img: '🖼'};
 function modShort(p) { return p ? p.name.split(' · ')[0] : 'aucun'; }
+/* Nom court de chaque type, affiché quand aucun modèle n'est choisi (sinon la ligne ne dit pas à quoi elle sert). */
+const MOD_SHORT = {txt: 'Texte', stt: 'Son → texte', tts: 'Texte → son', vis: 'Image → texte', img: 'Texte → image'};
+/* Ligne grisée : dit pourquoi on ne peut pas choisir, et quoi faire (au lieu d'une ligne grisée muette). */
+function slotDisabledReason(slot) {
+  if (slot === 'img' && !navigator.gpu) return 'WebGPU absent sur cette page : Janus-Pro-1B ne peut pas tourner ici (pas de repli CPU).';
+  if (!runtimeReady()) return 'Runtime Transformers.js absent : le télécharger dans ↓ Téléchargement.';
+  const sl = MOD_SLOTS.find(s => s.slot === slot), pk = slotCandidates(slot);
+  return 'Aucun modèle téléchargé pour ce type (' + (pk.length ? pk.map(p => p.name.split(' · ')[0]).join(' ou ') : sl.kind) + '). Le télécharger dans ↓ Téléchargement, puis le choisir ici.';
+}
 /* 4.105 : LLM texte « aucun » : l'app ne charge plus de LLM texte. Mémorisé dans ce navigateur. */
 var TXT_NONE = (function () { try { return localStorage.getItem('nexus.txtNone') === '1'; } catch { return false; } })();
 function modOptions(slot) {
@@ -5578,9 +5587,9 @@ function renderModSlots() {
   const host = document.getElementById('modSlots'); if (!host) return;
   const busy = !!(S.loaded || isBusy());
   const rows = MOD_SLOTS.map(sl => {
-    const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = modShort(packById(cur)) || 'aucun';
+    const cur = modCurrentId(sl.slot), code = slotState(sl.slot).code, name = cur ? modShort(packById(cur)) : (MOD_SHORT[sl.slot] + ' · aucun');
     const opts = modOptions(sl.slot), disabled = opts.length < 2 || (sl.slot === 'txt' && busy);
-    const tip = sl.label + ' : ' + name + ' · ' + (MOD_LABEL[code] || code) + (disabled ? '' : ' (cliquer pour changer)');
+    const tip = sl.label + ' : ' + name + ' · ' + (MOD_LABEL[code] || code) + (disabled ? ' · ' + slotDisabledReason(sl.slot) : ' (cliquer pour changer)');
     /* 4.49 · action par type : ▶ charge le modèle de ce type (état stocké ou déchargé), ⏏ le libère (état en mémoire). */
     const canLoad = (code === 'stocké' || code === 'déchargé' || code === 'réseau') && !isBusy(), canUnload = code === 'en mémoire';
     const one = canUnload ? '<button type="button" class="ibtn mini" data-modone="unload" data-slot="' + sl.slot + '" title="Décharger ' + esc(sl.label) + '" aria-label="Décharger ' + esc(sl.label) + '">⏏</button>'
@@ -5743,7 +5752,7 @@ document.addEventListener('click', e => {
 const SPEC_TASK = {
   stt: {pack: 'whisper', task: 'automatic-speech-recognition', ic: '🎙', lab: 'Son'},
   tts: {pack: 'mmsfra', task: 'text-to-speech', ic: '🔊', lab: 'Son'},
-  vis: {pack: 'florence', task: 'florence', ic: '🖼', lab: 'Image'},
+  vis: {pack: 'florence', task: 'florence', ic: '🖼', lab: 'Image → texte'},
 };
 const SPEC_FILES = {
   whisper: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/encoder_model.onnx', 'onnx/decoder_model_merged.onnx'],
@@ -5793,10 +5802,15 @@ function nexusSpecWorker() {
         Object.assign(lib.env.backends.onnx.wasm, {numThreads: 1, proxy: false, wasmPaths: {mjs: glue, wasm}, wasmBinary: bytes, initTimeout: 60000});
         task = d.task; const repoId = d.repo.replace('https://huggingface.co/', '');
         if (task === 'florence') {
-          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: 'wasm'});
+          /* 4.111 : CPU (wasm) ou GPU (webgpu), choisi dans « Configuration du LLM ». Pas de repli silencieux : une erreur remonte. */
+          const dev = d.device === 'webgpu' ? 'webgpu' : 'wasm';
+          send('log', {text: 'Florence-2 : début du chargement · backend ' + dev + ' · WebGPU dans le worker : ' + (navigator.gpu ? 'oui' : 'non')});
+          pipe = await lib.Florence2ForConditionalGeneration.from_pretrained(repoId, {dtype: 'fp32', device: dev});
+          send('log', {text: 'Florence-2 : modèle créé (poids lus)'});
           proc = await lib.AutoProcessor.from_pretrained(repoId);
+          send('log', {text: 'Florence-2 : processeur prêt'});
         } else {
-          pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: 'wasm'});
+          pipe = await lib.pipeline(task, repoId, {dtype: 'fp32', device: d.device === 'webgpu' ? 'webgpu' : 'wasm'});
         }
         send('ready', {task});
       } else if (d.type === 'run') {
@@ -5806,9 +5820,13 @@ function nexusSpecWorker() {
         } else if (task === 'text-to-speech') {
           const out = await pipe(d.text); audio = Float32Array.from(out.audio); sr = out.sampling_rate;
         } else if (task === 'florence') {
+          /* 4.111 : étapes écrites dans le journal (localStorage) pour localiser une chute de la page sur téléphone. */
           const img = await lib.RawImage.fromBlob(d.blob), P = '<MORE_DETAILED_CAPTION>';
+          send('log', {text: 'Florence-2 : image lue (' + img.width + '×' + img.height + ')'});
           const inputs = await proc(img, proc.construct_prompts(P));
+          send('log', {text: 'Florence-2 : entrées préparées, première génération lancée'});
           const ids = await pipe.generate({...inputs, max_new_tokens: 128});
+          send('log', {text: 'Florence-2 : génération terminée en ' + Math.round((performance.now() - t0) / 1000) + ' s'});
           const gen = proc.batch_decode(ids, {skip_special_tokens: false})[0];
           text = proc.post_process_generation(gen, P, img.size)[P];
         } else throw Error('tâche inconnue : ' + task);
@@ -5827,7 +5845,7 @@ function specState(mid) {
   if (st.phase === 'loading') return {code: 'chargement', text: p.name + ' · chargement en cours'};
   if (st.phase === 'error') return {code: 'erreur', text: 'erreur : ' + (st.err || '')};
   if (st.phase === 'busy') return {code: 'calcul', text: p.name + ' · calcul en cours'};
-  if (st.phase === 'ready') return {code: 'en mémoire', text: p.name + ' · WASM' + (st.ms ? ' · dernier calcul ' + Math.round(st.ms) + ' ms' : '')};
+  if (st.phase === 'ready') return {code: 'en mémoire', text: p.name + ' · ' + (st.device === 'webgpu' ? 'WebGPU' : 'WASM') + (st.ms ? ' · dernier calcul ' + Math.round(st.ms) + ' ms' : '')};
   return st.unl ? {code: 'déchargé', text: p.name + ' · déchargé, fichiers gardés'} : {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
 }
 const SPEC_NAME = {stt: 'Whisper', tts: 'MMS-TTS', vis: 'Florence-2'};
@@ -5846,7 +5864,7 @@ function specLoadedList() {
   /* bytes : taille réelle des fichiers stockés (File.size), « téléchargée (mesurée) ». Mémoire chargée : non mesurée. */
   const out = [];
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU', bytes: packBytes(packById(encActive)) || 0});
-  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) { const p = slotPack(k) || packById(SPEC_TASK[k].pack); out.push({key: k, name: SPEC_NAME[k], backend: 'WASM · CPU', bytes: packBytes(p) || 0, delta: SPEC[k].wasmDelta ?? null, wasm: SPEC[k].wasm ?? null, est: specWeightEst(p)}); }
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) { const p = slotPack(k) || packById(SPEC_TASK[k].pack); out.push({key: k, name: SPEC_NAME[k], backend: SPEC[k].device === 'webgpu' ? 'WebGPU · GPU' : 'WASM · CPU', bytes: packBytes(p) || 0, delta: SPEC[k].wasmDelta ?? null, wasm: SPEC[k].wasm ?? null, est: specWeightEst(p)}); }
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU', bytes: 0});
   return out;
 }
@@ -5859,14 +5877,14 @@ function specWeightEst(p) {
   return n || null;
 }
 /* Valeur principale de la mémoire chargée : delta mesuré si le worker l'a relevé, sinon estimation, sinon « non mesurée ». */
-const specMemText = x => x.delta != null ? 'mémoire WASM ajoutée au chargement ' + bytes(x.delta) + ' (mesurée, delta : peut inclure d\'autres allocations)' + (x.est ? ' · poids en RAM ≈ ' + bytes(x.est) + ' (estimé)' : '')
-  : x.est ? 'poids en RAM ≈ ' + bytes(x.est) + ' (estimé : fichiers .onnx chargés en fp32)' : 'mémoire chargée non mesurée';
+const specMemText = x => x.delta != null ? 'mémoire WASM ajoutée au chargement ' + bytes(x.delta) + ' (mesurée, delta : peut inclure d\'autres allocations)' + (x.est ? ' · taille des poids ≈ ' + bytes(x.est) + ' (estimée)' : '')
+  : x.est ? 'taille des poids ≈ ' + bytes(x.est) + ' (estimée à partir des fichiers ONNX) · mémoire chargée non mesurée' : 'mémoire chargée non mesurée';
 const specSizeText = x => (x.bytes ? 'téléchargée ' + bytes(x.bytes) + ' (mesurée)' : 'taille non disponible') + ' · ' + specMemText(x);
 /* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
 function specRamNote() {
   const parts = [];
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) parts.push('encodeur (WASM, CPU)');
-  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) parts.push(SPEC_NAME[k] + ' (WASM, CPU)');
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) parts.push(SPEC_NAME[k] + (SPEC[k].device === 'webgpu' ? ' (WebGPU, GPU)' : ' (WASM, CPU)'));
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) parts.push('Janus-Pro-1B (WebGPU, GPU)');
   return parts.length ? ' · modèles spécialisés en mémoire : ' + parts.join(', ') : '';
 }
@@ -5911,13 +5929,16 @@ function specLoadNow(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
-  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll(); lvSpecShow(mid, p);
+  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.device = specDeviceOf(mid); st.unl = false; renderAll(); lvSpecShow(mid, p);
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
+    if (st.w !== w) return;
     loadVizEvent(d, mid);   // 4.75 : même panneau et même métrique que le texte
+    if (d.type === 'log') { if (!lvJob(mid)) log(d.text); return; }
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
     if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.type !== 'result' && d.type !== 'error') return;
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     /* 4.102 : seul un résultat de calcul change la phase. Avant, tout message (progression, journal, lecture) passait ici et remettait « prêt » pendant le chargement ou après un déchargement. */
@@ -5928,8 +5949,13 @@ function specLoadNow(mid) {
   };
   w.onerror = e => specFail(mid, (e.message || 'erreur du worker'));
   const files = [...p.urls.map(([n]) => [basename(n), fileOf(p, n)]), ...RUNTIME.map(n => [n, rootFiles.get(n)])];
-  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files});
+  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files, device: st.device});
 }
+/* 4.111 · backend par modèle (Whisper, MMS-TTS, Florence-2) : CPU (WASM) par défaut, GPU (WebGPU) si choisi et disponible.
+   Choix mémorisé dans ce navigateur, appliqué au prochain chargement. */
+function specDevPref(mid) { try { return localStorage.getItem('nexus.specDev.' + mid) === 'gpu' ? 'gpu' : 'cpu'; } catch { return 'cpu'; } }
+function specDeviceOf(mid) { return specDevPref(mid) === 'gpu' && navigator.gpu ? 'webgpu' : 'wasm'; }
+function specSetDev(mid, v) { try { localStorage.setItem('nexus.specDev.' + mid, v === 'gpu' ? 'gpu' : 'cpu'); } catch {} }
 function specFail(mid, text) {
   const st = SPEC[mid];
   if (st.w) st.w.terminate(); st.w = null; if (st.url) URL.revokeObjectURL(st.url); st.url = null; st.wasm = st.wasmLoad = st.wasmDelta = null;
@@ -6178,16 +6204,16 @@ function imgState() {
 
 /* Une entrée dans la boîte SORTIE : grisée sans WebGPU, sans pack ou sans runtime ; sinon chargeable à la demande. */
 function imgItem() {
-  const off = t => '<span class="mod in" title="' + esc(t) + '">○ 🖼 Image</span>';
+  const off = t => '<span class="mod in" title="' + esc(t) + '">○ 🖼 Texte → image</span>';
   if (!navigator.gpu) return off('WebGPU absent sur cette page : Janus-Pro-1B ne peut pas tourner ici (aucun repli CPU)');
   if (!runtimeReady()) return off('Runtime Transformers.js absent : à télécharger (page Téléchargement)');
   const p = packById(JANUS.pack);
   if (!p || !isComplete(p)) return off('Non téléchargé : ' + (p ? p.name : 'Janus-Pro-1B') + ' (page Téléchargement)');
-  if (IMG.phase === 'loading') return '<span class="mod in">… 🖼 Image (chargement)</span>';
-  if (IMG.phase === 'busy') return '<span class="mod on">● 🖼 Image (génération)</span>';
+  if (IMG.phase === 'loading') return '<span class="mod in">… 🖼 Texte → image (chargement)</span>';
+  if (IMG.phase === 'busy') return '<span class="mod on">● 🖼 Texte → image (génération)</span>';
   if (IMG.phase === 'ready') return '<button type="button" class="mod on" data-act="img-gen" title="Génère une image à partir du texte de la zone de saisie">🖼 Générer depuis la saisie</button><button type="button" class="mod in" data-act="img-unload" title="Libérer la mémoire de Janus-Pro-1B">décharger</button>';
   const why = IMG.phase === 'error' ? ' · erreur : ' + esc(IMG.err) : '';
-  return '<button type="button" class="mod in" data-act="img-load" title="Charger Janus-Pro-1B (WebGPU) en mémoire, à la demande">○ 🖼 Image · charger' + why + '</button>';
+  return '<button type="button" class="mod in" data-act="img-load" title="Charger Janus-Pro-1B (WebGPU) en mémoire, à la demande">○ 🖼 Texte → image · charger' + why + '</button>';
 }
 
 function imgLoad() {
@@ -12665,6 +12691,35 @@ function llmSummary() {
   const p = packById(activeId), eng = isAltPack(p) ? (p.engine === 'wllama' ? 'Wllama' : 'WebLLM') : 'ONNX';
   return dev + thr + ' · ' + (isAltPack(p) ? 'Qwen3' : p.name.split(' · ')[0]) + ' · ' + eng;
 }
+/* 4.110 · Autres modèles (image, son) : état, moyen de les obtenir, et calcul réel. Le choix CPU/GPU ci-dessus ne les concerne pas.
+   Florence-2, Whisper et MMS-TTS tournent en CPU (WASM) dans cette version ; Janus-Pro-1B exige WebGPU. Pas de réglage GPU pour eux. */
+function otherModelsHtml() {
+  const rt = runtimeReady() ? 'runtime Transformers.js : téléchargé' : 'runtime Transformers.js : <b>à télécharger une fois</b>';
+  const gpuOk = !!navigator.gpu;
+  /* Florence-2, Whisper, MMS-TTS : CPU ou GPU au choix (un seul moteur chacun, Transformers.js). Janus : GPU seul. */
+  const rows = [
+    ['vis', 'florence', 'Image → texte (Florence-2)', 'Dans ENTRÉE, choisir Image puis ▶ Générer. Téléphone : à vérifier par une génération réelle.'],
+    ['stt', 'whisper', 'Son → texte (Whisper)', 'Dans ENTRÉE, choisir Son.'],
+    ['tts', 'mmsfra', 'Texte → son (MMS-TTS)', 'Dans SORTIE, choisir Son.'],
+  ];
+  const li = rows.map(([slot, pid, name, use]) => {
+    const p = packById(pid), got = p && isComplete(p), loaded = !!(SPEC[slot] && SPEC[slot].w);
+    const st = got ? '<b>téléchargé</b>' : '<b>non téléchargé</b> : ↓ Téléchargement, pack « ' + esc(p ? p.name.split(' · ')[0] : pid) + ' »';
+    const cur = specDevPref(slot) === 'gpu' && gpuOk ? 'gpu' : 'cpu';
+    const sel = '<select id="omDev-' + slot + '"' + (loaded ? ' disabled' : '') + ' aria-label="Calcul ' + esc(name) + '">' +
+      '<option value="cpu"' + (cur === 'cpu' ? ' selected' : '') + '>CPU (WASM)</option>' +
+      '<option value="gpu"' + (cur === 'gpu' ? ' selected' : '') + (gpuOk ? '' : ' disabled') + '>GPU (WebGPU)' + (gpuOk ? '' : ' : absent ici') + '</option></select>';
+    /* 4.111 : GPU de Florence essayé sur téléphone : la page redémarre après le chargement. Mention tant que ce n'est pas réglé. */
+    const warn = slot === 'vis' ? '<br><b>GPU testé sur téléphone : la page redémarre après le chargement. Garder CPU.</b>' : '';
+    return '<li><b>' + esc(name) + '</b> · ' + st + '<br>Calcul : ' + sel + warn +
+      '<br><small class="muted">' + use + (loaded ? ' Décharger pour changer le calcul.' : '') + '</small></li>';
+  }).join('');
+  const janus = '<li><b>Texte → image (Janus-Pro-1B)</b> · ' + (packById('janus') && isComplete(packById('janus')) ? '<b>téléchargé</b>' : '<b>non téléchargé</b> : ↓ Téléchargement, pack « Janus-Pro-1B »') +
+    '<br>Calcul : <b>GPU (WebGPU) seul</b>' + (gpuOk ? '' : ' · <b>absent sur cette page</b>') +
+    '<br><small class="muted">Dans SORTIE, choisir Image puis charger.</small></li>';
+  return '<p class="muted"><small>Un téléchargement (↓ Téléchargement), puis un choix ici, puis ▶ dans PARAMÈTRES › Modalités. Rien ne se charge sans clic.' + (runtimeReady() ? '' : ' Runtime Transformers.js à télécharger une fois.') + '</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + janus + '</ul>';
+  return '<p class="muted"><small>Étapes : 1) ' + rt + ' (↓ Téléchargement, une seule fois). 2) Télécharger chaque modèle voulu. 3) Le choisir et le charger dans PARAMÈTRES › Modalités (▶). Rien ne se charge sans clic.</small></p><ul class="muted" style="margin:2px 0 4px 16px;font-size:11px">' + li + '</ul>';
+}
 function llmBusyNote() { return (S.loaded || isBusy()) ? '<p class="muted">Décharger le LLM pour changer ces réglages.</p>' : ''; }
 function openLlmConfig() {
   const locked = !!(S.loaded || isBusy());
@@ -12677,16 +12732,17 @@ function openLlmConfig() {
   const thrOpts = [...$('thrSel').options].map(o => '<option value="' + o.value + '"' + (o.value == thrPref ? ' selected' : '') + '>' + esc(o.textContent) + '</option>').join('');
   popup('Configuration du LLM',
     '<p class="muted">Un seul endroit pour le modèle, le moteur, le calcul et la situation. Les réglages se changent avant le chargement.</p>' + llmBusyNote() +
-    '<h4>1 · Modèle texte</h4><label>Modèle ONNX<select id="lcModel"' + (locked || alt ? ' disabled' : '') + '>' + txtOpts + '</select><small>' + (alt ? 'le moteur iframe charge son propre Qwen3 (GGUF ou MLC) : repasser en ONNX local pour choisir un modèle ONNX' : 'Qwen3 q4f16 à poids séparés : le moins gourmand en mémoire ; « aucun » ne charge aucun LLM texte') + '</small></label>' +
+    '<h4>1 · Modèle texte</h4><label>Modèle ONNX<select id="lcModel"' + (locked || alt ? ' disabled' : '') + '>' + txtOpts + '</select><small>' + (alt ? 'le moteur iframe charge son propre Qwen3 (GGUF ou MLC) : repasser en ONNX local pour choisir un modèle ONNX' : 'ONNX local : peut faire planter le téléphone faute de mémoire (877 Mo observés sur Android) ; « aucun » ne charge aucun LLM texte') + '</small></label>' +
     '<h4>2 · Moteur</h4><label>Moteur du LLM<select id="lcEng"' + (locked ? ' disabled' : '') + '>' +
       '<option value="local"' + (engVal === 'local' ? ' selected' : '') + '>ONNX local (fichiers Transformers.js, ancien)</option>' +
       ALT_PACKS.map(p => '<option value="' + p.id + '"' + (engVal === p.id ? ' selected' : '') + '>' + esc(p.name) + ' (iframe, réseau)</option>').join('') +
-      '</select><small>ONNX : fichiers du dossier NEXUS · Wllama / WebLLM : poids pris sur le réseau</small></label>' +
+      '</select><small>ONNX : fichiers du dossier NEXUS · Wllama / WebLLM : poids pris sur le réseau. Téléphone : Wllama testé (462 Mo, OK) ; WebLLM non vérifié (aucun poids lu dans le journal).</small></label>' +
     '<h4>3 · Calcul</h4><div class="prefgrid pg2">' +
       '<label>Backend<select id="lcDev"' + (locked ? ' disabled' : '') + '><option value="wasm"' + (devSelDevice() !== 'webgpu' ? ' selected' : '') + '>CPU (WASM)</option><option value="webgpu"' + (devSelDevice() === 'webgpu' ? ' selected' : '') + '>GPU (WebGPU)</option></select></label>' +
       '<label>Threads CPU<select id="lcThr"' + (locked ? ' disabled' : '') + '>' + thrOpts + '</select></label></div>' +
-    '<small class="muted">GPU : repli automatique sur CPU si WebGPU est indisponible (dit dans le journal). Threads : sans effet sur GPU.</small>' +
-    '<h4>4 · Situation de la recette</h4>' + situTable() +
+    '<small class="muted">Ce choix ne vaut que pour le LLM texte. GPU : repli automatique sur CPU si WebGPU est indisponible (dit dans le journal). Threads : sans effet sur GPU.</small>' +
+    '<h4>4 · Autres modèles (image, son)</h4>' + otherModelsHtml() +
+    '<h4>5 · Situation de la recette</h4>' + situTable() +
     '<p><button id="lcAlt" type="button">Réglages du moteur iframe (URL GGUF, MLC, n_ctx, journal)…</button></p>');
   const bindChange = (id, fn) => { const el = $(id); if (el) el.onchange = () => { fn(el.value); renderAll(); openLlmConfig(); }; };
   bindChange('lcModel', v => {
@@ -12698,6 +12754,7 @@ function openLlmConfig() {
   bindChange('lcEng', v => altSetEngine(v));
   bindChange('lcDev', v => { $('devSel').value = v; $('devSel').dispatchEvent(new Event('change')); });
   if ($('lcAlt')) $('lcAlt').onclick = () => openAltSettings();
+  ['vis', 'stt', 'tts'].forEach(slot => { const s = $('omDev-' + slot); if (s) s.onchange = () => { specSetDev(slot, s.value); openLlmConfig(); }; });
   bindChange('lcThr', v => { $('thrSel').value = v; $('thrSel').dispatchEvent(new Event('change')); });
 }
 /* La zone PARAMÈTRES : une ligne de résumé qui ouvre la popup. Les anciens contrôles restent masqués. */

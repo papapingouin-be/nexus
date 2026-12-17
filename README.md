@@ -24,6 +24,8 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 **[Parcours enseignant](docs/guide/PARCOURS-ENSEIGNANT.md)** — Dans **02 Connaissances → Mes cours**, essayer le cours de physique, rechercher des passages et explorer leur projection 3D sans modèle. Pour produire une réponse, charger un modèle de texte dans **Modèles et moteurs**.
 
+**[Manuel de l’interface pour une IA](docs/guide/MANUEL-IA-INTERFACE.md)** — Navigation, commandes, prérequis, parcours et limites pour un assistant qui accompagne l’utilisateur.
+
 - **01 Inférence** regroupe Modèles et moteurs, Exécution, Historique et Téléchargement.
 - **02 Connaissances** regroupe Mes cours, Embedding, Vecteurs 3D, SQL et Mémoire IA.
 - **03 Agir** regroupe Outils, la maquette pédagogique Moodle DEV sans connexion et Circuits.

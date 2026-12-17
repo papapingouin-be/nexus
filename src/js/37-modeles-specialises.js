@@ -106,7 +106,7 @@ function specState(mid) {
   if (st.phase === 'loading') return {code: 'chargement', text: p.name + ' · chargement en cours'};
   if (st.phase === 'error') return {code: 'erreur', text: 'erreur : ' + (st.err || '')};
   if (st.phase === 'busy') return {code: 'calcul', text: p.name + ' · calcul en cours'};
-  if (st.phase === 'ready') return {code: 'en mémoire', text: p.name + ' · WASM' + (st.ms ? ' · dernier calcul ' + Math.round(st.ms) + ' ms' : '')};
+  if (st.phase === 'ready') return {code: 'en mémoire', text: p.name + ' · ' + (st.device === 'webgpu' ? 'WebGPU' : 'WASM') + (st.ms ? ' · dernier calcul ' + Math.round(st.ms) + ' ms' : '')};
   return st.unl ? {code: 'déchargé', text: p.name + ' · déchargé, fichiers gardés'} : {code: 'stocké', text: p.name + ' · téléchargé, non chargé'};
 }
 const SPEC_NAME = {stt: 'Whisper', tts: 'MMS-TTS', vis: 'Florence-2'};
@@ -125,7 +125,7 @@ function specLoadedList() {
   /* bytes : taille réelle des fichiers stockés (File.size), « téléchargée (mesurée) ». Mémoire chargée : non mesurée. */
   const out = [];
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) out.push({name: 'encodeur', backend: 'WASM · CPU', bytes: packBytes(packById(encActive)) || 0});
-  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) { const p = slotPack(k) || packById(SPEC_TASK[k].pack); out.push({key: k, name: SPEC_NAME[k], backend: 'WASM · CPU', bytes: packBytes(p) || 0, delta: SPEC[k].wasmDelta ?? null, wasm: SPEC[k].wasm ?? null, est: specWeightEst(p)}); }
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) { const p = slotPack(k) || packById(SPEC_TASK[k].pack); out.push({key: k, name: SPEC_NAME[k], backend: SPEC[k].device === 'webgpu' ? 'WebGPU · GPU' : 'WASM · CPU', bytes: packBytes(p) || 0, delta: SPEC[k].wasmDelta ?? null, wasm: SPEC[k].wasm ?? null, est: specWeightEst(p)}); }
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) out.push({name: 'Janus-Pro-1B', backend: 'WebGPU · GPU', bytes: 0});
   return out;
 }
@@ -138,14 +138,14 @@ function specWeightEst(p) {
   return n || null;
 }
 /* Valeur principale de la mémoire chargée : delta mesuré si le worker l'a relevé, sinon estimation, sinon « non mesurée ». */
-const specMemText = x => x.delta != null ? 'mémoire WASM ajoutée au chargement ' + bytes(x.delta) + ' (mesurée, delta : peut inclure d\'autres allocations)' + (x.est ? ' · poids en RAM ≈ ' + bytes(x.est) + ' (estimé)' : '')
-  : x.est ? 'poids en RAM ≈ ' + bytes(x.est) + ' (estimé : fichiers .onnx chargés en fp32)' : 'mémoire chargée non mesurée';
+const specMemText = x => x.delta != null ? 'mémoire WASM ajoutée au chargement ' + bytes(x.delta) + ' (mesurée, delta : peut inclure d\'autres allocations)' + (x.est ? ' · taille des poids ≈ ' + bytes(x.est) + ' (estimée)' : '')
+  : x.est ? 'taille des poids ≈ ' + bytes(x.est) + ' (estimée à partir des fichiers ONNX) · mémoire chargée non mesurée' : 'mémoire chargée non mesurée';
 const specSizeText = x => (x.bytes ? 'téléchargée ' + bytes(x.bytes) + ' (mesurée)' : 'taille non disponible') + ' · ' + specMemText(x);
 /* 4.55 : modèles spécialisés en mémoire, avec leur backend réel (WASM = CPU, WebGPU = GPU). */
 function specRamNote() {
   const parts = [];
   if (E && E.loaded && (E.phase === 'ready' || E.phase === 'busy')) parts.push('encodeur (WASM, CPU)');
-  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) parts.push(SPEC_NAME[k] + ' (WASM, CPU)');
+  for (const k of Object.keys(SPEC_TASK)) if (SPEC[k].w) parts.push(SPEC_NAME[k] + (SPEC[k].device === 'webgpu' ? ' (WebGPU, GPU)' : ' (WASM, CPU)'));
   if (IMG.w && (IMG.phase === 'ready' || IMG.phase === 'busy')) parts.push('Janus-Pro-1B (WebGPU, GPU)');
   return parts.length ? ' · modèles spécialisés en mémoire : ' + parts.join(', ') : '';
 }
@@ -190,13 +190,16 @@ function specLoadNow(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
-  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.unl = false; renderAll(); lvSpecShow(mid, p);
+  st.phase = 'loading'; st.err = ''; st.pack = p.id; st.device = specDeviceOf(mid); st.unl = false; renderAll(); lvSpecShow(mid, p);
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
   w.onmessage = ({data: d}) => {
+    if (st.w !== w) return;
     loadVizEvent(d, mid);   // 4.75 : même panneau et même métrique que le texte
+    if (d.type === 'log') { if (!lvJob(mid)) log(d.text); return; }
     if (d.wasm > 0) st.wasm = d.wasm;   // 4.57 : capacité WASM actuelle du worker (relevée au « ready » et à chaque résultat)
     if (d.type === 'ready') { lvSpecHide(mid, true); st.phase = 'ready'; st.wasmLoad = d.wasm > 0 ? d.wasm : null; st.wasmDelta = d.wasm > 0 ? d.wasm - (d.wasmBefore || 0) : null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); log('Modèle ' + mid + ' prêt (' + p.name + ')' + (st.wasmDelta != null ? ' · mémoire WASM du worker ' + bytes(st.wasmDelta) : '')); renderAll(); return; }
+    if (d.type !== 'result' && d.type !== 'error') return;
     const pen = st.pending; st.pending = null;
     if (d.type === 'error') { if (pen) { st.phase = 'ready'; pen.rej(Error(d.text)); renderAll(); } else specFail(mid, d.text); return; }
     /* 4.102 : seul un résultat de calcul change la phase. Avant, tout message (progression, journal, lecture) passait ici et remettait « prêt » pendant le chargement ou après un déchargement. */
@@ -207,7 +210,7 @@ function specLoadNow(mid) {
   };
   w.onerror = e => specFail(mid, (e.message || 'erreur du worker'));
   const files = [...p.urls.map(([n]) => [basename(n), fileOf(p, n)]), ...RUNTIME.map(n => [n, rootFiles.get(n)])];
-  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files, device: specDeviceOf(mid)});
+  w.postMessage({type: 'load', task: cfg.task, repo: p.repo, files, device: st.device});
 }
 /* 4.111 · backend par modèle (Whisper, MMS-TTS, Florence-2) : CPU (WASM) par défaut, GPU (WebGPU) si choisi et disponible.
    Choix mémorisé dans ce navigateur, appliqué au prochain chargement. */
