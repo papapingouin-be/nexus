@@ -18,6 +18,7 @@ const MODALITES = [
 /* État d'un modèle, lu sur le moteur réel. Jamais simulé. */
 function modState(m) {
   if (m.id === 'enc') {
+    if (!encActive) return {code: 'aucun', text: 'aucun encodeur sélectionné'};
     const p = packById(encActive);
     if (!p) return {code: 'absent', text: 'pack inconnu'};
     if (E.phase === 'loading') return {code: 'chargement', text: 'chargement en cours'};
@@ -194,41 +195,50 @@ function renderModBand() {
 }
 
 /* 4.62 : mode de la boîte ENTRÉE (texte ou image) ; défini ici car la rangée ENTRÉE est dessinée avant 41-entree-media.js. */
-var IN = {mode: 'texte', saved: ''};   // texte mis de côté pendant le mode Image
+var IN = {mode: 'texte'};
 /* Étiquettes d'entrée et de sortie : deux familles, « Sens » (texte, son, image) et « Mains » (outils, données, actions). */
 function modInHtml() {
-  return '<span class="mod fam">SENS</span><button type="button" class="mod ' + (IN.mode === 'texte' ? 'on' : 'in') + '" data-inmode="texte">⌨ Texte</button>' + specItem('stt') + specItem('vis') +
+  const choose = (key, label) => '<button type="button" class="mod ' + (IN.mode === key ? 'on' : 'in') +
+    '" data-inmode="' + key + '" aria-pressed="' + (IN.mode === key) + '">' + label + '</button>';
+  if (IN.mode === 'son') return choose('texte', 'Texte') + choose('son', 'Parole') +
+    (SPEC.stt.phase === 'ready' ? '<button type="button" class="mod in" data-act="stt-mic">' + (sttRec ? 'Arrêter le micro' : 'Micro') + '</button>' : '');
+  if (IN.mode === 'image') return choose('texte', 'Texte') + choose('image', 'Image');
+  return choose('texte', 'Texte') + specItem('stt') + specItem('vis') +
     '<span class="mod fam">DOCS</span>' + ni('docin', 'Documents joints') + ni('vid', 'Vidéo');
 }
-/* 4.38 · choix d'affichage de la boîte SORTIE : Texte, Son ou Image (et, pour Image, Matricielle ou Vectorielle).
-   Ce choix ne change pas le calcul du modèle de langage : il choisit quelle sortie spécialisée est proposée. */
+/* Le vecteur numérique d’un encodeur est distinct d’une image vectorielle SVG. */
 const OUT = {mode: 'texte', sub: 'matricielle'};
-const OUT_MODES = [['texte', 'Texte'], ['son', 'Son'], ['image', 'Image']];
-const OUT_SUBS = [['matricielle', 'Matricielle'], ['vectorielle', 'Vectorielle (SVG)']];
+const OUT_MODES = [['texte', 'Texte'], ['son', 'Son'], ['image', 'Image'], ['vecteur', 'Vecteur']];
+const outputKind = () => OUT.mode === 'image' ? (OUT.sub === 'vectorielle' ? 'svg' : 'png') : OUT.mode;
+const OUT_SUBS = [['matricielle', 'Matricielle (PNG)'], ['vectorielle', 'Vectorielle (SVG)']];
 
 function outModeButtons() {
   const btn = (attr, key, label, cur) => '<button type="button" class="mod ' + (cur ? 'on' : 'in') + '" ' + attr + '="' + key + '" aria-pressed="' + (cur ? 'true' : 'false') + '">' + (cur ? '● ' : '○ ') + label + '</button>';
-  let html = '<span class="mod fam">SORTIE</span>' + OUT_MODES.map(([k, l]) => btn('data-outmode', k, l, OUT.mode === k)).join('');
-  if (OUT.mode === 'image') html += '<span class="mod fam">IMAGE</span>' + OUT_SUBS.map(([k, l]) => btn('data-outsub', k, l, OUT.sub === k)).join('');
+  let html = OUT_MODES.map(([k, l]) => btn('data-outmode', k, l, OUT.mode === k)).join('');
+  if (OUT.mode === 'image') html += '<span class="mod fam">Format</span>' + OUT_SUBS.map(([k, l]) => btn('data-outsub', k, l, OUT.sub === k)).join('');
   return html;
 }
 function modOutHtml(usedLen) {
-  let body = '';
-  if (OUT.mode === 'texte') body = '<span class="mod on">● Texte</span>';
-  else if (OUT.mode === 'son') body = specItem('tts');
-  else if (OUT.mode === 'image') {
-    /* Sortie matricielle : pixels (PNG). Sortie vectorielle : code SVG. Chaque chemin vit dans son propre module. */
-    body = OUT.sub === 'matricielle'
-      ? '<span class="mod on" title="Sortie matricielle : des pixels (PNG)">▦ PIXELS · PNG</span>' + imgItem() + rasterSlotHtml()
-      : '<span class="mod on" title="Sortie vectorielle : du code SVG, affiché avec son rendu">◇ CODE · SVG</span>' + svgItem();
-  }
-  return outModeButtons() + '<span class="mod fam">MODE</span>' + body +
-    '<span class="mod fam">MAINS</span><span class="mod ' + (usedLen ? 'on' : 'in') + '" title="Le modèle peut proposer un appel d\'outil en JSON quand au moins un outil est proposé">' + (usedLen ? '● ' : '○ ') + 'Appel d\'outil (JSON)</span>' +
-    ni('struct', 'Données structurées') + ni('acto', 'Actions externes');
+  return outModeButtons() + (OUT.mode === 'texte' && usedLen && harnessOn() && IN.mode === 'texte'
+    ? '<span class="mod on">Outils proposés · ' + usedLen + '</span>' : '');
+}
+function selectOutput(mode, sub = OUT.sub) {
+  if (OUT.mode === 'son' && mode !== 'son') $('ttsPlayer').querySelector('audio')?.pause();
+  OUT.mode = mode; OUT.sub = sub;
+  if (mode !== 'texte' && IN.mode !== 'texte') entreeSetMode('texte');
+}
+function outputForTask(id) {
+  if (id === 'txt' && OUT.configureSvg && outputKind() === 'svg') { OUT.configureSvg = false; return; }
+  OUT.configureSvg = false;
+  selectOutput(({enc: 'vecteur', img: 'image', tts: 'son'})[id] || 'texte', 'matricielle');
+  const input = id === 'vis' ? 'image' : id === 'stt' ? 'son' : 'texte';
+  if (IN.mode !== input) entreeSetMode(input);
 }
 document.addEventListener('click', e => {
-  const m = e.target.closest && e.target.closest('[data-outmode]');
-  const s = e.target.closest && e.target.closest('[data-outsub]');
-  if (m) { const prev = OUT.mode; OUT.mode = m.dataset.outmode; if (prev === 'son' && OUT.mode !== 'son') ttsRelease(); renderAll(); }
-  else if (s) { OUT.sub = s.dataset.outsub; renderAll(); }
+  const b = e.target.closest('[data-outmode],[data-outsub]');
+  if (!b || b.disabled || executionBusy()) return;
+  selectOutput(b.dataset.outmode || 'image', b.dataset.outsub);
+  renderAll();
+  // Garder le sélecteur visible, notamment pour choisir PNG ou SVG juste après Image.
+  $('outMods').scrollIntoView({block: 'nearest'});
 });

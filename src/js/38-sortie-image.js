@@ -135,9 +135,7 @@ function imgUnload() {
 }
 
 function imgInfo(text, cls = '') {
-  const host = document.getElementById('output'); if (!host) return;
-  let info = document.getElementById('imgInfo');
-  if (!info) { info = document.createElement('div'); info.id = 'imgInfo'; host.after(info); }
+  const info = $('imgInfo');
   info.textContent = text; info.className = cls;
 }
 
@@ -148,10 +146,9 @@ async function imgGenerate() {
   if (IMG.phase !== 'ready' || !IMG.w) return imgInfo('Chargez d\'abord Janus-Pro-1B (bouton « charger » de la boîte SORTIE).', 'err');
   IMG.phase = 'busy'; renderAll(); imgInfo('Génération en cours (WebGPU)…');
   try {
-    fly(prompt.length + ' car. → image', 'prompt', 'output', 'io', 700);   // 4.54 : prompt réellement envoyé au générateur
+    fly(prompt.length + ' car. → image', 'prompt', 'imgPanel', 'io', 700);   // 4.54 : prompt réellement envoyé au générateur
     const d = await new Promise((res, rej) => { IMG.pending = {res, rej}; IMG.w.postMessage({type: 'run', prompt}); });
-    const host = document.getElementById('output'); let gal = document.getElementById('imgGallery');
-    if (!gal) { gal = document.createElement('div'); gal.id = 'imgGallery'; host.after(gal); }
+    const gal = $('imgGallery');
     const fig = document.createElement('figure');
     const img = document.createElement('img'); img.alt = prompt; img.src = URL.createObjectURL(d.blob);
     const cap = document.createElement('figcaption'); cap.textContent = prompt + ' · ' + Math.round(d.ms) + ' ms de calcul (Janus-Pro-1B, WebGPU)';
@@ -163,15 +160,4 @@ async function imgGenerate() {
     imgInfo('Image générée : ' + Math.round(d.ms) + ' ms de calcul.');
   } catch (e) { imgInfo('Génération impossible : ' + e.message, 'err'); }
   renderAll();
-}
-
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-act="img-gen"]'); if (b) imgGenerate();
-});
-
-/* 4.38 · sortie matricielle : emplacement réservé pour un petit modèle CPU.
-   Aucun modèle n'est choisi ici : rien n'est généré par cet emplacement. */
-const RASTER_CPU = {slot: true, name: 'petit modèle image CPU (à choisir)'};
-function rasterSlotHtml() {
-  return '<span class="mod in" title="Emplacement réservé : ' + esc(RASTER_CPU.name) + '. Aucun modèle branché, aucune image produite par cette voie.">○ CPU · ' + esc(RASTER_CPU.name) + ' · non branché</span>';
 }

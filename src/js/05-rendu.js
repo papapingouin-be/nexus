@@ -5,19 +5,21 @@ function hint(text, cls = '') { const h = $('hint'); h.textContent = text; h.cla
 function showOutput(text, tail = '') {
   const o = $('output'); o.textContent = '';
   const cp = R && R.chainPrefix;
-  if (!text && !tail && !cp) { o.innerHTML = '<span class="note">' + (S.loaded ? 'La réponse s\'affichera ici, fragment par fragment, à partir des IDs réellement choisis.' : 'Aucune session : choisir un dossier puis charger un modèle depuis STOCKAGE.') + '</span>'; return; }
+  if (!text && !tail && !cp) { o.innerHTML = '<span class="note">' + (S.loaded ? 'La réponse s\'affichera ici, fragment par fragment, à partir des IDs réellement choisis.' : 'Dans « Modèles et moteurs », chargez un modèle de texte pour générer une réponse.') + '</span>'; return; }
   if (cp) { const p = document.createElement('span'); p.className = 'prev chainp'; p.title = 'Échanges précédents de cette question (réponses du modèle et appels d\'outils)'; p.textContent = cp; o.append(p); }
   if (R && R.resume && text && R.resume.text0 && text.startsWith(R.resume.text0)) { const p = document.createElement('span'); p.className = 'prev'; p.title = 'Texte produit par le run n°' + R.resume.of + ' (avant la reprise)'; p.textContent = R.resume.text0; o.append(p, text.slice(R.resume.text0.length)); }
   else o.append(text);
   if (tail) { const s = document.createElement('span'); s.className = 'end'; s.textContent = tail; o.append(s); }
   o.scrollTop = o.scrollHeight;
 }
-function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); if (typeof svgDraw === 'function') svgDraw(); }   // 4.74 : zone SVG découpée visible dès le choix du mode
+function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); if (window.NXAteliers) { renderAteliers(); renderExecution(); } }
 function renderHeader() {
   document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running; });
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
   if (typeof renderAltRow === 'function') renderAltRow();   // 4.106 : choix du moteur LLM
   if (typeof window.llmRenderSummary === 'function') window.llmRenderSummary();   // 4.109 : résumé de la configuration du LLM
+  if (window.NX6) navRender();   // 6.0 : étapes du parcours et résumé de la configuration active
+  if (window.NX6) mmRender();   // 6.0 : Modèles et moteurs
   const eb = $('engineBadge'); if (eb) { const g = S.loaded && S.device?.used === 'webgpu'; eb.textContent = g ? '◆ GPU · WebGPU' : S.loaded ? '▦ CPU · WASM' : 'MOTEUR RÉEL · local'; eb.classList.toggle('gpu', !!g); eb.title = g ? 'Calcul du LLM sur GPU (WebGPU)' : 'Moteur d\'exécution : CPU (WASM) ou GPU (WebGPU) au chargement'; }
 }
 function renderStorage() {
@@ -28,7 +30,6 @@ function renderStorage() {
   if (S.loaded) { b.textContent = 'Décharger'; b.disabled = isBusy(); }
   else { b.textContent = 'Charger'; b.disabled = isBusy() || !p || (!isAltPack(p) && (!isComplete(p) || !runtimeReady())) || dl.busy; b.title = p && !isAltPack(p) && missingFor(p).length ? 'Manquant : ' + missingFor(p).join(', ') : 'Charger ' + (p?.name || ''); }
   $('transferStatus').textContent = S.phase === 'loading' ? 'stockage → RAM' : S.loaded ? 'session prête' : 'hors session';
-  if (typeof renderDossierBtn === 'function') renderDossierBtn();   // 4.110
 }
 const dtypeBytes = t => ({float32: 4, float16: 2, int8: 1, uint8: 1, bfloat16: 2})[t] || 4;
 function onRam(d) {
@@ -71,9 +72,12 @@ function measures() {
   const rows = [], a = S.arch, r = R, now = performance.now();
   const add = (grp, name, v, nat, src, clock = '—') => rows.push({grp, name, v: v == null || v === '' ? '—' : String(v), nat: v == null || v === '' ? 'nd' : nat, src, clock});
   const ms = x => x == null ? null : fmt(x, 1) + ' ms';
-  add('Session', 'Modèle en RAM', S.loaded ? packById(S.loaded).name : null, 'obs', 'pack chargé par l\'utilisateur');
+  add('Session', 'Modèle chargé', S.loaded ? packById(S.loaded).name : null, 'obs', 'pack chargé par l\'utilisateur');
   add('Session', 'Chargement (Charger → prêt)', S.loadMs != null ? fmt(S.loadMs / 1000, 2) + ' s' : null, 'obs', 'clic Charger → message « ready »', 'page');
-  add('Session', 'Backend', S.loaded ? (S.device?.used === 'webgpu' ? 'ONNX Runtime WebGPU · GPU' : 'ONNX Runtime WASM · CPU · ' + thrText()) : null, 'obs', S.device?.used === 'webgpu' ? 'session créée avec device « webgpu » (opérations non prises en charge par WebGPU : exécutées sur CPU par ONNX Runtime)' : 'numThreads demandé = ' + (S.device?.threads?.requested ?? 1) + ', lu après création de la session = ' + (S.device?.threads?.used ?? 1) + ' (crossOriginIsolated = ' + !!S.device?.threads?.coi + ')');
+  const engineName = MM_ENGINES.find(e => e.id === (S.device?.engine || 'onnx'))?.name;
+  add('Session', 'Backend', S.loaded ? engineName + ' · ' + devName(S.device.used) : null, 'obs',
+    S.device?.used === 'webgpu' ? 'Session WebGPU. Le partage des opérations entre CPU et GPU reste inconnu.'
+      : S.device?.threads ? 'Threads demandés ' + S.device.threads.requested + ' · moteur ' + S.device.threads.used : 'Session WASM');
   add('Session', 'Backend demandé', S.loaded ? devName(S.device?.requested) + (S.device?.fallback ? ' → repli : ' + S.device.fallback : '') : null, 'obs', 'choix de l\'utilisateur au chargement, repli signalé par le worker');
   add('Session', 'Adaptateur WebGPU', S.loaded && S.device?.adapter ? adapterText(S.device.adapter) + (S.device.adapter.f16 ? ' · shader-f16' : '') : null, 'obs', 'GPUAdapter.info lu dans le worker' + (S.device?.adapter?.fallback ? ' : adaptateur LOGICIEL, sans valeur pour juger un vrai GPU' : ''));
   add('Session', 'Mémoire du GPU', null, 'nd', 'aucune API de mesure de la mémoire GPU dans le navigateur');
@@ -84,11 +88,11 @@ function measures() {
   add('Mémoire allouée', 'Heap JS du worker', S.wHeap != null ? fmt(S.wHeap, 0) + ' o' : null, 'obs', S.wHeap != null ? 'performance.memory dans le worker' : 'performance.memory absent dans le worker', 'worker');
   add('Mémoire allouée', 'Mesure détaillée par contexte', null, 'nd', 'measureUserAgentSpecificMemory exige crossOriginIsolated' + (S.caps ? ' (= ' + S.caps.coi + ')' : ''));
   add('Mémoire allouée', 'RAM physique du système', null, 'nd', 'inaccessible depuis une page web');
-  add('Données identifiées', 'Poids (fichiers ONNX)', S.loaded ? fmt(weightBytes(), 0) + ' o' : null, 'obs', 'File.size sur disque, pas la représentation en RAM');
+  add('Données identifiées', 'Poids (fichiers ONNX)', S.loaded && !S.device?.engine ? fmt(weightBytes(), 0) + ' o' : null, 'obs', 'File.size sur disque, pas la représentation en RAM');
   add('Données identifiées', r && r.kv && r.kv.loc === 'gpu' ? 'Cache K/V (sur le GPU)' : 'Cache K/V observé', r && r.kv ? fmt(r.kv.bytes, 0) + ' o' : null, r && r.kv && r.kv.loc === 'gpu' ? 'est' : 'obs', r && r.kv && r.kv.loc === 'gpu' ? 'tenseurs present.* restés dans la mémoire du GPU : dimensions observées × taille du type, non relus' : 'somme des tenseurs present.* du dernier passage' + (r && r.kv && r.kv.inWasm != null ? (r.kv.inWasm ? ', situés dans la mémoire WASM' : ', tableaux JS hors mémoire WASM') : ''), 'worker');
   add('Données identifiées', 'Cache K/V estimé', r && r.kvPositions ? fmt(kvEstimate(r.kvPositions, dtypeBytes(r.kv?.dtype)), 0) + ' o' : null, 'est', '2 × B × L × Hkv × D × T × S, config.json, T = positions en cache');
-  add('Données identifiées', 'Pic K/V du run', r && r.kvPeak ? fmt(r.kvPeak, 0) + ' o' : null, 'obs', 'maximum des tenseurs present.* observés pendant le run', 'worker');
-  add('Données identifiées', 'IDs du contexte', r ? fmt(memParts().ids, 0) + ' o' : null, 'est', 'nombre d\'IDs × 8 octets (int64)');
+  add('Données identifiées', 'Pic K/V du run', r && r.kvPeak ? fmt(r.kvPeak, 0) + ' o' : null, r?.kv?.loc === 'gpu' ? 'est' : 'obs', 'maximum des tailles de cache du run', 'worker');
+  add('Données identifiées', 'IDs du contexte', currentRun() && !S.device?.engine ? fmt(memParts().ids, 0) + ' o' : null, 'est', 'nombre d\'IDs × 8 octets (int64)');
   add('Données identifiées', 'Activations, buffers', null, 'nd', 'non exposés par ONNX Runtime Web');
   if (r) {
     const sm = runSummary(r), tp = ttftParts(r);
@@ -121,9 +125,10 @@ function measures() {
   add('Index', 'Persistance', X.persist === null ? null : X.persist ? 'IndexedDB' : 'indisponible', X.persist ? 'obs' : 'nd', X.persist ? 'base « nexus-index » de l\'origine de la page' : (X.err || ''));
   add('Index', 'Usage / quota de l\'origine', X.estimate ? bytes(X.estimate.usage) + ' / ' + bytes(X.estimate.quota) : null, 'obs', 'navigator.storage.estimate() : tout le stockage de l\'origine, pas seulement l\'index');
   if (r && r.rag && !r.rag.pending) {
-    add('RAG n°' + r.no, 'Encodage de la requête', fmt(r.rag.embMs, 1) + ' ms · ' + r.rag.qT + ' tokens encodeur', 'obs', 'encEmbed (worker encodeur) mesuré par la page', 'page');
+    if (r.rag.lexical) add('RAG n°' + r.no, 'Requête TF-IDF', r.rag.qT + ' termes distincts', 'obs', 'Calcul local sans encodeur', 'page');
+    else add('RAG n°' + r.no, 'Encodage de la requête', fmt(r.rag.embMs, 1) + ' ms · ' + r.rag.qT + ' tokens encodeur', 'obs', 'encEmbed (worker encodeur) mesuré par la page', 'page');
     add('RAG n°' + r.no, 'Recherche', fmt(r.rag.searchMs, 2) + ' ms · ' + r.rag.n + ' passages', 'obs', 'produits scalaires dans la page (force brute)', 'page');
-    if (r.rag.composed) { add('RAG n°' + r.no, 'Passages injectés', r.rag.composed.inc.length + ' / ' + r.rag.cand.length + ' candidats', 'obs', 'composition dans le worker LLM'); add('RAG n°' + r.no, 'Tokens de passages / budget', r.rag.composed.used + ' / ' + r.rag.composed.budget, 'obs', 'différence de longueur du prompt gabarisé avec et sans passages (tokenizer du LLM)', 'worker'); }
+    if (r.rag.composed) { add('RAG n°' + r.no, 'Passages injectés', r.rag.composed.inc.length + ' / ' + r.rag.cand.length + ' candidats', 'obs', 'composition dans le worker LLM'); add('RAG n°' + r.no, 'Tokens de passages / budget', r.rag.composed.used + ' / ' + r.rag.composed.budget, r.rag.composed.est ? 'est' : 'obs', r.rag.composed.est ? 'estimation du moteur alternatif' : 'différence de longueur du prompt gabarisé avec et sans passages (tokenizer du LLM)', 'worker'); }
   }
   if (r && r.tools) {
     add('Outils n°' + r.no, 'Consigne des outils', r.toolSys ? r.toolSys.length + ' caractères (' + enabledTools().length + ' outils)' : null, 'obs', 'message système ajouté au prompt (compté dans les IDs du prompt)');
@@ -145,29 +150,30 @@ function kvEstimate(T, bytesPerEl) {
   const a = S.arch; if (!a || !(a.layers > 0 && a.kvHeads > 0 && a.headDim > 0 && T > 0)) return null;
   return 2 * 1 * a.layers * a.kvHeads * a.headDim * T * bytesPerEl;
 }
-function weightBytes() { const p = packById(S.loaded); if (!p) return 0; return p.urls.filter(([n]) => n.endsWith('.onnx')).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0); }
+function weightBytes() { return mmWeights(packById(S.loaded)) || 0; }
+function currentRun() { return S.loaded && R?.session === S.sessionNo ? R : null; }
 function memParts() {
-  const w = S.loaded ? weightBytes() : 0;
-  const kv = R && R.kv ? R.kv.bytes : 0;
-  const ctxN = R ? R.promptIds.length + R.outIds.length : 0;
-  const ids = S.loaded ? ctxN * 8 : 0;
-  return {w, kv, ids, ctxN};
+  const run = currentRun(), w = S.loaded ? weightBytes() : 0;
+  // Seul le cache mesuré côté CPU entre dans la comparaison de tailles en RAM.
+  const kv = run?.kv?.loc === 'cpu' ? run.kv.bytes : 0;
+  const ctxN = run && !S.device?.engine ? run.promptIds.length + run.outIds.length : 0;
+  return {w, kv, ids: ctxN * 8, ctxN};
 }
 function renderRam() {
   S.heap = performance.memory?.usedJSHeapSize ?? null;
-  const m = memParts();
-  $('ramMeta').innerHTML = 'Alloué · WASM du worker : <b style="color:#e8f6fb">' + (S.wasm == null ? '—' : bytes(S.wasm)) + '</b> ' + (S.wasm == null ? T.nd : T.obs) + (E.wasm != null ? ' · encodeur (autre worker) : ' + bytes(E.wasm) : '') + ' · Système : inconnu ' + T.nd;
+  const m = memParts(), run = currentRun(), alt = !!S.device?.engine;
+  $('ramMeta').innerHTML = 'Capacité WASM · ' + (S.wasm == null ? T.nd : bytes(S.wasm) + ' ' + T.obs)
+    + (E.wasm != null ? ' · encodeur séparé ' + bytes(E.wasm) : '');
   const sp = specLoadedList(), cell = document.getElementById('cellSpec'), rc = document.getElementById('ramCells');   // 4.56 : cellule visible seulement si chargé
   if (cell && rc) { cell.style.display = sp.length ? '' : 'none'; rc.classList.toggle('spec', sp.length > 0); $('vSpec').textContent = sp.length ? 'chargé' : ''; $('nSpec').textContent = sp.map(x => x.name + ' · ' + x.backend + ' · ' + specSizeText(x)).join(' / '); }
-  const ramNote = document.querySelector('#ramBox .memnote'); if (ramNote) ramNote.textContent = 'taille non représentée, non mesurée' + specRamNote();   // 4.55 : modèles spécialisés, backend réel, sur une ligne visible
+  const ramNote = document.querySelector('#ramBox .memnote'); if (ramNote) ramNote.textContent = 'RAM totale et occupation du système inconnues' + specRamNote();   // 4.55 : modèles spécialisés, backend réel, sur une ligne visible
   $('heapCap').textContent = 'Heap JS de la page (Chromium, non standard) : ' + (S.heap == null ? 'indisponible' : bytes(S.heap));
   const vals = [[m.w, 'var(--purple)', 'Poids (fichier ONNX)'], [m.kv, 'repeating-linear-gradient(90deg,var(--kv) 0 2px,#1a5560 2px 4px)', 'Cache K/V (observé)'], [m.ids, 'var(--amber)', 'IDs du contexte (int64)']];
   /* 4.58 : poids estimés des modèles spécialisés (fichiers .onnx fp32, autre worker) dessinés à la même échelle, en hachures (EST). */
   const spEst = sp.filter(x => x.est > 0), spNoEst = sp.filter(x => !(x.est > 0)), estBytes = spEst.reduce((s, x) => s + x.est, 0);
   const known = vals.reduce((s, v) => s + v[0], 0) + estBytes;
-  /* 4.72 : échelle commune = la mémoire totale déclarée (navigator.deviceMemory), pour que les estimations gardent une proportion réelle. */
-  const memTot = (navigator.deviceMemory || 0) * 1024 ** 3;
-  const scale = Math.max(known, S.wasm || 0, memTot);
+  // Comparer des tailles sans déduire un taux d’occupation de la RAM physique.
+  const scale = Math.max(known, S.wasm || 0);
   /* 4.56 : marqueur des modèles spécialisés chargés sans estimation possible, juste après le Poids. Largeur fixe, taille non mesurée. */
   const spMark = spNoEst.length ? '<i class="spmark" style="width:6px;flex:none;background:#8fd0ff" title="' + esc(spNoEst.map(x => x.name + ' (' + x.backend + ') · ' + specSizeText(x)).join(', ') + ' · marqueur, pas une échelle') + '"></i>' : '';
   $('scaleEmpty').hidden = scale > 0 || sp.length > 0;
@@ -177,21 +183,28 @@ function renderRam() {
   const segHtml = vals.map(([v, c, n], k) => (k === 1 ? estSeg + spMark : '') + '<i style="width:' + wFor(v) + ';background:' + c + '" title="' + esc(n + ' · ' + bytes(v)) + '"></i>').join('');
   $('scaleSegs').innerHTML = scale ? segHtml : spMark;   // sans donnée mesurée, seul le marqueur reste visible
   const fr = $('scaleWasm'); fr.hidden = !(S.wasm && scale); if (!fr.hidden) { fr.style.width = (100 * S.wasm / scale) + '%'; fr.querySelector('span').textContent = 'capacité WASM ' + bytes(S.wasm); }
-  $('scaleCap').textContent = (S.loaded ? 'fine : alloué (WASM) · épaisse : données identifiées · non additionnées' : 'Tailles connues · échelle commune en octets') + (estBytes ? ' · hachures bleues : ' + spEst.map(x => x.name).join(', ') + ' ≈ ' + bytes(estBytes) + ' estimé (EST), autre worker' : '') + (spNoEst.length ? ' · marqueur bleu : modèle spécialisé chargé, taille non mesurée' : '');
+  $('scaleCap').textContent = scale ? 'Échelle commune · ' + bytes(scale) + ' · capacité et données non additionnées'
+    + (estBytes ? ' · hachures bleues : poids spécialisés estimés' : '') + (spNoEst.length ? ' · repère bleu hors échelle' : '') : '';
   const P = S.loaded ? S.params : null;
   $('vW').innerHTML = m.w ? bytes(m.w) + ' ' + T.obs + (P ? ' · ' + fmtP(P.total) + ' ' + T.est : '') : '—';
-  $('nW').textContent = m.w ? (P ? 'fichier · paramètres estimés (config) · ≈ ' + fmt(8 * m.w / P.total, 1) + ' bits/param.' : 'taille du fichier, pas l\'occupation RAM') : 'taille des fichiers ONNX';
-  if (R && R.kv) {
-    const est = kvEstimate(R.kvPositions, dtypeBytes(R.kv.dtype));
-    $('vKV').innerHTML = bytes(R.kv.bytes) + ' ' + (R.kv.loc === 'gpu' ? T.est + ' <small>GPU</small>' : T.obs);
-    $('nKV').textContent = 'formule ' + (est === R.kv.bytes ? '= ' : '≠ ') + bytes(est) + ' (EST) · ' + R.kvPositions + ' pos.' + (S.phase === 'running' || S.phase === 'stopping' ? '' : ' · libération non observée');
-  } else { const pp = kvEstimate(1, 4); $('vKV').innerHTML = S.loaded ? '0 position ' + T.obs : '—'; $('nKV').textContent = S.loaded ? (pp ? '+' + bytes(pp) + ' par position (EST, fp32)' : 'rempli au prefill, +1 position par pas') : 'tenseurs present.* observés'; }
-  const lim = S.limit; const used = m.ctxN; const cached = R && R.kvPositions ? R.kvPositions : 0;
-  $('vCtx').textContent = (S.loaded ? used : '—') + ' / ' + (lim || '—');
+  $('nW').textContent = m.w ? 'Fichiers ONNX · occupation réelle inconnue' : alt ? 'Taille non exposée' : 'Taille des fichiers ONNX';
+  const kv = run?.kv, gpuKV = kv?.loc === 'gpu';
+  $('vramState').textContent = S.device?.used === 'webgpu' ? 'Session WebGPU' : 'En attente';
+  $('gpuCache').innerHTML = gpuKV ? 'Cache K/V · ' + bytes(kv.bytes) + ' ' + T.est + ' · calculé à partir des dimensions des tenseurs.'
+    : kv?.loc === 'cpu' ? 'Le dernier cache K/V a été lu côté CPU.' : 'Emplacement du cache K/V non observé.';
+  if (kv) {
+    $('vKV').innerHTML = gpuKV ? 'Voir mémoire GPU' : bytes(kv.bytes) + ' ' + T.obs;
+    $('nKV').textContent = run.kvPositions + ' positions · dernier passage';
+  } else {
+    $('vKV').innerHTML = alt ? T.nd : '—';
+    $('nKV').textContent = alt ? 'Cache non exposé' : 'En attente du premier passage';
+  }
+  const lim = S.limit; const used = m.ctxN; const cached = run?.kvPositions || 0;
+  $('vCtx').textContent = (S.loaded && !alt ? used : '—') + ' / ' + (lim || '—');
   $('ctxGauge').querySelector('i').style.width = lim ? Math.min(100, 100 * used / lim) + '%' : '0';
   $('ctxGauge').querySelector('u').style.width = lim ? Math.min(100, 100 * cached / lim) + '%' : '0';
-  $('nCtx').textContent = S.loaded ? 'prompt ' + (R ? R.promptIds.length : 0) + ' + générés ' + (R ? R.outIds.length : 0) + ' · en cache K/V : ' + cached + ' · IDs ≈ ' + bytes(m.ids) : 'positions logiques (IDs)';
-  const seq = R ? [...R.promptIds.map((id, i) => [id, 'ctx' + (R.promptSpecial[i] ? ' sp' : '')]), ...R.outIds.map(id => [id, 'gen'])].slice(-14) : [];
+  $('nCtx').textContent = alt ? 'Nombre exact de tokens non exposé' : run ? 'Entrée ' + run.promptIds.length + ' · générés ' + run.outIds.length + (kv ? ' · cache ' + cached : '') : 'Tokens utilisés / limite';
+  const seq = run && !alt ? [...run.promptIds.slice(-14).map((id, i, a) => [id, 'ctx' + (run.promptSpecial[run.promptIds.length - a.length + i] ? ' sp' : '')]), ...run.outIds.slice(-14).map(id => [id, 'gen'])].slice(-14) : [];
   $('ctxStrip').innerHTML = seq.length ? seq.map(([id, c]) => '<span class="chip ' + c + '">' + id + '</span>').join('') : '<span class="chip ghost">—</span>';
 }
 /* Paramètres estimés depuis config.json (architecture de type Llama : attention GQA, MLP à porte). EST. */
@@ -207,35 +220,41 @@ const fmtP = n => n >= 1e9 ? fmt(n / 1e9, 2) + ' G' : n >= 1e6 ? fmt(n / 1e6, 1)
 function renderWeights() {
   const P = S.loaded ? S.params : null;
   const set = (id, txt, title) => { const e = $(id); e.textContent = txt; e.title = title; };
-  if (!P) { ['wbEmb', 'wbAtt', 'wbMlp', 'wbHead'].forEach(id => set(id, 'W', 'Paramètres appris, lus en RAM à chaque passage')); return; }
+  if (!P) { ['wbEmb', 'wbAtt', 'wbMlp', 'wbHead'].forEach(id => set(id, 'W', 'Paramètres appris du modèle')); return; }
   set('wbEmb', 'W ' + fmtP(P.emb), 'Table d\'embedding : ' + fmt(P.emb, 0) + ' paramètres (estimés depuis config.json). Un passage n\'en lit que les lignes des IDs traités.');
   set('wbAtt', 'W ' + fmtP(P.att), 'W_q, W_k, W_v, W_o : ' + fmtP(P.attL) + ' par couche × ' + P.L + ' couches (estimé)');
   set('wbMlp', 'W ' + fmtP(P.mlp), 'MLP (porte, montée, descente) : ' + fmtP(P.mlpL) + ' par couche × ' + P.L + ' couches (estimé)');
   set('wbHead', P.tie ? 'W = emb' : 'W ' + fmtP(P.head), P.tie ? 'Tête de sortie partagée avec la table d\'embedding (tie_word_embeddings) : aucun paramètre en plus, la même matrice est relue' : 'Matrice de sortie : ' + fmt(P.head, 0) + ' paramètres (estimé)');
 }
 function renderCpu() {
+  if (!window.NX6) return; // La configuration des moteurs est initialisée après le premier rendu.
   renderWeights();
   const p = packById(S.loaded), a = S.arch;
-  /* 4.70 : Florence-2 en calcul sur le CPU : la capacité WASM de son worker est citée si le worker la renvoie. */
-  const specTxt = SPEC.vis && SPEC.vis.phase === 'busy' ? 'Florence-2 calcule sur le CPU (WASM)' + (SPEC.vis.wasm ? ' · capacité WASM ' + bytes(SPEC.vis.wasm) : '') + ' · ' : '';
-  $('cpuMeta').textContent = specTxt + (p ? p.name + (a?.note ? ' · ' + a.note : '') + ' · ' + a.layers + ' couches · d=' + a.hidden + ' · vocab ' + fmt(a.vocab, 0) : 'Aucun modèle en RAM') + (S.device?.used === 'webgpu' ? ' · calcul sur GPU : ' + adapterText(S.device.adapter) : S.device?.fallback ? ' · GPU demandé, repli CPU' : ' · GPU non utilisé');
-  const gpuOn = S.device?.used === 'webgpu';
-  $('cpuTtl').textContent = gpuOn ? '◆ GPU · ONNX Runtime WebGPU' : S.device?.fallback ? '▦ CPU · GPU demandé, repli (voir ⌁ Mesures)' : '▦ CPU · ONNX Runtime WASM · ' + thrText();
+  const task = mmTask('txt'), device = mmDevice(task), gpu = device.dev === 'webgpu';
+  const engine = MM_ENGINES.find(e => e.id === (S.device?.engine || mmEngineId(task)));
+  $('cpuTtl').textContent = 'Calcul du modèle · ' + engine.name + ' · ' + (gpu ? 'WebGPU' : 'WASM');
+  $('cpuMeta').textContent = p ? [p.loadedName || p.name, a?.layers && a.layers + ' couches', a?.hidden && 'd=' + a.hidden,
+    a?.vocab && 'vocabulaire ' + fmt(a.vocab, 0)].filter(Boolean).join(' · ')
+    : S.phase === 'loading' ? 'Chargement en cours' : 'Aucune session de texte';
+  $('cpuMeta').title = $('cpuMeta').textContent;
+  $('laneGpu').hidden = $('vramBox').hidden = !gpu;
+  $('cpuBox').classList.toggle('gpu', gpu);
   renderCores();
-  $('cpuBox').classList.toggle('gpu', gpuOn); $('laneGpu').classList.toggle('on', gpuOn); $('laneCpu').classList.toggle('on', !gpuOn);
-  /* 2.2.1 : seul le matériel réellement utilisé est affiché. Avant chargement : le GPU seulement si Chrome en fournit un. */
-  { /* 2.8 : GPU et VRAM seulement avec un adaptateur réel (lu par la page). Sinon cachés, pas seulement marqués. */ const showGpu = gpuOn || (!S.loaded && devPref === 'webgpu' && !!window.nexusAdapter); $('laneGpu').hidden = !showGpu; $('laneCpu').hidden = false; $('vramBox').hidden = !showGpu; if ($('vramState')) $('vramState').textContent = 'active'; $('sched').classList.toggle('solo', !showGpu); }
-  $('nL').textContent = a ? a.layers : 'L';
+  $('nL').textContent = a?.layers || 'L';
   const L = a ? Math.min(a.layers, 48) : 0; const lay = $('layers');
   if (lay.children.length !== L) lay.innerHTML = Array.from({length: L}, () => '<i></i>').join('');
-  if (!a) { $('embNote').textContent = 'ID → ligne d\'une table apprise'; $('headBig').textContent = '—'; }
-  else { $('embNote').textContent = 'table ' + fmt(a.vocab, 0) + ' × ' + a.hidden + ' (config) · valeurs non lues'; if (!R || !R.steps.length) $('headBig').textContent = fmt(a.vocab, 0) + ' scores'; }
+  if (!a?.vocab || !a.hidden) { $('embNote').textContent = 'ID → ligne d\'une table apprise'; $('headBig').textContent = '—'; }
+  else { $('embNote').textContent = 'table ' + fmt(a.vocab, 0) + ' × ' + a.hidden + ' (config) · valeurs non lues'; if (!currentRun()?.steps.length) $('headBig').textContent = fmt(a.vocab, 0) + ' entrées (config.)'; }
   matInit();
-  if (!R || !R.pass) renderAttention(null);
+  if (!currentRun()?.pass) renderAttention(null);
 }
 function clearPipeline() {
   $('inBig').textContent = '—'; $('inStrip').innerHTML = ''; $('inNote').textContent = 'IDs lus dans le contexte';
-  $('cands').innerHTML = '<p class="mini" style="margin:auto 0">À chaque pas : les 8 candidats les plus probables selon le modèle, avec leur probabilité brute puis après filtres. Données réelles.</p>'; $('selCfg').innerHTML = ''; $('bigId').textContent = '—'; $('bigPiece').textContent = '·'; $('bigP').textContent = '—';
+  $('stOut').removeAttribute('data-end');
+  $('loopline').classList.remove('stopped');
+  $('selMeasure').textContent = 'N.D.'; $('selMeasure').className = 't nd';
+  $('cands').innerHTML = '<p class="mini">' + (S.device?.engine ? 'Ce moteur ne transmet pas les probabilités des candidats.' : 'Les probabilités des tokens apparaîtront après le premier calcul.') + '</p>';
+  $('selCfg').innerHTML = ''; $('bigId').textContent = '—'; $('bigPiece').textContent = '·'; $('bigP').textContent = '—';
   $('decBody').textContent = 'ID → fragment de texte'; $('headNote').textContent = 'un score par token du vocabulaire';
   document.querySelectorAll('.stg.live').forEach(e => e.classList.remove('live'));
   $('embVec').innerHTML = ''; renderAttention(null);
@@ -269,6 +288,8 @@ function renderStep(d) {
     $('headNote').innerHTML = 'logits [' + (ps.logits || []).join(', ') + '] ' + T.obs + (ps.phase === 'prefill' && ps.n > 1 ? ' · seul le dernier vecteur sert au choix' : '') + ' · passage ' + fmt(ps.ms, 0) + ' ms ' + T.obs;
   }
   const s = d.sel;
+  $('selMeasure').textContent = s ? 'OBS' : 'N.D.';
+  $('selMeasure').className = 't ' + (s ? 'obs' : 'nd');
   if (s) {
     const G = R.gen || gen;
     $('selCfg').innerHTML = (G.sample ? 'tirage · T=' + G.temperature + ' · top-k=' + (G.top_k || '∞') + ' · top-p=' + G.top_p + ' · graine ' + G.seed : 'greedy (argmax)') + (G.penalty !== 1 ? ' · pénalité ' + G.penalty : '') + '<span>entropie du modèle ' + fmt(s.entropy, 2) + ' bits · gardés ' + fmt(s.nKeep, 0) + ' (' + fmt(100 * s.massKeptRaw, 1) + ' % de la masse brute)</span>';
@@ -277,15 +298,15 @@ function renderStep(d) {
     const maxP = Math.max(...rows.map(c => Math.max(c.pRaw, c.pFinal)), 1e-9);
     $('cands').innerHTML = rows.map(c => '<div class="cand ' + (c.kept ? '' : 'excl ') + (c.id === d.id ? 'pick' : '') + '" title="rang ' + c.rank + ' · ID ' + c.id + ' · p modèle ' + fmt(100 * c.pRaw, 2) + ' % · p après filtres ' + fmt(100 * c.pFinal, 2) + ' %"><span class="pc">' + esc(showPiece(c.piece)) + '</span><span class="bars"><u style="width:' + (100 * c.pRaw / maxP) + '%"></u><s style="width:' + (100 * c.pFinal / maxP) + '%"></s></span><span class="pv">' + pct(c.pRaw) + ' → <b>' + pct(c.pFinal) + '</b></span></div>').join('');
   }
-  $('bigId').textContent = d.id;
+  $('bigId').textContent = d.id >= 0 ? d.id : 'N.D.';
   $('bigPiece').textContent = showPiece(d.piece);
   $('bigPiece').title = d.special ? 'token spécial' : 'morceau de texte associé à cet ID';
   $('bigP').innerHTML = s ? 'p tirage ' + pct(s.chosen.pFinal) + ' · modèle ' + pct(s.chosen.pRaw) + '<br>rang ' + s.chosen.rank + ' du modèle' + (s.draw && s.draw.u != null ? ' · u = ' + s.draw.u.toFixed(4) : '') + (d.special ? ' · spécial' : '') : '—';
   const st = $('stOut'); st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash');
-  $('decBody').innerHTML = '<span class="id">' + d.id + '</span> → ' + (d.frag ? '<span class="fr">' + esc(showPiece(d.frag)) + '</span>' : d.special ? '<span class="muted">aucun caractère (token spécial' + (S.eos.includes(d.id) ? ' de fin' : '') + ')</span>' : d.held ? '<span class="muted">octets en attente (caractère incomplet)</span>' : '<span class="muted">aucun caractère</span>');
+  $('decBody').innerHTML = '<span class="id">' + (d.id >= 0 ? d.id : 'N.D.') + '</span> → ' + (d.frag ? '<span class="fr">' + esc(showPiece(d.frag)) + '</span>' : d.special ? '<span class="muted">aucun caractère (token spécial' + (S.eos.includes(d.id) ? ' de fin' : '') + ')</span>' : d.held ? '<span class="muted">octets en attente (caractère incomplet)</span>' : '<span class="muted">aucun caractère</span>');
 }
 function renderTokens() {
-  if (!R || !R.promptIds.length) { $('tokStrip').innerHTML = '<span class="chip ghost">—</span>'; $('tokNote').textContent = 'gabarit de conversation + texte → tokens → IDs'; $('inMeta').textContent = 'texte'; return; }
+  if (!currentRun()?.promptIds.length) { $('tokStrip').innerHTML = '<span class="chip ghost">—</span>'; $('tokNote').textContent = 'gabarit de conversation + texte → tokens → IDs'; $('inMeta').textContent = 'texte'; return; }
   const n = R.promptIds.length;
   $('tokStrip').innerHTML = R.promptIds.slice(-10).map((id, k) => { const i = n - Math.min(10, n) + k; return '<span class="chip ' + (R.promptSpecial[i] ? 'sp' : 'ctx') + '">' + esc(showPiece(R.promptPieces[i])) + '<small>' + id + '</small></span>'; }).join('');
   $('tokNote').innerHTML = n + ' tokens réellement envoyés au moteur ' + T.obs + ' · dont ' + R.promptSpecial.filter(Boolean).length + ' spéciaux · gabarit inclus — cliquer pour tout voir';
@@ -310,7 +331,7 @@ function renderAssembler() {
   const rest = Math.max(0, total - ragTok), cSum = sysC + histC + promptC || 1;
   const seg = [
     {k: 'system', label: 'Instructions (message système)', tok: Math.round(rest * sysC / cSum), est: true},
-    {k: 'rag', label: 'Passages RAG', tok: ragTok, est: false},
+    {k: 'rag', label: 'Passages RAG', tok: ragTok, est: !!rag?.est},
     {k: 'hist', label: 'Historique transmis', tok: Math.round(rest * histC / cSum), est: true},
     {k: 'prompt', label: 'Demande', tok: Math.max(0, rest - Math.round(rest * sysC / cSum) - Math.round(rest * histC / cSum)), est: true},
   ];
@@ -342,16 +363,19 @@ try { Object.assign(histCfg, JSON.parse(localStorage.getItem('nexus.histcfg') ||
 const saveHistCfg = () => { try { localStorage.setItem('nexus.histcfg', JSON.stringify(histCfg)); } catch {} };
 /* Messages d'historique réellement transmis au prochain run (hors message utilisateur courant). */
 /* Sélection : messages retenus par la limite (nombre ou budget), avant l'interrupteur d'injection. */
-function histSelect() {
+function histSelection() {
   const sys = S.history.filter(m => m.role === 'system');
   let arr = S.history.filter(m => m.role !== 'system' && !m.off);
-  if (histCfg.mode === 'count') arr = arr.slice(-Math.max(0, histCfg.n | 0));
+  if (histCfg.mode === 'count') arr = histCfg.n > 0 ? arr.slice(-histCfg.n) : [];
   if (histCfg.mode === 'budget') { let tot = 0; const keep = []; for (let i = arr.length - 1; i >= 0; i--) { const t = Math.ceil(String(arr[i].content ?? '').length / 4); if (tot + t > histCfg.budget) break; tot += t; keep.unshift(arr[i]); } arr = keep; }
-  return [...sys, ...arr].map(({role, content}) => ({role, content}));
+  return [...sys, ...arr];
+}
+function histSelect() {
+  return histSelection().map(({role, content}) => ({role, content}));
 }
 /* Injection : ce qui part réellement dans le prochain prompt (interrupteur et outils pris en compte). */
-function histPrepared() {
-  if (!histCfg.inject || !gen.history || (harnessOn() && offeredTools().length > 0)) return [];
+function histPrepared(useTools = harnessOn() && offeredTools().length > 0) {
+  if (!histCfg.inject || !gen.history || useTools) return [];
   return histSelect();
 }
 /* Dernier run : nombre de messages d'historique réellement envoyés (null avant tout run ou après « Nouvelle conversation »). */
@@ -364,7 +388,9 @@ function renderHistory() {
   const sentTok = sentArr.reduce((a, m) => a + Math.ceil(String(m.content ?? '').length / 4), 0);
   let memoN = 0; try { memoN = JSON.parse(localStorage.getItem('nexus.memo') || '[]').length; } catch {}
   $('histMeta').textContent = h.length ? (gen.history ? 'enregistrés ' + recN + ' · sélectionnés ' + selN + ' · injectés ' + (lastInjN == null ? '—' : lastInjN) + ' (dernier run) · ' + sentTok + ' tok (EST)' : 'historique désactivé') : '—';
-  const cyan = '#6aa3c9', dim = '#4a6a7a', green = '#6cc46c';
+  if (S.view !== 'history') return;
+  const selected = new Set(histSelection());
+  const cyan = '#61c9eb', dim = '#304558', green = '#57e7b5';
   const chip = (k, label) => '<button type="button" id="hm-' + k + '" data-hmode="' + k + '"' + (busy ? ' disabled' : '') + ' style="border-radius:999px;padding:3px 10px;margin-right:4px;border:1px solid ' + (histCfg.mode === k ? cyan : dim) + ';background:' + (histCfg.mode === k ? cyan + '33' : 'transparent') + ';color:' + (histCfg.mode === k ? '#e8f4fa' : '#9fb8c6') + ';box-shadow:' + (histCfg.mode === k ? '0 0 10px ' + cyan + '88' : 'none') + '">' + label + '</button>';
   const help = '<button type="button" data-hhelp="1" title="Explication" style="border-radius:999px;width:26px;height:26px;padding:0;border:1px solid ' + cyan + ';color:' + cyan + '">?</button>';
   const head = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0">'
@@ -378,7 +404,7 @@ function renderHistory() {
   const bar = (pct, c) => '<div style="height:8px;background:#0a1620;border-radius:4px;overflow:hidden;border:1px solid ' + dim + '"><i style="display:block;height:100%;width:' + Math.min(100, pct).toFixed(1) + '%;background:' + c + ';box-shadow:0 0 8px ' + c + '"></i></div>';
   const gauge = h.length ? '<div style="border:1px solid ' + dim + ';border-radius:8px;padding:8px;margin:6px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px">'
     + '<div><div class="mini" style="color:#9fb8c6">Quantité prévue au prochain envoi</div>' + bar(qtyPct, cyan) + '<div class="mini">' + sentTok + ' tok (EST)' + (win ? ' sur ' + win + ' · ' + qtyPct.toFixed(1) + ' %' : '') + '</div></div>'
-    + '<div><div class="mini" style="color:#9fb8c6">Qualité : échanges complets</div>' + bar(qPct, green) + '<div class="mini">' + pairs + ' sur ' + userSent + ' demande(s) suivies d\'une réponse · ' + qPct + ' %</div></div></div>' : '';
+    + '<div><div class="mini" style="color:#9fb8c6">Demandes suivies d’une réponse</div>' + bar(qPct, green) + '<div class="mini">' + pairs + ' sur ' + userSent + ' demande(s) suivies d\'une réponse · ' + qPct + ' %</div></div></div>' : '';
   const actions = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center">'
     + '<button id="hNew" type="button"' + (busy ? ' disabled' : '') + '>↺ Nouvelle conversation</button>'
     + '<button id="hMem" type="button"' + (busy || !h.length ? ' disabled' : '') + ' title="' + (h.length ? 'Garder une copie de cette conversation' : 'Disponible après le premier échange') + '">◆ Mémoriser cette conversation</button>'
@@ -386,13 +412,13 @@ function renderHistory() {
     + '<span class="mini" style="color:#9fb8c6">mémorisées : ' + memoN + ' (stockage local)</span></div>';
   let content;
   if (!h.length) {
-    content = '<p class="mini" style="color:#9fb8c6">Aucun échange pour l\'instant. Envoyez une demande dans Inférence : la réponse entrera dans l\'historique.</p>';
+    content = '<p class="mini">Aucun échange enregistré. Activez l’enregistrement puis posez une question dans Exécution.</p>';
   } else {
     const cards = h.map((m, i) => {
       const on = !m.off, col = m.role === 'user' ? green : m.role === 'assistant' ? cyan : '#b07ad6', t = toks[i];
       return '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;margin:5px 0;border:1px solid ' + col + ';border-radius:8px;background:linear-gradient(90deg,' + col + '22,transparent);box-shadow:0 0 10px ' + col + '44;opacity:' + (on ? 1 : 0.45) + '">'
         + '<input type="checkbox" data-hsend="' + i + '"' + (on ? ' checked' : '') + (busy ? ' disabled' : '') + ' title="Envoyer ce message au modèle">'
-        + '<div style="min-width:0"><div style="font:11px ui-monospace,monospace;color:' + col + ';letter-spacing:.08em;text-transform:uppercase">' + esc(m.role) + ' · ' + t + ' tok (EST) · ' + (on ? 'envoyé' : 'exclu') + '</div>'
+        + '<div style="min-width:0"><div style="font:11px ui-monospace,monospace;color:' + col + ';letter-spacing:.08em;text-transform:uppercase">' + esc(m.role) + ' · ' + t + ' tok (EST) · ' + (!on ? 'exclu' : !selected.has(m) ? 'hors limite' : !sentArr.length ? 'en pause' : 'prévu') + '</div>'
         + '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">' + esc(String(m.content ?? '').slice(0, 140)) + '</div>'
         + '<div style="height:4px;margin-top:5px;background:#0a1620;border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:' + (100 * t / maxT).toFixed(1) + '%;background:' + col + ';box-shadow:0 0 8px ' + col + '"></i></div></div>'
         + '<button data-hdel="' + i + '" type="button"' + (busy ? ' disabled' : '') + '>supprimer</button></div>';
@@ -401,6 +427,7 @@ function renderHistory() {
     content = '<div class="mini" style="color:#9fb8c6;margin:4px 0">Ce qui part vers le modèle : ' + sentArr.length + ' message(s), ' + sentTok + ' tok (EST) · ' + limit + '.</div>' + cards;
   }
   box.innerHTML = head + explain + gauge + actions + content;
+  if (window.NXAteliers) renderHistoryPreview(sentArr);
 }
 document.addEventListener('change', e => {
   const t = e.target;
@@ -413,11 +440,11 @@ document.addEventListener('click', e => {
   if (t.dataset.hhelp != null) { histHelp = !histHelp; renderHistory(); return; }
   if (t.dataset.hmode != null) { if (isBusy()) return; histCfg.mode = t.dataset.hmode; saveHistCfg(); renderHistory(); return; }
   if (t.dataset.hdel != null) { if (isBusy()) return; S.history.splice(+t.dataset.hdel, 1); renderAll(); }
-  else if (t.id === 'hNew') { if (isBusy()) return; S.history = []; lastInjN = null; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
+  else if (t.id === 'hNew') { if (isBusy() || (S.history.length && !confirm('Vider les échanges en cours ? Les copies mémorisées seront conservées.'))) return; S.history = []; lastInjN = null; renderAll(); hint('Nouvelle conversation : historique vidé.'); }
   else if (t.id === 'hMem') {
     if (isBusy() || !S.history.length) return;
     let list = []; try { list = JSON.parse(localStorage.getItem('nexus.memo') || '[]'); } catch {}
-    list.push({t: new Date().toISOString(), msgs: S.history.map(({role, content}) => ({role, content}))});
+    list.push({t: new Date().toISOString(), msgs: S.history.map(({role, content, off}) => ({role, content, off: !!off}))});
     if (list.length > 20) list = list.slice(-20);
     try { localStorage.setItem('nexus.memo', JSON.stringify(list)); hint('Conversation mémorisée (' + list.length + ' au total, stockage local).'); } catch { hint('Mémorisation impossible : stockage local plein.', 'err'); }
     renderHistory();
@@ -436,7 +463,7 @@ function renderMetrics() {
   $('outMeta').title = R && R.gen ? 'Paramètres du run n°' + R.no + ' : ' + genText(R.gen) : '';
 }
 function renderControls() {
-  $('run').disabled = IN.mode === 'image' ? entreeBlocksRun() : (S.phase !== 'ready' || CIR.running);   // 4.71 : mode Image isolé, sans LLM
+
   $('stop').disabled = S.phase !== 'running';
   const rb = resumeBlocker(); $('resume').disabled = !!rb; $('resume').title = rb ? 'Reprise impossible : ' + rb : 'Continuer le run n°' + R.no + ' : prefill sur ' + (R.promptIds.length + R.outIds.length) + ' IDs puis ' + gen.max + ' tokens au plus' + (R.gen?.seed != null && gen.sample ? ', même graine (' + R.gen.seed + ')' : '');
   $('genLine').textContent = '⚙ ' + genText({...gen, seed: gen.sample ? gen.seed : null});
@@ -445,9 +472,9 @@ function renderControls() {
   $('prompt').disabled = isBusy();
   if (S.phase === 'idle' && !S.loaded) {
     const p = packById(activeId);
-    if (!totalBytes()) hint('Étape 1 : STOCKAGE → Gérer → choisir ou importer le dossier des modèles.');
+    if (!totalBytes()) hint('Téléchargement → importer un dossier de modèles.');
     else if (p && missingFor(p).length) hint('Pack incomplet · manquant : ' + missingFor(p).join(', '), 'warn');
-    else if (p) hint('Étape 2 : STOCKAGE → Charger ' + p.name + '.');
+    else if (p) hint('Modèles et moteurs → Charger ' + p.name + '.');
   }
 }
 

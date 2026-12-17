@@ -269,3 +269,24 @@ async function embRun() {
   } catch (e) { if (E.loaded) encSetPhase('ready', 'PRÊT'); embHint('Encodage impossible : ' + e.message, 'err'); if (FP && FP.run) Object.assign(FP, {run: false, err: e.message}); }
   renderAll();
 }
+
+/* Une requête dans Exécution reste indépendante des lots et des collections de l’atelier Embedding. */
+async function runVector(text) {
+  const target = $('vectorResult'), pack = packById(E.loaded);
+  target.textContent = 'Encodage de la requête…';
+  encSetPhase('busy', 'ENCODAGE'); renderAll();
+  try {
+    const start = performance.now();
+    const [r] = await encEmbed([text], {role: 'query', detail: true});
+    const ms = performance.now() - start, prefix = pack.enc.prefix?.query || '';
+    target.innerHTML = '<div class="resultStats"><strong>' + r.vec.length + ' dimensions</strong><span>Norme L2 · ' + fmt(norm2(r.vec), 4) +
+      '</span><span>' + r.T + ' tokens</span><span>' + fmt(ms, 1) + ' ms</span></div>' +
+      '<div class="vbars">' + vecBars(r.vec) + '</div><p>48 premières coordonnées · <b>positives</b> et <em>négatives</em>. Ces valeurs décrivent le texte. Les poids du modèle restent inchangés.</p>' +
+      '<details><summary>Voir la saisie et toutes les coordonnées</summary><pre></pre></details>';
+    target.querySelector('pre').textContent = mmShort(pack) + ' · ' + prefix + text + '\n\n' + JSON.stringify(Array.from(r.vec));
+  } catch (e) { target.textContent = 'Encodage impossible · ' + e.message; }
+  finally {
+    if (E.loaded && E.phase === 'busy') encSetPhase('ready', 'PRÊT');
+    renderAll();
+  }
+}

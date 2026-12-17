@@ -15,36 +15,173 @@
 @@include css/07-vecteurs-sql-4-34.css
 @@include css/08-modalites-multimodal.css
 @@include css/09-config-llm-4-110.css
+@@include css/10-design-6-0.css
+@@include css/11-modeles-moteurs-6-0.css
+@@include css/12-ateliers.css
 </style>
 </head>
 <body>
+<svg class="mm-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="mm-i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"></path></symbol>
+<symbol id="mm-i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></symbol>
+<symbol id="mm-i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 19q-1 2 1.5 2h13q2.5 0 1.5-2l-6-9V3M7 14h10"></path></symbol>
+<symbol id="mm-i-wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"></path></symbol>
+<symbol id="mm-i-text" viewBox="0 0 24 24"><path d="M4.5 7V4h15v3M12 4v16m-4 0h8"></path></symbol>
+<symbol id="mm-i-image" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="3"></rect><circle cx="8" cy="8.5" r="1.7"></circle><path d="m21 16-5-5L6 21"></path></symbol>
+<symbol id="mm-i-vector" viewBox="0 0 24 24"><path d="M6 3H3v18h3M18 3h3v18h-3M8 9v6m4-9v12m4-10v8"></path></symbol>
+<symbol id="mm-i-right" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"></path></symbol>
+<symbol id="mm-i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></symbol>
+<symbol id="mm-i-tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="mm-i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"></path></symbol>
+<symbol id="mm-i-config" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"></path><circle cx="8.5" cy="7" r="2.5"></circle><circle cx="15.5" cy="17" r="2.5"></circle></symbol>
+<symbol id="mm-i-diagram" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"></rect><rect x="2" y="16" width="7" height="6" rx="1"></rect><rect x="15" y="16" width="7" height="6" rx="1"></rect><path d="M12 8v4m-6.5 4v-4h13v4"></path></symbol>
+<symbol id="mm-i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></symbol>
+<symbol id="mm-i-stack" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"></path></symbol>
+<symbol id="mm-i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"></rect><path d="M9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"></path></symbol>
+<symbol id="mm-i-gpu" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19.5" height="13" rx="1.5"></rect><path d="M1 3h1.5v17m5-2v2h9v-2"></path><circle cx="8.5" cy="11.5" r="3"></circle><circle cx="16.5" cy="11.5" r="3"></circle></symbol>
+<symbol id="mm-i-ram" viewBox="0 0 24 24"><path d="M2 5h20v12H2zM5 9v4m3-4v4m4-4v4m4-4v4m3-4v4M5 17v2m3-2v2m3-2v2m4-2v2m3-2v2"></path></symbol>
+<symbol id="mm-i-exchange" viewBox="0 0 24 24"><path d="M8 20V4L4 8m12-4v16l4-4"></path></symbol>
+<symbol id="mm-i-bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4.5-4-9a7 7 0 0 1 14 0c0 4.5-4 5-4 9ZM10 21h4m-2-4v-6m-2-2 2 2 2-2"></path></symbol>
+<linearGradient id="mm-glass" x2="1" y2="1">
+  <stop stop-color="#aa79ff" stop-opacity=".85"></stop><stop offset=".46" stop-color="#7547c7" stop-opacity=".74"></stop><stop offset="1" stop-color="#26184d" stop-opacity=".9"></stop>
+</linearGradient>
+<linearGradient id="mm-side" x2="1" y2=".15">
+  <stop stop-color="#412178"></stop><stop offset=".49" stop-color="#7c42d8"></stop><stop offset=".51" stop-color="#391b74"></stop><stop offset="1" stop-color="#462482"></stop>
+</linearGradient>
+<linearGradient id="mm-metal" x2="1" y2=".4">
+  <stop stop-color="#4f3826"></stop><stop offset=".52" stop-color="#211e1a"></stop><stop offset="1" stop-color="#54301b"></stop>
+</linearGradient>
+<linearGradient id="mm-gold" x2="0.5" y2="1">
+  <stop stop-color="#ffedba"></stop><stop offset="1" stop-color="#f8973a"></stop>
+</linearGradient>
+<linearGradient id="mm-paper" x2=".8" y2="1">
+  <stop stop-color="currentColor" stop-opacity=".29"></stop><stop offset="1" stop-color="currentColor" stop-opacity=".04"></stop>
+</linearGradient>
+<linearGradient id="mm-sound" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+  <stop stop-color="#22c6ef"></stop><stop offset=".3" stop-color="#45e7ff"></stop><stop offset=".58" stop-color="#b3f4ff"></stop><stop offset="1" stop-color="#21d8f8"></stop>
+</linearGradient>
+<filter id="mm-shine" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="3"></feGaussianBlur>
+</filter>
+<pattern id="mm-grid" width="18" height="9" patternUnits="userSpaceOnUse">
+  <path d="m0 0 18 9m0-9L0 9" stroke="#dac6ff" stroke-width=".5" opacity=".6"></path>
+</pattern>
+<g id="mm-slab" stroke="#b288ff" stroke-linejoin="round">
+  <path d="M25 51v9l75 38 75-38v-9l-75 38Z" fill="url(#mm-side)" stroke-width="1.5"></path>
+  <path d="M25 51 100 13l75 38-75 38Z" stroke="#e1caff" stroke-width="1.6" fill="url(#mm-glass)"></path>
+  <path d="M34 51 100 18l66 33-66 33Z" fill="url(#mm-grid)" stroke-width=".8"></path>
+  <path d="M25 52 100 90l75-38" stroke-width="3" fill="none" filter="url(#mm-shine)"></path>
+  <path d="M38 61 54 69m4 2 5 2.5m48 14 31-15.5" stroke="#e2caff" stroke-width="1.6"></path>
+  <path d="M100 89v9m62-36 1-.5 3-1.5" stroke="#c598ff" stroke-width="1.6"></path>
+</g>
+<symbol id="mm-layers" viewBox="0 0 200 160">
+  <path d="m14 111 86 43 86-43" fill="none" stroke="#8851df" stroke-dasharray="3 4" opacity=".6"></path>
+  <use href="#mm-slab" y="52" opacity=".87"></use>
+  <use href="#mm-slab" y="26"></use>
+  <use href="#mm-slab"></use>
+  <g stroke="#e9dbff" fill="none" stroke-width="1.5">
+    <path d="m64 51 36-18 36 18-36 18ZM64 51h72M100 33v36" opacity=".85"></path>
+    <path d="M25 51v61m150-61v61m-75-22v58" stroke-dasharray="1 4"></path>
+  </g>
+  <g fill="#f3edff">
+    <circle cx="64" cy="51" r="3.3"></circle><circle cx="100" cy="33" r="3.3"></circle><circle cx="136" cy="51" r="3.3"></circle><circle cx="100" cy="69" r="3.3"></circle>
+    <path d="m87 51 13-7 13 7-13 7Z" filter="url(#mm-shine)"></path><path d="m87 51 13-7 13 7-13 7Z"></path>
+  </g>
+</symbol>
+<g id="mm-pins" stroke="url(#mm-gold)" stroke-width="3.2" fill="none" stroke-linejoin="round">
+  <path d="M35 89l-9 4.5v5l-4 2 M41.4 92.2l-9 4.5v5l-4 2 M47.8 95.4l-9 4.5v5l-4 2 M54.2 98.6l-9 4.5v5l-4 2 M60.6 101.8l-9 4.5v5l-4 2 M67 105l-9 4.5v5l-4 2 M73.4 108.2l-9 4.5v5l-4 2 M79.80000000000001 111.4l-9 4.5v5l-4 2 M86.2 114.6l-9 4.5v5l-4 2 M92.6 117.8l-9 4.5v5l-4 2"></path>
+</g>
+<g id="mm-trace" fill="none" stroke="#db863d" stroke-width="1">
+  <path d="m48 83-34 17m40-12-27 14v7l-9 4m44-20-26 13v9m35-17-25 13v13l-10 5m45-27-23 13v13m34-19-22 11v17" opacity=".72"></path>
+  <g fill="#f9ba6e"><circle cx="18" cy="113" r="2"></circle><circle cx="36" cy="129" r="2"></circle><circle cx="58" cy="128" r="2"></circle><circle cx="70" cy="137" r="2"></circle></g>
+</g>
+<symbol id="mm-runtime" viewBox="0 0 200 160">
+  <use href="#mm-trace"></use><use href="#mm-trace" transform="translate(200) scale(-1 1)"></use>
+  <g transform="translate(0 154) scale(1 -1)">
+    <use href="#mm-trace"></use><use href="#mm-trace" transform="translate(200) scale(-1 1)"></use>
+    <use href="#mm-pins" transform="translate(0 5)"></use><use href="#mm-pins" transform="translate(200 5) scale(-1 1)"></use>
+  </g>
+  <g stroke-linejoin="round" stroke="#ffb75c" stroke-width="1.55">
+    <path d="M27 72v17l73 37 73-37V72l-73 37Z" fill="#503421"></path>
+    <path d="M27 82l73 37 73-37" fill="none" opacity=".7"></path>
+    <path d="M27 72 100 35l73 37-73 37Z" fill="url(#mm-metal)"></path>
+    <path d="M37 72 100 40l63 32-63 32Z" fill="none" stroke-width="1"></path>
+    <path d="M48 63v12l52 26 52-26V63l-52 26Z" fill="#844d20"></path>
+    <path d="M48 63 100 37l52 26-52 26Z" fill="#54361b" stroke="#ffe0a2"></path>
+    <path d="m59 63 41-20 41 20-41 20Z" fill="#fe8918" filter="url(#mm-shine)" stroke-width="3"></path>
+    <path d="m59 63 41-20 41 20-41 20Z" fill="url(#mm-gold)" stroke="#fff4cc"></path>
+    <path d="m79 53 42 21m0-21L79 74" stroke="#a8621f" stroke-width="2.2"></path>
+    <path d="M100 90v10m0 10v15m-38-48 24 12m26 1 36-18" fill="none" stroke="#ffca72"></path>
+  </g>
+  <use href="#mm-pins"></use><use href="#mm-pins" transform="translate(200) scale(-1 1)"></use>
+</symbol>
+<symbol id="mm-audio" viewBox="0 0 200 160">
+  <path d="M10 80h180M25 47h150M25 113h150" stroke="currentColor" stroke-dasharray="1 4" opacity=".36"></path>
+  <path d="M20 46V30h16m128 0h16v16m0 68v16h-16m-128 0H20v-16" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".58"></path>
+  <g transform="translate(7 5.6) scale(.93)"><g class="mm-sound" fill="none" stroke="url(#mm-sound)" stroke-linecap="round" stroke-width="3.5">
+    <path d="M15 77v6"></path><path d="M20 75v10"></path><path d="M25 70v20"></path><path d="M30 74.5v11"></path><path d="M35 66v28"></path><path d="M40 56.5v47"></path><path d="M45 70.5v19"></path><path d="M50 64v32"></path><path d="M55 73v14"></path><path d="M60 53v54"></path><path d="M65 41v78"></path><path d="M70 60v40"></path><path d="M75 46.5v67"></path><path d="M80 65v30"></path><path d="M85 68.5v23"></path><path d="M90 52v56"></path><path d="M95 37v86"></path><path d="M100 24.5v111"></path><path d="M105 46.5v67"></path><path d="M110 34v92"></path><path d="M115 52.5v55"></path><path d="M120 63.5v33"></path><path d="M125 68.5v23"></path><path d="M130 59v42"></path><path d="M135 71v18"></path><path d="M140 64.5v31"></path><path d="M145 48v64"></path><path d="M150 58.5v43"></path><path d="M155 72v16"></path><path d="M160 65v30"></path><path d="M165 70.5v19"></path><path d="M170 75.5v9"></path><path d="M175 72.5v15"></path><path d="M180 76.5v7"></path><path d="M185 77.5v5"></path>
+  </g></g>
+</symbol>
+<symbol id="mm-sheet" viewBox="0 0 200 160">
+  <g stroke="currentColor" stroke-linejoin="round" fill="url(#mm-paper)">
+    <path d="M55 32h54l27 28v73a7 7 0 0 1-7 7H55a7 7 0 0 1-7-7V39a7 7 0 0 1 7-7Z" opacity=".34"></path>
+    <path d="M69 20h54l28 28v73a7 7 0 0 1-7 7H69a7 7 0 0 1-7-7V27a7 7 0 0 1 7-7Z" stroke-width="2.3" fill="#0b242a"></path>
+    <path d="M69 20h54l28 28v73a7 7 0 0 1-7 7H69a7 7 0 0 1-7-7V27a7 7 0 0 1 7-7Z"></path>
+    <path d="M123 20v22a6 6 0 0 0 6 6h22Z" stroke-width="2"></path>
+    <path d="M80 48h20M80 67h52M80 80h42M80 93h52M80 106h30" fill="none" stroke-width="3.4" stroke-linecap="round"></path>
+  </g>
+</symbol>
+<symbol id="mm-picture" viewBox="0 0 200 160">
+  <g stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="url(#mm-paper)">
+    <rect x="26" y="28" width="148" height="104" rx="8"></rect>
+    <circle cx="71" cy="57" r="12" fill="currentColor"></circle>
+    <path d="m26 101 38-26 20 13 36-39 54 52zm0 0h148l-53 20-36-14-24 8Z"></path>
+    <path d="m99 72 13-4 9 5 8-7 12 3-21-20Z" fill="currentColor"></path>
+  </g>
+</symbol>
+<symbol id="mm-embedding" viewBox="0 0 200 160">
+  <path d="M39 26H24v108h15m122-108h15v108h-15M35 80h130" fill="none" stroke="currentColor" stroke-width="2"></path>
+  <path d="M48 80V52m13 28v32m13-32V32m13 48V68m13 12v18m13-18V48m13 32v46m13-46V62m13 18v12" fill="none" stroke="currentColor" stroke-width="7"></path>
+</symbol>
+</defs>
+</svg>
 <header>
- <span class="brand">◈ NEXUS <small data-nexus-version style="font:11px var(--mono);letter-spacing:1px;color:var(--dim)"></small></span>
- <nav id="modes"><button data-mode="infer" class="on">Inférence</button><button data-mode="docs">Documents</button><button data-mode="embed">Embedding</button><button data-mode="tools">Outils</button><button data-mode="circuits">Circuits</button><button data-mode="exercises">Exercices</button><button data-mode="memory">Mémoire</button><button data-mode="vectors" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs</button><button data-mode="sql" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="scenarios">Scénarios</button><button data-mode="acquire">Téléchargement</button></nav>
+ <span class="brand"><svg class="hd-logo" viewBox="0 0 36 36" fill="none" stroke-width="3.3" stroke-linejoin="round" aria-hidden="true"><path stroke="#45defe" d="M25 25 18 32 4 18 18 4l7 7-7 7"/><path stroke="#8beaff" d="m11 11 7-7 14 14-7 7-7-7-7 7"/><path stroke="#45defe" d="m11 11 7 7"/></svg>NEXUS <small data-nexus-version></small></span>
+ <nav id="navGroups" aria-label="Étapes du parcours"><button type="button" data-group="inf" title="Choisir les modèles, les charger, exécuter"><span class="hd-n">01</span>Inférence</button><button type="button" data-group="kno" title="Documents, embedding, base vectorielle, SQL, mémoire de l'IA"><span class="hd-n">02</span>Connaissances</button><button type="button" data-group="act" title="Outils et circuits"><span class="hd-n">03</span>Agir</button><button type="button" data-group="chk" title="Exercices et scénarios de recette"><span class="hd-n">04</span>Vérifier</button></nav>
  <span class="spacer"></span>
  <span class="badge" id="engineBadge" title="Moteur d'exécution">MOTEUR RÉEL · local</span>
  <span id="phase">● VEILLE</span>
  <button id="btnContract" title="Que signifient OBS, EST, ILL, N.D. ?">Contrat de mesure</button>
-    <button id="btnHw" title="Matériel lu par le navigateur, sans rien inventer">Matériel</button>
+ <button id="btnHw" title="Matériel lu par le navigateur, sans rien inventer">Matériel</button>
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes cours</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="moodle" data-group="act">Moodle DEV</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
-<svg id="chainSvg" aria-hidden="true"></svg>
-<main id="viewInfer"><svg id="flows" aria-hidden="true"><defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffb347"/></marker></defs></svg>
- <div class="top" id="topInf">
-  <section class="box" id="prefsBox"><span class="ttl">⚙ PARAMÈTRES NEXUS</span>
+<main id="viewModels" class="mm-anim" hidden>
+ <div class="mm-form">
+  <section class="mm-config mm-panel" aria-labelledby="mmCfgTitle">
+   <div class="mm-heading"><h2 id="mmCfgTitle"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-config"></use></svg>Configuration</h2><button class="mm-reset" type="button" id="mmUnloadAll" title="Décharger tous les modèles en mémoire"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-reset"></use></svg>Tout décharger</button></div>
+   <div class="mm-controls" id="mmControls"></div><div class="mm-actbar" id="mmAction" aria-live="polite"></div>
+  </section>
+  <section class="mm-diagram mm-panel" aria-labelledby="mmDiaTitle">
+   <div class="mm-heading"><h2 id="mmDiaTitle"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-diagram"></use></svg>Parcours de l’inférence</h2><span class="mm-tools"><button class="mm-guide" type="button" data-mmpop="help" aria-label="Guide de lecture"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-book"></use></svg><span>Guide de lecture</span></button><label class="mm-motion"><input class="mm-sr" type="checkbox" id="mmAnimate" checked>Animer le flux<span class="mm-switch"></span></label></span></div>
+   <div class="mm-board" id="mmBoard"></div>
+   <div class="mm-lesson" aria-live="polite" aria-atomic="true"><svg class="mm-ico" aria-hidden="true"><use href="#mm-i-bulb"></use></svg><p id="mmLesson"></p></div>
+  </section>
+ </div>
+ <aside class="mm-explain" id="mmPop" popover aria-labelledby="mmPopTitle"></aside>
+</main>
+<!-- Commandes internes pilotées par Modèles et moteurs -->
+<div hidden>
    <div hidden><button id="btnLoad" disabled>Charger</button><button id="btnManage">Gérer</button></div>
-   <small class="pgl">Modalités</small>
-   <p class="muted modhelp" style="margin:2px 0 4px;font-size:10px">1 · téléchargez le modèle dans ↓ Téléchargement · 2 · cliquez sa ligne pour le choisir · 3 · ▶ charge (⏏ décharge). Survolez une ligne grisée : la raison s'affiche.</p>
-   <div id="modSlots"></div>
-   <small class="pgl">Calcul</small>
    <div class="prefgrid pg2 calcrow" style="display:none"><select id="devSel" aria-label="Backend de calcul"><option value="wasm">CPU</option><option value="webgpu">GPU</option></select><select id="thrSel" aria-label="Threads CPU du moteur d'inférence"></select><button id="btnGpuHelp" type="button" hidden title="Comment activer le GPU dans Chrome">Activer le GPU ?</button></div>
    <div class="prefgrid pg2 calcrow" style="display:none"><select id="engSel" aria-label="Moteur du LLM texte" title="Moteur du LLM texte : ancien (fichiers locaux) ou nouvelle approche en iframe isolée"><option value="local">ONNX local</option><option value="alt-wllama">Wllama GGUF</option><option value="alt-webllm">WebLLM MLC</option></select><button id="btnAltCfg" type="button" title="Réglages de la nouvelle approche : URL GGUF, identifiant MLC, n_ctx, journal">⚙ Moteur</button></div>
-   <div class="prefgrid pgsep"><button id="toolToggle" type="button" title="Proposer les outils locaux au modèle">○ Outils</button></div>
-   <div class="ibar pgsep"><span id="situBox"></span><button type="button" id="btnDossier" class="dossier-btn need" aria-label="Choix du dossier" title="Choix du dossier">▱</button><span id="modActs"></span><button type="button" class="ibtn" title="Téléchargement" aria-label="Téléchargement" onclick="document.querySelector('[data-mode=acquire]').click()">↓</button><button type="button" class="ibtn" title="Préférences" aria-label="Préférences" onclick="$('btnSettings').click()">⚙</button><button id="btnWizard" type="button" class="ibtn" title="Assistant de démarrage pas à pas" aria-label="Assistant de démarrage">✦</button></div>
-  </section>
+</div>
+<main id="viewInfer"><svg id="flows" aria-hidden="true"><defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffb347"/></marker></defs></svg>
+ <div class="top" id="topInf">
   <div class="topr">
   <section class="box" id="storage" title="Stockages : taille et vitesse seulement si le navigateur les donne">
    <span class="ttl">▱ STOCKAGE</span><span class="meta" id="diskMeta">—</span>
@@ -54,7 +191,7 @@
     <div class="stgc on"><b>▱ Navigateur (IndexedDB)</b><small id="stgOrig">taille : non mesuré</small><div class="stgbar"><i id="stgUse"></i></div><small>vitesse : non accessible depuis le navigateur</small></div>
     <div class="stgc"><b>▱ Dossier des modèles</b><small id="folderName">Aucun dossier</small><small>vitesse : non accessible depuis le navigateur</small></div>
    </div>
-   <div class="prefgrid"><button type="button" onclick="$('btnManage').click()">Dir/Files</button></div>
+   <div class="prefgrid"><button type="button" onclick="$('btnManage').click()">Gérer les fichiers</button><button type="button" id="btnWizard">Assistant de démarrage</button></div>
   </section>
   <section class="box" id="memBox"><span class="ttl">◈ MÉMOIRE IA</span><span class="meta" id="resMeta">—</span>
    <div class="ctree" id="memTree">
@@ -83,8 +220,8 @@
    </div>
   </section>
   <section class="box" id="insBox"><span class="ttl">✎ INSTRUCTIONS</span><span class="meta" id="insMeta">—</span>
-   <div class="erow"><span class="mini">Harnais : OFF n'envoie ni instructions, ni RAG, ni outils. Le modèle reçoit seulement la demande.</span>
-    <button id="harnessToggle" type="button" title="Harnais : ON = profil, RAG et outils ; OFF = la demande seule">Harnais · ON</button>
+    <div class="erow"><span class="mini" id="harnessHelp"></span>
+    <button id="harnessToggle" type="button" title="Harnais : ON = profil, RAG et outils ; OFF = sans consignes, RAG ni outils">Harnais · ON</button>
     <button id="compareHarness" type="button" title="Lance la même demande harnais OFF puis ON, même graine, et journalise les deux sorties">Comparer OFF/ON</button></div>
    <div class="ctree">
     <details open><summary>SYSTEM PROMPT <small>· rôle system</small></summary><div id="insSys"></div></details>
@@ -103,31 +240,32 @@
    <button class="go" id="run" disabled>▶ Générer</button>
    <span class="ttl">⌨ ENTRÉE</span><span class="meta" id="inMeta">texte</span>
    <div class="mods" id="inMods"></div>
+   <div id="runGuide"><b id="runDevice" hidden></b><span id="runHelp"></span><button type="button" id="runConfig" hidden>Modèles et moteurs ›</button></div>
    <textarea id="prompt" spellcheck="false">Explain how a relay works in three simple sentences.</textarea>
    <button id="genLine" title="Paramètres de génération du prochain run (cliquer pour modifier)">⚙ —</button>
   </section>
   <div class="asm" id="asmRow"><div class="asmh"><b>⇢ ASSEMBLAGE DU CONTEXTE</b><span class="asrcs" id="asmSrc"></span><button type="button" class="ri" id="asmInfo" title="Messages réellement envoyés au modèle">⌕</button></div>
    <div class="asmb" id="asmStack" style="grid-template-columns:minmax(0,1fr)">
    <div class="tokbar off" id="ragBar" title="RAG : requête, passages retrouvés, budget, prompt final"><b>RAG</b><div class="strip" id="ragBody"><span class="chip ghost">désactivé</span></div><small id="ragNote">génération sans documents</small></div>
-   <div class="tokbar" id="tokBar" title="Inspecter la tokenisation"><b>TOKENIZER</b><div class="strip" id="tokStrip"><span class="chip ghost">—</span></div><small id="tokNote">gabarit de conversation + texte → tokens → IDs</small></div>
    <section class="box" id="asmBox"><span class="ttl">ASSEMBLEUR DE CONTEXTE</span><span class="meta" id="asmMeta">—</span><div id="assemblerBox"></div>
-    <details class="mini"><summary>Historique actif <small id="histMeta">—</small></summary><div id="histPanel"></div></details></section>
+    <button id="historyShortcut" data-nx-view="history">Gérer l’historique <small id="histMeta">—</small></button></section>
+   <div class="tokbar" id="tokBar" title="Inspecter la tokenisation"><b>TOKENIZER</b><div class="strip" id="tokStrip"><span class="chip ghost">—</span></div><small id="tokNote">gabarit de conversation + texte → tokens → IDs</small></div>
    </div></div>
  </div>
- <section class="box" id="cpuBox">
-  <span class="ttl" id="cpuTtl">▦ CPU · ONNX Runtime WASM</span>
-  <small class="hwl">Cœurs logiques : <b id="hwCores">—</b> · navigator.hardwareConcurrency · caches CPU : <b>non accessible depuis le navigateur</b></small>
-  <div class="cores" id="coreRow" aria-label="Cœurs logiques et threads du moteur d'inférence"></div>
-  <span class="meta" id="cpuMeta">Aucun modèle en RAM · GPU non utilisé</span>
-  <div class="sched" id="sched" aria-label="Schéma pédagogique CPU et GPU">
-   <div class="split">
-    <section class="box mem" id="ramBox">
-   <span class="ttl">▥ RAM</span>
-   <small class="hwl">RAM totale : <b>non accessible depuis le navigateur</b> · mémoire déclarée : <b id="hwMem">—</b> (navigator.deviceMemory, arrondi) · stockage du navigateur : <b id="hwStore">—</b> (navigator.storage.estimate, approximatif)</small>
-   <small class="memnote">taille non représentée, non mesurée</small>
-   <span class="meta" id="ramMeta">IA (WASM) : — · Système : inconnu</span>
-   <div class="scale" id="scale" title="Barre fine : mémoire allouée (capacité WASM). Barre épaisse : données identifiées. Même échelle en octets, non additionnées."><div class="frame" id="scaleWasm" hidden><span></span></div><div class="segs" id="scaleSegs"></div><div class="empty" id="scaleEmpty">Aucune donnée IA chargée</div></div>
-   <div class="scalecap"><span id="scaleCap">Tailles connues · échelle commune en octets</span><span id="heapCap"></span></div>
+ <section class="box" id="cpuBox" tabindex="-1" aria-labelledby="cpuTtl">
+  <span class="ttl" id="cpuTtl">Calcul du modèle</span>
+  <span class="meta" id="cpuMeta"></span>
+  <div id="sched" aria-label="Calcul et mémoire">
+   <div id="laneCpu" class="execUnit">
+    <h3 data-icon="cpu">CPU <small id="cpuStatus"></small></h3>
+    <p id="cpuRole"></p>
+    <div id="coreRow"></div>
+    <div class="execFacts"><span>Processeurs logiques <b id="hwCores">—</b></span><span>Charge <b>N.D.</b></span></div>
+   </div>
+   <div id="ramBox" class="execUnit">
+    <h3 data-icon="ram">RAM <span id="ramMeta"></span></h3>
+   <div class="scale" id="scale" role="button" tabindex="0" aria-label="Détail des tailles en mémoire" title="Barre fine : mémoire allouée (capacité WASM). Barre épaisse : données identifiées. Même échelle en octets, non additionnées."><div class="frame" id="scaleWasm" hidden><span></span></div><div class="segs" id="scaleSegs"></div><div class="empty" id="scaleEmpty">Aucune taille mesurée</div></div>
+   <div class="scalecap"><span id="scaleCap"></span></div>
    <div class="cells" id="ramCells">
     <button class="cell" id="cellW"><b><i class="sw"></i>Poids</b><span class="v" id="vW">—</span><small id="nW">taille des fichiers ONNX</small></button>
     <button class="cell" id="cellKV"><b><i class="sw"></i>Cache K/V</b><span class="v" id="vKV">—</span><small id="nKV">tenseurs present.* observés</small></button>
@@ -135,32 +273,24 @@
     <button class="cell" id="cellBuf"><b><i class="sw"></i>Activations</b><span class="v">non mesuré <i class="t nd">N.D.</i></span><small id="nBuf">tenseurs temporaires du runtime</small></button>
     <div class="cell" id="cellSpec" style="display:none"><b><i class="sw" style="background:#9ad8e8"></i>Modèles spécialisés</b><span class="v" id="vSpec"></span><small id="nSpec"></small></div>
    </div>
-  </section>
-    <div class="memgap"></div>
-    <section class="box mem" id="vramBox" hidden>
-   <span class="ttl">▥ VRAM · mémoire du GPU</span>
-   <small class="memnote">taille non représentée, non mesurée</small>
-   <span class="meta"><b id="vramState">inactive en CPU</b> · Adaptateur : <b id="hwAdapter">—</b> · maxBufferSize <b id="hwMax">—</b> (limite, pas capacité) · VRAM : <b>non accessible depuis le navigateur</b></span>
-   <div class="cells">
-    <div class="cell"><b><i class="sw"></i>Poids</b><span class="v">non vérifié <i class="t nd">N.D.</i></span></div>
-    <div class="cell"><b><i class="sw"></i>Cache K/V</b><span class="v">gpu-buffer <i class="t obs">OBS</i></span><small>vérifié : K/V en gpu-buffer</small></div>
-    <div class="cell"><b><i class="sw"></i>Activations</b><span class="v">non vérifié <i class="t nd">N.D.</i></span></div>
-    <div class="cell"><b><i class="sw"></i>Logits</b><span class="v">copie → RAM</span><small>relus pour la sélection</small></div>
+   <details class="execDetails"><summary>Repères mémoire et stockage</summary>
+    <p>RAM déclarée par le navigateur (arrondie) <b id="hwMem">—</b> · <span class="memnote"></span></p>
+    <p id="heapCap"></p><p>Stockage local (quota distinct de la RAM) · <span id="hwStore">—</span></p>
+   </details>
    </div>
-  </section>
-    <div class="zone cpuz" id="laneCpu"><b>▦ CPU · mémoire RAM</b>
-     <div class="seq"><i>tâche 1</i><i>tâche 2</i><i>…</i></div>
-     </div>
-    <div class="link"><span data-s="2">IDs →</span><span data-s="4">← logits</span></div>
-    <div class="zone gpuz" id="laneGpu"><b>◆ GPU · mémoire du GPU</b>
-     <div class="unit"><span>même instruction « × 2 » dans chaque unité, en même temps <i class="t ill">ILL</i></span><div class="blocks" id="gpuBlocks" data-s="3"></div></div><div class="kv"><b>cache K/V · reste sur le GPU entre les mots</b><div class="seq"><i>couche 1</i><i>couche 2</i><i>…</i><i>couche L</i></div><small>vérifié : K/V en gpu-buffer (runtime 3.8.1)</small></div><small class="nv">poids, activations : non vérifié</small></div>
+   <div id="laneGpu" class="execUnit" hidden>
+    <h3 data-icon="gpu">GPU <small id="gpuStatus"></small></h3>
+    <p id="gpuRole"></p>
+    <small>Adaptateur du navigateur · <span id="hwAdapter">—</span></small>
    </div>
-   <p class="mini nv">Parcours pédagogique : ordre du code, rythme non mesuré, copies déduites de la configuration du runtime.</p>
-   <ol class="steps" aria-label="Étapes réelles d'un mot">
-    <li data-s="1">1 · CPU prépare le mot</li><li data-s="2">2 · copie des IDs vers le GPU</li><li data-s="3">3 · calcul GPU</li><li data-s="4">4 · copie des logits vers le CPU</li><li data-s="5">5 · CPU choisit le mot</li><li data-s="6">6 · mot suivant, on recommence</li>
-   </ol>
-   
-   <p class="mini">Schéma pédagogique : n est illustratif, rien n’est mesuré ici.</p>
+   <div id="vramBox" class="execUnit" hidden>
+    <h3 data-icon="ram">Mémoire GPU <small id="vramState"></small></h3>
+    <p id="gpuCache"></p>
+    <small>VRAM totale, poids résidents et activations · N.D. Limite par tampon WebGPU · <span id="hwMax">—</span></small>
+   </div>
+  </div>
+  <div class="execPath" aria-label="Trajet des données">
+   <span id="lkPrompt">Messages assemblés</span><i>→</i><span id="lkTok">Tokens et identifiants</span><i>→</i><span id="lkCtx">Calcul du modèle</span><i>→</i><span>Token suivant</span><i>→</i><span>Décodage</span>
   </div>
   <div class="pipe">
    <div class="stg" id="stIn" title="Ce qui entre dans le passage"><h4>ENTRÉE DU PASSAGE</h4><div class="big" id="inBig">—</div><div class="strip" id="inStrip"></div><small id="inNote">IDs lus dans le contexte</small></div>
@@ -170,28 +300,45 @@
    <div class="stg" id="stBlk"><h4><span>COUCHES ×<span id="nL">L</span></span><span><i class="t ill">ILL</i></span></h4>
     <div class="layers" id="layers"></div>
     <div class="blkgrid">
-     <div id="att"><b>ATTENTION CAUSALE · Q·Kᵀ → ·V<i class="wb" id="wbAtt" title="Projections W_q, W_k, W_v, W_o de toutes les couches">W</i></b><svg id="attSvg" viewBox="0 0 132 92" preserveAspectRatio="xMidYMid meet" aria-label="Masque d'attention causale"></svg><small id="attNote">K/V lus et écrits dans le cache</small></div>
-     <div id="mlp"><b>MLP · W fixes × x<i class="wb" id="wbMlp" title="Projections du MLP de toutes les couches">W</i></b><div class="mm" id="mm"><div class="col x" id="mmX"></div><span>×</span><div class="mat" id="mmW"></div><span>=</span><div class="col y" id="mmY"></div></div><small id="mmNote">exemple 3×3 calculé, pas un extrait ONNX</small></div>
+     <div id="att"><b>ATTENTION CAUSALE<i class="wb" id="wbAtt" title="Projections W_q, W_k, W_v, W_o de toutes les couches">W</i></b><svg id="attSvg" viewBox="0 0 132 92" preserveAspectRatio="xMidYMid meet" aria-label="Masque d'attention causale"></svg><small id="attNote">K/V lus et écrits dans le cache</small></div>
+     <div id="mlp"><b>MLP · W × x<i class="wb" id="wbMlp" title="Projections du MLP de toutes les couches">W</i></b><div class="mm" id="mm"><div class="mat" id="mmW"></div><span>×</span><div class="col x" id="mmX"></div><span>=</span><div class="col y" id="mmY"></div></div><small id="mmNote">Exemple de projection 3 × 3</small></div>
     </div>
    </div>
    <div class="ar"><i class="wire" id="lnBlk"></i></div>
    <div class="stg" id="stHead"><h4><span>TÊTE → LOGITS<i class="wb" id="wbHead" title="Matrice de sortie vers le vocabulaire">W</i></span></h4><div class="big" id="headBig">—</div><small id="headNote">un score par token du vocabulaire</small></div>
    <div class="ar"><i class="wire" id="lnHead"></i></div>
-   <div class="stg" id="stSel"><h4><span>SÉLECTION</span><i class="t obs" title="Probabilités calculées sur les logits réels">OBS</i></h4><div class="selcfg" id="selCfg"></div><div class="cands" id="cands"></div><small id="selNote">barre fine : modèle brut (T=1) · barre épaisse : après filtres · barré : exclu</small></div>
+   <div class="stg" id="stSel"><h4><span>SÉLECTION</span><i id="selMeasure" class="t nd">N.D.</i></h4><div class="selcfg" id="selCfg"></div><div class="cands" id="cands"></div><small id="selNote">barre fine : modèle brut (T=1) · barre épaisse : après filtres · barré : exclu</small></div>
    <div class="ar"><i class="wire" id="lnSel"></i></div>
    <div class="stg" id="stOut"><h4>ID CHOISI</h4><div class="bigid" id="bigId">—</div><div class="bigpiece" id="bigPiece">·</div><small id="bigP">—</small></div>
   </div>
-  <div class="loopline" id="loopline"><span>contexte ⟵</span><i class="wire" id="wireLoop"></i><span>⟵ l'ID choisi est ajouté au contexte et devient l'entrée du passage suivant (decode)</span></div>
+  <div class="loopline" id="loopline"><span>contexte ⟵</span><i class="wire" id="wireLoop"></i><span>Si la génération continue, le nouvel ID devient l’entrée du passage suivant avec le cache K/V.</span></div>
  </section>
 
 
  <div class="io" id="ioOut">
-  <section class="box" id="outBox" style="grid-column:1 / -1">
+  <section class="box" id="outBox">
    <span class="ttl">▷ SORTIE</span><span class="meta" id="outMeta">—</span>
    <div class="mods" id="outMods"></div>
+   <section id="mediaTextPanel" class="resultPanel" hidden aria-live="polite"></section>
+   <section id="vectorPanel" class="resultPanel" hidden aria-live="polite">
+    <div id="vectorResult"></div>
+    <button data-nx-view="embed">Comparer plusieurs textes dans Embedding ›</button>
+   </section>
+   <section id="svgPanel" class="resultPanel" hidden aria-live="polite">
+    <label id="svgGuideRow"><input type="checkbox" id="svgGuide" checked> Guider les formes SVG <small>Le moteur limite les jetons aux formes géométriques, coordonnées et couleurs disponibles. Décochez pour un dessin libre.</small></label>
+    <div id="svgInfo"></div><div id="svgOut"></div>
+   </section>
+   <section id="audioPanel" class="resultPanel" hidden aria-live="polite">
+    <div id="audioInfo"></div><div id="ttsPlayer"></div>
+    <button type="button" id="readReply" data-act="tts-read" hidden>▷ Lire la dernière réponse du modèle</button>
+   </section>
+   <section id="imgPanel" class="resultPanel" hidden aria-live="polite">
+    <div id="imgInfo"></div><div id="imgGallery"></div>
+   </section>
    <div class="tokbar" id="decBar" title="Inspecter le décodage"><b>DÉCODEUR</b><div id="decBody">ID → fragment de texte</div></div>
    <div class="out" id="output" aria-live="polite"></div>
    <div class="srcline" id="srcLine" hidden title="Sources injectées : cliquer pour le détail"></div>
+   <button id="courseCheck" type="button" hidden></button>
    <div class="srcline toolline" id="toolLine" hidden title="Appels d'outils de cette question : cliquer pour le détail (vue Outils)"></div>
    <div class="metrics" id="metrics">
     <div id="mTok" title="Tokens générés / limite"><span>tokens</span><b>0 / 128</b></div>
@@ -202,15 +349,15 @@
     <div id="mRate" title="Débit glissant sur 8 s, recalculé chaque seconde à partir des horodatages des IDs du run courant"><span>glissant 8 s</span><svg id="rateSvg" viewBox="0 0 120 20" preserveAspectRatio="none"></svg></div>
    </div>
   </section>
+  <div class="xchg" id="xchg" hidden aria-live="off"><div class="xh"><b>ÉCHANGES EN COURS</b><small id="transferStatus">hors session</small></div><i class="wire" id="wireLoad"></i><ol id="xchgList"></ol></div>
  </div>
 
- <div class="xchg" id="xchg" hidden aria-live="off"><div class="xh"><b>ÉCHANGES EN COURS</b><small id="transferStatus">hors session</small></div><i class="wire" id="wireLoad"></i><ol id="xchgList"></ol></div>
  <div class="bar">
   <button id="stop" disabled>■ Arrêter</button>
   <button id="resume" disabled title="Continuer la réponse interrompue (arrêt ou limite) : mêmes IDs, nouveau prefill">⏵ Reprendre</button>
   <button id="clear">↺ Effacer</button>
-  
-  
+
+
   <button id="ragCompare" title="Même question, sans puis avec RAG">⇄ Comparer</button>
   <span id="hint"></span>
   <span class="spacer"></span>
@@ -223,17 +370,46 @@
 </main>
 
 <main id="viewDoc" class="view" hidden>
- <div class="top xtop">
-  <section class="box" id="dSrcBox">
-   <span class="ttl">⇲ SOURCES · ce qui peut devenir du texte</span><span class="meta" id="dSrcMeta">—</span>
-   <div class="dsrc" id="dSrc"></div>
-  </section>
-  <section class="box" id="dListBox">
-   <span class="ttl">▤ BIBLIOTHÈQUE DE TEXTES · persistante</span><span class="meta" id="dListMeta">—</span>
-   <div class="dleg" id="dLeg"></div>
-   <div id="dList" class="xlist"></div>
-  </section>
- </div>
+ <div class="courseLayout">
+  <aside class="nxPanel courseSide">
+   <h2 data-icon="book">Mes documents</h2>
+   <div class="nxBody">
+    <div id="courseDrop">
+     <button id="coursePick" class="nxMain" data-icon="upload">Importer des fichiers</button>
+     <small>Déposer ici un PDF, une image ou un texte</small>
+    </div>
+    <div class="nxRow"><button data-dsrc="paste" data-icon="text">Coller du texte</button><button id="lessonDemo" data-icon="flask">Exemple</button></div>
+    <button id="courseTools" class="nxLink" data-icon="config">Outils PDF et OCR</button>
+    <small id="courseReaders"></small>
+    <details id="dSrcBox"><summary>Formats et autres sources</summary>
+     <small id="dSrcMeta"></small><div class="dsrc" id="dSrc"></div>
+    </details>
+   </div>
+   <div id="dListBox">
+    <h3>Bibliothèque <span id="courseCount"></span></h3>
+    <div id="dList" class="xlist"></div>
+    <small id="dListMeta"></small><div id="dLeg" hidden></div>
+    <div class="nxRow"><button id="dRun" disabled>Traiter</button><button id="dStop" disabled>Interrompre</button><button id="dClear">Vider</button></div>
+    <small id="dHint" role="status"></small>
+   </div>
+  </aside>
+  <div class="courseCenter">
+   <section class="nxPanel courseFlow">
+    <h2 data-icon="diagram">Du cours au contexte <button id="courseGuide" data-icon="bulb">Guide de lecture</button></h2>
+    <div id="courseSteps"></div>
+    <div class="nxFoot" id="courseFoot"></div>
+   </section>
+   <section class="nxPanel courseReader">
+    <h2 id="courseTitle" data-icon="text"><span id="courseName">Aperçu du cours</span><button id="courseEdit">Corriger le texte</button></h2>
+    <div class="nxRow nxTabs" id="courseTabs">
+     <button data-reader="text">Texte extrait</button><button data-reader="chunks">Passages</button><button data-reader="hits">Résultats</button><button data-reader="info">Détails</button>
+    </div>
+    <div class="coursePane" id="courseText"><div id="dPrevBox"><small id="dPrevMeta"></small><pre id="dPrev" class="dprev"></pre></div>
+     <div id="courseEmpty"><strong>Commencez par un support de cours</strong><p>Importez un fichier ou essayez une leçon sur le son. Vous pourrez chercher des passages et explorer leurs vecteurs en 3D sans télécharger de modèle.</p><button id="tryLesson" data-icon="flask">Essayer le cours sur le son</button></div>
+    </div>
+    <div class="coursePane" id="courseChunks" hidden></div>
+    <div class="coursePane" id="courseHits" hidden></div>
+    <div class="coursePane" id="courseInfo" hidden>
  <section class="box" id="dPipeBox">
   <span class="ttl">▦ TRAITEMENT · fichier → conversion → texte → bibliothèque</span><span class="meta" id="dJob">au repos</span>
   <div class="pipe dpipe">
@@ -246,19 +422,42 @@
    <div class="stg" id="dS4"><h4><span>4 · BIBLIOTHÈQUE</span></h4><div class="big" id="dV4">—</div><small id="dN4">IndexedDB · visible dans Embedding</small></div>
   </div>
  </section>
- <div class="io">
-  <section class="box" id="dPrevBox"><span class="ttl">¶ TEXTE EXTRAIT</span><span class="meta" id="dPrevMeta">—</span><pre id="dPrev" class="dprev"></pre></section>
   <section class="box" id="dUseBox"><span class="ttl">ⓘ MÉTADONNÉES · UTILISATION</span><span class="meta" id="dUseMeta">—</span><div id="dUse" class="duse"></div></section>
- </div>
- <div class="bar">
-  <button class="go" id="dRun" disabled>▶ Traiter</button>
-  <button id="dStop" disabled>■ Interrompre</button>
-  <span id="dHint"></span>
-  <span class="spacer"></span>
-  <button id="dClear">Vider la bibliothèque</button>
+    </div>
+   </section>
+  </div>
+  <aside class="nxPanel courseAsk">
+   <h2 data-icon="vector">Interroger un cours</h2>
+   <div class="nxBody">
+    <h3><span>01</span> Source de la recherche</h3>
+    <select id="courseMode" aria-label="Source de la recherche"><option value="words">Document actif · mots (TF-IDF)</option><option value="sense">Collection · sens (encodeur)</option></select>
+    <small id="courseScope"></small>
+    <div id="courseIndex">
+     <div class="nxRow"><select id="courseCol" aria-label="Collection de cours"></select><button id="courseNew" title="Créer une collection" aria-label="Créer une collection">＋</button></div>
+     <div class="nxRow"><button id="courseAdd">Indexer ce document</button><button id="courseAdvanced" title="Découpage et indexation de plusieurs documents">Réglages</button></div>
+     <small id="courseDb"></small>
+    </div>
+    <button id="courseMap" data-icon="cube">Explorer en 3D</button>
+   </div>
+   <div class="nxBody">
+    <h3><span>02</span> Question ou thème</h3>
+    <textarea id="courseQ" rows="3" placeholder="Sur quel point du cours travailler ?" aria-label="Question ou thème"></textarea>
+    <button id="courseSearch" class="nxMain" data-icon="search">Rechercher les passages</button>
+    <small id="courseStatus" role="status"></small>
+   </div>
+   <div class="nxBody">
+    <h3><span>03</span> Travail de l’IA</h3>
+    <select id="courseTask" aria-label="Travail demandé à l’IA"></select>
+    <small id="courseInstruction"></small>
+    <button id="courseGenerate" data-icon="right">Générer avec les sources</button>
+    <small id="courseModel"></small>
+    <button id="courseBudget" class="nxLink" data-icon="config">Paramètres du RAG</button>
+   </div>
+  </aside>
  </div>
 </main>
 <input hidden id="dFileInput" type="file" multiple>
+@@include ateliers.html
 
 <main id="viewEmb" class="view" hidden>
  <div class="top">
@@ -663,6 +862,10 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/41-entree-media.js
 @@include js/42-moteurs-iframe.js
 @@include js/43-config-llm.js
+@@include js/44-modeles-moteurs.js
+@@include js/45-parcours-6-0.js
+@@include js/46-ateliers.js
+@@include js/47-cours.js
 </script>
 </body>
 </html>

@@ -22,7 +22,6 @@ $('cLearn').onclick = () => popup('Circuits', cirLearn());
 $('cQ').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runCircuit(); } });
 $('cLegend').innerHTML = Object.entries(CTYPES).map(([k, v]) => '<span title="' + esc(v.d) + '"><i style="background:' + v.c + '"></i>' + tname(k) + '</span>').join('') + '<span>· cadre gris pointillé : non opérationnel · ambre : en calcul · vert : fait · rouge : erreur · lien pointillé : boucle</span>';
 setInterval(() => { if (CIR.running) renderCir(); }, 1000);
-$('toolToggle').onclick = () => { if (isBusy()) return; const on = !offeredTools().length; toolCfg.use = {}; if (on) enabledTools().forEach(t => toolCfg.use[t.name] = true); toolSync(); saveTools(); hint(toolCfg.on ? 'Outils proposés au modèle : ' + enabledTools().map(t => t.name).join(', ') + ' (consigne système ajoutée au prompt).' : 'Outils désactivés.'); renderAll(); };
 $('toolLine').onclick = () => switchView('tools');
 $('tMode').onchange = () => { toolExample(); renderToolModes(); }; $('tTool').onchange = toolExample; $('tFill').onclick = toolExample;
 $('tCall').onclick = toolTry; $('tInject').onclick = toolInject; $('tExport').onclick = exportToolLog;
@@ -32,7 +31,7 @@ $('tLearn').onclick = () => popup('Outils', toolLearn() + '<h4>Consigne système
 $('ragToggle').onclick = () => { if (isBusy()) return; if (RSEL.size) RSEL.clear(); else X.cols.forEach(c => { if (colChunks(c.id).length) RSEL.add(c.id); }); saveRsel(); renderAll(); };
 $('resToolLink').onclick = () => switchView('tools');
 $('ragCompare').onclick = startCompare;
-$('run').onclick = () => runEntree();
+$('prompt').addEventListener('input', () => renderExecution());
 $('ragBar').onclick = openRag; $('ragLink').onclick = openRag; $('srcLine').onclick = openRag;
 $('xStop').onclick = () => { X.cancel = true; idxHint('Interruption demandée : fin après le lot en cours.', 'warn'); };
 $('xReindex').onclick = reindexAll; $('xClear').onclick = () => { if (!X.docs.length) return; popup('Vider la base vectorielle', '<p>' + X.docs.length + ' document(s) et ' + X.chunks.length + ' passage(s) seront effacés de toutes les collections (les collections restent, vides). La bibliothèque de textes n\'est pas touchée.</p><p><button id="xcGo" class="danger">Vider la base</button> <button id="xcNo">Annuler</button></p>'); $('xcGo').onclick = () => { $('modal').close(); clearIndex(); }; $('xcNo').onclick = () => $('modal').close(); }; $('xDetails').onclick = openIdxLog; $('xCellStore').onclick = openIdxLog;
@@ -59,12 +58,12 @@ $('eExamples').onclick = () => { if (encBusy()) return; EMB_SRC = {kind: 'text'}
 $('eCard').onclick = openEncCard; $('eBtnVec').onclick = openEmbVectors; $('eBtnArch').onclick = openEncArch;
 $('eCellW').onclick = openEncArch; $('eCellVec').onclick = openEmbVectors; $('eCellCfg').onclick = openEncCard; $('eHidSt').onclick = openEmbVectors; $('eVecSt').onclick = openEmbVectors; $('eTokSt').onclick = openEmbVectors;
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => switchView(b.dataset.mode));
-$('run').onclick = () => runEntree(); $('stop').onclick = stopRun; $('clear').onclick = clearAll; $('resume').onclick = resumeRun; $('genLine').onclick = openSettings;
-$('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); startRun(); } });
+$('run').onclick = () => runEntree(); $('stop').onclick = stopRun; $('clear').onclick = clearExecution; $('resume').onclick = resumeRun; $('genLine').onclick = openSettings;
+$('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('run').click(); } });
 $('btnLoad').onclick = e => { e.stopPropagation(); S.loaded ? unloadModel() : loadModel(); };
 $('btnManage').onclick = e => { e.stopPropagation(); openStorage(); };
 $('storage').onclick = () => openStorage();
-$('btnSettings').onclick = openSettings; $('btnLearn').onclick = openLearn; $('btnContract').onclick = openContract; 
+$('btnSettings').onclick = openSettings; $('btnLearn').onclick = openLearn; $('btnContract').onclick = openContract;
 /* 2.5 : valeurs réellement lues par le navigateur, affichées dans l'interface avec leur source. Rien n'est estimé. */
 (function fillHardware() {
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -79,7 +78,7 @@ $('btnSettings').onclick = openSettings; $('btnLearn').onclick = openLearn; $('b
     if (!a) { set('hwAdapter', 'aucun adaptateur'); return; }
     const i = a.info || {};
     set('hwAdapter', (i.vendor || 'fabricant non fourni') + ' · ' + (i.architecture || 'architecture non fournie'));
-    set('hwMax', a.limits.maxBufferSize.toLocaleString('fr-BE') + ' o');
+    set('hwMax', bytes(a.limits.maxBufferSize));
   }).catch(() => set('hwAdapter', 'erreur de lecture'));
 })();
 /* 2.9 : flèches du parcours (txt in → RAM, VRAM → RAM, RAM → txt out). Tracées depuis les positions réelles des boîtes ; contrôlées par mesure. */
@@ -109,12 +108,13 @@ $('compareHarness').onclick = () => compareHarness();
 $('btnHw').onclick = () => openHardware(); $('btnTelemetry').onclick = openTelemetry;
 $('tokBar').onclick = openTokenizer; $('decBar').onclick = openDecoder;
 $('cellW').onclick = openWeights; $('cellKV').onclick = openKV; $('cellBuf').onclick = openRamScale; $('scale').onclick = openRamScale;
+$('scale').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRamScale(); } };
 $('cellCtx').onclick = openContext; $('cellCtx').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openContext(); } };
 ['stIn', 'stEmb', 'stBlk', 'stHead'].forEach(id => $(id).onclick = () => openStage(id));
 $('btnArch').onclick = openArch; $('btnEvents').onclick = openEvents; $('stSel').onclick = openSelection; $('stOut').onclick = openSelection;
 $('dlGo').onclick = downloadPack; $('dlStop').onclick = () => dl.abort?.abort();
 $('acqDest').onclick = chooseDest; $('acqImport').onclick = () => { importTarget = selectedAcq === 'runtime' ? 'smol' : selectedAcq; $('folderInput').click(); };
-$('toolInput').onchange = async e => { for (const f of [...e.target.files]) { if (!DTOOL_FILE.has(f.name)) { log('Outils · fichier ignoré : ' + f.name); continue; } await toolAdd(f); } e.target.value = ''; renderAll(); };
+$('toolInput').onchange = async e => { for (const f of [...e.target.files]) { if (!DTOOL_FILE.has(f.name)) { log('Outils · fichier ignoré : ' + f.name); continue; } await toolAdd(f); } e.target.value = ''; renderAll(); if ($('modal').open && $('courseReaderFiles')) courseReaders(); };
 $('acqFilesBtn').onclick = () => { importTarget = selectedAcq === 'runtime' ? 'smol' : selectedAcq; $('fileInput').click(); };
 $('acqLoad').onclick = () => { const p = packById(selectedAcq); if (p.kind === 'Embedding') { encActive = p.id; switchView('embed'); encLoad(); } else { activeId = selectedAcq; switchView('infer'); loadModel(); } };
 $('fileInput').onchange = e => { importFiles(e.target.files, importTarget); e.target.value = ''; if ($('modal').open) openStorage(); };

@@ -1,0 +1,581 @@
+/* =====================================================================
+   NEXUS 6.0 · « Modèles et moteurs »
+   Visuel de référence fourni par Lo (maquette « NEXUS · Modèles et moteurs », testée sur plusieurs écrans).
+   Feuille reprise telle quelle, portée sous #viewModels et préfixée mm- pour ne pas croiser les classes
+   historiques (.flow, .blocks, .chips…). Les règles de scénario (:has sur des radios simulées) sont remplacées
+   par un rendu JavaScript branché sur l'état réel (44-modeles-moteurs.js).
+   ===================================================================== */
+.mm-sprite{position:absolute;width:1px;height:1px;padding:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+main#viewModels{display:block;padding:var(--gap) clamp(18px,2.1vw,40px);overflow:auto;min-height:0}
+main#viewModels[hidden]{display:none}
+#viewModels {
+  --bg:#060b12; --panel:#0b141f; --soft:#101e2b; --border:#223343; --edge:#304558;
+  --white:#eef6ff; --text:#c0cfde; --dim:#91a5b9; --muted:#758ca1;
+  --cyan:#47dfff; --purple:#bb98ff; --amber:#ffbd66; --mint:#57e7b5; --blue:#68bdff;
+  --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  --pad:clamp(16px,1.35vw,26px); --gap:clamp(14px,1.3vw,24px);
+}
+#viewModels * { box-sizing:border-box }
+#viewModels,
+#viewModels h1,
+#viewModels h2,
+#viewModels h3,
+#viewModels p,
+#viewModels fieldset,
+#viewModels figure { margin:0 }
+#viewModels {
+  background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+#viewModels button,
+#viewModels input { font:inherit; color:inherit }
+#viewModels button,
+#viewModels label { cursor:pointer; -webkit-tap-highlight-color:transparent }
+#viewModels button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:none; border:0; padding:0 }
+#viewModels fieldset { min-width:0; padding:0; border:0 }
+#viewModels legend { padding:0 }
+#viewModels svg { display:block; flex:none }
+#viewModels .mm-ico { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+#viewModels .mm-sprite,
+#viewModels .mm-sr {
+  position:absolute; width:1px; height:1px; padding:0; border:0; clip-path:inset(50%); overflow:hidden; white-space:nowrap
+}
+#viewModels :focus-visible,
+#viewModels label:has(input:focus-visible) { outline:2px solid #e8fbff; outline-offset:3px }
+#viewModels h1,
+#viewModels h2,
+#viewModels h3,
+#viewModels strong,
+#viewModels b { color:var(--white) }
+#viewModels h2 { font-size:17px; font-weight:600; letter-spacing:-.3px }
+#viewModels .mm-heading,
+#viewModels .mm-heading h2,
+#viewModels .mm-motion,
+#viewModels .mm-selection,
+#viewModels .mm-hardware h3,
+#viewModels .mm-stats,
+#viewModels .mm-memory h3,
+#viewModels .mm-legend,
+#viewModels .mm-status { display:flex; align-items:center }
+#viewModels .mm-reset { color:var(--text); font-weight:500; font-size:13px }
+#viewModels .mm-reset .mm-ico { width:16px; height:16px }
+#viewModels .mm-reset:hover { color:var(--cyan) }
+#viewModels .mm-explain {
+  background:var(--panel); width:min(520px,92vw); max-height:calc(100dvh - 28px); overflow:auto; overscroll-behavior:contain; margin:auto; padding:24px;
+  color:var(--text); border:1px solid var(--edge); border-radius:14px; box-shadow:0 25px 100px #000b
+}
+#viewModels .mm-explain::backdrop { background:#02070dd6; backdrop-filter:blur(4px) }
+#viewModels .mm-explain h2 { display:flex; gap:14px; align-items:center; justify-content:space-between; margin-bottom:18px }
+#viewModels .mm-explain p { margin-top:12px; line-height:1.6 }
+#viewModels .mm-explain strong { color:var(--cyan) }
+#viewModels .mm-explain button { flex:none; height:30px; width:30px; border-radius:6px; background:var(--soft) }
+#viewModels .mm-explain .mm-fine { margin-top:20px; padding-top:16px; border-top:1px solid var(--border); font-size:13px; color:var(--dim) }
+#viewModels .mm-form { display:grid; grid-template-columns:clamp(318px,23vw,398px) minmax(0,1fr); gap:var(--gap) }
+#viewModels .mm-panel { background:var(--panel); border:1px solid var(--border); border-radius:13px; min-width:0; overflow:hidden }
+#viewModels .mm-heading { min-height:59px; padding:12px var(--pad); justify-content:space-between; border-bottom:1px solid var(--border); gap:12px }
+#viewModels .mm-heading h2 { gap:11px }
+#viewModels .mm-heading h2 .mm-ico { color:var(--cyan) }
+#viewModels .mm-reset { gap:6px; color:var(--dim); font-size:12px; min-height:30px }
+#viewModels .mm-config,
+#viewModels .mm-controls,
+#viewModels .mm-diagram { display:flex; flex-direction:column }
+#viewModels .mm-controls { flex:1; padding-inline:var(--pad); justify-content:space-evenly }
+#viewModels .mm-controls section { padding-block:clamp(14px,1.9vh,22px) }
+#viewModels .mm-controls section+section { border-top:1px solid var(--border) }
+#viewModels .mm-selection { font-size:14px; color:var(--white); font-weight:600; gap:9px; margin-bottom:11px }
+#viewModels .mm-num { font:600 12px var(--mono); color:var(--cyan); letter-spacing:.4px }
+#viewModels .mm-pick { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+#viewModels .mm-choice {
+  position:relative; border:1px solid #293b4b; background:#0e1b28; border-radius:8px;
+  transition:border-color .15s,background .15s; display:flex; align-items:center; gap:10px;
+  --sel:var(--cyan); min-width:0
+}
+#viewModels .mm-choice:hover { background:#132838; border-color:#476077 }
+#viewModels .mm-choice:has(input:checked) {
+  border-color:color-mix(in srgb,var(--sel) 83%,#0d1620);
+  background:color-mix(in srgb,var(--sel) 9%,#0c1825); color:var(--sel);
+  box-shadow:inset 0 0 20px color-mix(in srgb,var(--sel) 4%,transparent)
+}
+#viewModels .mm-choice:has(input:checked) b { color:var(--sel) }
+#viewModels .mm-type { flex-direction:column; gap:6px; padding:10px 4px; font-size:13px; font-weight:500; justify-content:center }
+#viewModels .mm-pictos { display:flex; align-items:center; gap:9px; color:#aabed2 }
+#viewModels .mm-pictos .mm-ico { width:21px; height:21px; stroke-width:1.7 }
+#viewModels .mm-pictos .mm-ico:nth-child(2) { width:15px; color:#668199 }
+#viewModels .mm-type:has(:checked) .mm-pictos,
+#viewModels .mm-type:has(:checked) .mm-ico { color:inherit }
+#viewModels .mm-type .mm-tick {
+  display:none; position:absolute; right:6px; top:6px; border-radius:50%; width:14px;
+  height:14px; background:var(--cyan); place-items:center
+}
+#viewModels .mm-type:has(:checked) .mm-tick { display:grid }
+#viewModels .mm-type .mm-tick .mm-ico { color:#052332; stroke-width:3; width:11px; height:11px }
+#viewModels .mm-options { display:grid; gap:8px }
+#viewModels .mm-option { padding:10px 12px; font-size:13.5px; min-height:46px }
+#viewModels .mm-option b,
+#viewModels .mm-device b { font-weight:600 }
+#viewModels .mm-option .mm-ico { height:19px; width:19px }
+#viewModels .mm-option .mm-meta { font:12px var(--mono); margin-left:auto; color:var(--dim); white-space:nowrap }
+#viewModels .mm-option:has(:checked) .mm-meta { color:inherit }
+#viewModels .mm-option::before {
+  content:""; width:13px; height:13px; border:1.4px solid #597083; border-radius:50%; flex:none; box-sizing:border-box
+}
+#viewModels .mm-option:has(:checked)::before { border-color:var(--sel); background:radial-gradient(circle,var(--sel) 0 3px,transparent 3.6px) }
+#viewModels .mm-option.mm-model { --sel:var(--purple) }
+#viewModels .mm-engine { --sel:var(--amber) }
+#viewModels .mm-engine .mm-meta { font-size:11px; border:1px solid #3b4a57; border-radius:4px; padding:2px 6px; letter-spacing:.4px }
+#viewModels .mm-engine:has(:checked) .mm-meta { border-color:#785734 }
+#viewModels .mm-unavailable { color:var(--muted); background:#0a131e; border-style:dashed; cursor:default }
+#viewModels .mm-unavailable b,
+#viewModels .mm-unavailable .mm-meta { color:inherit }
+#viewModels .mm-unavailable:hover { background:#0a131e; border-color:var(--edge) }
+#viewModels .mm-unavailable .mm-ico { height:15px; width:15px }
+#viewModels .mm-hint { color:var(--dim); font-size:12px; margin-top:8px }
+#viewModels .mm-device { justify-content:center; padding:11px 6px; gap:10px; font-size:14px }
+#viewModels .mm-device .mm-ico { width:24px; height:24px }
+#viewModels .mm-device small { display:block; color:var(--dim); font:12px/1.3 var(--mono); margin-top:2px }
+#viewModels .mm-device:has(:checked) small { color:inherit }
+#viewModels .mm-device.mm-gpu { --sel:var(--blue) }
+#viewModels .mm-motion { gap:10px; font-size:12.5px; color:var(--text); border-radius:5px; min-height:30px }
+#viewModels .mm-switch { width:32px; height:18px; background:#273a49; border-radius:20px; padding:3px; transition:background .18s }
+#viewModels .mm-switch::before { content:""; display:block; width:12px; height:12px; border-radius:50%; background:var(--dim); transition:transform .18s }
+#viewModels .mm-motion:has(:checked) .mm-switch { background:var(--cyan) }
+#viewModels .mm-motion:has(:checked) .mm-switch::before { transform:translateX(14px); background:#0b2232 }
+#viewModels .mm-info {
+  display:inline-grid; place-items:center; vertical-align:middle; font:600 10px/1 var(--mono); letter-spacing:0;
+  border:1px solid; border-radius:50%; color:var(--dim); width:14px; height:14px; text-transform:none; flex:none
+}
+#viewModels .mm-role button { color:inherit; font:inherit; letter-spacing:inherit; text-transform:inherit; padding:4px; margin:-4px; border-radius:4px }
+#viewModels .mm-role .mm-info { color:color-mix(in srgb,var(--hue) 65%,#586779); font-weight:400 }
+#viewModels .mm-hardware .mm-info { margin-left:-3px; position:relative }
+#viewModels .mm-hardware .mm-info::after { content:""; position:absolute; inset:-7px }
+#viewModels .mm-hardware .mm-info:hover,
+#viewModels .mm-role button:hover .mm-info { color:var(--white); background:#253f53 }
+#viewModels .mm-explain { --accent:var(--cyan) }
+#viewModels .mm-explain h2 { font-size:19px; line-height:1.3 }
+#viewModels .mm-explain strong { color:var(--accent) }
+#viewModels .mm-example { border:1px solid var(--border); background:#070f18; border-radius:9px; padding:16px; margin:18px 0; color:var(--accent); line-height:1.6 }
+#viewModels .mm-example.mm-gist { display:flex; align-items:center; flex-wrap:wrap; gap:7px 12px; font:600 14px/1.6 var(--mono) }
+#viewModels .mm-example.mm-gist .mm-ico { width:17px }
+#viewModels .mm-example .mm-label { font:12px var(--mono); color:var(--dim); margin-bottom:12px }
+#viewModels .mm-example .mm-compare { display:grid; grid-template-columns:1fr auto; gap:5px 16px; align-items:center; color:var(--text); font-size:13px }
+#viewModels .mm-compare + .mm-compare { margin-top:12px }
+#viewModels .mm-compare b { color:var(--purple); font:14px var(--mono) }
+#viewModels .mm-example .mm-track { height:9px; background:#213348; grid-column:1/-1; border-radius:2px; overflow:hidden }
+#viewModels .mm-example .mm-track i { display:block; height:100%; background:var(--purple) }
+#viewModels .mm-example .mm-meter { margin:8px 0 15px }
+#viewModels .mm-example .mm-part { font:13px var(--mono); color:var(--text); display:flex; justify-content:space-between; margin-block:8px }
+#viewModels .mm-part:last-child { margin-bottom:0 }
+#viewModels .mm-example .mm-part:first-child b { color:var(--purple) }
+#viewModels .mm-example .mm-part:nth-child(3) b { color:var(--amber) }
+#viewModels #weights { --accent:var(--purple) }
+#viewModels #engine-guide { --accent:var(--amber) }
+#viewModels #result { --accent:var(--mint) }
+#viewModels #result .mm-example { display:flex; align-items:center; gap:18px }
+#viewModels #result svg.mm-sample { width:76px; height:61px }
+#viewModels #result .mm-label { margin-bottom:2px }
+#viewModels .mm-spectrum { display:block; width:100%; height:86px; border-radius:4px }
+#viewModels .mm-scale { display:flex; justify-content:space-between; gap:8px; margin:5px 0 -4px; font:12px var(--mono); color:var(--dim) }
+@media (max-width:520px) {
+#viewModels .mm-explain { padding:18px }
+#viewModels .mm-explain h2 { font-size:17px }
+#viewModels .mm-example { padding:12px }
+}
+#viewModels .mm-board {
+  --side:clamp(16px,1.8vw,32px); padding:0 var(--side) var(--side);
+  display:flex; flex:1; flex-direction:column; position:relative; isolation:isolate;
+  background:radial-gradient(ellipse at 42% 23%,#11203166,transparent 58%),#08111b
+}
+#viewModels .mm-board::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(#6f9dbe28 .85px,transparent 1px) center top / 16px 16px;
+  mask-image:linear-gradient(black 40%,#0004)
+}
+#viewModels .mm-flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-top:clamp(24px,3.8vh,46px); flex:auto; align-items:start }
+#viewModels .mm-node { --hue:var(--cyan); text-align:center; display:flex; flex-direction:column; align-items:center; min-width:0; position:relative }
+#viewModels .mm-node:nth-child(2) { --hue:var(--purple) }
+#viewModels .mm-node:nth-child(3) { --hue:var(--amber); align-self:stretch }
+#viewModels .mm-node:nth-child(4) { --hue:var(--mint) }
+#viewModels .mm-role { display:flex; align-items:center; justify-content:center; gap:9px; font:600 12px/1.2 var(--mono); letter-spacing:1.75px; text-transform:uppercase; color:var(--hue) }
+#viewModels .mm-art {
+  width:100%; height:clamp(136px,min(12vw,20vh),210px); margin-block:7px; color:var(--hue);
+  position:relative; display:grid; place-items:center;
+  background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--hue) 11%,transparent),transparent)
+}
+#viewModels .mm-artwork { display:block; width:78%; height:100%; position:absolute; overflow:visible }
+#viewModels .mm-node:nth-child(2) .mm-artwork,
+#viewModels .mm-node:nth-child(3) .mm-artwork { width:82% }
+#viewModels .mm-node strong { font-size:clamp(16px,1.23vw,22px); line-height:1.3; font-weight:600; letter-spacing:-.3px; margin-inline:5px }
+#viewModels .mm-caption { color:#a0b6ca; font:clamp(12px,.88vw,14px)/1.45 var(--mono); margin-top:6px; padding-inline:4px; max-width:100% }
+#viewModels .mm-caption .mm-quote { font:italic clamp(13px,1vw,16px)/1.4 "Segoe UI",sans-serif; color:#bcd8d0 }
+#viewModels .mm-cable {
+  --hue:var(--cyan); position:absolute; top:50%; left:85%; width:30%; height:2px; color:var(--hue);
+  background:color-mix(in srgb,currentColor 53%,transparent); filter:drop-shadow(0 0 6px color-mix(in srgb,currentColor 45%,transparent)); z-index:1
+}
+#viewModels .mm-node:nth-child(2) .mm-cable { --hue:var(--purple) }
+#viewModels .mm-node:nth-child(3) .mm-cable { --hue:var(--mint) }
+#viewModels .mm-cable::before,
+#viewModels .mm-cable::after,
+#viewModels .mm-junction::before,
+#viewModels .mm-wire::after { content:""; position:absolute }
+#viewModels .mm-cable::before { width:6px; height:6px; border-radius:50%; border:1.5px solid; background:#0a1321; left:0; top:50%; transform:translateY(-50%) }
+#viewModels .mm-cable::after { right:0; top:50%; transform:translateY(-50%) rotate(45deg); width:7px; height:7px; border:solid currentColor; border-width:2px 2px 0 0 }
+#viewModels .mm-cable i,
+#viewModels .mm-wire i { height:2px; display:block; width:22%; position:absolute; left:34%; background:currentColor; border-radius:2px; box-shadow:0 0 10px currentColor }
+#viewModels .mm-node:nth-child(3)::after {
+  content:""; flex:1; width:2px; margin-top:13px;
+  background:linear-gradient(var(--amber),var(--wire)); min-height:10px
+}
+#viewModels .mm-junction { position:relative; height:62px; flex:none; margin-bottom:0 }
+#viewModels .mm-junction::before { left:62.5%; top:0; width:9px; height:9px; box-sizing:border-box; border:2px solid var(--wire); border-radius:50%; background:#0f1a28; transform:translate(-50%,-40%); z-index:2 }
+#viewModels .mm-wire {
+  position:absolute; height:100%; top:0; color:var(--wire); border:2px solid;
+  border-bottom:0; filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 25%,transparent))
+}
+#viewModels .mm-leftwire { left:calc(25% - var(--gap)/4); right:37.5%; border-right:0; border-top-left-radius:14px }
+#viewModels .mm-rightwire { left:62.5%; right:calc(25% - var(--gap)/4); border-left:0; border-top-right-radius:14px }
+#viewModels .mm-wire::after { bottom:3px; width:7px; height:7px; transform:rotate(45deg); border:solid; border-width:0 2px 2px 0 }
+#viewModels .mm-leftwire::after { left:-5.5px }
+#viewModels .mm-rightwire::after { right:-5.5px }
+#viewModels .mm-wire span {
+  position:absolute; top:46%; transform:translate(-50%,-50%); left:-1px; border:1px solid;
+  background:#10232d; color:inherit; font:600 12px/1.2 var(--mono); letter-spacing:.45px; border-radius:5px; padding:4px 11px
+}
+#viewModels .mm-rightwire span { left:calc(100% + 1px); background:#102030 }
+#viewModels .mm-wire i { top:-2px; width:24px; background:#f6fcff }
+#viewModels .mm-offline { border-style:dashed; color:#405365; filter:none }
+#viewModels .mm-offline i { display:none }
+#viewModels .mm-offline span { color:var(--dim); background:#0c1622; border-color:#374958 }
+#viewModels .mm-machines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap) }
+#viewModels .mm-hardware {
+  --lit:var(--cyan); --inset:clamp(15px,1.35vw,25px);
+  display:flex; flex-direction:column; padding:var(--inset); border-radius:11px; position:relative;
+  border:1px solid color-mix(in srgb,var(--lit) 44%,#132532);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--lit) 4%,#0b1722),transparent 74%),#0a1622;
+  box-shadow:inset 0 1px 14px #40d7ff05, 0 8px 26px #0001
+}
+#viewModels .mm-hardware.mm-graphics { --lit:var(--blue) }
+#viewModels .mm-hardware.mm-sleep { --lit:#8ca1b4; border-color:#293948; background:#0c1621; box-shadow:none }
+#viewModels .mm-hardware h3,
+#viewModels .mm-memory h3 { font-weight:600; font-size:18px; letter-spacing:.4px; gap:10px }
+#viewModels .mm-hardware .mm-ico { width:23px; height:23px; color:var(--lit) }
+#viewModels .mm-hardware h3 small { font-size:13px; font-weight:400; color:var(--dim); letter-spacing:0 }
+#viewModels .mm-status,
+#viewModels .mm-amount { margin-left:auto; letter-spacing:0; white-space:nowrap; font-family:var(--mono) }
+#viewModels .mm-status { gap:7px; font-size:12px; color:var(--mint); font-weight:400 }
+#viewModels .mm-status::before { width:6px; height:6px; content:""; background:currentColor; border-radius:50%; box-shadow:0 0 7px #55ffc977 }
+#viewModels .mm-sleep h3,
+#viewModels .mm-sleep .mm-amount { color:#a1b4c8 }
+#viewModels .mm-sleep .mm-status { color:#93a6b8 }
+#viewModels .mm-sleep .mm-status::before { background:none; border:1px solid; box-shadow:none }
+#viewModels .mm-stats { gap:7px; justify-content:space-between; color:var(--dim); font-size:13px; margin-top:14px; flex-wrap:wrap }
+#viewModels .mm-stats b { font-weight:600 }
+#viewModels .mm-stats .mm-load { color:var(--lit); font:600 14px var(--mono) }
+#viewModels .mm-chips { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-top:12px; height:clamp(35px,4.7vh,54px) }
+#viewModels .mm-chips span {
+  background:#142535; color:var(--muted); border:1px solid #293d50; border-radius:5px;
+  font:13px var(--mono); display:grid; place-items:center; position:relative
+}
+#viewModels .mm-chips span.mm-busy {
+  background:linear-gradient(150deg,#105069,#0c3042); color:#86f4ff; border:1px solid #288aa5;
+  box-shadow:inset 0 0 12px #25e3ff0b
+}
+#viewModels .mm-chips .mm-busy::after { content:""; width:38%; height:2px; background:var(--cyan); box-shadow:0 0 7px #42e1ff80; position:absolute; bottom:0; border-radius:2px }
+#viewModels .mm-blocks { gap:5px; grid-template-columns:repeat(4,1fr) }
+#viewModels .mm-blocks span { display:grid; grid-template:repeat(3,1fr)/repeat(8,1fr); padding:5px; gap:3px; background:#0a1622; border-color:#233545 }
+#viewModels .mm-blocks i { width:100%; height:100%; background:#283e51; border-radius:1px }
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks i { background:#327fbd }
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks i:nth-child(3n),
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks i:nth-child(5n+1) { background:#61bdff }
+#viewModels .mm-graphics:not(.mm-sleep) .mm-blocks span { border-color:#315776; background:#0c253a }
+#viewModels .mm-stats.mm-idle { color:#91a5b8 }
+#viewModels .mm-bridge { display:flex; align-items:center; gap:7px; margin-block:clamp(10px,1.6vh,20px) }
+#viewModels .mm-bridge::before,
+#viewModels .mm-bridge::after { content:""; height:1px; background:#233647 }
+#viewModels .mm-bridge::before { width:16px }
+#viewModels .mm-bridge::after { flex:1 }
+#viewModels .mm-bridge .mm-ico { width:18px; height:22px; stroke-width:2 }
+#viewModels .mm-sleep .mm-bridge .mm-ico { color:#496177 }
+#viewModels .mm-memory { margin-top:auto }
+#viewModels .mm-amount { font-size:17px; font-weight:600; color:var(--white) }
+#viewModels .mm-hardware .mm-amount small { margin-right:8px; font:12px "Segoe UI",sans-serif }
+@media (max-width:1310px) {
+#viewModels .mm-hardware .mm-amount small { display:none }
+}
+#viewModels .mm-meter { display:flex; height:clamp(18px,2.4vh,30px); border-radius:4px; overflow:hidden; background:#25384a; margin:15px 0 12px; position:relative }
+#viewModels .mm-meter::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(2% - 2px),#0b1a26 calc(2% - 2px) 2%) }
+#viewModels .mm-meter i { width:var(--w); background:var(--purple) }
+#viewModels .mm-meter i+i { width:var(--scratch); background:var(--amber) }
+#viewModels .mm-meter.mm-idle { background:repeating-linear-gradient(125deg,#142332 0 5px,#203142 5px 8px) }
+#viewModels .mm-meter.mm-idle::after { display:none }
+#viewModels .mm-legend { gap:5px 15px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); min-height:21px }
+#viewModels .mm-legend > span { display:flex; align-items:center; gap:6px }
+#viewModels .mm-legend b { font:13px var(--mono); color:var(--text); white-space:nowrap }
+#viewModels .mm-legend > span::before { content:""; background:var(--purple); width:8px; height:8px; flex:none; border-radius:2px }
+#viewModels .mm-legend > span:nth-child(2)::before,
+#viewModels .mm-legend > .mm-prep::before { background:var(--amber) }
+#viewModels .mm-legend > span:last-child::before { background:#3a526a }
+#viewModels .mm-lesson { display:flex; gap:13px; padding:17px var(--side, var(--pad)); border-top:1px solid var(--border); background:#0d1a26; align-items:flex-start }
+#viewModels .mm-lesson .mm-ico { color:var(--cyan); margin-top:1px }
+#viewModels .mm-lesson p { line-height:1.6; font-size:14px; text-wrap:pretty }
+#viewModels .mm-lesson strong { font-weight:600 }
+#viewModels .mm-lesson .mm-weights { color:var(--purple); font-weight:600 }
+#viewModels .mm-lesson .mm-target { color:var(--wire); font-weight:600 }
+@keyframes mm-packet { from { left:6%; opacity:0 } 15%,78% { opacity:1 } to { left:76%; opacity:0 } }
+@keyframes mm-signal { 0%,100% { transform:scaleY(.75) } 48% { transform:scaleY(1.05) } }
+@media (prefers-reduced-motion:no-preference) {
+#viewModels.mm-anim .mm-cable i,
+#viewModels.mm-anim .mm-wire i { animation:mm-packet 2.4s ease-in-out infinite }
+#viewModels.mm-anim .mm-leftwire i { animation-direction:reverse; animation-duration:2.9s }
+#viewModels.mm-anim .mm-node:nth-child(2) .mm-cable i { animation-delay:.4s }
+#viewModels.mm-anim .mm-node:nth-child(3) .mm-cable i { animation-delay:.8s }
+#viewModels.mm-anim .mm-sound path { transform-origin:center; animation:mm-signal 1.4s ease-in-out infinite alternate }
+#viewModels.mm-anim .mm-sound path:nth-child(even) { animation-delay:-.85s }
+#viewModels.mm-anim .mm-sound path:nth-child(3n) { animation-delay:-.45s }
+}
+@media (prefers-reduced-motion:reduce) {
+#viewModels .mm-motion { display:none }
+#viewModels * { transition:none !important }
+}
+#viewModels .mm-form { --wire:var(--cyan) }
+#viewModels .mm-in-task,
+#viewModels .mm-in-run,
+#viewModels .mm-if-gpu,
+#viewModels .mm-if-gg,
+#viewModels .mm-if-chat { display:none }
+@media (max-width:1230px) {
+#viewModels .mm-board { --side:15px }
+#viewModels .mm-hardware { --inset:14px }
+#viewModels .mm-hardware h3 { gap:8px; font-size:16px }
+#viewModels .mm-hardware h3 small,
+#viewModels .mm-legend,
+#viewModels .mm-stats { font-size:12px }
+#viewModels .mm-legend { column-gap:10px }
+#viewModels .mm-legend b { font-size:12px }
+#viewModels .mm-legend > span { gap:4px }
+#viewModels .mm-chips { gap:4px }
+#viewModels .mm-blocks span { padding:4px; gap:2px }
+#viewModels .mm-amount { font-size:15px }
+#viewModels .mm-flow { padding-top:34px }
+#viewModels .mm-art { height:136px }
+}
+@media (min-width:981px) and (max-width:1110px) {
+#viewModels .mm-hardware h3 small { display:none }
+#viewModels .mm-legend { display:grid; grid-template-columns:repeat(3,1fr) }
+#viewModels .mm-legend > span { display:grid; grid-template-columns:auto 1fr; gap:1px 5px }
+#viewModels .mm-legend b { grid-column:2 }
+#viewModels .mm-legend > span::before { align-self:center }
+#viewModels .mm-art { height:115px }
+#viewModels .mm-caption,
+#viewModels .mm-caption .mm-quote { font-size:12px }
+#viewModels .mm-node strong { font-size:15px }
+#viewModels .mm-stats { min-height:36px; align-content:center; gap:0 12px }
+#viewModels .mm-chips:not(.mm-blocks) span { font-size:11px }
+#viewModels .mm-board { --side:13px }
+}
+@media (min-width:981px) {
+#viewModels {
+    --rh:clamp(0px,1vh - 7.2px,3.6px);
+    --top-h:min(66px,50px + 9 * var(--rh));
+    --gap:clamp(12px,min(1.3vw,12px + 3.5 * var(--rh)),24px)
+  }
+#viewModels .mm-form { min-height:100% }
+#viewModels .mm-heading { min-height:calc(44px + 6 * var(--rh)); padding-block:6px }
+#viewModels .mm-controls section { padding-block:calc(8px + 4 * var(--rh)) }
+#viewModels .mm-selection { margin-bottom:calc(6px + 2 * var(--rh)) }
+#viewModels .mm-type { padding-block:calc(5px + 2 * var(--rh)); gap:calc(4px + var(--rh)) }
+#viewModels .mm-pick,
+#viewModels .mm-options { gap:calc(6px + var(--rh)) }
+#viewModels .mm-option { min-height:calc(36px + 4 * var(--rh)); padding-block:6px }
+#viewModels .mm-device { padding-block:calc(5px + 2.5 * var(--rh)) }
+#viewModels .mm-hint { margin-top:calc(4px + var(--rh)) }
+#viewModels .mm-lesson { padding-block:calc(10px + 3 * var(--rh)) }
+#viewModels .mm-flow { padding-top:calc(16px + 6 * var(--rh)) }
+#viewModels .mm-art { height:min(13vw,106px + 31 * var(--rh)); margin-block:calc(4px + var(--rh)) }
+#viewModels .mm-junction { height:calc(50px + 4.5 * var(--rh)) }
+#viewModels .mm-board { padding-bottom:min(var(--side),15px + 5 * var(--rh)) }
+#viewModels .mm-hardware { padding-block:calc(12px + 3.2 * var(--rh)) }
+#viewModels .mm-stats,
+#viewModels .mm-chips,
+#viewModels .mm-meter { margin-top:calc(9px + 2 * var(--rh)) }
+#viewModels .mm-bridge { margin-block:calc(6px + 3 * var(--rh)) }
+#viewModels .mm-meter { margin-bottom:calc(8px + 1.5 * var(--rh)) }
+}
+@media (min-width:981px) and (max-width:1110px) and (max-height:805px) {
+#viewModels .mm-art { height:105px }
+#viewModels .mm-stats { min-height:20px; font-size:11.5px }
+#viewModels .mm-lesson { padding-block:8px; font-size:13px }
+#viewModels .mm-stats .mm-load { font-size:12px }
+}
+@media (max-width:980px) {
+#viewModels { --gap:14px }
+#viewModels .mm-form { grid-template-columns:100% }
+#viewModels .mm-heading { padding-block:8px; min-height:48px }
+#viewModels .mm-controls { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-block:14px }
+#viewModels .mm-controls section { padding:0; border-top:none !important }
+#viewModels .mm-controls section:first-child,
+#viewModels .mm-controls section:last-child { grid-column:1/-1 }
+#viewModels .mm-controls section:first-child .mm-pick { grid-template-columns:repeat(6,1fr) }
+#viewModels .mm-type { padding:8px 2px; font-size:12px; gap:4px }
+#viewModels .mm-type .mm-tick { top:3px; right:3px; width:12px; height:12px }
+#viewModels .mm-pictos { gap:6px }
+#viewModels .mm-pictos .mm-ico { width:18px; height:18px }
+#viewModels .mm-selection { margin-bottom:7px }
+#viewModels .mm-option { min-height:40px; padding:8px 10px }
+#viewModels .mm-hint { font-size:11.5px }
+#viewModels .mm-device { padding-block:10px }
+#viewModels .mm-device small { display:inline; margin-left:9px }
+#viewModels .mm-board { --side:16px }
+#viewModels .mm-flow { padding-top:24px }
+#viewModels .mm-art { height:clamp(110px,16vw,144px) }
+}
+@media (max-width:780px) {
+#viewModels .mm-controls section:first-child .mm-pick { grid-template-columns:repeat(3,1fr) }
+#viewModels .mm-type .mm-tick { top:5px; right:5px }
+#viewModels .mm-hardware h3 small { display:none }
+#viewModels .mm-legend { display:grid; grid-template-columns:repeat(3,1fr) }
+#viewModels .mm-legend > span { display:grid; grid-template-columns:auto 1fr; gap:2px 6px }
+#viewModels .mm-legend b { grid-column:2 }
+#viewModels .mm-legend > span::before { align-self:center }
+#viewModels .mm-caption,
+#viewModels .mm-caption .mm-quote { font-size:12px }
+#viewModels .mm-node strong { font-size:14px }
+#viewModels .mm-node:nth-child(3)::after { min-height:18px }
+#viewModels .mm-stats { min-height:35px; align-content:center; gap:0 12px }
+#viewModels .mm-chips:not(.mm-blocks) span { font-size:11px }
+#viewModels .mm-art { margin-block:3px }
+#viewModels .mm-legend:not(:has(span)) { display:block }
+}
+@media (max-width:650px) {
+#viewModels h2 { font-size:15px }
+#viewModels .mm-heading h2 { gap:7px }
+#viewModels .mm-controls { grid-template-columns:1fr; padding:12px; gap:12px }
+#viewModels .mm-controls section:first-child .mm-pick { gap:6px }
+#viewModels .mm-selection { font-size:13px }
+#viewModels .mm-option { min-height:44px }
+#viewModels .mm-pictos { gap:4px }
+#viewModels .mm-type { font-size:11.5px }
+#viewModels .mm-type .mm-tick { top:3px; right:3px }
+#viewModels .mm-device { gap:5px }
+#viewModels .mm-device b { font-size:13px }
+#viewModels .mm-device small { margin-left:6px }
+#viewModels .mm-device .mm-ico { width:18px; height:18px }
+#viewModels .mm-board { --side:12px }
+#viewModels .mm-flow { grid-template-columns:1fr; gap:18px; padding:16px 0 }
+#viewModels .mm-node { display:grid; grid-template-columns:35% minmax(0,1fr); align-content:center; column-gap:14px; text-align:left }
+#viewModels .mm-art { grid-column:1; grid-row:1/4; height:88px; width:100%; margin:0 }
+#viewModels .mm-node .mm-artwork,
+#viewModels .mm-node:nth-child(2) .mm-artwork,
+#viewModels .mm-node:nth-child(3) .mm-artwork { width:100% }
+#viewModels .mm-node strong { margin:2px 0 0; font-size:16px }
+#viewModels .mm-role { justify-content:flex-start; font-size:11px; align-self:end }
+#viewModels .mm-caption { padding:0; margin:2px 0 0; align-self:start }
+#viewModels .mm-caption,
+#viewModels .mm-caption .mm-quote { font-size:13px }
+#viewModels .mm-node:nth-child(3)::after,
+#viewModels .mm-junction { display:none }
+#viewModels .mm-cable { width:24px; left:calc(50% - 12px); transform:rotate(90deg); top:calc(100% + 8px) }
+#viewModels .mm-machines { grid-template-columns:1fr; gap:10px }
+#viewModels .mm-hardware h3 small { display:block }
+#viewModels .mm-hardware h3 { font-size:15px; gap:7px }
+#viewModels .mm-hardware .mm-ico { width:19px }
+#viewModels .mm-stats { min-height:0; margin-top:10px; gap:4px }
+#viewModels .mm-chips { margin-top:9px }
+#viewModels .mm-bridge { margin-block:7px }
+#viewModels .mm-lesson { gap:9px; padding:13px 12px }
+#viewModels .mm-lesson p { font-size:13px }
+#viewModels .mm-motion { font-size:0; gap:0 }
+#viewModels .mm-heading { padding-inline:12px }
+}
+@media (max-width:385px) {
+#viewModels .mm-controls { padding-inline:9px }
+#viewModels .mm-type { font-size:11px }
+#viewModels .mm-type .mm-tick { display:none !important }
+#viewModels .mm-device small { display:block; margin-left:0 }
+#viewModels .mm-hardware h3 small { display:none }
+#viewModels .mm-type:has(:checked) { font-weight:700; text-decoration:underline; text-underline-offset:3px }
+#viewModels .mm-hardware { --inset:11px }
+#viewModels .mm-board { --side:9px }
+}
+
+/* ---------- 6.0 : compléments au visuel de référence (état réel, actions) ---------- */
+#viewModels .mm-form.mm-gpu { --wire:var(--blue) }
+#viewModels .mm-tools { display:flex; align-items:center; gap:16px }
+#viewModels .mm-guide { color:var(--text); font-weight:500; font-size:13px; gap:8px; background:#0f1d2b; border:1px solid var(--edge); padding:6px 11px; border-radius:7px }
+#viewModels .mm-guide .mm-ico { width:16px; height:16px; color:var(--cyan) }
+#viewModels .mm-guide:hover { color:var(--cyan) }
+#viewModels .mm-reset:disabled { opacity:.45; cursor:default }
+/* Pastille d'état sur une transformation : modèle chargé (vert), en chargement (ambre). */
+#viewModels .mm-type[data-state=selected] { --sel:var(--purple) }
+#viewModels .mm-type[data-state=loaded] { --sel:var(--mint) }
+#viewModels .mm-type[data-state=loading] { --sel:var(--amber) }
+#viewModels .mm-type[data-state=error] { --sel:#ff8585 }
+#viewModels .mm-type:not([data-state=""]) {
+  background:color-mix(in srgb,var(--sel) 12%,#0c1825); color:var(--sel);
+  border-color:color-mix(in srgb,var(--sel) 55%,#0d1620)
+}
+#viewModels .mm-type:not([data-state=""]) .mm-pictos { color:inherit }
+#viewModels .mm-type:not([data-state=""])::before {
+  content:""; position:absolute; left:7px; top:7px; width:8px; height:8px; border:2px solid currentColor; border-radius:50%
+}
+#viewModels .mm-type[data-state=loaded]::before { background:currentColor; box-shadow:0 0 7px #55ffc977 }
+#viewModels .mm-type[data-state=loading]::before { border-style:dotted }
+#viewModels .mm-type[data-state=error]::before { border-radius:1px; transform:rotate(45deg) }
+#viewModels .mm-type[data-state]:has(:checked) { border-color:var(--sel); box-shadow:inset 0 0 0 1px var(--sel) }
+#viewModels .mm-type:hover { filter:brightness(1.16) }
+
+/* Option non téléchargée : verrou + lien vers Téléchargement. */
+#viewModels .mm-option .mm-go { margin-left:auto; font:12px var(--mono); color:var(--cyan); border:1px solid #2b5468; border-radius:4px; padding:2px 7px; white-space:nowrap }
+#viewModels .mm-option .mm-go:hover { background:#11303f }
+#viewModels .mm-option.mm-unavailable .mm-why { margin-left:auto; font:11px var(--mono); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#viewModels .mm-option > b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#viewModels .mm-option.mm-unavailable::before { border-style:dashed }
+#viewModels .mm-device.mm-unavailable small { color:var(--muted) }
+/* Réglages fins sous la cible : threads WASM, réglages du moteur iframe. */
+#viewModels .mm-fine { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--dim) }
+#viewModels .mm-fine select { background:#0e1b28; border:1px solid #293b4b; border-radius:6px; color:var(--white); font:12px var(--mono); padding:4px 6px }
+#viewModels .mm-fine select:disabled { opacity:.5 }
+#viewModels .mm-link { color:var(--cyan); font-size:12px; text-decoration:underline; text-underline-offset:3px }
+/* Mémoire : état et action du modèle sélectionné. */
+#viewModels .mm-act { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+#viewModels .mm-state { font:12px/1.4 var(--mono); color:var(--dim); flex:1 1 150px; min-width:0 }
+#viewModels .mm-state b { color:var(--white); font-weight:600 }
+#viewModels .mm-state.mm-ok b { color:var(--mint) }
+#viewModels .mm-state.mm-warn b { color:var(--amber) }
+#viewModels .mm-state.mm-bad b { color:#ff8b8b }
+#viewModels .mm-btn { border:1px solid color-mix(in srgb,var(--cyan) 70%,#0d1620); background:color-mix(in srgb,var(--cyan) 12%,#0c1825); color:var(--cyan); font-weight:600; font-size:13.5px; padding:9px 16px; border-radius:8px; min-height:40px }
+#viewModels .mm-btn:hover:not(:disabled) { background:color-mix(in srgb,var(--cyan) 20%,#0c1825) }
+#viewModels .mm-btn.mm-quiet { border-color:var(--edge); background:var(--soft); color:var(--text); font-weight:500 }
+#viewModels .mm-btn:disabled { opacity:.45; cursor:default }
+#viewModels .mm-note { font-size:12px; color:var(--dim); margin-top:8px }
+/* Étiquettes de mesure : même contrat que le reste de NEXUS. */
+#viewModels .mm-t { display:inline-block; font:600 9.5px/1.3 var(--mono); letter-spacing:.3px; border:1px solid; border-radius:3px; padding:0 3px; margin-left:5px; vertical-align:1px }
+#viewModels .mm-t.obs { color:var(--mint); border-color:#2f7d63 }
+#viewModels .mm-t.est { color:var(--amber); border-color:#7d5a2f }
+#viewModels .mm-t.nd { color:var(--muted); border-color:#3b4a57 }
+#viewModels .mm-t.ill { color:var(--purple); border-color:#5b4a85 }
+/* Cœurs : threads prévus au prochain chargement (contour), threads de la session (éclairés). */
+#viewModels .mm-chips span.mm-plan { border-style:dashed; border-color:#2f7b93; color:#7fd2e6 }
+/* Jauge sans échelle connue : la longueur n'est pas proportionnelle à une capacité. */
+#viewModels .mm-meter.mm-np { background:repeating-linear-gradient(125deg,#142332 0 5px,#203142 5px 8px) }
+#viewModels .mm-meter.mm-np::after { display:none }
+#viewModels .mm-meter.mm-np i { border-right:2px dashed #e7dcff99 }
+#viewModels .mm-legend > span.mm-other::before { background:#6d5aa0 }
+#viewModels .mm-legend .mm-nd { color:var(--muted) }
+#viewModels .mm-caption .mm-dim { color:var(--muted) }
+#viewModels .mm-hardware .mm-stats .mm-load small { font:11px var(--mono); color:var(--dim) }
+#viewModels .mm-explain .mm-src { font:12px var(--mono); color:var(--dim) }
+#viewModels .mm-more{border-style:dashed;color:var(--dim);font-size:12.5px;justify-content:space-between;display:flex;align-items:center;gap:8px}
+#viewModels .mm-more::before{display:none}
+#viewModels .mm-more span{line-height:1.3}
+/* 6.0 : sur ordinateur, le schéma occupe la hauteur de la fenêtre ; la configuration défile dans son panneau si elle dépasse */
+@media (min-width:981px) and (min-height:620px){
+ /* la hauteur de la rangée vient du schéma (ou de la fenêtre) ; le panneau de configuration s'y ajuste sans l'agrandir */
+ #viewModels .mm-form{min-height:100%}
+ #viewModels .mm-config{contain:size;min-height:0}
+ #viewModels .mm-controls{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+ #viewModels .mm-diagram{min-height:0}
+}
+#viewModels .mm-actbar{flex:none;padding:12px var(--pad);border-top:1px solid var(--border);background:#0d1a26}
+#viewModels .mm-actbar:empty{display:none}
+/* capacité inconnue : les poids sont présents mais la barre n'est pas à l'échelle (hachures, pas d'aplat « plein ») */
+#viewModels .mm-meter.mm-np i{background:repeating-linear-gradient(125deg,#bb98ffaa 0 6px,#bb98ff38 6px 10px);border-right:0}

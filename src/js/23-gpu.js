@@ -18,18 +18,33 @@ function thrText() {   // texte court du nombre de threads CPU du LLM (session e
   if (S.loaded) return thrPlural(1);
   return thrPlural(devPref === 'webgpu' ? 1 : thrPref) + ' au prochain chargement';
 }
+// Le navigateur expose des processeurs logiques et le moteur un nombre de threads.
+// Aucune de ces valeurs ne renseigne l’affectation des threads à des cœurs précis.
 function renderCores() {
-  const row = document.getElementById('coreRow'); if (!row) return;
-  const N = hwCoreCount(), gpuOn = S.device?.used === 'webgpu', u = thrUsed(), pre = !S.loaded && devPref !== 'webgpu' ? thrPref : 0;
-  const k = u ?? pre, cls = i => i < k ? (u != null ? ' on' : ' req') : '';
-  /* 4.70 : Florence-2 calcule sur le CPU (WASM) pendant la description : les cœurs pulsent sans valeur inventée
-     (le worker n'expose ni nombre de threads ni avancement). */
-  const specBusy = typeof SPEC !== 'undefined' && !!SPEC.vis && SPEC.vis.phase === 'busy' && !(S.phase === 'running' || S.phase === 'stopping');
-  row.classList.toggle('specbusy', specBusy);
-  row.classList.toggle('busy', u != null && (S.phase === 'running' || S.phase === 'stopping'));
-  row.innerHTML = Array.from({length: N}, (_, i) => '<i class="core' + cls(i) + '">' + (i + 1) + '</i>').join('') +
-    '<small>' + (gpuOn ? 'calcul du LLM sur GPU : threads CPU non utilisés par le modèle' : u != null ? 'moteur : ' + esc(thrText()) + ' ' + T.obs : S.loaded ? '' : esc(thrText())) + ' · charge par cœur : non accessible ' + T.nd + '</small>';
-  row.title = 'Un carré par cœur logique (navigator.hardwareConcurrency). Allumés : nombre de threads du pool ONNX Runtime WASM, lu après création de la session (env.wasm.numThreads). Le système choisit les cœurs : la position des carrés allumés est illustrative. Le multithread WASM exige une page isolée (crossOriginIsolated) : en file:// ONNX Runtime revient à 1 thread.';
+  if (!window.NX6) return;
+  const row = $('coreRow'), live = !!S.loaded, device = mmDevice(mmTask('txt'));
+  const gpu = device.dev === 'webgpu', loading = S.phase === 'loading';
+  const busy = S.phase === 'running' || S.phase === 'stopping';
+  const vision = SPEC.vis?.phase === 'busy';
+  const status = loading ? 'Chargement' : !live ? (S.phase === 'error' ? 'Erreur' : 'Au repos') : busy ? 'Calcul' : 'Prêt';
+  $('cpuStatus').textContent = vision ? 'Vision' : gpu && live ? 'Appui' : device.fallback ? 'Repli CPU' : status;
+  $('cpuRole').textContent = vision ? 'Florence-2 décrit l’image sur le CPU.'
+    : gpu ? 'Le CPU prépare les entrées et pilote WebGPU.'
+    : TXT_NONE && !live ? 'Aucun modèle de texte sélectionné.'
+    : live ? 'Le CPU prépare les entrées et exécute le modèle en WASM.' : 'Le CPU exécutera le modèle en WASM après chargement.';
+  $('gpuStatus').textContent = !live && !loading ? 'Demandé' : status;
+  $('gpuRole').textContent = device.adapter?.fallback ? 'Adaptateur logiciel. Le calcul est émulé sur CPU.'
+    : live ? 'WebGPU exécute les opérations compatibles du modèle.' : 'La session WebGPU reste à confirmer.';
+  const threads = S.device?.threads;
+  const planned = mmEngineId(mmTask('txt')) === 'wllama' ? ALT_CFG.threads : thrPref;
+  const n = gpu || (!live && TXT_NONE) ? null : live ? threads?.used : planned;
+  const req = threads?.requested;
+  const label = gpu ? 'Répartition CPU / GPU inconnue' : n ? thrPlural(n) + (live ? ' · moteur' : n === 1 ? ' prévu' : ' prévus') : 'Threads inconnus';
+  const diff = req && req !== n && !gpu ? req + ' demandés' + (threads.coi === false ? ' · page non isolée' : '') : '';
+  const html = '<b>' + label + '</b> ' + (n && live ? T.obs : !n ? T.nd : '') +
+    (diff ? '<small>' + diff + '</small>' : '');
+  if (row.innerHTML !== html) row.innerHTML = html;
+  row.title = 'Le nombre de threads configurés ne mesure ni la charge du CPU ni les cœurs physiques utilisés.';
 }
 const devSelDevice = () => { const v = document.getElementById('devSel')?.value; return v === 'webgpu' || v === 'wasm' ? v : devPref; };
 const devName = d => d === 'webgpu' ? 'GPU · WebGPU' : 'CPU · WASM';

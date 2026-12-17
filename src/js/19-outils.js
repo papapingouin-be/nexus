@@ -216,7 +216,6 @@ function renderToolLine() {
 function tHint(text, cls = '') { const h = $('tHint'); if (!h) return; h.textContent = text; h.className = cls; h.title = text; }
 function renderTools() {
   renderToolLine(); renderResTools(); renderResFlow();
-  const tg = $('toolToggle'); if (tg) { tg.textContent = (toolCfg.on ? '● ' : '○ ') + 'Outils'; tg.classList.toggle('on', toolCfg.on); tg.disabled = isBusy(); tg.title = toolCfg.on ? 'Outils proposés au modèle (' + enabledTools().length + ') — cliquer pour désactiver' : 'Proposer les outils locaux au modèle'; }
   if (S.view !== 'tools') return;
   $('tCatMeta').textContent = enabledTools().length + ' / ' + TOOLS.length + ' autorisés';
   $('tList').innerHTML = '<table class="xt"><tr><th>outil</th><th>arguments (schéma)</th><th>politique</th></tr>' + TOOLS.map(t => '<tr><td title="' + esc(t.desc) + '"><b>' + t.name + '</b><br><span class="muted">' + esc(t.title) + '</span></td><td>' + Object.entries(t.schema.properties).map(([k, p]) => k + (t.schema.required.includes(k) ? '' : '?') + ' : ' + p.type + (p.enum ? ' ∈ {' + p.enum.length + '}' : '')).join('<br>') + '</td><td><select data-pol="' + t.name + '">' + Object.entries(POLICY).map(([k, v]) => '<option value="' + k + '" ' + (toolCfg.policy[t.name] === k ? 'selected' : '') + '>' + v + '</option>').join('') + '</select></td></tr>').join('') + '</table>';

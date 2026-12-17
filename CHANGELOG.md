@@ -1,6 +1,26 @@
 # Changelog
 
-Format : une section par version livrée. Les HTML de chaque version sont dans `versions/html/`.
+Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
+
+## 6.1 · Parcours enseignant
+
+- **Mes cours** regroupe les imports PDF, images et textes, la correction, le découpage et la recherche dans un document ou une collection. Le cours de physique intégré fonctionne sans modèle en mode TF-IDF.
+- **Vecteurs 3D** montre la projection de la question et des passages, la variance conservée et les contributions au cosinus.
+- **Historique** permet de choisir les messages transmis, de vérifier le contexte et de reprendre une copie locale. La limite de zéro message est respectée.
+- **Génération** propose des activités pédagogiques et une comparaison avec les extraits effectivement transmis. Les citations manquantes ou inconnues sont signalées.
+- Les vues reprennent le style de Modèles et moteurs. L’import de plusieurs packs distingue leurs sous-dossiers. Les lecteurs PDF et OCR acceptent les fins de ligne Windows après vérification de leur empreinte.
+- **Moodle DEV** présente un projet de connecteur de type MCP, sans client ni accès externe.
+
+[Guide de classe](docs/guide/PARCOURS-ENSEIGNANT.md) · [Fichier HTML](dist/nexus-v6.1-scenarios.html) · [Recettes Chrome](tests/recettes/6.1)
+
+## 6.0 : refonte visuelle et parcours de l'utilisateur
+Demande de Lo (thread « Plan RAM and VRAM teaching tab ») : reprendre son visuel « Modèles et moteurs » sans le dégrader, refaire le visuel de NEXUS pour que tout ait du sens, supprimer les flux en double, version prête pour la production. Réflexion : `parcours-utilisateur-6.0.md` (fichiers du projet).
+- Nouvelle vue **Modèles et moteurs** (visuel de référence de Lo, porté sous `#viewModels`, classes `mm-`) : 01 entrée et sortie (6 transformations), 02 modèle, 03 moteur (ONNX Runtime, wllama, WebLLM ; MediaPipe grisé, non intégré), 04 cible CPU (WASM) ou GPU (WebGPU), barre d'action fixe (charger, décharger, télécharger). Le parcours ENTRÉE → MODÈLE → MOTEUR → SORTIE et les cartes CPU+RAM, GPU+VRAM lisent l'état réel : poids = taille des fichiers .onnx (OBS), capacité WASM relevée par le worker (OBS), travail = capacité − poids (EST), threads de la session (OBS), débit decode du dernier run (OBS) ; charge CPU/GPU, RAM totale et VRAM : N.D. Barre hachurée quand la capacité est inconnue (pas d'aplat « plein »).
+- En-tête en deux rangées : étapes 01 Inférence, 02 Connaissances, 03 Agir, 04 Vérifier, puis les vues de l'étape. Arrivée sur Modèles et moteurs. Palette, panneaux et typographie du visuel de référence appliqués à toutes les vues (leur disposition est inchangée).
+- Flux en double retirés, tous renvoyés vers Modèles et moteurs : popup « Configuration du LLM », PARAMÈTRES › Modalités et Calcul (remplacés par un résumé « configuration active »), Téléchargement › Charger (devient « Configurer et charger › »), Embedding › choix de l'encodeur, CPU/GPU et Charger, fenêtre Stockage › Sélectionner et Charger. Aucun second chemin de chargement : les commandes appellent les fonctions existantes.
+- La carte Stockage passe de l'Exécution à Téléchargement. La vue CPU/GPU de l'Exécution est conservée.
+Vérifié : build ; Chromium headless à 1920, 1440, 1366, 1024 et 390 px : aucune erreur de page, toutes les vues s'ouvrent, choix de moteur, de cible et de threads synchronisés avec les réglages existants (engSel, devSel, thrSel, encDevPref), redirections des anciens points d'entrée, fiches ⓘ ; rendu « chargé » contrôlé avec un état simulé (fichiers factices) ; tests profiles et tool-modes OK.
+Non vérifié : chargement réel d'un modèle (huggingface.co inaccessible ici), téléphone réel, traduction en-GB des nouveaux libellés (interface en français).
 
 ## 5.0 : version consolidée (fusion de la série 4.1 à 4.110)
 Tout le travail des branches de la série 4.x est fusionné dans main. Les branches de travail de cette série sont supprimées après fusion.

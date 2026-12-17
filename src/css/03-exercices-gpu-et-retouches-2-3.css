@@ -98,7 +98,6 @@
 #flows text{font:10px var(--mono);fill:#ffd08a}
 #vramBox>.meta{position:static;display:block;margin:0 0 4px}
 #viewInfer>#cpuBox{align-self:start}
-#laneCpu,#laneCpu+.link{display:none!important}
 /* V3.1 : la barre d'actions d'Inférence ne se superpose plus aux cartes (ligne propre, pas collée) */
 #viewInfer>.bar{position:static;margin:0;grid-column:1/-1;background:none;border-top:0;box-shadow:none;padding:6px 0 0}
 #viewInfer{grid-template-rows:auto max-content max-content auto}
