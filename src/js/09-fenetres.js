@@ -35,28 +35,6 @@ async function openHardware() {
   popup('Matériel lu par le navigateur', '<p class="mini">Ce que la page peut lire. Une valeur absente est marquée, jamais remplacée par zéro.</p><table><tr><th>Grandeur</th><th>Valeur</th><th>Source</th></tr>' + rows.join('') + '</table>');
 }
 $('btnGpuHelp').onclick = e => { e.stopPropagation(); gpuHelp(); };
-/* 1.6 : blocs GPU selon la largeur disponible (2 à 6). Les valeurs sont des exemples ; le nombre de blocs est illustratif. */
-function fillGpuBlocks() {
-  const box = document.getElementById('gpuBlocks'); if (!box) return;
-  const k = Math.max(2, Math.min(6, Math.floor((box.clientWidth || 300) / 118)));
-  let h = '';
-  for (let i = 0; i < k; i++) {
-    const last = k >= 3 && i === k - 1;
-    const lab = last ? 'unité n' : ['unité 1', 'unité 2', 'unité 3', 'unité 4', 'unité 5', 'unité 6'][i];
-    const a = 2 * i + 1, b = 2 * i + 2;
-    const ins = last ? '<i>…</i><i>…</i>' : '<i>' + a + '</i><i>' + b + '</i>';
-    const outs = last ? '<i>…</i><i>…</i>' : '<i>' + 2 * a + '</i><i>' + 2 * b + '</i>';
-    h += '<div class="blk par"><b>' + lab + '</b><div class="cv">' + ins + '</div><div class="cv res">' + outs + '</div></div>';
-  }
-  box.innerHTML = h;
-}
-let gpuBlocksT = null;
-window.addEventListener('resize', () => { clearTimeout(gpuBlocksT); gpuBlocksT = setTimeout(fillGpuBlocks, 120); });
-fillGpuBlocks();
-
-/* 2.4 : parcours réel d'un mot, en boucle (ordre des étapes, pas de durée mesurée) */
-let schedStep = 0;
-setInterval(() => { const sc = $('sched'); if (!sc || $('laneGpu').hidden || document.hidden) return; schedStep = schedStep % 6 + 1; sc.dataset.cur = schedStep; }, 1100);
 
 $('modalClose').onclick = () => $('modal').close();
 
@@ -116,18 +94,21 @@ function openContext() {
     '<p class="muted">Historique de conversation : ' + (gen.history ? 'activé — les échanges précédents sont renvoyés comme texte dans le prompt ; c\'est la seule « mémoire » du modèle.' : 'désactivé — chaque demande est indépendante ; le modèle ne se souvient de rien.') + '</p>');
 }
 function openKV() {
-  const a = S.arch; const T_ = R?.kvPositions || 0;
+  const run = currentRun(), onGpu = run?.kv?.loc === 'gpu';
+  const tag = onGpu ? T.est : T.obs;
+  const a = S.arch; const T_ = run?.kvPositions || 0;
   const est32 = kvEstimate(T_, 4), est16 = kvEstimate(T_, 2);
   popup('Cache K/V', '<p>Pendant chaque passage, chaque couche calcule des clés (K) et des valeurs (V) pour les positions traitées. Le cache les conserve pour ne pas recalculer tout le contexte à chaque nouveau token : c\'est ce qui rend le decode rapide.</p>' +
-    (R && R.kv ? '<h4>Observé ' + T.obs + '</h4><table><tr><td>Tenseurs</td><td>' + R.kv.layers + ' couches × (K, V) renvoyés par ONNX Runtime (<code>present.*</code>)</td></tr><tr><td>Forme d\'un tenseur</td><td>[' + R.kv.shape.join(', ') + '] = [batch, têtes K/V, positions, dimension]</td></tr><tr><td>Type</td><td>' + R.kv.dtype + '</td></tr><tr><td>Taille totale</td><td>' + bytes(R.kv.bytes) + ' (' + fmt(R.kv.bytes, 0) + ' octets)</td></tr></table>' : '<p>Rien d\'observé pour l\'instant (aucun passage).</p>') +
-    (a ? '<h4>Formule ' + T.est + '</h4><p><code>M = 2 × B × L × Hkv × D × T × S</code> avec L=' + a.layers + ', Hkv=' + a.kvHeads + ' (num_key_value_heads), D=' + a.headDim + ', B=1, T=' + T_ + ' positions.</p><p>FP32 (S=4) : ' + bytes(est32) + ' · FP16 (S=2) : ' + bytes(est16) + '.' + (R && R.kv && est32 ? ' L\'observation (' + R.kv.dtype + ') ' + (Math.abs(R.kv.bytes - (R.kv.dtype === 'float16' ? est16 : est32)) < 1 ? 'coïncide avec la formule.' : 'diffère de la formule : architecture atypique ?') : '') + '</p>' : '') +
-    (R && R.kvLog.length ? '<h4>Estimé et observé, passage par passage</h4><table><tr><th>pas</th><th>phase</th><th>T (positions)</th><th>observé ' + T.obs + '</th><th>formule ' + T.est + '</th><th>écart</th></tr>' + R.kvLog.slice(-12).map(k => '<tr><td>' + (k.i + 1) + '</td><td>' + k.phase + '</td><td>' + k.T + '</td><td>' + fmt(k.obs, 0) + '</td><td>' + (k.est == null ? '—' : fmt(k.est, 0)) + '</td><td>' + (k.est == null ? '—' : fmt(k.obs - k.est, 0)) + '</td></tr>').join('') + '</table><p>Pic du run : ' + bytes(R.kvPeak) + ' ' + T.obs + '. Emplacement des tenseurs : ' + (R.kv?.inWasm == null ? 'inconnu ' + T.nd : R.kv.inWasm ? 'dans la mémoire WASM ' + T.obs : '<b>tableaux JavaScript du worker, hors mémoire WASM</b> ' + T.obs + ' : ONNX Runtime Web recopie les sorties hors de sa mémoire, puis les recopie en entrée au passage suivant. Le cache n\'est donc pas « dans » la capacité WASM affichée.') + '</p>' : '') +
+    (run && run.kv ? '<h4>' + (onGpu ? 'GPU · taille déduite des dimensions ' : 'CPU · octets lus ') + tag + '</h4><table><tr><td>Tenseurs</td><td>' + run.kv.layers + ' couches × (K, V) renvoyés par ONNX Runtime (<code>present.*</code>)</td></tr><tr><td>Forme d\'un tenseur</td><td>[' + run.kv.shape.join(', ') + '] = [batch, têtes K/V, positions, dimension]</td></tr><tr><td>Type</td><td>' + run.kv.dtype + '</td></tr><tr><td>Taille totale</td><td>' + bytes(run.kv.bytes) + ' (' + fmt(run.kv.bytes, 0) + ' octets)</td></tr></table>' : '<p>Le moteur n’a pas encore fourni de cache pour cette session.</p>') +
+    (a ? '<h4>Formule ' + T.est + '</h4><p><code>M = 2 × B × L × Hkv × D × T × S</code> avec L=' + a.layers + ', Hkv=' + a.kvHeads + ' (num_key_value_heads), D=' + a.headDim + ', B=1, T=' + T_ + ' positions.</p><p>FP32 (S=4) : ' + bytes(est32) + ' · FP16 (S=2) : ' + bytes(est16) + '.' + (run && run.kv && !onGpu && est32 ? ' L\'observation (' + run.kv.dtype + ') ' + (Math.abs(run.kv.bytes - (run.kv.dtype === 'float16' ? est16 : est32)) < 1 ? 'coïncide avec la formule.' : 'diffère de la formule : architecture atypique ?') : '') + '</p>' : '') +
+    (run && run.kvLog.length ? '<h4>Comparaison par passage</h4><table><tr><th>pas</th><th>phase</th><th>T (positions)</th><th>taille ' + tag + '</th><th>formule ' + T.est + '</th><th>écart</th></tr>' + run.kvLog.slice(-12).map(k => '<tr><td>' + (k.i + 1) + '</td><td>' + k.phase + '</td><td>' + k.T + '</td><td>' + fmt(k.obs, 0) + '</td><td>' + (k.est == null ? '—' : fmt(k.est, 0)) + '</td><td>' + (k.est == null ? '—' : fmt(k.obs - k.est, 0)) + '</td></tr>').join('') + '</table><p>Pic du run : ' + bytes(run.kvPeak) + ' ' + tag + '. Emplacement des tenseurs : ' + (onGpu ? 'GPU, sans relecture des données' : run.kv?.inWasm == null ? 'inconnu ' + T.nd : run.kv.inWasm ? 'dans la mémoire WASM ' + T.obs : '<b>tableaux JavaScript du worker, hors mémoire WASM</b> ' + T.obs + ' : ONNX Runtime Web recopie les sorties hors de sa mémoire, puis les recopie en entrée au passage suivant. Le cache n\'est donc pas « dans » la capacité WASM affichée.') + '</p>' : '') +
     '<h4>Cache estimé ≠ mémoire allouée</h4><p>La formule donne la taille <b>des données</b> du cache. La mémoire allouée (capacité WASM, heap JS) est une réservation globale : elle contient d\'autres choses (poids, buffers), peut contenir plusieurs copies, et ne rétrécit pas quand le cache est abandonné. On ne peut pas lire la part du cache dans la mémoire allouée.</p>' +
     '<p class="muted">Limites : la taille observée est celle des tenseurs logiques ; la réservation par l\'allocateur, les copies et la durée de conservation ne sont pas observées. La quantification Q4 concerne les poids, pas le cache. Après la fin, NEXUS affiche la dernière taille observée sans affirmer que la mémoire est libérée.</p>');
 }
 function openWeights() {
   const p = packById(S.loaded) || packById(activeId); const a = S.arch;
-  popup('Poids du modèle', '<p>Fichier ONNX : <b>' + bytes(p ? p.urls.filter(([n]) => n.endsWith('.onnx')).reduce((s, [n]) => s + (fileOf(p, n)?.size || 0), 0) : 0) + '</b> ' + T.obs + ' (taille sur disque).</p>' +
+  const size = mmWeights(p);
+  popup('Poids du modèle', '<p>Fichiers ONNX · ' + (size ? '<b>' + bytes(size) + '</b> ' + T.obs : T.nd) + '</p>' +
     '<p>Les poids sont les nombres appris pendant l\'entraînement. Ils sont <b>lus</b> à chaque passage (embedding, projections Q/K/V/O, MLP, tête de sortie) et <b>ne changent jamais</b> pendant l\'inférence : utiliser le modèle ne l\'entraîne pas.</p>' +
     (a ? '<p>Architecture lue dans config.json ' + T.obs + ' : ' + a.layers + ' couches, dimension ' + a.hidden + ', ' + a.heads + ' têtes d\'attention dont ' + a.kvHeads + ' têtes K/V (GQA), MLP ' + a.inter + ', vocabulaire ' + fmt(a.vocab, 0) + ', ' + fmt(a.maxPos, 0) + ' positions' + (a.tie ? ', embedding et tête de sortie partagés' : '') + '.</p>' : '') +
     (S.params ? (() => { const P = S.params, tot = P.total, w = weightBytes(); const row = (n, v, use) => '<tr><td>' + n + '</td><td>' + fmt(v, 0) + '</td><td>' + fmt(100 * v / tot, 1) + ' %</td><td>' + use + '</td></tr>';
@@ -190,14 +171,14 @@ function specMemSection() {
       '<tr><td>Activations, buffers, heap JS</td><td>indisponible</td><td>' + T.nd + '</td><td>non exposés par ONNX Runtime Web ; jamais remplacés par zéro</td></tr></table>').join('');
 }
 function openRamScale() {
-  const m = memParts(), r = R;
+  const m = memParts(), r = currentRun();
   const kvEst = r && r.kvPositions ? kvEstimate(r.kvPositions, dtypeBytes(r.kv?.dtype)) : null;
   const scale = Math.max(S.wasm || 0, m.w + m.kv + m.ids, 1);
   const seg = (v, c, n) => v ? '<i style="width:' + (100 * v / scale) + '%;background:' + c + '" title="' + esc(n + ' · ' + bytes(v)) + '"></i>' : '';
   popup('Mémoire · alloué, observé, estimé',
     '<p>Trois questions différentes, à ne pas confondre : <b>combien le navigateur a réservé</b> (mémoire allouée), <b>quelles données on sait identifier</b> (poids, cache, IDs) et <b>ce qu\'on ne peut pas voir</b>.</p>' +
     (S.loaded ? '<div class="stack" title="Mémoire allouée">' + seg(S.wasm, '#c6d7e2', 'capacité WASM') + '</div><div class="stack" title="Données identifiées">' + seg(m.w, 'var(--purple)', 'poids (fichier)') + seg(m.kv, 'var(--kv)', 'K/V observé') + seg(m.ids, 'var(--amber)', 'IDs') + '</div>' +
-      '<div class="legend"><span><i style="background:#c6d7e2"></i>alloué : capacité WASM ' + bytes(S.wasm) + '</span><span><i style="background:var(--purple)"></i>poids ' + bytes(m.w) + '</span><span><i style="background:var(--kv)"></i>K/V ' + bytes(m.kv) + '</span><span><i style="background:var(--amber)"></i>IDs ' + bytes(m.ids) + '</span><span>même échelle, non additionnées</span></div>' : '') +
+      '<div class="legend"><span><i style="background:#c6d7e2"></i>alloué : capacité WASM ' + bytes(S.wasm) + '</span><span><i style="background:var(--purple)"></i>poids ' + bytes(m.w) + '</span><span><i style="background:var(--kv)"></i>K/V en RAM ' + (m.kv ? bytes(m.kv) : '—') + '</span><span><i style="background:var(--amber)"></i>IDs ' + bytes(m.ids) + '</span><span>même échelle, non additionnées</span></div>' : '') +
     '<h4>1 · Mémoire allouée ' + T.obs + '</h4><table><tr><th>Grandeur</th><th>Valeur</th><th>Source</th></tr>' +
     '<tr><td>Capacité WASM du worker</td><td>' + bytes(S.wasm) + (S.wasmN ? ' (' + S.wasmN + ' mémoire' + (S.wasmN > 1 ? 's' : '') + ')' : '') + '</td><td>WebAssembly.Memory.buffer.byteLength</td></tr>' +
     '<tr><td>… à la fin du chargement</td><td>' + bytes(S.wasmLoad) + '</td><td>relevé au message « ready »</td></tr>' +
@@ -207,8 +188,8 @@ function openRamScale() {
     '<tr><td>Mesure détaillée par contexte</td><td>indisponible ' + T.nd + '</td><td>measureUserAgentSpecificMemory exige une page isolée (crossOriginIsolated' + (S.caps ? ' = ' + S.caps.coi : '') + '), impossible en file://</td></tr></table>' +
     '<p class="muted">La capacité WASM est une réservation : elle grandit par paliers et ne rétrécit jamais pendant la vie du worker. Une valeur stable après un run ne prouve ni une fuite ni une libération ; seul le déchargement (fin du worker) la rend au système.</p>' +
     '<h4>2 · Données identifiées</h4><table><tr><th>Grandeur</th><th>Valeur</th><th>Nature</th><th>Limite</th></tr>' +
-    '<tr><td>Poids</td><td>' + bytes(m.w) + '</td><td>' + T.obs + '</td><td>taille du fichier ONNX, pas la représentation en RAM</td></tr>' +
-    '<tr><td>Cache K/V observé</td><td>' + bytes(m.kv) + '</td><td>' + T.obs + '</td><td>tenseurs present.* du dernier passage' + (r && r.kv && r.kv.inWasm === false ? ' ; tableaux JS du worker, hors mémoire WASM' : '') + '</td></tr>' +
+    '<tr><td>Poids</td><td>' + (m.w ? bytes(m.w) : '—') + '</td><td>' + (m.w ? T.obs : T.nd) + '</td><td>taille du fichier ONNX, pas la représentation en RAM</td></tr>' +
+    '<tr><td>Cache K/V côté CPU</td><td>' + (m.kv ? bytes(m.kv) : '—') + '</td><td>' + (m.kv ? T.obs : T.nd) + '</td><td>tenseurs present.* du dernier passage' + (r && r.kv && r.kv.inWasm === false ? ' ; tableaux JS du worker, hors mémoire WASM' : '') + '</td></tr>' +
     '<tr><td>Cache K/V estimé</td><td>' + bytes(kvEst) + '</td><td>' + T.est + '</td><td>formule 2×B×L×Hkv×D×T×S (config.json)</td></tr>' +
     '<tr><td>IDs du contexte</td><td>' + bytes(m.ids) + '</td><td>' + T.est + '</td><td>' + m.ctxN + ' IDs × 8 octets (int64)</td></tr></table>' +
     '<h4>3 · Non disponible ' + T.nd + '</h4><p>Activations et buffers temporaires du runtime, occupation physique réelle, RAM totale et libre du système, mémoire des autres onglets. Aucune de ces valeurs n\'est remplacée par zéro ni déduite par soustraction.</p>' +

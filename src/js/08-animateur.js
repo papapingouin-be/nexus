@@ -47,11 +47,15 @@ function animState() {
 function hit(id, cls = 'hit') { const e = $(id); if (!e) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), 700); }
 async function playEvent(ev, k) {
   const ep = Anim.epoch, W = ms => sleep(ms * k).then(() => { if (ep !== Anim.epoch) throw 0; });
-  const F = (txt, a, b, kind, ms) => fly(txt, a, b, kind, ms * k);
+  const dest = id => R?.svg && (id === 'decBar' || id === 'output') ? 'svgPanel' : id;
+  const F = (txt, a, b, kind, ms) => { if (dest(a) !== dest(b)) fly(txt, dest(a), dest(b), kind, ms * k); };
   const P = S.params, L = S.arch?.layers ?? '?', Dm = S.arch?.hidden ?? '?', V = S.arch?.vocab ? fmt(S.arch.vocab, 0) : '?';   // 4.52 : tailles lues dans config.json
   switch (ev.kind) {
-    case 'submit': F(ev.text + (ev.chars > 40 ? '…' : ''), 'prompt', 'tokBar', 'io', 600); return W(600);
-    case 'templated': $('tokNote').textContent = 'gabarit appliqué : ' + ev.count + ' tokens · conversion en IDs…'; return W(120);
+    case 'submit': F(ev.text + (ev.chars > 40 ? '…' : ''), 'prompt', 'asmBox', 'io', 600); return W(600);
+    case 'templated':
+      F('Messages mis en forme', 'asmBox', 'tokBar', 'io', 400);
+      $('tokNote').textContent = ev.count == null ? 'Tokenisation interne au moteur' : 'Gabarit appliqué · ' + ev.count + ' tokens';
+      return W(400);
     case 'prompt': {                           // les morceaux apparaissent dans l'ordre réel du découpage
       litLink('lkPrompt');
       const n = R.promptIds.length, stepN = Math.max(1, Math.ceil(n / 24));
@@ -70,27 +74,36 @@ async function playEvent(ev, k) {
       F('table W_emb · ' + ev.n + ' × d=' + Dm, 'cellW', 'stEmb', 'weight', 450); await W(450); hit('wbEmb'); hit('stEmb', 'live');   // 4.52 : lignes lues × dimension
       pulse('lnEmb'); sweepLayers(900 * k);
       F('attention · ×' + L + ' couches', 'cellW', 'att', 'weight', 450);
-      if (!pre) F('K/V lus · ' + ev.past + ' pos.', 'cellKV', 'att', 'kv', 450);
+      const previous = R.steps[ev.step - 1]?.pass?.kv;
+      if (!pre && previous) F('K/V · ' + ev.past + ' positions', previous.loc === 'gpu' ? 'gpuCache' : 'cellKV', 'att', 'kv', 450);
       await W(450); hit('wbAtt');
-      F('K/V écrits +' + ev.n, 'att', 'cellKV', 'kv', 450); F('W_mlp ×' + L, 'cellW', 'mlp', 'weight', 450); await W(450); hit('wbMlp');
+      F('W_mlp ×' + L, 'cellW', 'mlp', 'weight', 450); await W(450); hit('wbMlp');
       pulse('lnBlk'); F(P?.tie ? 'tête = W_emb (partagée) · V=' + V : 'tête · V=' + V + ' × d=' + Dm, 'cellW', 'stHead', 'weight', 400); await W(400); hit('wbHead'); hit('stHead', 'live');
       return;
     }
-    case 'passEnd': return W(30);
+    case 'passEnd':
+      if (ev.kvLoc) F('K/V · ' + ev.kvPos + ' positions', 'att', ev.kvLoc === 'gpu' ? 'gpuCache' : 'cellKV', 'kv', 450);
+      return W(30);
     case 'select': pulse('lnHead'); F(fmt(ev.V, 0) + ' logits → choix', 'stHead', 'stSel', 'data', 400); await W(400); hit('stSel'); if (Anim.replaying !== null) renderStep(R.steps[ev.step]); return W(150);
     case 'token':
       if (Anim.replaying === null) Anim.tokPlayed++;
+      if (ev.id == null || ev.id < 0) return; // WebLLM peut ne livrer que du texte.
       pulse('lnSel'); F('ID ' + ev.id + ' choisi', 'stSel', 'stOut', 'next', 350); await W(350); hit('stOut', 'flash');
       if (ev.eos) { F('EOS ' + ev.id, 'stOut', 'decBar', 'next', 500); return W(500); }
-      pulse('wireLoop'); F('ID ' + ev.id + ' → entrée suivante', 'stOut', 'cellCtx', 'next', 500); F(showPiece(ev.piece) || String(ev.id), 'stOut', 'output', 'next', 500); return W(500);
+      pulse('wireLoop'); F('ID ' + ev.id + ' → contexte', 'stOut', 'cellCtx', 'next', 500); F('ID ' + ev.id, 'stOut', 'decBar', 'next', 500); return W(500);
     case 'frag': F(showPiece(ev.text).slice(0, 20), 'decBar', 'output', 'out', 400); return W(400);
     case 'nofrag': hit('decBar'); return W(150);
     case 'agg': {
       Anim.aggregated += ev.steps; animState();
-      F(ev.steps + ' pas · IDs ' + ev.ids.slice(-4).join(' ') + (ev.ids.length > 4 ? ' …' : ''), 'stOut', 'cellCtx', 'next', 600);
-      F('K/V +' + ev.n, 'att', 'cellKV', 'kv', 600); F('W ×' + ev.steps + ' passages', 'cellW', 'stBlk', 'weight', 600);
+      if (ev.ids.every(id => id >= 0)) {
+        F(ev.steps + ' pas · IDs ' + ev.ids.slice(-4).join(' '), 'stOut', 'cellCtx', 'next', 600);
+        F(ev.steps + ' pas', 'stOut', 'decBar', 'next', 600);
+      }
+      if (ev.n && R.kv) F('K/V +' + ev.n, 'att', R.kv.loc === 'gpu' ? 'gpuCache' : 'cellKV', 'kv', 600);
+      if (ev.n) F('Poids · passages groupés', 'cellW', 'stBlk', 'weight', 600);
       if (ev.text) F(showPiece(ev.text).slice(-20), 'decBar', 'output', 'out', 600);
-      sweepLayers(600 * k); return W(650);
+      if (ev.n) sweepLayers(600 * k);
+      return W(650);
     }
     case 'end': {
       const label = {EOS: 'FIN · EOS choisi par le modèle', limite: 'FIN · limite de tokens', 'arrêt': 'FIN · arrêt demandé', refus: 'DEMANDE REFUSÉE'}[ev.reason] || 'FIN';

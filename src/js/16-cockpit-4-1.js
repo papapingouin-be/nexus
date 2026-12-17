@@ -38,6 +38,9 @@ const ROLE_ORIG = (m, R_) => m.role === 'system' ? (R_ && m.content === R_.toolS
 function histState() { if (!gen.history) return 'off'; return (harnessOn() && offeredTools().length) || !histCfg.inject ? 'skip' : 'on'; }
 function renderCockpit() {
   const m = $('memTree'); if (!m) return;
+  $('harnessHelp').textContent = harnessOn()
+    ? 'Le harnais ajoute les consignes, les sources et les outils sélectionnés.'
+    : 'Harnais désactivé · les consignes, le RAG et les outils sont écartés. L’historique garde son propre réglage.';
   const busy = isBusy(), pk = typeof packById === 'function' ? packById(S.loaded) : null;
   /* ---------- MÉMOIRE IA ---------- */
   $('memParam').innerHTML = '<div class="crow">' + cdot_(S.loaded ? 'on' : 'in') + '<span class="cn">Modèle préentraîné · ' + (pk?.name || S.loaded ? '<code>' + esc(pk?.name || S.loaded) + '</code>' : '<span data-i18n>aucun modèle chargé</span>') + '</span>' +

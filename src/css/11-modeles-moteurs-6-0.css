@@ -505,9 +505,24 @@ main#viewModels[hidden]{display:none}
 #viewModels .mm-guide:hover { color:var(--cyan) }
 #viewModels .mm-reset:disabled { opacity:.45; cursor:default }
 /* Pastille d'état sur une transformation : modèle chargé (vert), en chargement (ambre). */
-#viewModels .mm-type .mm-dot { position:absolute; left:7px; top:7px; width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 7px #55ffc977 }
-#viewModels .mm-type .mm-dot.mm-wait { background:var(--amber); box-shadow:0 0 7px #ffbd6677 }
-#viewModels .mm-type .mm-dot.mm-err { background:#ff6b6b; box-shadow:none }
+#viewModels .mm-type[data-state=selected] { --sel:var(--purple) }
+#viewModels .mm-type[data-state=loaded] { --sel:var(--mint) }
+#viewModels .mm-type[data-state=loading] { --sel:var(--amber) }
+#viewModels .mm-type[data-state=error] { --sel:#ff8585 }
+#viewModels .mm-type:not([data-state=""]) {
+  background:color-mix(in srgb,var(--sel) 12%,#0c1825); color:var(--sel);
+  border-color:color-mix(in srgb,var(--sel) 55%,#0d1620)
+}
+#viewModels .mm-type:not([data-state=""]) .mm-pictos { color:inherit }
+#viewModels .mm-type:not([data-state=""])::before {
+  content:""; position:absolute; left:7px; top:7px; width:8px; height:8px; border:2px solid currentColor; border-radius:50%
+}
+#viewModels .mm-type[data-state=loaded]::before { background:currentColor; box-shadow:0 0 7px #55ffc977 }
+#viewModels .mm-type[data-state=loading]::before { border-style:dotted }
+#viewModels .mm-type[data-state=error]::before { border-radius:1px; transform:rotate(45deg) }
+#viewModels .mm-type[data-state]:has(:checked) { border-color:var(--sel); box-shadow:inset 0 0 0 1px var(--sel) }
+#viewModels .mm-type:hover { filter:brightness(1.16) }
+
 /* Option non téléchargée : verrou + lien vers Téléchargement. */
 #viewModels .mm-option .mm-go { margin-left:auto; font:12px var(--mono); color:var(--cyan); border:1px solid #2b5468; border-radius:4px; padding:2px 7px; white-space:nowrap }
 #viewModels .mm-option .mm-go:hover { background:#11303f }

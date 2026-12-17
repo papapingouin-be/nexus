@@ -158,6 +158,15 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #courseCheck{align-self:flex-start;text-align:left;white-space:normal;color:var(--cyan);font-size:13px;padding:7px 10px}
 #courseCheck.warn{border-color:#795734;background:#211c19;color:var(--amber)}
 #viewInfer #outBox #output{min-height:110px}
+/* Le journal temporaire reste à côté de la sortie et ne couvre jamais le calcul. */
+#viewInfer #ioOut{width:100%;gap:var(--nxSpace);grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+#viewInfer #ioOut #xchg{position:static;z-index:auto;width:auto;min-width:0;max-height:none;box-shadow:none;
+ border-radius:11px;background:var(--panel);border-color:var(--border);padding:var(--nxPad);font:12px/1.5 var(--mono)}
+#ioOut #xchg .xh b{font:600 12px/1.4 "Segoe UI",sans-serif}
+#ioOut #xchg ol{gap:5px}
+#ioOut #xchg[hidden]{display:none!important}
+#ioOut:has(#xchg[hidden]) #outBox{grid-column:1/-1}
+@media(max-width:999px){#viewInfer #ioOut{grid-template-columns:minmax(0,1fr)}}
 #viewInfer #outBox #srcLine{white-space:normal;line-height:1.55;padding:5px 8px;font-size:12px}
 #viewAcq #acqPacks,#viewAcq #acqFiles{max-height:45vh;overflow:auto}
 #viewAcq #acqPacks button{padding:9px 10px;border-radius:7px}
@@ -175,7 +184,6 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #viewTools>.io{min-height:230px}
 #viewEmb .top{gap:var(--nxSpace)}
 #viewInfer #inBox>#run{bottom:auto}
-body:has(#viewInfer[hidden]) #chainSvg{display:none}
 #viewInfer #ragBar.hasResult{display:flex!important;cursor:pointer}
 #viewDoc .courseAsk .nxBody{gap:9px;padding-block:14px}
 #viewDoc .courseAsk .nxBody>h3{justify-content:flex-start}
@@ -205,7 +213,7 @@ body:has(#viewInfer[hidden]) #chainSvg{display:none}
  main:not(#viewModels) .box:not(:has(>.meta))>.ttl{max-width:93%}
  #viewInfer #topInf{gap:var(--nxSpace)}
  #viewInfer #topInf .box{padding-inline:13px}
- #viewInfer #topInf :is(.ctree,.crow,.cfg6 .c6row){font-size:11.5px;line-height:1.55}
+ #viewInfer #topInf :is(.ctree,.crow){font-size:11.5px;line-height:1.55}
  #viewInfer #topInf .box>.meta,#viewInfer #inMeta{display:none}
  #viewInfer #topInf .box>.ttl{max-width:92%}
  #viewInfer #topInf #memBox,#viewVec #vlPlotBox,#viewEmb #eDst,#viewTools #tPol,#viewCir #cCheck,#viewEx #exCard{--accent:var(--purple)}
@@ -217,11 +225,12 @@ body:has(#viewInfer[hidden]) #chainSvg{display:none}
  body>.bar.infbar{background:#0a131e;border-top:1px solid var(--border);padding:8px var(--nxEdge)}
 }
 @media(min-width:1200px){
- #viewInfer #topInf{grid-template-columns:minmax(202px,.83fr) minmax(0,1.2fr) minmax(0,1.12fr) minmax(0,1.14fr)}
+ #viewInfer #topInf{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:1199px) and (min-width:641px){
  #viewInfer #topInf{grid-template-columns:repeat(2,minmax(0,1fr))}
- #viewInfer #topInf :is(#memBox,#prefsBox,#insBox,#capBox){grid-column:auto}
+ #viewInfer #topInf :is(#memBox,#insBox,#capBox){grid-column:auto}
+ #viewInfer #topInf #insBox{grid-column:1/-1}
 }
 @media(max-width:1120px){
  #nxRoute p{display:none}
@@ -275,3 +284,155 @@ body:has(#viewInfer[hidden]) #chainSvg{display:none}
  #viewVec .vlgrid .erow{flex-wrap:wrap}
  #viewVec #vlZoom{max-width:80px}
 }
+
+/* Exécution : le processeur reste visible, y compris lorsque WebGPU participe au calcul. */
+#nxRoute #jumpCompute{color:var(--cyan);border-color:#255567}
+#viewInfer #cpuBox{gap:12px;scroll-margin-top:8px}
+#viewInfer #cpuBox:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#viewInfer #cpuBox>.ttl,#viewInfer #cpuBox>.meta{background:none}
+#viewInfer #sched{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3.2fr);gap:12px}
+#sched .execUnit{
+ --unit:var(--cyan);display:flex;flex-direction:column;min-width:0;gap:8px;padding:14px;
+ font:13px/1.45 "Segoe UI",sans-serif;color:var(--ink,#c7d7e8);background:#091521;
+ border:1px solid color-mix(in srgb,var(--unit) 30%,#162838);border-radius:9px}
+#sched #ramBox{--unit:var(--purple)}
+#sched #laneGpu,#sched #vramBox{--unit:var(--blue,#84b6ff)}
+#sched .execUnit h3{display:flex;align-items:center;gap:8px;margin:0;color:var(--white);font:600 16px/1.3 "Segoe UI",sans-serif}
+#sched h3 .nxIcon{color:var(--unit);width:21px;height:21px}
+#sched h3 small,#sched #ramMeta{margin-left:auto;color:var(--unit);font:500 12px/1.35 "Segoe UI",sans-serif;text-align:right}
+#sched #ramMeta{color:var(--dim)}
+#sched #ramMeta b{color:var(--white)}
+#sched p{margin:0;line-height:1.55}
+#sched .execUnit>small,#sched .execFacts,#sched details,#sched #coreRow small{font-size:12px;color:var(--dim)}
+#sched #coreRow{margin-block:auto;padding:8px 10px;background:#0d2433;border-radius:6px;color:var(--cyan)}
+#sched #coreRow b{font:600 13px/1.4 var(--mono)}
+#sched #coreRow small{display:block;margin-top:3px}
+#sched .execFacts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#sched .execFacts b{color:var(--white);font-weight:500}
+#sched .scale{height:24px;border:1px solid var(--edge);border-radius:5px;overflow:hidden}
+#sched .scale .frame{height:5px}
+#sched .scale .segs{top:11px}
+#sched .scalecap{font:11.5px/1.3 "Segoe UI",sans-serif;white-space:normal;margin-top:-3px}
+#sched .scalecap:has(#scaleCap:empty){display:none}
+#sched #ramCells{gap:7px;grid-template-columns:1.2fr 1fr 1.55fr 1fr}
+#sched #ramCells.spec{grid-template-columns:repeat(5,minmax(0,1fr))}
+#sched .cell{padding:7px 9px;gap:4px;border-radius:6px;overflow-wrap:anywhere;white-space:normal}
+#sched .cell>b{font:600 12px/1.35 "Segoe UI",sans-serif;white-space:normal;flex-wrap:wrap}
+#sched .cell small{display:block;font:11.5px/1.35 "Segoe UI",sans-serif;white-space:normal}
+#sched .cell .v{font:12px/1.4 var(--mono);white-space:normal}
+#sched .cell .strip{min-width:0;max-width:100%;width:100%;justify-content:flex-end}
+#viewInfer #cpuBox.gpu{background:var(--panel);border-color:var(--border)}
+#viewInfer #cpuBox.gpu>.ttl{color:var(--blue,#84b6ff)}
+#sched .scale:focus-visible{outline:2px solid var(--cyan)}
+#cpuBox .pipe .blkgrid{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+#cpuBox .pipe #mm{gap:2px}
+#cpuBox .pipe #attSvg{max-height:146px}
+#cpuBox .pipe #stBlk .blkgrid>div{min-height:110px}
+#cpuBox .pipe #stBlk .layers{overflow:hidden;gap:1px}
+#cpuBox .pipe #stBlk .layers i{min-width:0}
+#cpuBox .loopline{font:12px/1.35 "Segoe UI",sans-serif}
+#cpuBox .loopline .wire{min-width:24px}
+@media(min-width:1000px) and (max-width:1260px){
+ #cpuBox .pipe .blkgrid{grid-template-columns:minmax(0,1fr)}
+ #cpuBox .pipe #attSvg{height:82px;flex:auto}
+}
+@media(max-width:640px){
+ #cpuBox .pipe .blkgrid{grid-template-columns:minmax(0,1fr)}
+ #cpuBox .pipe .stg small{display:block;font-size:11px}
+ #cpuBox .pipe #mm{min-height:72px}
+ #cpuBox .pipe #attSvg{height:132px}
+}
+#sched details summary{cursor:pointer;color:var(--dim);width:fit-content}
+#sched details summary:hover{color:var(--cyan)}
+#sched details p{margin-top:5px;overflow-wrap:anywhere}
+#sched details .memnote{display:inline;font:inherit;color:inherit}
+#cpuBox .t.nd{color:#a5b8c9;text-decoration:none}
+#cpuBox .execPath{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;font:500 12.5px/1.4 "Segoe UI",sans-serif;color:var(--dim)}
+#cpuBox .execPath i{color:var(--cyan);font-style:normal}
+#cpuBox .execPath .lit{color:var(--amber)}
+#cpuBox .pipe .stg h4{white-space:normal}
+#cpuBox .pipe .stg small{line-height:1.35}
+#cpuBox .pipe .stg .mini{margin:auto 0}
+#cpuBox #stSel #selMeasure{flex:none}
+@media(max-width:1180px){
+ #viewInfer #sched{grid-template-columns:minmax(212px,1fr) minmax(0,2.4fr)}
+ #sched #ramCells,#sched #ramCells.spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+ #viewInfer #sched{grid-template-columns:minmax(0,1fr)}
+ #sched .execUnit{padding:12px}
+ #cpuBox .execPath{justify-content:flex-start;gap:4px 8px}
+}
+@media(max-width:640px){
+ #viewInfer #cpuBox{scroll-margin-top:62px}
+ #viewInfer #cpuBox .pipe{height:auto;min-height:max-content}
+ #viewInfer #cpuBox .pipe>.stg{flex:none}
+ #nxRoute[data-page="infer"] .nxRow{gap:5px}
+ #nxRoute[data-page="infer"] button{padding-inline:7px;gap:2px}
+ #nxRoute[data-page="infer"] .nxRow .nxIcon{display:none}
+}
+@media(max-width:420px){
+ #sched #ramCells,#sched #ramCells.spec{grid-template-columns:minmax(0,1fr)}
+ #sched .cell{min-height:0}
+}
+
+#nxRoute #situPill b,.situSummary strong{color:var(--cyan)}
+.situSummary{padding:12px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;line-height:1.55}
+.situList{display:grid;gap:7px;margin:12px 0}
+.situList button{display:grid;gap:3px;text-align:left;white-space:normal;padding:10px 12px;border-radius:8px}
+.situList button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+.situList button:disabled{opacity:.76}
+.situList small{font-size:12px;color:var(--dim);line-height:1.4}
+
+/* Une seule sortie active. Les mesures de décodage appartiennent à la réponse texte. */
+#viewInfer:not(.textRun) :is(#decBar,#outMeta,#metrics,#srcLine,#toolLine,#courseCheck,#ragCompare,#resume),
+#viewInfer:not(.textRun) #output, #viewInfer #inBox.mode-voice #prompt,
+#viewInfer .resultPanel[hidden],#runGuide[hidden],#nxRoute button[hidden]{display:none!important}
+#viewInfer #outMods{gap:7px;align-items:center}
+#viewInfer #outMods button,#viewInfer #inMods button[data-inmode],#viewInfer #inMods button[data-act]{
+  display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 10px;
+  font:500 13px/1.3 "Segoe UI",system-ui,sans-serif;opacity:1;color:#b5c8d7;border:1px solid #2e465b;
+  background:#101f2e;border-radius:6px;cursor:pointer}
+#viewInfer #outMods button:hover,#viewInfer #inMods button:hover{border-color:var(--cyan)}
+#viewInfer #outMods button[aria-pressed=true],#viewInfer #inMods button[data-inmode].on{
+  border-color:#26c6a0;background:#0b352f;color:#74f6ce}
+#viewInfer #outMods button:disabled,#viewInfer #inMods button:disabled{opacity:.6;cursor:default}
+#viewInfer #outMods .fam{font:12px "Segoe UI",system-ui,sans-serif;color:var(--dim)}
+#mediaTextPanel{color:var(--white);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+#viewInfer #svgInfo:empty:after{content:"Le code SVG et son aperçu apparaîtront ici après vérification."}
+#viewInfer #vectorResult:empty:after{content:"Une barre par coordonnée du vecteur. Les valeurs positives sont au-dessus de zéro."}
+#viewInfer #audioInfo:empty:after{content:"Le lecteur apparaîtra après la synthèse vocale."}
+#viewInfer #imgInfo:empty:after{content:"Les images générées seront disponibles ici au format PNG."}
+#viewInfer #mediaTextPanel:empty:after{content:"Le texte obtenu s’affichera ici.";color:var(--dim)}
+@media(max-width:640px){
+ #viewInfer #outMods button{padding:5px 7px;min-height:36px;font-size:12px}
+ #viewInfer #outMods{gap:5px}
+}
+#runGuide,.resultPanel,.resultStats{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:13px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--dim)}
+#runGuide{padding:5px 0}
+#runDevice{border:1px solid #255567;padding:2px 6px;border-radius:5px;font:600 11px var(--mono);color:var(--cyan)}
+#nxRoute[data-page="infer"] .nxRow{min-width:0}
+@media(min-width:1051px) and (max-width:1380px){#nxRoute[data-page="infer"] p{display:none}}
+#runGuide button,.resultPanel button,.resultPanel summary,.resultPanel a{color:var(--cyan);font:500 13px/1.5 "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.resultPanel{padding:12px 0 4px;flex-direction:column;align-items:flex-start}
+.resultPanel>div{width:100%;min-width:0}
+.resultPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:210px;overflow:auto;background:var(--bg);padding:10px}
+#svgGuideRow{line-height:1.55;color:var(--white)}
+#svgGuideRow small{display:block;color:var(--dim);font-size:12px}
+#svgOut:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;gap:16px}
+#svgOut .svgSource{display:grid;min-width:0;gap:8px}
+#svgOut .svgActions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+#svgOut .svgActions strong{color:var(--white);margin-right:auto}
+#svgOut .svgActions button{padding:4px 10px}
+#svgOut pre{margin:0;max-height:340px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:13px/1.6 var(--mono);color:#ccf6f1;user-select:all}
+#svgOut img{width:100%;max-width:100%;max-height:380px;object-fit:contain}
+#ttsPlayer{flex-wrap:wrap}
+#ttsPlayer audio{max-width:100%}
+.resultStats{gap:16px}
+.resultStats strong{font-size:16px;color:var(--white)}
+#vectorResult .vbars{margin-top:12px;height:110px;gap:3px}
+#vectorResult p b{color:var(--amber)}
+#vectorResult p em{color:var(--cyan);font-style:normal}
+#viewInfer #outMods{flex-wrap:wrap}
+#nxRoute[data-page="infer"] .nxRow{flex-wrap:wrap}
+@media(max-width:1050px){#nxRoute #situPill b{display:none}}

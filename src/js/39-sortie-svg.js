@@ -1,108 +1,120 @@
-/* =====================================================================
-   NEXUS 4.38 · sortie image vectorielle (SVG). Pipeline séparé de la sortie matricielle (38-sortie-image.js).
-   - Générateur : emplacement réservé (SVG_GEN). Aucun modèle n'est choisi : rien n'est généré ici.
-   - Ce qui fonctionne aujourd'hui : prendre du code SVG fourni dans la zone de saisie, le valider, le nettoyer,
-     afficher son rendu et son code. Aucun résultat n'est simulé.
-   - Le rendu passe par <img src="data:image/svg+xml">, où le navigateur n'exécute ni script ni ressource externe.
-   ===================================================================== */
-const SVG_GEN = {slot: true, name: 'générateur SVG (modèle à choisir)'};
+/* SVG autonome. L’aperçu, le presse-papiers et le fichier utilisent la même source vérifiée. */
 const SVG_MAX = 200000;
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const SVG_OPEN = '<svg xmlns="' + SVG_NS + '" viewBox="0 0 256 256">';
+const SVG_ELEMENTS = new Set(('svg g defs desc title metadata symbol use switch clipPath mask pattern marker ' +
+  'linearGradient radialGradient stop rect circle ellipse line polyline polygon path text tspan textPath ' +
+  'filter feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting ' +
+  'feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur ' +
+  'feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence').split(' '));
 
-/* Valide puis nettoie un SVG. Lève une erreur si ce n'est pas un SVG exploitable. */
+function looksLikeSvg(text) {
+  return /^(?:<\?xml\b[^>]*>\s*)?<svg[\s/>]/i.test(text);
+}
+
 function svgSanitize(code) {
-  if (code.length > SVG_MAX) throw Error('SVG trop long (' + code.length + ' caractères, limite ' + SVG_MAX + ')');
+  if (code.length > SVG_MAX) throw Error('SVG trop long.');
+  if (/<!DOCTYPE|<!ENTITY/i.test(code)) throw Error('Les déclarations de type et les entités externes sont exclues.');
+  // Les fragments issus d’une page HTML omettent souvent l’espace de noms XML.
+  code = code.replace(/<svg(?=[\s/>])([^>]*)>/, (tag, attrs) =>
+    /\sxmlns\s*=/.test(attrs) ? tag : '<svg xmlns="' + SVG_NS + '"' + attrs + '>');
   const doc = new DOMParser().parseFromString(code, 'image/svg+xml');
-  const err = doc.getElementsByTagName('parsererror')[0];
-  if (err) throw Error('SVG invalide : ' + (err.textContent || '').split('\n')[0]);
+  if (doc.querySelector('parsererror')) throw Error('Le SVG est incomplet ou sa syntaxe XML est incorrecte.');
   const root = doc.documentElement;
-  if (!root || root.localName !== 'svg' || root.namespaceURI !== SVG_NS) throw Error('la racine doit être <svg>');
-  const BAD = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'image', 'use', 'link', 'style']);
-  for (const el of [...root.getElementsByTagName('*')]) {
-    if (BAD.has(el.localName.toLowerCase())) { el.remove(); continue; }
+  if (root.localName !== 'svg' || root.namespaceURI !== SVG_NS) throw Error('La racine doit être une balise svg.');
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    if (el.namespaceURI !== SVG_NS || !SVG_ELEMENTS.has(el.localName)) throw Error('Le dessin contient une balise non autorisée.');
     for (const a of [...el.attributes]) {
-      const n = a.name.toLowerCase();
-      if (n.startsWith('on')) el.removeAttribute(a.name);
-      else if ((n === 'href' || n === 'xlink:href') && !a.value.trim().startsWith('#')) el.removeAttribute(a.name);
+      const n = a.localName.toLowerCase(), v = a.value.trim();
+      const external = /url\s*\(/i.test(v.replace(/url\s*\(\s*(['"]?)#[\w.:-]+\1\s*\)/gi, ''));
+      if (n.startsWith('on') || n === 'base' || n === 'src' || external ||
+          (n === 'href' && !/^#[\w.:-]+$/.test(v)) || (n === 'style' && /@|\\|\/\*/.test(v))) el.removeAttributeNode(a);
     }
   }
   return new XMLSerializer().serializeToString(root);
 }
 
 function svgInfo(text, cls = '') {
-  const host = document.getElementById('output'); if (!host) return;
-  let info = document.getElementById('svgInfo');
-  if (!info) { info = document.createElement('div'); info.id = 'svgInfo'; host.after(info); }
-  info.textContent = text; info.className = cls;
+  $('svgInfo').textContent = text; $('svgInfo').className = cls;
 }
-
-/* 4.74 : zone SORTIE Image · Vectorielle, toujours découpée en deux : code à gauche, rendu à droite.
-   Son état (SVG_STATE) survit aux rendus : visible dès le choix du mode, même sans session. */
-const SVG_STATE = {kind: null, data: ''};   // kind : null (vide) · 'svg' (code valide) · 'raw' (réponse sans SVG)
-function svgDraw() {
-  const host = document.getElementById('output'); if (!host) return;
-  let box = document.getElementById('svgOut');
-  if (OUT.mode !== 'image' || OUT.sub !== 'vectorielle') { if (box) box.remove(); return; }
-  if (!box) { box = document.createElement('div'); box.id = 'svgOut'; host.after(box); }
-  box.innerHTML = '';
-  box.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px';
-  const left = document.createElement('div'), right = document.createElement('div');
-  const lab = document.createElement('small'), pre = document.createElement('pre'), code = document.createElement('code');
-  pre.style.cssText = 'max-height:260px;overflow:auto;margin:2px 0 0;font-size:11px;white-space:pre-wrap';
-  pre.appendChild(code); left.append(lab, pre);
-  if (SVG_STATE.kind === 'svg') {
-    const size = new TextEncoder().encode(SVG_STATE.data).length;
-    lab.textContent = 'Code SVG · ' + SVG_STATE.data.length + ' caractères';
-    code.textContent = SVG_STATE.data;
-    const fig = document.createElement('figure'); fig.style.margin = '0';
-    const img = document.createElement('img'); img.alt = 'Rendu SVG';
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_STATE.data);
-    img.style.cssText = 'max-width:100%;max-height:260px;background:#fff;border-radius:3px';
-    const info = document.createElement('small'); info.style.display = 'block'; info.textContent = 'sortie.svg · ' + size + ' octets · SVG vectoriel';
-    const dl = document.createElement('a'); dl.href = URL.createObjectURL(new Blob([SVG_STATE.data], {type: 'image/svg+xml'})); dl.download = 'sortie.svg'; dl.textContent = '⬇ Télécharger le SVG';
-    fig.append(img, info, dl); right.append(fig);
-  } else if (SVG_STATE.kind === 'raw') {
-    lab.textContent = 'Code reçu du modèle · ' + SVG_STATE.data.length + ' caractères';
-    code.textContent = SVG_STATE.data || '(vide)';
-    const msg = document.createElement('small'); msg.textContent = 'Rendu impossible : aucun bloc svg dans la réponse. Le modèle a répondu sans SVG.';
-    right.append(msg);
-  } else {
-    lab.textContent = 'Code SVG · aucun';
-    code.textContent = '(le code SVG de la réponse apparaîtra ici)';
-    const msg = document.createElement('small'); msg.textContent = 'Rendu · en attente d\'une réponse du modèle (▶ Générer).';
-    right.append(msg);
-  }
-  box.append(left, right);
+// Uniquement pour une réponse du modèle. En XML, une forme sans contenu
+// doit se terminer par />. Ne jamais inventer un attribut, une forme ou une valeur.
+function svgCloseShapes(code) {
+  return code.replace(/<(rect|circle|ellipse|line|polyline|polygon|path)\b(?:[^<>"']|"[^"]*"|'[^']*')*>(?=\s*<)/g,
+    tag => tag.endsWith('/>') ? tag : tag.slice(0, -1) + '/>');
 }
-function svgRender(clean) { SVG_STATE.kind = 'svg'; SVG_STATE.data = clean; svgDraw(); }
-function svgRenderRaw(text) { SVG_STATE.kind = 'raw'; SVG_STATE.data = text; svgDraw(); }
-/* Réponse du modèle en mode SORTIE Image · Vectorielle : le bloc svg est extrait et affiché. Sinon, le texte reçu reste visible à gauche. */
-function svgAuto() {
-  if (OUT.mode !== 'image' || OUT.sub !== 'vectorielle') return;
-  const text = (R && R.text) || '';
-  const m = text.match(/<svg[\s\S]*<\/svg>/i);
-  if (!m) { svgRenderRaw(text); return svgInfo('Pas de SVG dans la réponse du modèle : le texte reçu n\'est pas une image.', 'err'); }
-  try { svgRender(svgSanitize(m[0])); svgInfo('SVG généré et affiché.'); }
-  catch (e) { svgRenderRaw(text); svgInfo('SVG refusé : ' + e.message, 'err'); }
-}
-
-/* Action réelle : valide et affiche le SVG collé dans la zone de saisie. Ne génère rien. */
-function svgShow() {
-  const code = (document.getElementById('prompt').value || '').trim();
-  if (!code) return svgInfo('Collez du code SVG dans la zone de saisie : il sera validé, nettoyé et affiché. Aucun générateur n\'est branché.', 'err');
+function svgShow(code, generated = false) {
+  const box = $('svgOut');
+  box.replaceChildren();
+  let clean, repaired = false;
   try {
-    const clean = svgSanitize(code);
-    svgRender(clean);
-    svgInfo('SVG affiché (fourni dans la saisie, non généré).');
-  } catch (e) { svgInfo('Affichage impossible : ' + e.message, 'err'); }
+    clean = svgSanitize(code);
+  } catch (e) {
+    if (generated && code.length <= SVG_MAX) {
+      const closed = svgCloseShapes(code);
+      if (closed !== code) {
+        try { clean = svgSanitize(closed); repaired = true; } catch { /* Conserver le diagnostic initial. */ }
+      }
+    }
+    if (!clean) { svgInfo('Affichage impossible · ' + e.message, 'err'); return ''; }
+  }
+  const source = document.createElement('div'), actions = document.createElement('div');
+  const label = document.createElement('strong'), pre = document.createElement('pre');
+  const copy = document.createElement('button'), dl = document.createElement('a'), img = document.createElement('img');
+  source.className = 'svgSource'; actions.className = 'svgActions';
+  label.textContent = 'Code SVG'; pre.textContent = clean;
+  copy.type = 'button'; copy.textContent = 'Copier le SVG';
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(clean); copy.textContent = 'Copié'; }
+    catch { copy.textContent = logCopyFallback(clean) ? 'Copié' : 'Sélectionnez le code'; }
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(clean);
+  img.alt = 'Aperçu du dessin SVG';
+  dl.href = img.src; dl.download = 'sortie.svg'; dl.textContent = 'Télécharger le SVG';
+  actions.append(label, copy, dl); source.append(actions, pre); box.append(source, img);
+  svgInfo(repaired ? 'NEXUS a refermé les balises de formes incomplètes. XML vérifié.' :
+    generated ? 'SVG généré · XML vérifié.' : 'SVG fourni · XML vérifié.');
+  return clean;
 }
 
-/* Entrée de la boîte SORTIE (mode Image / Vectorielle) : l'affichage est réel, la génération reste à brancher. */
-function svgItem() {
-  return '<button type="button" class="mod in" data-svg="show" title="Valider, nettoyer et afficher le SVG collé dans la zone de saisie (aucune génération)">◇ Afficher le SVG de la saisie</button>' +
-    '<span class="mod in" title="Emplacement réservé : aucun générateur SVG n\'est choisi. Rien n\'est généré par cette voie.">○ ' + esc(SVG_GEN.name) + ' · non branché</span>';
+// En guidage local, les mots explicites réduisent les choix de la grammaire.
+// Une demande ambiguë reste ouverte au modèle. Aucune valeur n’est injectée après le calcul.
+function svgConstraints(text) {
+  const words = new Set(text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').match(/[a-z]+/g) || []);
+  const has = names => names.split(' ').some(n => words.has(n));
+  const shapes = {rect:'carre square rectangle', circle:'cercle circle disque rond', ellipse:'ellipse ovale oval', line:'ligne line segment', polygon:'triangle polygone polygon'};
+  const colors = {red:'red rouge', blue:'blue bleu bleue', green:'green vert verte', orange:'orange', purple:'purple violet violette', black:'black noir noire', white:'white blanc blanche', yellow:'yellow jaune', pink:'pink rose', gray:'gray grey gris grise', brown:'brown brun marron', cyan:'cyan'};
+  const selected = map => Object.keys(map).filter(k => has(map[k]));
+  const tags = selected(shapes), fills = selected(colors);
+  return {tags: tags.length ? tags : Object.keys(shapes), fills: fills.length ? fills : Object.keys(colors),
+    square: has('carre square'), centered: has('centre centree center centered milieu')};
 }
 
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-svg="show"]'); if (b) svgShow();
-});
+async function svgGenerate(text) {
+  $('svgOut').replaceChildren();
+  const local = !isAltPack(packById(S.loaded));
+  const guide = local && $('svgGuide').checked ? svgConstraints(text) : null;
+  svgInfo(guide ? 'Décodage guidé · ' + guide.tags.join(', ') + ' · ' + guide.fills.join(', ') :
+    local ? 'NEXUS fournit la balise svg. Le modèle écrit les formes…' : 'Génération du SVG…');
+  const instruction = 'Output only SVG XML. Start with ' + SVG_OPEN +
+    '\nDraw the requested shapes and colors. Coordinates range from 0 to 256. ' +
+    'For a square use rect with equal width and height. For a circle use circle with cx, cy and r. ' +
+    'Quote attributes. Close each shape with /> and finish with </svg>. No HTML, images, links, Markdown or explanation.';
+  const ok = await startRun({svg: true, tools: false, text, svgInstruction: instruction, svgGuide: guide,
+    svgPrefix: local ? SVG_OPEN + '\n  <' : ''});
+  if (!ok) svgInfo('Génération impossible · ' + $('hint').textContent, 'err');
+}
+
+function svgAuto() {
+  const text = (R.svgPrefix || '') + R.text.trimEnd();
+  const start = text.search(/<svg(?=[\s>])/);
+  const end = text.lastIndexOf('</svg>');
+  if (start < 0 || end < start || /<(?:html|div|img|body|head|a|ul|li|span|h[1-6])\b/i.test(text)) {
+    $('svgOut').replaceChildren();
+    const why = start < 0 || /<(?:html|div|img|body)\b/i.test(text) ? 'Le modèle a répondu dans un autre format.' :
+      R.end === 'limite' ? 'Le SVG est incomplet. Augmentez la limite de tokens et relancez.' : 'Le modèle n’a pas terminé le SVG.';
+    svgInfo('Aucun SVG valide · ' + why, 'err');
+    return '';
+  }
+  return svgShow(text.slice(start, end + 6), true);
+}

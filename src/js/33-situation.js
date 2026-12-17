@@ -1,67 +1,66 @@
-/* =====================================================================
-   INDICATEUR DE SITUATION (4.27) — cinq positions de la recette, lisibles d'un coup d'œil.
-   1 à 5 en vert, 6 en rouge (position non conforme). Un clic sur une position applique
-   la configuration correspondante (harnais, historique, RAG, outils) via les réglages existants.
-   ===================================================================== */
+/* La recette décrit les réglages du prochain envoi au modèle de texte. */
 const SITU_POS = {
-  1: {label: 'LLM direct + système natif', harness: false, hist: false, rag: false, tools: false},
-  2: {label: 'LLM + historique, harnais OFF', harness: false, hist: true, rag: false, tools: false},
-  3: {label: 'Harnais ON + historique (RAG et outils OFF)', harness: true, hist: true, rag: false, tools: false},
-  4: {label: 'Harnais ON, historique OFF (RAG et outils OFF)', harness: true, hist: false, rag: false, tools: false},
-  5: {label: 'Harnais ON, historique OFF, RAG et outils ON', harness: true, hist: false, rag: true, tools: true},
+  1: {label: 'Question isolée', harness: false, hist: false},
+  2: {label: 'Conversation directe', harness: false, hist: true},
+  3: {label: 'Conversation avec harnais', harness: true, hist: true},
+  4: {label: 'Consignes sans historique', harness: true, hist: false},
+  5: {label: 'Cours et outils', harness: true, hist: false, rag: true, tools: true},
+  6: {label: 'Interroger un cours', harness: true, hist: false, rag: true}
 };
-const situState = () => ({harness: harnessOn(), hist: !!gen.history, rag: ragOn(), tools: offeredTools().length > 0});
+function situState() {
+  const harness = harnessOn();
+  return {harness, hist: !!gen.history, rag: harness && ragOn(), tools: harness && offeredTools().length > 0};
+}
 function situLevel() {
-  const s = situState();
-  if (!s.harness) return s.hist ? 2 : 1;          /* harnais OFF : RAG et outils ne sont pas utilisés */
-  if (s.hist) return s.rag || s.tools ? 6 : 3;     /* historique ON + RAG/outils : combinaison non testable en 4.26 */
-  if (s.rag && s.tools) return 5;
-  if (!s.rag && !s.tools) return 4;
-  return 6;
+  const state = situState();
+  if (state.hist && !histCfg.inject) return 0;
+  return Number(Object.keys(SITU_POS).find(k => Object.entries(state).every(([key, val]) => !!SITU_POS[k][key] === val)) || 0);
+}
+function situBlock(p) {
+  if (p.rag && !ragOn()) return 'Sélectionnez un cours indexé dans les ressources.';
+  if (p.rag && ragBlocker()) return ragBlocker();
+  if (p.tools && !enabledTools().length) return 'Autorisez au moins un outil dans Outils.';
+  return '';
 }
 function situApply(n) {
-  if (isBusy()) { hint('Attendez la fin du traitement en cours.', 'warn'); return; }
   const p = SITU_POS[n];
-  if (!p) { hint('Position non conforme : choisir une position de 1 à 5.', 'warn'); return; }
-  const withRag = p.rag ? X.cols.filter(c => colChunks(c.id).length) : [];
-  if (p.rag && !withRag.length) { hint('Position ' + n + ' : aucune collection indexée. Importer un index dans « Base vectorielle » d\'abord.', 'err'); return; }
-  const withTools = p.tools ? enabledTools() : [];
-  if (p.tools && !withTools.length) { hint('Position ' + n + ' : aucun outil autorisé (vue Outils).', 'err'); return; }
+  if (!p || navLocked() || situBlock(p)) return;
   setHarness(p.harness);
-  if (!!gen.history !== p.hist) S.history = [];
   gen.history = p.hist; saveGen();
-  RSEL = new Set(p.rag ? withRag.map(c => c.id) : []); saveRsel();
-  toolCfg.use = {}; if (p.tools) withTools.forEach(t => toolCfg.use[t.name] = true); toolSync(); saveTools();
+  if (p.hist) { histCfg.inject = true; saveHistCfg(); }
+  if (!p.rag) { RSEL.clear(); saveRsel(); }
+  toolCfg.use = {};
+  if (p.tools) enabledTools().forEach(t => toolCfg.use[t.name] = true);
+  toolSync(); saveTools();
   renderAll();
-  hint('Position ' + n + ' appliquée : ' + p.label + '.');
+}
+function situSummary(s) {
+  const hist = !s.hist ? 'historique en pause' : s.tools || !histCfg.inject ? 'historique enregistré, hors contexte' : 'historique inclus';
+  return ['Harnais ' + (s.harness ? 'actif' : 'inactif'), hist, s.rag ? 'RAG actif' : 'sans RAG', s.tools ? 'outils proposés' : 'sans outils'].join(' · ');
 }
 function situTable() {
-  const cur = situLevel(), busy = isBusy();
-  const link = n => {
-    const k = n <= 5 ? '#2fbf71' : '#e5484d', on = cur === n;
-    return '<button type="button" id="situ' + n + '" data-situ="' + n + '"' + (busy ? ' disabled' : '') + ' style="display:block;width:100%;text-align:left;margin:4px 0;padding:6px 8px;border-radius:6px;border:1px solid ' + k + ';background:' + (on ? k + '33' : 'transparent') + ';color:#e8f4fa;font:13px system-ui">'
-      + '<b style="color:' + k + '">' + n + '</b> · ' + (n <= 5 ? SITU_POS[n].label : 'position non conforme (historique avec RAG ou outils)') + (on ? ' · actuelle' : '') + '</button>';
-  };
-  return '<p class="muted">Cliquer sur une position applique la configuration correspondante. La pastille de la colonne Paramètres indique la position actuelle.</p>' + [1, 2, 3, 4, 5, 6].map(link).join('');
+  const cur = situLevel(), state = situState();
+  const options = Object.entries(SITU_POS).map(([k, p]) => {
+    const why = situBlock(p);
+    return '<button type="button" data-situ="' + k + '" aria-pressed="' + (+k === cur) + '"' + (navLocked() || why ? ' disabled' : '') + '><b>' +
+      p.label + (+k === cur ? ' · actuelle' : '') + '</b><small>' + esc(situSummary(p)) + (why ? '<br>' + esc(why) : '') + '</small></button>';
+  });
+  return '<div class="situSummary"><strong>Prochain envoi au modèle de texte · ' + (SITU_POS[cur]?.label || 'Personnalisée') + '</strong><br>' +
+    esc(situSummary(state)) + (state.rag && ragBlocker() ? '<br>RAG indisponible · ' + esc(ragBlocker()) : '') + '</div>' +
+    '<p>Choisissez une recette pour appliquer ses réglages. Mettre l’historique en pause conserve vos échanges.</p>' +
+    '<div class="situList">' + options.join('') + '</div><small>Les recettes sans RAG décochent les cours. « Cours et outils » propose tous les outils autorisés.</small>';
 }
-let situOpen = false;
-function situPopup() { situOpen = true; popup('Situation de la recette', situTable()); }
-$('modal').addEventListener('close', () => { situOpen = false; });
+function situPopup() { popup('Situation de la recette', situTable()); }
 function renderSituation() {
-  const box = $('situBox'); if (!box) return;
-  const cur = situLevel();
-  const ok = cur <= 5, c = ok ? '#2fbf71' : '#e5484d';
-  const pill = '<span id="situPill" data-situhelp="1" role="button" tabindex="0" title="Position actuelle : cliquer pour voir la situation" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid ' + c + ';background:' + c + ';color:#06111b;font:700 10px system-ui;box-shadow:0 0 6px ' + c + '">' + cur + '</span>';
-  /* 4.110 : une seule pastille, sur la ligne des boutons (plus de « ? ») ; le clic ouvre la situation. */
-  box.innerHTML = pill;
-  if (situOpen && $('modal').open) $('modalBody').innerHTML = '<h3>Situation de la recette</h3>' + situTable();
+  const pill = $('situPill');
+  if (pill) {
+    pill.title = situSummary(situState());
+    pill.innerHTML = 'Situation de la recette <b>' + (SITU_POS[situLevel()]?.label || 'Personnalisée') + '</b>';
+  }
+  if ($('modal').open && $('modalBody').querySelector('.situList')) $('modalBody').innerHTML = '<h3>Situation de la recette</h3>' + situTable();
 }
 document.addEventListener('click', e => {
-  const t = e.target;
-  if (t.dataset && t.dataset.situ != null) { situApply(+t.dataset.situ); return; }
-  if (t.dataset && t.dataset.situhelp != null) { situPopup(); return; }
-  if (t.closest && t.closest('#prefsBox')) setTimeout(renderSituation, 0);
+  const b = e.target.closest('[data-situ]');
+  if (b) situApply(+b.dataset.situ);
+  else if (e.target.closest('[data-situhelp]')) situPopup();
 });
-document.addEventListener('change', () => setTimeout(renderSituation, 0));
-/* 4.50 · le chiffre de situation s'ouvre comme le bouton ? (clavier : Entrée ou Espace) */
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'situPill') { e.preventDefault(); situPopup(); } });

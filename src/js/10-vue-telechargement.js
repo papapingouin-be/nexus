@@ -4,6 +4,7 @@
 function switchView(v) {
   if (isBusy() || dl.busy || encBusy() || X.busy || CIR.running || ((EXS.running || GB.running) && v !== 'exercises')) return;
   if (CIR.replaying && v !== 'circuits') CIR.replaying = false;
+  if (v === 'infer' && S.view === 'models' && window.NXAteliers) outputForTask(mmTask().id);
   S.view = v; cancelFlow();
   $('viewHistory').hidden = v !== 'history';
   $('viewMoodle').hidden = v !== 'moodle';

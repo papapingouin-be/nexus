@@ -1,17 +1,4 @@
-/* =====================================================================
-   NEXUS 4.62 (4.63 : animation CPU pendant la description) · ENTRÉE : mode Image complet, de l'aperçu à la sortie
-   Avant (4.61) : une image choisie était décrite tout de suite, la zone de texte restait visible,
-   et l'état « description en cours » pouvait rester affiché.
-   Maintenant :
-   - ENTRÉE a un mode : ⌨ Texte, 🎙 Son (4.61), 🖼 Image. En mode Image la zone de texte est masquée ;
-     sans image, la boîte propose « Choisir une image » ;
-   - une image choisie s'affiche avec son nom et ses dimensions, et ▶ Générer devient actif
-     (si un LLM est prêt) ; rien n'est calculé avant ce clic ;
-   - ▶ Générer décrit l'image (Florence-2, en anglais), ajoute la description au message puis lance
-     la génération : même chemin d'animation et même sortie SORTIE que pour le texte ;
-   - tout calcul de description se termine par un état final (prêt ou erreur) et libère le bouton ;
-   - le son (4.61) garde son comportement : transcription, puis envoi dès que prêt si coché.
-   ===================================================================== */
+/* Exécution depuis une saisie texte, une image ou un enregistrement. */
 var MEDIA = {kind: null, name: '', url: null, blob: null, state: '', note: '', busy: false, auto: localStorage.getItem('nexus.mediaAuto') !== '0'};
 const MEDIA_LABEL = {son: '🎙 ENTRÉE · son', image: '🖼 ENTRÉE · image'};
 
@@ -23,15 +10,16 @@ function mediaHost() {
   }
   return h;
 }
-/* Changer de mode ENTRÉE : le texte saisi est mis de côté pendant le mode Image et rendu au retour. */
+/* Le média a son propre aperçu. La saisie de texte reste intacte. */
 function entreeSetMode(m) {
-  const ta = document.getElementById('prompt');
-  if (m === 'image' && IN.mode !== 'image') { IN.saved = ta ? ta.value : IN.saved; IN.mode = 'image'; }
-  else if (m !== 'image' && IN.mode === 'image') { IN.mode = 'texte'; mediaClear(true); if (ta) ta.value = IN.saved; }
+  if (m !== 'texte') selectOutput('texte');
+  if (m !== IN.mode) {
+    IN.mode = m;
+    mediaClear(true);
+    $('modInfo')?.remove();
+  }
   mediaRender(); renderAll();
 }
-/* Le bouton ▶ Générer est actif en mode Image seulement quand une image est choisie et qu'aucun calcul n'est en cours. */
-function entreeBlocksRun() { return IN.mode === 'image' && (MEDIA.kind !== 'image' || MEDIA.busy); }
 /* Début de prise en charge : la boîte ENTRÉE passe au type du média et le montre. */
 function mediaStart(kind, blob, name) {
   mediaClear(true);
@@ -43,10 +31,11 @@ function mediaSet(state, note) { if (!MEDIA.kind) return; MEDIA.state = state; M
 /* 4.100 : le message d'une image choisie suit l'état réel de Florence-2 (il restait figé sur « pas prêt »). */
 function mediaSyncVis() {
   if (MEDIA.kind !== 'image' || MEDIA.busy) return;
-  if (SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready') mediaSet('prêt', 'image choisie · ▶ Générer pour la décrire et l\'envoyer au LLM');
-  else mediaSet('attente', 'image choisie · charge Florence-2 (rangée ENTRÉE) puis ▶ Générer');
+  if (SPEC.vis && SPEC.vis.w && SPEC.vis.phase === 'ready') mediaSet('prêt', 'image choisie · cliquez sur Décrire');
+  else mediaSet('attente', 'image choisie · chargez Florence-2 dans Modèles et moteurs');
 }
 function mediaClear(keepText) {
+  $('mediaTextPanel').textContent = '';
   if (MEDIA.url) URL.revokeObjectURL(MEDIA.url);
   MEDIA.kind = null; MEDIA.name = ''; MEDIA.url = null; MEDIA.blob = null; MEDIA.state = ''; MEDIA.note = ''; MEDIA.busy = false;
   mediaRender();
@@ -57,8 +46,14 @@ function mediaRender() {
   const ttl = box.querySelector('.ttl'), k = MEDIA.kind, imgMode = IN.mode === 'image';
   box.classList.toggle('media-son', k === 'son'); box.classList.toggle('media-image', k === 'image');
   box.classList.toggle('mode-image', imgMode);
-  if (ttl) ttl.textContent = k ? MEDIA_LABEL[k] : imgMode ? '🖼 ENTRÉE · image' : '⌨ ENTRÉE';
+  box.classList.toggle('mode-voice', IN.mode === 'son');
+  if (ttl) ttl.textContent = k ? MEDIA_LABEL[k] : IN.mode === 'son' ? MEDIA_LABEL.son : imgMode ? '🖼 ENTRÉE · image' : '⌨ ENTRÉE';
   if (!k) {
+    if (IN.mode === 'son') {
+      h.hidden = false;
+      h.textContent = 'Choisissez un enregistrement avec « Transcrire un fichier » ou utilisez le micro.';
+      return;
+    }
     if (!imgMode) { h.hidden = true; h.replaceChildren(); return; }
     /* Mode Image sans image : la boîte propose de choisir le fichier. */
     h.hidden = false; h.replaceChildren();
@@ -79,18 +74,16 @@ function mediaRender() {
     if (k === 'son') view.onloadedmetadata = () => { if (isFinite(view.duration)) { MEDIA.dur = view.duration; mediaRenderInfo(); } };
     const info = document.createElement('div'); info.className = 'iminfo';
     const x = document.createElement('button'); x.type = 'button'; x.className = 'imx'; x.textContent = '✕'; x.title = 'Retirer le média (le texte de la saisie reste)'; x.setAttribute('aria-label', x.title);
-    x.onclick = () => mediaClear();
+    x.onclick = () => { mediaClear(); $('modInfo')?.remove(); renderAll(); };
     h.append(view, info, x);
   }
   mediaRenderInfo();
 }
-/* 4.67 : le mode Image ne tient que si Florence-2 est chargé. Sinon ENTRÉE repasse au texte, et Générer n'est plus bloqué.
-   Appelé à chaque rendu (renderAll), pas seulement quand un média change. */
 function mediaRenderInfo() {
   const h = document.getElementById('inMedia'), info = h && h.querySelector('.iminfo'); if (!info || !MEDIA || !MEDIA.kind) return;
   const meta = MEDIA.kind === 'son' ? (MEDIA.dur ? MEDIA.dur.toFixed(1) + ' s' : '') : (MEDIA.dims || '');
   const ready = S.phase === 'ready' && !CIR.running;
-  const isSon = MEDIA.kind === 'son';
+  const isSon = MEDIA.kind === 'son' && OUT.mode === 'texte' && IN.mode === 'texte';
   info.innerHTML = '<b>' + esc(MEDIA.name) + '</b>' + (meta ? ' <small>' + esc(meta) + '</small>' : '') +
     '<span class="imst" data-st="' + esc(MEDIA.state) + '">' + esc(MEDIA.note) + '</span>' +
     (isSon ? '<label class="imauto" title="Envoie la demande au LLM dès que le texte du son est prêt"><input type="checkbox" id="mediaAuto"' + (MEDIA.auto ? ' checked' : '') + '> envoyer dès que prêt</label>' : '') +
@@ -101,9 +94,10 @@ function mediaRenderInfo() {
 /* Son : le texte transcrit est dans la zone de saisie ; il part tout de suite si le LLM est prêt et l'envoi automatique coché. */
 function mediaReady(note) {
   MEDIA.sent = false;
+  if (OUT.mode !== 'texte' || IN.mode === 'son') { mediaSet('prêt', note); return; }
   const llm = S.phase === 'ready' && !CIR.running;
   if (MEDIA.auto && llm) { mediaSet('prêt', note + ' · envoyé au LLM'); mediaSend(); return; }
-  mediaSet('prêt', note + (llm ? ' · texte modifiable, puis ▶ Envoyer au LLM' : S.phase === 'running' ? ' · une génération est en cours : relancer ensuite' : ' · aucun LLM prêt : charger un modèle de texte (PARAMÈTRES › Modalités ›  ⌨ ▶)'));
+  mediaSet('prêt', note + (llm ? ' · texte modifiable, puis ▶ Envoyer au LLM' : S.phase === 'running' ? ' · une génération est en cours : relancer ensuite' : ' · aucun LLM prêt : charger un modèle de texte (Modèles et moteurs)'));
 }
 async function mediaSend() {
   if (!MEDIA.kind || MEDIA.sent) return;
@@ -111,8 +105,7 @@ async function mediaSend() {
   const ok = await startRun();
   if (ok === false) { MEDIA.sent = false; mediaSet('prêt', 'envoi refusé : voir le message sous la saisie'); }
 }
-/* Bouton ▶ Générer en mode Image : décrit l'image (Florence-2), ajoute la description au message, puis lance la génération.
-   L'état « calcul » se termine toujours (finally) : pas de « description en cours » figé. */
+/* Florence-2 décrit l’image sans passer par le modèle de conversation. */
 async function imageGenerate() {
   if (MEDIA.kind !== 'image' || MEDIA.busy) return;
   const blob = MEDIA.blob, name = MEDIA.name;
@@ -135,7 +128,7 @@ async function imageGenerate() {
     const desc = (d.text || '').trim();
     if (!desc) { mediaSet('erreur', 'description vide : rien à envoyer'); return; }
     /* 4.71 : mode Image isolé. La description de Florence-2 va dans SORTIE, sans passer par le LLM de texte. */
-    showOutput('Description de « ' + name + ' » (Florence-2, en anglais) : ' + desc);
+    $('mediaTextPanel').textContent = desc;
     specInfo('Description affichée dans SORTIE · ' + Math.round(d.ms) + ' ms de calcul.');
     MEDIA.busy = false; mediaSet('prêt', 'décrite · ' + Math.round(d.ms) + ' ms · affichée dans SORTIE');
   } catch (e) {
@@ -146,15 +139,98 @@ async function imageGenerate() {
     MEDIA.busy = false; renderAll();
   }
 }
-/* Bouton ▶ Générer : en mode Image, la description puis l'envoi ; sinon la génération habituelle. */
-function runEntree() {
-  if (IN.mode === 'image' && MEDIA.kind === 'image') return imageGenerate();
-  /* 4.71 : SORTIE Image · Vectorielle : la consigne SVG est ajoutée pour le seul envoi, pas dans la saisie. */
-  if (OUT.mode === 'image' && OUT.sub === 'vectorielle') {
-    const t = (document.getElementById('prompt').value || '').trim();
-    return t ? startRun({text: t + '\n\nRéponds uniquement avec le code SVG, qui commence par la balise svg avec xmlns="http://www.w3.org/2000/svg" et viewBox, et finit par la balise de fermeture svg. Pas de balise img, pas de texte autour.'}) : startRun();
+function executionBusy() {
+  return navLocked() || !!sttRec || MEDIA.busy || [SPEC.tts, SPEC.vis, SPEC.stt, IMG].some(s => ['busy','loading'].includes(s.phase));
+}
+/* Le bouton et le raccourci clavier utilisent la même opération et les mêmes prérequis. */
+function executionPlan() {
+  const text = $('prompt').value.trim(), kind = outputKind();
+  if (IN.mode === 'son') return {
+    task: 'stt', label: 'Transcrire un fichier', ready: SPEC.stt.phase === 'ready' && !!SPEC.stt.w,
+    missing: 'Chargez Whisper pour transcrire un enregistrement.',
+    help: 'Fichier audio ou micro → Whisper → transcription', run: () => $('sttFile').click()
+  };
+  if (IN.mode === 'image') return {
+    task: 'vis', label: 'Décrire', ready: SPEC.vis.phase === 'ready' && !!SPEC.vis.w,
+    missing: 'Chargez Florence-2 pour décrire une image.', empty: MEDIA.kind !== 'image' && 'Choisissez une image.',
+    help: 'Image → Florence-2 → description en anglais', run: imageGenerate
+  };
+  if (kind === 'vecteur') return {
+    task: 'enc', label: 'Générer le vecteur', ready: !!E.loaded && E.phase === 'ready',
+    missing: 'Chargez un encodeur dans « Texte → Vecteur ».', empty: !text && 'Saisissez le texte à encoder.',
+    help: 'Texte → ' + mmShort(packById(E.loaded)) + ' → vecteur de requête. Aucun ajout à la base.',
+    run: () => runVector(text)
+  };
+  if (kind === 'son') return {
+    task: 'tts', label: 'Synthétiser', ready: SPEC.tts.phase === 'ready' && !!SPEC.tts.w,
+    missing: 'Chargez MMS-TTS pour lire la saisie.', empty: !text && 'Saisissez le texte à lire.',
+    help: 'Texte → MMS-TTS → audio WAV · 1 000 premiers caractères', run: () => ttsReadLast(text)
+  };
+  if (kind === 'png') return {
+    task: 'img', label: 'Créer le PNG', ready: IMG.phase === 'ready' && !!IMG.w,
+    missing: mmHasGpu() ? 'Chargez Janus-Pro pour créer une image.' : 'Janus-Pro nécessite WebGPU, indisponible ici.',
+    empty: !text && 'Décrivez l’image à créer.', help: 'Description en anglais → Janus-Pro → image PNG', run: imgGenerate
+  };
+  if (kind === 'svg') {
+    const source = looksLikeSvg(text);
+    return {
+      task: 'txt', label: source ? 'Afficher le SVG' : 'Générer le SVG', ready: source || S.phase === 'ready',
+      missing: 'Collez un SVG ou chargez un modèle de texte pour en générer un.',
+      empty: !text && 'Décrivez une image ou collez le code SVG.',
+      help: source ? 'Vérification locale du code SVG fourni.' : 'Le modèle produit le dessin. NEXUS vérifie le code SVG avant l’aperçu.',
+      run: () => source ? svgShow(text) : svgGenerate(text)
+    };
   }
-  return startRun();
+  return {task: 'txt', label: 'Générer', ready: S.phase === 'ready', missing: 'Chargez un modèle de texte pour générer une réponse.', help: '', run: () => startRun()};
+}
+function renderExecution() {
+  if (S.view !== 'infer') return;
+  const kind = outputKind(), plan = executionPlan(), busy = executionBusy();
+  $('viewInfer').classList.toggle('textRun', kind === 'texte' && IN.mode === 'texte');
+  const why = busy ? 'Traitement en cours…' : !plan.ready ? plan.missing : plan.empty;
+  $('run').disabled = !!why;
+  $('run').textContent = '▶ ' + plan.label;
+  $('run').title = why || 'Ctrl + Entrée';
+  const showDevice = plan.task !== 'txt' && plan.ready;
+  const gpu = plan.task === 'img' || (plan.task === 'enc' && E.dev?.used === 'webgpu');
+  $('runDevice').hidden = !showDevice;
+  $('runDevice').textContent = gpu ? 'WebGPU' : 'CPU · WASM';
+  $('runHelp').textContent = why || plan.help;
+  $('runGuide').hidden = !why && !plan.help;
+  $('runConfig').hidden = plan.ready || busy;
+  $('runConfig').onclick = () => { OUT.configureSvg = kind === 'svg'; mmOpen(plan.task); };
+  $('clear').disabled = busy;
+  $('prompt').disabled = busy;
+  $('mediaTextPanel').hidden = IN.mode === 'texte';
+  $('svgGuideRow').hidden = kind !== 'svg' || looksLikeSvg($('prompt').value.trim()) || !S.loaded || isAltPack(packById(S.loaded));
+  $('svgGuide').disabled = busy;
+  $('outMods').querySelectorAll('button').forEach(b => b.disabled = busy);
+  $('inMods').querySelectorAll('button').forEach(b => b.disabled = busy && !(sttRec && b.dataset.act === 'stt-mic'));
+  for (const [k, panel] of Object.entries({vecteur:'vectorPanel', svg:'svgPanel', png:'imgPanel', son:'audioPanel'})) {
+    $(panel).hidden = k !== kind;
+  }
+  $('readReply').hidden = R?.svg || !R?.text || SPEC.tts.phase !== 'ready' || busy;
+}
+function runEntree() {
+  if (executionBusy()) return;
+  const plan = executionPlan();
+  if (!plan.ready || plan.empty) return renderExecution();
+  if (isMobile()) mobFold($('outBox'), false);
+  return plan.run();
+}
+function clearExecution() {
+  if (executionBusy()) return;
+  if (outputKind() === 'texte' && IN.mode === 'texte') return clearAll();
+  if (IN.mode !== 'texte') { mediaClear(true); $('modInfo')?.remove(); }
+  else $('prompt').value = '';
+  if (outputKind() === 'png') {
+    $('imgGallery').querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+    $('imgGallery').replaceChildren(); imgInfo('');
+  }
+  if (outputKind() === 'son') { ttsClearPlayer(); $('audioInfo').textContent = ''; }
+  if (outputKind() === 'svg') { $('svgOut').replaceChildren(); svgInfo(''); }
+  if (outputKind() === 'vecteur') $('vectorResult').replaceChildren();
+  renderAll();
 }
 
 /* Glisser-déposer d'un son ou d'une image sur la boîte ENTRÉE : même chemin que les boutons de la rangée. */
@@ -165,9 +241,10 @@ function runEntree() {
   box.addEventListener('dragleave', () => box.classList.remove('imdrop'));
   box.addEventListener('drop', e => {
     const f = e.dataTransfer?.files?.[0], k = kindOf(f); box.classList.remove('imdrop');
+    if (k && executionBusy()) { e.preventDefault(); return; }
     if (!k) return;
     e.preventDefault();
-    if (k === 'son') { if (!SPEC.stt.w) return specInfo('Son déposé : charger d\'abord Whisper (🎙 Son · charger, rangée ENTRÉE).', 'err'); sttFromBlob(f, f.name); }
+    if (k === 'son') { if (!SPEC.stt.w) return specInfo('Son déposé · chargez Whisper dans Modèles et moteurs.', 'err'); sttFromBlob(f, f.name); }
     else visFromFile(f);   /* 4.98 : pas de chargement automatique */
   });
 })();

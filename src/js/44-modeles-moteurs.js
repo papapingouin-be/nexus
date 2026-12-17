@@ -162,10 +162,16 @@ function mmOpen(task, packId) {
 function mmControlsHtml() {
   const t = mmTask(), locked = mmLocked(t), cur = mmCurrentId(t), eng = mmEngineId(t), dv = mmDevice(t), tg = mmTargets(t);
   const tasks = MM_TASKS.map(x => {
-    const st = mmState(x).code, dot = ['en mémoire', 'calcul'].includes(st) ? '<span class="mm-dot" title="modèle chargé"></span>' : st === 'chargement' ? '<span class="mm-dot mm-wait" title="chargement en cours"></span>' : st === 'erreur' ? '<span class="mm-dot mm-err" title="erreur"></span>' : '';
-    return '<label class="mm-choice mm-type"><input class="mm-sr" type="radio" name="mmTask" value="' + x.id + '"' + (x.id === t.id ? ' checked' : '') + '>' +
+    // La coche suit la catégorie ouverte. La couleur suit le choix effectif, même dans une autre catégorie.
+    const id = mmCurrentId(x), pack = packById(id), st = mmState(x).code;
+    const loading = st === 'chargement' || (x.id === 'txt' && S.phase === 'loading');
+    const loaded = st === 'en mémoire' || st === 'calcul';
+    const state = !id ? '' : st === 'erreur' ? 'error' : loading ? 'loading' : loaded ? 'loaded' : mmUsable(pack) ? 'selected' : '';
+    const status = {selected: 'Modèle sélectionné', loaded: 'Modèle chargé', loading: 'Chargement', error: 'Erreur'}[state];
+    const title = status ? status + ' · ' + mmShort(pack) : id ? 'Modèle indisponible' : 'Aucun modèle';
+    return '<label class="mm-choice mm-type" data-state="' + state + '" title="' + esc(title) + '"><input class="mm-sr" type="radio" name="mmTask" value="' + x.id + '" aria-label="' + esc(x.label + ' · ' + title) + '"' + (x.id === t.id ? ' checked' : '') + '>' +
       '<span class="mm-pictos">' + mmIco(x.icons[0]) + mmIco('i-right') + mmIco(x.icons[1]) + '</span><span>' + esc(x.label) + '</span>' +
-      '<span class="mm-tick">' + mmIco('i-tick') + '</span>' + dot + '</label>';
+      '<span class="mm-tick">' + mmIco('i-tick') + '</span></label>';
   }).join('');
   /* 02 · modèles : présents = choisissables ; absents = proposés au téléchargement */
   /* Liste courte : modèles présents + modèle choisi ; les autres sont résumés en une ligne vers Téléchargement. */
@@ -175,7 +181,7 @@ function mmControlsHtml() {
     if (!ok) return '<div class="mm-choice mm-option mm-model mm-unavailable"><b>' + esc(mmShort(p)) + '</b>' + (runtimeReady() || isComplete(p) ? '' : '') +
       '<button type="button" class="mm-go" data-mmdl="' + esc(p.id) + '" title="Ouvrir Téléchargement sur ce modèle">' + (isComplete(p) ? 'runtime manquant ›' : 'Télécharger ›') + '</button></div>';
     return '<label class="mm-choice mm-option mm-model" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><input class="mm-sr" type="radio" name="mmModel" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>' + esc(mmShort(p)) + '</b><span class="mm-meta">' + esc(meta) + '</span></label>';
-  }).join('') + (rest.length ? '<div class="mm-choice mm-option mm-model mm-more"><span>' + rest.length + ' autre' + (rest.length > 1 ? 's' : '') + ' modèle' + (rest.length > 1 ? 's' : '') + ' au catalogue</span><button type="button" class="mm-go" data-mmdl="' + esc(rest[0].id) + '" title="' + esc(rest.map(mmShort).join(', ')) + '">Téléchargement ›</button></div>' : '') + (t.id === 'enc' ? '' : '<label class="mm-choice mm-option mm-model"><input class="mm-sr" type="radio" name="mmModel" value=""' + (cur === '' ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>Aucun</b><span class="mm-meta">rien ne se charge</span></label>');
+  }).join('') + (rest.length ? '<div class="mm-choice mm-option mm-model mm-more"><span>' + rest.length + ' autre' + (rest.length > 1 ? 's' : '') + ' modèle' + (rest.length > 1 ? 's' : '') + ' au catalogue</span><button type="button" class="mm-go" data-mmdl="' + esc(rest[0].id) + '" title="' + esc(rest.map(mmShort).join(', ')) + '">Téléchargement ›</button></div>' : '') + ('<label class="mm-choice mm-option mm-model"><input class="mm-sr" type="radio" name="mmModel" value=""' + (cur === '' ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>Aucun</b><span class="mm-meta">rien ne se charge</span></label>');
   const modelHint = locked ? 'Décharger le modèle pour en changer.' : !runtimeReady() && t.id !== 'txt' ? 'Runtime Transformers.js absent : il se télécharge dans Téléchargement.' : t.id === 'txt' && eng !== 'onnx' ? 'Le moteur ' + (eng === 'wllama' ? 'wllama' : 'WebLLM') + ' prend Qwen3 sur le réseau (cache du navigateur).' : 'Taille : fichiers présents dans le dossier.';
   /* 03 · moteurs : tous visibles ; ceux qui ne servent pas cette transformation restent verrouillés */
   const engines = MM_ENGINES.map(e => {
@@ -214,7 +220,7 @@ function mmActionHtml() {
   else if (st.code === 'chargement') act = '<button type="button" class="mm-btn" disabled>Chargement…</button>';
   else if (!mmUsable(p)) act = '<button type="button" class="mm-btn" data-mmdl="' + esc(cur) + '">Télécharger ›</button>';
   else act = '<button type="button" class="mm-btn" data-mmact="load"' + ((t.id === 'txt' && isBusy()) || (t.id === 'enc' && encBusy()) || (t.id === 'img' && !mmHasGpu()) ? ' disabled' : '') + '>Charger en mémoire</button>';
-  const go = mmIsLoaded(t) && t.id !== 'enc' ? '<button type="button" class="mm-btn mm-quiet" data-mmgo="infer">Exécution ›</button>' : mmIsLoaded(t) ? '<button type="button" class="mm-btn mm-quiet" data-mmgo="embed">Embedding ›</button>' : '';
+  const go = !mmIsLoaded(t) ? '' : '<button type="button" class="mm-btn mm-quiet" data-mmgo="infer">Exécution ›</button>' + (t.id === 'enc' ? '<button type="button" class="mm-btn mm-quiet" data-mmgo="embed">Embedding ›</button>' : '');
   return '<div class="mm-act"><div class="mm-state ' + cls + '"><b>' + esc(cur ? lbl.charAt(0).toUpperCase() + lbl.slice(1) : 'Aucun modèle') + '</b><br>' + esc(cur ? st.text : 'rien ne sera chargé') + '</div>' + act + go + '</div>';
 }
 

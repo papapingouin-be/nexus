@@ -109,7 +109,7 @@ function importFiles(list, packId) {
 }
 function autoSelect() {
   const a = packById(activeId); if (!a || !isComplete(a)) { const c = PACKS.find(p => p.kind === 'LLM' && isComplete(p)); if (c) activeId = c.id; }
-  const e = packById(encActive); if (!E.loaded && (!e || !isComplete(e))) { const c = PACKS.find(p => p.kind === 'Embedding' && isComplete(p)); if (c) encActive = c.id; }
+  const e = packById(encActive); if (!E.loaded && encActive !== '' && (!e || !isComplete(e))) { const c = PACKS.find(p => p.kind === 'Embedding' && isComplete(p)); if (c) encActive = c.id; }
 }
 
 async function downloadPack() {

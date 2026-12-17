@@ -51,11 +51,72 @@ function nexusWorker() {
     if (!n) return;
     for (let i = 0; i < V; i++) if (!ok[i]) z[i] = -Infinity;
   }
+  // Grammaire SVG optionnelle. Chaque choix se fait sur les logits du moteur.
+  // Les fragments finissent par un séparateur pour distinguer, par exemple, 8 et 80.
+  function* svgGrammar(rule, max) {
+    const range = (start, end) => Array.from({length: Math.floor((end-start)/8)+1}, (_,i) => start+i*8);
+    const attr = function* (name, values) {
+      const field = yield values.map(v => name + '="' + v + '"');
+      return field.split('"')[1];
+    };
+    const position = range(16, 192);
+    const size = range(24, 136);
+    const middle = rule.centered ? [128] : range(64, 192);
+    for (;;) {
+      const tag = (yield rule.tags.map(t => t + ' ')).trim();
+      if (tag === 'rect') {
+        const x = Number(yield* attr('x', rule.centered ? range(16,104) : position));
+        const y = Number(yield* attr(' y', rule.centered ? (rule.square ? [x] : range(16,104)) : position));
+        const w = yield* attr(' width', rule.centered ? [256-2*x] : size.filter(s=>s<=256-x && (!rule.square || s<=256-y)));
+        yield* attr(' height', rule.square ? [w] : rule.centered ? [256-2*y] : size.filter(s=>s<=256-y));
+      } else if (tag === 'circle' || tag === 'ellipse') {
+        const cx = Number(yield* attr('cx', middle)), cy = Number(yield* attr(' cy', middle));
+        const rx = Math.min(cx,256-cx), ry = Math.min(cy,256-cy);
+        if (tag === 'circle') yield* attr(' r', range(16,Math.min(rx,ry)));
+        else { yield* attr(' rx',range(16,rx)); yield* attr(' ry',range(16,ry)); }
+      } else if (tag === 'line') {
+        yield* attr('x1',range(8,104)); yield* attr(' y1',position);
+        yield* attr(' x2',range(136,248)); yield* attr(' y2',position);
+        yield* attr(' stroke-width',[2,4,6,8,12,16]);
+      } else {
+        const point = (xs,ys) => xs.flatMap(x => ys.map(y => x + ',' + y));
+        yield point([96,128,160],[16,32,48]).map(p => 'points="' + p + ' ');
+        yield point([208,224,240],[192,208,224]).map(p => p + ' ');
+        yield point([16,32,48],[192,208,224]).map(p => p + '"');
+      }
+      yield* attr(tag === 'line' ? ' stroke' : ' fill', rule.fills);
+      const close = '/>\n</svg>';
+      const more = max - cur.step >= 55 && rule.tags.length > 1;
+      if ((yield more ? [close, '/>\n  <'] : [close]) === close) return;
+    }
+  }
+  function svgAllowed(guide) {
+    while (true) {
+      if (!guide.options) {
+        const next = guide.grammar.next(guide.chosen);
+        if (next.done) return null;
+        guide.options = next.value.map(value => ({value, ids:guide.encode(value)}));
+        guide.start = cur.out.length;
+      }
+      const n = cur.out.length - guide.start;
+      if (n) guide.options = guide.options.filter(o => o.ids[n-1] === cur.out.at(-1));
+      if (!guide.options.length) throw Error('Décodage SVG interrompu · jeton inattendu.');
+      const done = guide.options.find(o => o.ids.length === n);
+      if (!done) return new Set(guide.options.map(o => o.ids[n]));
+      guide.chosen = done.value;
+      guide.options = null;
+    }
+  }
   function makeSelector(G) {
     return (inputIds, logits) => {
       const z = logits[0].data, V = z.length;
       if (G.toolNames?.length && cur) constrainToolName(z, V, G.toolNames);
       const pRaw = softmaxInto(z, new Float32Array(V));
+      // Conserver les probabilités brutes pour le panneau de calcul avant le masque SVG.
+      if (cur.svgGuide) {
+        const allowed = svgAllowed(cur.svgGuide);
+        if (allowed) for (let i = 0; i < V; i++) if (!allowed.has(i)) z[i] = -Infinity;
+      }
       let Hraw = 0; for (let i = 0; i < V; i++) if (pRaw[i] > 0) Hraw -= pRaw[i] * Math.log2(pRaw[i]);
       if (G.penalty !== 1) for (const id of new Set(inputIds[0])) { const t = Number(id); z[t] = z[t] < 0 ? z[t] * G.penalty : z[t] / G.penalty; }
       if (G.sample && G.temperature !== 1) for (let i = 0; i < V; i++) z[i] /= G.temperature;
@@ -224,12 +285,20 @@ function nexusWorker() {
           const prev = d.resume.out.map(Number);
           cur = {sel: null, pass: null, out: [...prev], printed: g.tokenizer.decode(prev, {skip_special_tokens: true}).replace(/�+$/, ''), step: 0, offset: prev.length};
         } else {
-        if (d.rag) messages = composeRag(d.rag, d.limit, G.max);
-        const templ = g.tokenizer.apply_chat_template(messages, {tokenize: false, add_generation_prompt: true});
-        const enc = g.tokenizer.apply_chat_template(messages, {tokenize: true, add_generation_prompt: true, return_tensor: false, return_dict: false});
-        send('templated', {text: templ, count: enc.length, tRecv, t: epoch()});
-        if (d.limit && enc.length + G.max > d.limit) throw Error('Entrée (' + enc.length + ' tokens) + sortie max (' + G.max + ') > fenêtre de contexte (' + d.limit + ').');
-        cur = {sel: null, pass: null, out: [], printed: '', step: 0, offset: 0};
+          const prefix = d.svgPrefix || '';
+          const encode = s => Array.from(g.tokenizer.encode(s, {add_special_tokens: false}), Number);
+          const prefixIds = prefix ? encode(prefix) : [];
+          if (d.rag) messages = composeRag(d.rag, d.limit, G.max + prefixIds.length);
+          const templ = g.tokenizer.apply_chat_template(messages, {tokenize: false, add_generation_prompt: true});
+          const enc = g.tokenizer.apply_chat_template(messages, {tokenize: true, add_generation_prompt: true, return_tensor: false, return_dict: false});
+          const ids = prefix ? [...enc, ...prefixIds] : enc;
+          send('templated', {text: templ + prefix, count: ids.length, tRecv, t: epoch()});
+          if (d.limit && ids.length + G.max > d.limit) throw Error('Entrée (' + ids.length + ' tokens) + sortie max (' + G.max + ') > fenêtre de contexte (' + d.limit + ').');
+          cur = {sel: null, pass: null, out: [], printed: '', step: 0, offset: 0};
+          if (prefix) {
+            cur.svgInput = ids;
+            if (d.svgGuide) cur.svgGuide = {grammar:svgGrammar(d.svgGuide, G.max), encode};
+          }
         }
         stopper = new lib.InterruptableStoppingCriteria();
         const streamer = new lib.TextStreamer(g.tokenizer, {skip_prompt: true, skip_special_tokens: true,
@@ -241,6 +310,10 @@ function nexusWorker() {
               let frag, replace = false;
               if (stable.startsWith(cur.printed)) frag = stable.slice(cur.printed.length); else { frag = stable; replace = true; }
               cur.printed = stable;
+              if (cur.svgInput && stable.includes('</svg>') && !stopper.interrupted) {
+                cur.svgComplete = true;
+                stopper.interrupt();
+              }
               const sel = cur.sel ? {V: cur.sel.V, entropy: cur.sel.entropy, nKeep: cur.sel.nKeep, massKeptRaw: cur.sel.massKeptRaw, top: cur.sel.top.map(c => ({...c, piece: piece(c.id)})), chosen: cur.sel.lookup(id), draw: cur.sel.draw} : null;
               send('step', {i: cur.step++, id, piece: piece(id), special: specials.has(id), frag, replace, held: full.length !== stable.length, sel, pass: cur.pass});
               cur.sel = null; cur.pass = null;
@@ -253,15 +326,15 @@ function nexusWorker() {
           temperature: 1, top_k: 0, top_p: 1, repetition_penalty: 1, no_repeat_ngram_size: 0,
           logits_processor: [makeSelector(G)]};
         let finalText;
-        if (d.resume) {
-          const ids = d.resume.ids.map(Number), n = ids.length;
+        if (d.resume || cur.svgInput) {
+          const ids = cur.svgInput || d.resume.ids.map(Number), n = ids.length;
           await g.model.generate({input_ids: new lib.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, n]), attention_mask: new lib.Tensor('int64', new BigInt64Array(n).fill(1n), [1, n]), ...opts});
           finalText = g.tokenizer.decode(cur.out, {skip_special_tokens: true});
         } else {
           const r = await g(messages, opts);
           const v = r[0].generated_text; finalText = Array.isArray(v) ? v.at(-1).content : String(v);
         }
-        const interrupted = stopper.interrupted; stopper = null;
+        const interrupted = stopper.interrupted && !cur.svgComplete; stopper = null;
         reportRam('run-end');
         send('done', {text: finalText, interrupted, n: cur.out.length - cur.offset});
         cur = null;
@@ -316,7 +389,8 @@ function fail(text) {
   releaseWorker(); cancelFlow();
   setPhase('error', 'ERREUR');
   if (R) { R.end = 'erreur'; R.tEnd = R.tEnd ?? performance.now(); R.mem.open = false; }
-  showOutput(wasRunning ? R?.text || '' : '', '\n[Erreur] ' + text.split('\n')[0]);
+  if (wasRunning && R?.svg) svgInfo('Génération SVG interrompue par une erreur du moteur.', 'err');
+  else showOutput(wasRunning ? R?.text || '' : '', '\n[Erreur] ' + text.split('\n')[0]);
   log(text); hint('Erreur : ' + text.split('\n')[0], 'err'); renderAll();
   if (CMP?.active) cmpAbort('erreur');
   endRun();
@@ -328,7 +402,8 @@ function runFail(text) {
   if (R) { R.end = 'refus'; R.tEnd = performance.now(); R.mem.open = false; trace('end', {reason: 'refus'}); }
   $('prompt').classList.remove('sent');
   setPhase('ready', 'PRÊT · demande refusée');
-  showOutput(R?.text || '', '[Demande non exécutée] ' + text.split('\n')[0]);
+  if (R?.svg) svgInfo('Génération refusée · vérifiez les paramètres de génération.', 'err');
+  else showOutput(R?.text || '', '[Demande non exécutée] ' + text.split('\n')[0]);
   log(text); hint(text.split('\n')[0], 'err'); renderAll();
   if (CMP?.active) cmpAbort('demande refusée');
   endRun();
@@ -381,7 +456,7 @@ function onGpuFallback(text, p) {
 }
 function unloadModel() {
   if (isBusy() || !S.loaded) return;
-  releaseWorker(); cancelFlow(); setPhase('idle', 'DÉCHARGÉ · worker terminé'); hint('Modèle déchargé : le worker et sa mémoire WASM ont été libérés.'); renderAll();
+  releaseWorker(); cancelFlow(); setPhase('idle', 'DÉCHARGÉ · worker terminé'); clearPipeline(); if (!R) showOutput(''); hint('Modèle déchargé : le worker et sa mémoire WASM ont été libérés.'); renderAll();
 }
 
 function onWorker(d, p) {
@@ -396,10 +471,12 @@ function onWorker(d, p) {
     case 'read': log('Lecture locale · ' + d.name + ' · ' + bytes(d.size)); flowRead(d.name); break;
     case 'progress': if (d.status === 'done' || d.status === 'ready') log('Transformers.js · ' + (d.file || '') + ' · ' + d.status); break;
     case 'ready':
-      clearTimeout(loadDeadline); loadVizStop(); S.sessionNo++; S.loaded = p.id; S.device = d.device || {requested: 'wasm', used: 'wasm', fallback: null, adapter: null}; if (pendingFallback) { S.device = {requested: 'webgpu', used: 'wasm', fallback: pendingFallback, adapter: null}; pendingFallback = null; } if (worker && worker.restoreGlobals) worker.restoreGlobals(); S.arch = d.cfg; S.params = paramEstimate(d.cfg); S.io = d.io; S.raw = d.raw; S.specialList = d.specialList || []; S.vocabTok = d.vocabTok; S.caps = d.caps; S.wasmLoad = S.wasm; S.limit = d.limit; S.eos = d.eos; S.loadMs = performance.now() - S.loadT0;
+      clearTimeout(loadDeadline); loadVizStop(); S.sessionNo++; S.loaded = p.id; S.device = d.device || {requested: 'wasm', used: 'wasm', fallback: null, adapter: null}; if (pendingFallback) { S.device = {...S.device, requested: 'webgpu', used: 'wasm', fallback: pendingFallback, adapter: null}; pendingFallback = null; } if (worker && worker.restoreGlobals) worker.restoreGlobals(); S.arch = d.cfg; S.params = paramEstimate(d.cfg); S.io = d.io; S.raw = d.raw; S.specialList = d.specialList || []; S.vocabTok = d.vocabTok; S.caps = d.caps; S.wasmLoad = S.wasm; S.limit = d.limit; S.eos = d.eos; S.loadMs = performance.now() - S.loadT0;
       setPhase('ready', 'PRÊT'); log('Session prête en ' + fmt(S.loadMs / 1000) + ' s · ' + devName(S.device.used) + (S.device.fallback ? ' (repli : ' + S.device.fallback + ')' : ''));
       hint(S.device.fallback ? 'GPU demandé mais indisponible : calcul sur CPU (' + S.device.fallback + ').' : 'Session prête (' + fmt(S.loadMs / 1000, 1) + ' s, ' + devName(S.device.used) + '). Écrire une demande puis ▶.', S.device.fallback ? 'warn' : '');
       if (d.cfg.note) log('Note du pack : ' + d.cfg.note);
+      if (!R) showOutput('');
+      clearPipeline();
       renderAll(); break;
     case 'templated': if (R) { R.tRecv = w2p(d.tRecv); R.tTpl = w2p(d.t); R.tTempl = performance.now(); R.templ = d.text; R.templCount = d.count; trace('templated', {count: d.count, resume: !!d.resume}); } break;
     case 'prompt': if (R) { R.promptIds = d.ids; R.promptPieces = d.pieces; R.promptSpecial = d.special; renderTokens(); trace('prompt', {n: d.ids.length}); } break;
@@ -444,8 +521,13 @@ function compareHarness() {
 async function startRun(opt = {}) {
   if (S.phase !== 'ready' || !worker) return false;
   if (CIR.running && !opt.circuit) { hint('Un circuit est en cours d\'exécution (vue Circuits).', 'warn'); return false; }
+  if (!opt.svg && !CONVO.done && S.view === 'infer') {
+    selectOutput('texte');
+    if (IN.mode !== 'texte') entreeSetMode('texte');
+  }
   const text = String(opt.text ?? $('prompt').value).trim();
   if (!text) { hint('Demande vide : rien à envoyer au modèle.', 'warn'); return false; }
+  const request = opt.svg ? opt.svgInstruction + '\n\nDrawing request: ' + text : text;
   const harness = harnessOn();
   let useRag = !harness || opt.messages ? false : (opt.rag ?? ragOn()), ragSkip = null;
   const useTools = harness && (opt.tools ?? (offeredTools().length > 0 && !opt.cmp));
@@ -457,14 +539,14 @@ async function startRun(opt = {}) {
   } }
   if (!opt.cmp && CMP?.active) cmpAbort('nouveau run manuel');
   /* Étape 2 : l'historique est injecté avec le RAG (il précède les passages dans le budget). Avec outils, il reste exclu pour l'instant. */
-  let messages = opt.messages || (gen.history && !useTools && !opt.exercise ? [...histPrepared(useTools), {role: 'user', content: text}] : [{role: 'user', content: text}]);
+  let messages = opt.messages || (gen.history && !useTools && !opt.exercise ? [...histPrepared(useTools), {role: 'user', content: request}] : [{role: 'user', content: request}]);
   /* Mémoire épisodique (phase 4) : seulement les épisodes validés réellement récupérés, dans le message système. */
   const epis = harness && epiOn() && !opt.messages && !opt.exercise ? await epiRetrieve(text).catch(() => []) : [];
   if (epis.length && S.view === 'infer') fly('épisodes · ' + epis.length, 'memBox', 'tokBar', 'mem', 600);   // 4.54 : épisodes réellement récupérés
   if (harness) messages = mergeSystemMessages(messages, [buildSystemPrompt(useTools), epis.length ? epiBlock(epis) : ''].filter(Boolean).join('\n\n'));
   else messages = messages.filter(m => m.role !== 'system');   /* harnais OFF : aucun message système */
   const toolSys = messages.find(m => m.role === 'system')?.content || null;
-  R = newRun(text); R.messages = messages; R.no = ++S.runNo; R.model = packById(S.loaded)?.name || '?'; R.cmp = !!opt.cmp; R.session = S.sessionNo; R.gen = runGen(opt.seed, opt.gen ? {...gen, ...opt.gen} : gen);
+  R = newRun(text); R.svg = !!opt.svg; R.svgPrefix = opt.svgPrefix || ''; R.svgGuide = opt.svgGuide || null; R.messages = messages; R.no = ++S.runNo; R.model = packById(S.loaded)?.name || '?'; R.cmp = !!opt.cmp; R.session = S.sessionNo; R.gen = runGen(opt.seed, opt.gen ? {...gen, ...opt.gen} : gen);
   R.circuit = !!opt.circuit; R.exercise = !!opt.exercise; R.onEnd = opt.onEnd || null;
   R.sent = messages; R.tools = useTools; R.toolSys = toolSys;
   /* Compteur réel : messages d'historique effectivement envoyés (hors message système et question courante). */
@@ -499,9 +581,9 @@ async function startRun(opt = {}) {
   setPhase('running', 'TOKENISATION'); if (ragSkip) hint('RAG ignoré : ' + ragSkip + '. Génération sans documents.', 'warn one'); else hint(R.rag ? 'RAG : composition du prompt (budget compté par le tokenizer du LLM), puis tokenisation…' : 'Gabarit de conversation appliqué, tokenisation en cours…');
   $('stOut').removeAttribute('data-end'); $('loopline').classList.remove('stopped');
   trace('submit', {chars: text.length, text: text.slice(0, 40)});
-  const ragMsg = R.rag ? {question: text, budget: R.rag.budget, instruction: R.rag.instruction, system: R.toolSys, history: messages.filter(m => m.role === 'user' || m.role === 'assistant').slice(0, -1), passages: R.rag.cand.map(x => ({source: x.doc + ' §' + x.n, text: x.text}))} : null;
+  const ragMsg = R.rag ? {question: request, budget: R.rag.budget, instruction: R.rag.instruction, system: R.toolSys, history: messages.filter(m => m.role === 'user' || m.role === 'assistant').slice(0, -1), passages: R.rag.cand.map(x => ({source: x.doc + ' §' + x.n, text: x.text}))} : null;
   lastInjN = R.injN;
-  worker.postMessage({type: 'run', messages: nexusToolMessages(messages), rag: ragMsg, limit: S.limit, gen: R.gen});
+  worker.postMessage({type: 'run', messages: nexusToolMessages(messages), rag: ragMsg, limit: S.limit, gen: R.gen, svgPrefix: R.svgPrefix, svgGuide: R.svgGuide});
   log('Run n°' + R.no + (R.circuit ? ' (circuit)' : '') + ' · ' + genText(R.gen));
   renderAll();
   return true;
@@ -514,6 +596,7 @@ function endRun() { const r = R, f = r && r.onEnd; if (f) { r.onEnd = null; setT
    donnée un run sans interruption, aux arrondis près du calcul (prefill au lieu de pas incrémentaux). */
 function resumeBlocker(r = R) {
   if (!r) return 'aucun run';
+  if (r.svg) return 'relancez le dessin dans la sortie SVG';
   if (CIR.running) return 'circuit en cours';
   if (S.phase !== 'ready' || !worker) return 'session non prête';
   if (r.session !== S.sessionNo) return 'le modèle a été rechargé depuis ce run';
@@ -549,7 +632,7 @@ function onStep(d) {
   else R.itl.push(now - R.tLast);
   R.tLast = now;
   if (d.pass) { if (d.pass.phase === 'prefill') R.prefill = d.pass; if (d.pass.kv) { R.kv = d.pass.kv; R.kvPositions = d.pass.past + d.pass.n; R.kvPeak = Math.max(R.kvPeak, d.pass.kv.bytes); R.kvLog.push({i: d.i, T: R.kvPositions, obs: d.pass.kv.bytes, est: kvEstimate(R.kvPositions, dtypeBytes(d.pass.kv.dtype)), ms: d.pass.ms, phase: d.pass.phase}); } }
-  if (d.pass) trace('passEnd', {phase: d.pass.phase, n: d.pass.n, past: d.pass.past, ms: d.pass.ms, logits: d.pass.logits, kvBytes: d.pass.kv?.bytes ?? null, kvPos: d.pass.past + d.pass.n});
+  if (d.pass) trace('passEnd', {phase: d.pass.phase, n: d.pass.n, past: d.pass.past, ms: d.pass.ms, logits: d.pass.logits, kvBytes: d.pass.kv?.bytes ?? null, kvLoc: d.pass.kv?.loc, kvPos: d.pass.past + d.pass.n});
   if (d.sel) trace('select', {V: d.sel.V, nKeep: d.sel.nKeep, id: d.id, p: d.sel.chosen.pFinal, rank: d.sel.chosen.rank});
   trace('token', {id: d.id, piece: d.piece, special: d.special, eos: S.eos.includes(d.id)});
   trace(d.frag ? 'frag' : 'nofrag', {text: d.frag, held: d.held, special: d.special});
@@ -557,7 +640,7 @@ function onStep(d) {
   R.steps.push({i: d.i, id: d.id, piece: d.piece, special: d.special, frag: d.frag, sel: d.sel, pass: d.pass, t: now - R.t0});
   if (d.replace) R.text = d.frag; else R.text += d.frag;
   setPhase('running', 'DECODE · pas ' + (d.i + 1));
-  showOutput(R.text);
+  if (!R.svg) showOutput(R.text);
   renderStep(d); renderRam(); renderMetrics(); exLive();
 }
 /* Validateur de sortie (harnais, étape B) : contrôle générique de la sortie brute, non bloquant.
@@ -582,10 +665,13 @@ function onDone(d) {
   R.tEnd = performance.now(); archiveRun();
   const convo = CONVO.done; CONVO.done = null;   /* 4.104 : conversation en attente de la réponse */
   if (convo) convo(!d.interrupted); else if (!d.interrupted && typeof ttsAuto === 'function') ttsAuto();
-  if (!d.interrupted && typeof svgAuto === 'function') svgAuto();   // 4.71 : SORTIE vectorielle lit le SVG de la réponse   // 4.55 : texte dans le tampon → son créé automatiquement
-  if (gen.history && !R.exercise && !R.cmp) {
+  if (R.svg) {
+    if (d.interrupted) svgInfo('Génération interrompue.');
+    else R.svgCode = svgAuto();
+  }
+  if (gen.history && !R.exercise && !R.cmp && (!R.svg || R.svgCode)) {
     /* Enregistrement complet : la conversation stockée ne dépend pas de la sélection envoyée au modèle (limite). */
-    const answer = R.resume ? R.text : d.text;
+    const answer = R.svg ? R.svgCode : R.resume ? R.text : d.text;
     if (R.resume && S.history.at(-1)?.role === 'assistant') S.history = [...S.history.slice(0, -1), {role: 'assistant', content: answer}];
     else S.history = [...S.history.filter(m => m.role !== 'system'), {role: 'user', content: R.prompt}, {role: 'assistant', content: answer}];
   }
@@ -595,7 +681,7 @@ function onDone(d) {
   trace('end', {reason: R.end});
   setPhase('ready', 'TERMINÉ · ' + R.end);
   hint(R.end === 'EOS' ? 'Fin par le token spécial de fin (EOS) : le modèle a « choisi » de s\'arrêter.' : R.end === 'limite' ? 'Fin par la limite de tokens (réglable dans ⚙) : ⏵ Reprendre continue la réponse.' : R.end === 'arrêt' ? 'Arrêt coopératif après ' + R.outIds.length + ' ID(s) : le modèle reste chargé ; ⏵ Reprendre continue la réponse.' : 'Génération terminée.');
-  showOutput(R.text, R.end === 'arrêt' ? '\n[Arrêt demandé après ' + R.outIds.length + ' ID(s) · ⏵ Reprendre pour continuer]' : R.end === 'limite' ? '\n[Limite de ' + R.gen.max + ' tokens · ⏵ Reprendre pour continuer]' : '');
+  if (!R.svg) showOutput(R.text, R.end === 'arrêt' ? '\n[Arrêt demandé après ' + R.outIds.length + ' ID(s) · ⏵ Reprendre pour continuer]' : R.end === 'limite' ? '\n[Limite de ' + R.gen.max + ' tokens · ⏵ Reprendre pour continuer]' : '');
   renderAll();
   cmpAfterRun();
   toolsAfterRun();
@@ -603,6 +689,7 @@ function onDone(d) {
 }
 function stopRun() {
   if (S.phase !== 'running' || !worker) return;
+  if (R?.svg) svgInfo('Génération interrompue.');
   if (R && R.rag && R.rag.pending) {
     R.aborted = true; R.end = 'arrêt'; R.tEnd = performance.now(); $('prompt').classList.remove('sent');
     setPhase('ready', 'TERMINÉ · arrêt'); hint('Arrêt pendant la recherche : rien n\'a été envoyé au modèle.'); showOutput('', '[Arrêt pendant la recherche RAG]');
@@ -612,7 +699,7 @@ function stopRun() {
   stopDeadline = setTimeout(() => {
     if (S.phase !== 'stopping') return;
     const keep = R?.text || ''; releaseWorker(); cancelFlow(); if (R) { R.end = 'arrêt forcé'; R.tEnd = performance.now(); R.mem.open = false; archiveRun(); }
-    setPhase('idle', 'ARRÊT FORCÉ · modèle déchargé'); showOutput(keep, '\n[Arrêt forcé : le worker a été terminé, le modèle est déchargé. Recharger depuis STOCKAGE.]');
+    setPhase('idle', 'ARRÊT FORCÉ · modèle déchargé'); if (!R?.svg) showOutput(keep, '\n[Arrêt forcé : le worker a été terminé, le modèle est déchargé. Recharger depuis STOCKAGE.]');
     hint('Le calcul ne répondait pas : worker terminé, modèle déchargé.', 'warn'); renderAll(); endRun();
   }, 5000);
 }

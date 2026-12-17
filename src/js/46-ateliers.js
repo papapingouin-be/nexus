@@ -45,8 +45,18 @@ function renderAteliers() {
     bar.dataset.page = S.view;
     bar.innerHTML = '<h1>' + nxIcon(icon) + name + '</h1><p>' + intro + '</p><div class="nxRow">' + links.map(nxLink).join('') + '</div>';
   }
-  bar.querySelectorAll('button').forEach(b => b.disabled = navLocked());
+  bar.querySelectorAll('[data-nx-view]').forEach(b => b.disabled = navLocked());
   if (S.view === 'infer') {
+    if (!$('jumpCompute')) {
+      bar.querySelector('.nxRow').insertAdjacentHTML('afterbegin', '<button id="situPill" data-situhelp="1" aria-haspopup="dialog">Situation de la recette</button><button id="jumpCompute" aria-controls="cpuBox">CPU et mémoire ↓</button>');
+      $('jumpCompute').onclick = () => {
+        const panel = $('cpuBox');
+        if (isMobile()) mobFold(panel, false);
+        panel.focus({preventScroll: true});
+        panel.scrollIntoView({block: 'start'});
+      };
+    }
+    renderSituation();
     $('historyShortcut').disabled = navLocked();
     $('historyShortcut').title = gen.history ? 'Historique actif' : 'Enregistrement en pause';
   }

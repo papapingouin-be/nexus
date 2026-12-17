@@ -146,7 +146,7 @@ function specItem(mid) {
   const cfg = SPEC_TASK[mid], p = slotPack(mid) || packById(cfg.pack), st = SPEC[mid];
   const off = t => '<span class="mod in" title="' + esc(t) + '">○ ' + cfg.ic + ' ' + cfg.lab + '</span>';
   if (!runtimeReady()) return off('Runtime Transformers.js absent : à télécharger (page Téléchargement)');
-  if (MOD_CHOICE[mid] === '') return off('Aucun modèle choisi (PARAMÈTRES › Modalités)');
+  if (MOD_CHOICE[mid] === '') return off('Aucun modèle choisi (Modèles et moteurs)');
   if (!isComplete(p)) return off('Non téléchargé : ' + p.name + ' (page Téléchargement)');
   if (st.phase === 'loading') return '<span class="mod in">… ' + cfg.ic + ' ' + cfg.lab + ' (chargement)</span>';
   if (st.phase === 'busy') return '<span class="mod on">● ' + cfg.ic + ' ' + cfg.lab + ' (calcul)</span>';
@@ -228,20 +228,23 @@ async function specDecode(blob) {
 /* 4.61 : le son choisi s'affiche dans la boîte ENTRÉE (lecteur, durée, état) et, une fois transcrit, part au LLM (41-entree-media.js). */
 async function sttFromBlob(blob, name = 'enregistrement') {
   if (!SPEC.stt.w) return specInfo('Chargez d\'abord Whisper (bouton « charger » de la rangée ENTRÉE).', 'err');
+  if (IN.mode === 'image') entreeSetMode('texte');
   mediaStart('son', blob, name);
+  MEDIA.busy = true; renderAll();
   specInfo('Transcription de « ' + name + ' » en cours…');
   try {
     const {data, dur} = await specDecode(blob);
     mediaSet('calcul', 'transcription en cours (Whisper, ' + dur.toFixed(1) + ' s d\'audio)…');
     const d = await specRun('stt', {audio: data}, [data.buffer]);
     const ta = document.getElementById('prompt'), t = (d.text || '').trim(); var t0ok = !!t, t0text = t;
-    ta.value = ta.value.trim() ? ta.value.trim() + ' ' + t : t;
-    fly(t.split(/\s+/).filter(Boolean).length + ' mots · son → texte', 'ms-stt', 'prompt', 'io', 700);   // 4.51 : chemin réel, compté sur le texte transcrit
+    if (IN.mode === 'son') $('mediaTextPanel').textContent = t;
+    else ta.value = ta.value.trim() ? ta.value.trim() + ' ' + t : t;
+    fly(t.split(/\s+/).filter(Boolean).length + ' mots · son → texte', 'inMedia', IN.mode === 'son' ? 'mediaTextPanel' : 'prompt', 'io', 700);   // 4.51 : chemin réel, compté sur le texte transcrit
     specInfo('Transcrit : ' + dur.toFixed(1) + ' s d\'audio, ' + Math.round(d.ms) + ' ms de calcul.');
     if (t) mediaReady('transcrit · ' + Math.round(d.ms) + ' ms');
     else mediaSet('erreur', 'transcription vide : rien à envoyer');
   } catch (e) { specInfo('Transcription impossible : ' + e.message, 'err'); mediaSet('erreur', 'transcription impossible : ' + e.message); }
-  renderAll();
+  MEDIA.busy = false; renderAll();
   /* 4.104 : son entrée + voix sortie = conversation. Un modèle à la fois : Whisper, puis SmolLM2, puis MMS-TTS. */
   if (t0ok && OUT.mode === 'son') convoTurn(t0text);
 }
@@ -256,10 +259,10 @@ async function convoTurn(text) {
   log('Conversation : Whisper déchargé avant le LLM');
   if (S.phase !== 'ready') {
     const lp = TXT_NONE ? null : packById(activeId);
-    if (!lp || lp.kind !== 'LLM' || missingFor(lp).length) return specInfo('Conversation : choisis un LLM texte dans Paramètres (SmolLM2) et télécharge-le.', 'err');
+    if (!lp || lp.kind !== 'LLM' || missingFor(lp).length) return specInfo('Conversation : choisis un LLM texte dans Modèles et moteurs (SmolLM2) et télécharge-le.', 'err');
     loadModel();
     const ok = await waitFor(() => S.phase === 'ready', 900000);
-    if (!ok) return specInfo('Conversation : SmolLM2 n\'est pas chargé (choisis-le dans Paramètres, puis charge-le).', 'err');
+    if (!ok) return specInfo('Conversation : SmolLM2 n\'est pas chargé (choisis-le dans Modèles et moteurs, puis charge-le).', 'err');
   }
   const answered = new Promise(res => { CONVO.done = res; });
   const started = await startRun({text});
@@ -296,7 +299,7 @@ async function visFromFile(file) {
   mediaStart('image', file, file.name);
   const ok = SPEC.vis.w && SPEC.vis.phase === 'ready';
   mediaSyncVis();
-  specInfo('Image « ' + file.name + ' » prête' + (ok ? ' : ▶ Générer.' : '. Florence-2 n\'est pas chargé : charge-le d\'abord.'), ok ? 'ok' : '');
+  specInfo(ok ? 'Image prête à décrire.' : 'Chargez Florence-2 dans Modèles et moteurs.', ok ? 'ok' : '');
   renderAll();
 }
 
@@ -310,37 +313,31 @@ function wavBlob(f32, sr) {
   for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, f32[i])); b.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
   return new Blob([b], {type: 'audio/wav'});
 }
-async function ttsReadLast() {
-  const txt = (document.getElementById('output')?.textContent || '').trim();
-  if (!txt) return specInfo('Aucune réponse à lire.', 'err');
+async function ttsReadLast(input = R?.text || '') {
+  const txt = input.trim();
+  if (!txt) return;
+  const pl = $('ttsPlayer');
+  ttsClearPlayer();
+  $('audioInfo').textContent = 'Synthèse de la voix…';
   try {
-    fly(txt.length + ' car. → voix (CPU, WASM)', 'output', 'ramBox', 'ctx', 600);   // 4.55 : même chemin que le texte, sur le CPU (WASM)
     const d = await specRun('tts', {text: txt.slice(0, 1000)}, []);
-    if (OUT.mode !== 'son') return;   // 4.60 : sortie Son quittée pendant la synthèse : pas de lecteur
-    fly((d.audio.length / d.sr).toFixed(1) + ' s d\'audio', 'ramBox', 'output', 'out', 600);   // 4.55 : durée réelle renvoyée par le worker
-    const out = document.getElementById('output'); let pl = document.getElementById('ttsPlayer');
-    if (!pl) { pl = document.createElement('div'); pl.id = 'ttsPlayer'; out.after(pl); }
-    pl.replaceChildren();
+    if (OUT.mode !== 'son') return;
+    $('audioInfo').textContent = txt.length > 1000 ? 'Lecture des 1 000 premiers caractères.' : 'Voix de synthèse';
     const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(wavBlob(d.audio, d.sr));
     au.autoplay = true; au.play().catch(() => specInfo('Lecture automatique bloquée par le navigateur : utiliser ▷ du lecteur.', ''));   // 4.55 : lecture dès que le son est prêt
     const small = document.createElement('small'); small.textContent = ' ' + (d.audio.length / d.sr).toFixed(1) + ' s d\'audio · ' + Math.round(d.ms) + ' ms de calcul';
     pl.append(au, small);
-  } catch (e) { specInfo('Lecture impossible : ' + e.message, 'err'); }
+  } catch (e) { $('audioInfo').textContent = 'Lecture impossible · ' + e.message; }
   renderAll();
 }
 
 /* 4.55 : après une génération complète, la voix démarre seulement si le modèle est chargé. */
 /* 4.60 : seulement quand la sortie choisie est Son (avant, la voix était aussi calculée en sortie Texte). */
 function ttsAuto() { if (OUT.mode === 'son' && SPEC.tts && SPEC.tts.phase === 'ready') ttsReadLast(); }
-/* 4.60 : sortie Son quittée (Texte ou Image) : MMS-TTS est déchargé (worker terminé, mémoire WASM rendue) et le lecteur retiré.
-   Si une synthèse est en cours, le déchargement attend son résultat. Les fichiers restent sur le disque ; « charger » le remet en mémoire. */
-function ttsRelease() {
-  const st = SPEC.tts;
-  const pl = document.getElementById('ttsPlayer');
-  if (pl) { pl.querySelectorAll('audio').forEach(a => { a.pause(); if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src); }); pl.remove(); }
-  if (!st || !st.w) return;
-  if (st.phase === 'busy') { st.releaseAfter = true; log('Sortie Texte : MMS-TTS sera déchargé après la synthèse en cours'); return; }
-  specUnload('tts'); log('Sortie Texte : MMS-TTS déchargé (worker terminé, mémoire libérée)');
+function ttsClearPlayer() {
+  const pl = $('ttsPlayer'), au = pl.querySelector('audio');
+  if (au) { au.pause(); URL.revokeObjectURL(au.src); }
+  pl.replaceChildren();
 }
 
 /* Délégation d'événements : les boutons sont recréés à chaque rendu. */

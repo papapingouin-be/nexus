@@ -26,7 +26,7 @@ function log(text) {
    Chaque ligne est un événement réel : un transfert animé (même source que les paquets) ou une ligne du journal.
    Visible pendant le chargement et la génération, puis 4 s après le dernier échange. Aucun calcul, aucune mesure. */
 var XCH = {items: [], t: 0, raf: 0, timer: 0, lists: {infer: [], embed: []}, ts: {infer: 0, embed: 0}};
-var XCH_NAMES = {prompt: 'txt in', tokBar: 'TOKENIZER', cellCtx: 'contexte', stIn: 'entrée', cellW: 'poids', stEmb: 'embedding',
+var XCH_NAMES = {asmBox: 'assemblage', gpuCache: 'cache K/V sur GPU', prompt: 'txt in', tokBar: 'TOKENIZER', cellCtx: 'contexte', stIn: 'entrée', cellW: 'poids', stEmb: 'embedding',
   att: 'attention', cellKV: 'cache K/V', mlp: 'MLP', stHead: 'tête', stSel: 'sélection', stOut: 'ID choisi', decBar: 'décodeur',
   output: 'txt out', stBlk: 'couches', storage: 'stockage', ramBox: 'RAM', ragBar: 'RAG', toolLine: 'outils', memBox: 'mémoire IA', capBox: 'capacités externes', insBox: 'instructions', rfCtx: 'contexte (RAG)', rfEnc: 'encodeur doc.',
   eStorage: 'stockage', eRam: 'RAM', eCellW: 'poids', eTexts: 'textes', eTokSt: 'TOKENIZER', eEncSt: 'encodeur', eHidSt: 'sortie par token',
@@ -45,8 +45,10 @@ function xchRender() {
   let busy = false; try { busy = v === 'embed' ? encBusy() : isBusy(); } catch {}
   const live = XCH.items.length && (busy || performance.now() - XCH.ts[v] < 4000);
   if (!live) { box.hidden = true; if (busy) { clearTimeout(XCH.timer); XCH.timer = setTimeout(xchRender, 1000); } return; }
-  const bar = document.getElementById(v === 'embed' ? 'eRun' : 'stop')?.parentNode, r = bar && bar.getBoundingClientRect();
-  if (r && r.height) box.style.bottom = Math.max(8, innerHeight - Math.min(r.top, innerHeight) + 8) + 'px';
+  if (v === 'embed') {
+    const r = $('eRun')?.parentNode?.getBoundingClientRect();
+    if (r?.height) box.style.bottom = Math.max(8, innerHeight - Math.min(r.top, innerHeight) + 8) + 'px';
+  }
   const nm = id => XCH_NAMES[id] ? '<span>' + XCH_NAMES[id] + '</span>' : '';
   document.getElementById(v === 'embed' ? 'eXchgList' : 'xchgList').innerHTML = XCH.items.map(x => x.from
     ? '<li><code>' + esc(x.text) + '</code> · ' + nm(x.from) + (XCH_NAMES[x.to] ? ' → ' + nm(x.to) : '') + '</li>'

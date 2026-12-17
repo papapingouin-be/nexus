@@ -40,7 +40,8 @@ function renderEmb() {
   $('eBtnArch').disabled = !E.loaded;
   if (E.phase === 'idle' && !E.loaded) {
     const q = packById(encActive);
-    if (!totalBytes()) embHint('Étape 1 : STOCKAGE → Gérer → importer le dossier (runtime à la racine, encodeur dans le sous-dossier minilm/ ou e5small/).');
+    if (!q) embHint('Choisissez un encodeur dans Modèles et moteurs → Texte vers vecteur.');
+    else if (!totalBytes()) embHint('Étape 1 : STOCKAGE → Gérer → importer le dossier (runtime à la racine, encodeur dans le sous-dossier minilm/ ou e5small/).');
     else if (q && missingFor(q).length) embHint(q.name + ' incomplet · manquant : ' + missingFor(q).join(', '), 'warn');
     else if (q) embHint('Étape 2 : Charger ' + q.name + ' (session indépendante du LLM).');
   }
