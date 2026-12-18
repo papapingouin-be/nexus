@@ -210,6 +210,7 @@ function courseFlow(n, ready, semantic) {
   ];
   $('courseSteps').innerHTML = steps.map(([icon, label, value, on], i) => '<button data-step="' + i + '" class="' + (on ? 'done' : '') + '"><span>' +
     nxIcon(icon) + '</span><b>' + label + '</b><small>' + esc(value) + '</small></button>').join('');
+  renderRagOverview();
   $('courseFoot').innerHTML = nxIcon('bulb') + '<span>' + (semantic ?
     'L’encodeur compare la question aux passages de la collection. Le modèle lit ceux qui tiennent dans son contexte.' :
     'Les mots rares dans les passages reçoivent plus de poids. Le modèle garde ses paramètres d’origine.') + '</span>';

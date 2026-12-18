@@ -436,3 +436,16 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #viewInfer #outMods{flex-wrap:wrap}
 #nxRoute[data-page="infer"] .nxRow{flex-wrap:wrap}
 @media(max-width:1050px){#nxRoute #situPill b{display:none}}
+
+/* NEXUS 6.2 — vue d'ensemble du RAG (enseignant) */
+.ragOverview .ragKpis { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
+.ragOverview .ragKpis > div { min-width: 120px; padding: 10px 12px; border: 1px solid rgba(71,223,255,.25); border-radius: 8px; }
+.ragOverview .ragKpis b { display: block; font-size: 1.4em; color: #47dfff; }
+.ragOverview .ragKpis small { color: #9fb3c8; }
+.ragOverview .ragDocs { list-style: none; padding: 0; margin: 8px 0; }
+.ragOverview .ragDocs li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.ragOverview .ragFlow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.ragOverview .ragStep { padding: 10px; border: 1px solid rgba(187,152,255,.3); border-radius: 8px; }
+.ragOverview .ragNum { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #bb98ff; color: #060b12; font-weight: 700; }
+.ragOverview .ragStep b { display: block; margin-top: 6px; }
+.ragOverview .ragStep small { color: #9fb3c8; }

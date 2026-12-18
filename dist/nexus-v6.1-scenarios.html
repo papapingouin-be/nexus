@@ -2389,6 +2389,19 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #viewInfer #outMods{flex-wrap:wrap}
 #nxRoute[data-page="infer"] .nxRow{flex-wrap:wrap}
 @media(max-width:1050px){#nxRoute #situPill b{display:none}}
+
+/* NEXUS 6.2 — vue d'ensemble du RAG (enseignant) */
+.ragOverview .ragKpis { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
+.ragOverview .ragKpis > div { min-width: 120px; padding: 10px 12px; border: 1px solid rgba(71,223,255,.25); border-radius: 8px; }
+.ragOverview .ragKpis b { display: block; font-size: 1.4em; color: #47dfff; }
+.ragOverview .ragKpis small { color: #9fb3c8; }
+.ragOverview .ragDocs { list-style: none; padding: 0; margin: 8px 0; }
+.ragOverview .ragDocs li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.ragOverview .ragFlow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.ragOverview .ragStep { padding: 10px; border: 1px solid rgba(187,152,255,.3); border-radius: 8px; }
+.ragOverview .ragNum { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #bb98ff; color: #060b12; font-weight: 700; }
+.ragOverview .ragStep b { display: block; margin-top: 6px; }
+.ragOverview .ragStep small { color: #9fb3c8; }
 </style>
 </head>
 <body>
@@ -2769,6 +2782,7 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
     <h2 data-icon="diagram">Du cours au contexte <button id="courseGuide" data-icon="bulb">Guide de lecture</button></h2>
     <div id="courseSteps"></div>
     <div class="nxFoot" id="courseFoot"></div>
+    <div id="ragOverview"></div>
    </section>
    <section class="nxPanel courseReader">
     <h2 id="courseTitle" data-icon="text"><span id="courseName">Aperçu du cours</span><button id="courseEdit">Corriger le texte</button></h2>
@@ -13634,6 +13648,7 @@ function courseFlow(n, ready, semantic) {
   ];
   $('courseSteps').innerHTML = steps.map(([icon, label, value, on], i) => '<button data-step="' + i + '" class="' + (on ? 'done' : '') + '"><span>' +
     nxIcon(icon) + '</span><b>' + label + '</b><small>' + esc(value) + '</small></button>').join('');
+  renderRagOverview();
   $('courseFoot').innerHTML = nxIcon('bulb') + '<span>' + (semantic ?
     'L’encodeur compare la question aux passages de la collection. Le modèle lit ceux qui tiennent dans son contexte.' :
     'Les mots rares dans les passages reçoivent plus de poids. Le modèle garde ses paramètres d’origine.') + '</span>';
@@ -13829,6 +13844,37 @@ function initCourse() {
   coursePane('text');
 }
 initCourse();
+/* =====================================================================
+   NEXUS 6.2 — VUE D'ENSEMBLE DU RAG (enseignant)
+   Vue pédagogique de haut niveau : quels cours sont en mémoire, combien de passages,
+   et le chemin d'une question jusqu'au modèle. Lit l'index existant (X, collection EMB_COL) sans le modifier.
+   Aucune mesure n'est estimée : tout chiffre vient de l'index ; à défaut, « — ».
+   ===================================================================== */
+function renderRagOverview() {
+  const box = $('ragOverview'); if (!box) return;
+  const docs = colDocs(EMB_COL), chunks = colChunks(EMB_COL);
+  const per = new Map(); for (const c of chunks) per.set(c.doc, (per.get(c.doc) || 0) + 1);
+  const dim = X.meta.encoder?.dim, nDocs = docs.length, nChunks = chunks.length;
+  const list = nDocs
+    ? '<ul class="ragDocs">' + docs.map(d => '<li><b>' + esc(d.name || 'Sans nom') + '</b><span>' +
+        (per.get(d.id) ?? 0) + ' passage' + ((per.get(d.id) ?? 0) > 1 ? 's' : '') + '</span></li>').join('') + '</ul>'
+    : '<p class="mini">Aucun cours n’est encore en mémoire. Importez un support, puis indexez-le.</p>';
+  const step = (n, t, v) => '<div class="ragStep"><span class="ragNum">' + n + '</span><b>' + t + '</b><small>' + v + '</small></div>';
+  box.innerHTML =
+    '<section class="nxPanel ragOverview"><h2>Votre RAG · vue d’ensemble</h2>' +
+    '<div class="ragKpis"><div><b>' + nDocs + '</b><small>cours en mémoire</small></div>' +
+    '<div><b>' + nChunks + '</b><small>passages</small></div>' +
+    '<div><b>' + (dim || '—') + '</b><small>dimensions par vecteur</small></div></div>' +
+    list +
+    '<div class="ragFlow">' +
+      step(1, 'Cours', nDocs ? nDocs + ' document' + (nDocs > 1 ? 's' : '') : 'à importer') +
+      step(2, 'Passages', nChunks ? nChunks + ' morceau' + (nChunks > 1 ? 'x' : '') : 'à découper') +
+      step(3, 'Vecteurs', dim ? dim + ' nombres chacun' : 'à encoder') +
+      step(4, 'Question', 'les passages les plus proches sont donnés au modèle') +
+    '</div>' +
+    '<p class="mini">Chaque question est transformée en vecteur, comparée aux passages, puis les meilleurs passages sont ajoutés au contexte du modèle. Les chiffres viennent de l’index, sans estimation.</p>' +
+    '</section>';
+}
 </script>
 </body>
 </html>
