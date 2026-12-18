@@ -48,3 +48,8 @@ Une vue unique en cinq étapes : document importé → passages (avec limites) �
 - Chargement réel d'un encodeur et d'un LLM (huggingface.co inaccessible depuis le conteneur).
 - Lecture d'un PDF de cours réel.
 - Import XML réel dans une instance Moodle.
+
+## 5. Décisions de Lo (18 déc., 08:42 UTC)
+- Moodle : connexion par API, traitée après le reste. Outil à prévoir « sans développeur » : un éditeur de QCM dans NEXUS, qui produit le fichier XML et le contrôle, utilisable sans code.
+- Secrets : fichier chiffré sur le disque (dossier choisi, AES-GCM, clé dérivée d'une phrase de passe).
+- Fin de cette passe : 9 h 59 (Bruxelles), soit 08:59 UTC. Ce qui reste après cette heure est listé ci-dessus (B, C, D) et n'est pas encore codé.
