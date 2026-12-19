@@ -193,9 +193,8 @@ const {chromium} = require('playwright');
         assert(info[2]<=2 && info[3]<=2, 'Débordement '+width+' '+JSON.stringify(info));
       }
     }
-    await view('moodle');
-    assert.equal(await page.locator('#viewMoodle input, #viewMoodle form').count(),0);
+    assert.equal(await page.locator('[data-mode="moodle"]').count(),0, 'bouton Moodle retiré');
     assert.deepEqual(errors,[]); assert.deepEqual(calls,[]);
-    console.log('OK · toutes les vues aux 3 largeurs, Moodle purement illustratif, aucun appel HTTP');
+    console.log('OK · toutes les vues aux 3 largeurs, aucun élément Moodle, aucun appel HTTP');
   } finally { await browser.close(); }
 })().catch(err=>{console.error(err); process.exitCode=1;});

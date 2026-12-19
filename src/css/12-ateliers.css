@@ -119,14 +119,11 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #viewHistory #histPanel .mini{font:13px/1.5 "Segoe UI",sans-serif}
 #viewHistory #histPanel button{display:inline-flex}
 #viewHistory #histPanel [data-hsend]{width:17px;height:17px}
-#viewMoodle .nxSplit{margin-top:var(--nxSpace)}
-#viewMoodle .nxPlan{font:12px var(--mono);color:var(--amber)}
 .nxPlanFlow{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--nxSpace);padding:var(--nxPad)}
 .nxPlanFlow>div{background:var(--panel);border:1px solid var(--border);border-top:2px solid var(--accent);border-radius:8px;padding:var(--nxPad)}
 .nxPlanFlow>div :is(span,.nxIcon){color:var(--accent)}
 .nxPlanFlow h3{margin:8px 0;font-size:16px}
 .nxPlanFlow p{margin:0;color:var(--dim)}
-#viewMoodle pre{background:#07121c;border-radius:8px;padding:16px;color:var(--mint)}
 .nxExplain{padding:var(--nxPad)}
 .nxExplain .box{margin-top:18px}
 .nxVecSource{display:block!important}

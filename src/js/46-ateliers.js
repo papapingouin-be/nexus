@@ -8,8 +8,7 @@ const NX_PAGES = {
   vectors: ['cube', 'Carte des vecteurs', 'Chaque point représente un passage. La recherche compare toutes les dimensions.', 'docs', 'sql'],
   sql: ['stack', 'Laboratoire SQL', 'Interroger une copie des données avec SQLite. Le RAG utilise son propre index.', 'vectors', 'docs'],
   memory: ['stack', 'Mémoires de l’IA', 'Observer ce qui reste entre deux conversations et ce qui revient dans le contexte.', 'history', 'infer'],
-  tools: ['config', 'Outils locaux', 'Examiner les arguments, les autorisations et le résultat d’un appel JavaScript.', 'moodle', 'circuits'],
-  moodle: ['exchange', 'Moodle DEV', 'Projet de connecteur pédagogique de type MCP.', 'docs', 'tools'],
+  tools: ['config', 'Outils locaux', 'Examiner les arguments, les autorisations et le résultat d’un appel JavaScript.', 'tools', 'circuits'],
   circuits: ['diagram', 'Circuits', 'Assembler plusieurs étapes et vérifier les entrées avant l’exécution.', 'tools', 'exercises'],
   exercises: ['flask', 'Exercices', 'Choisir une expérience et confronter une hypothèse aux mesures.', 'infer', 'scenarios'],
   scenarios: ['diagram', 'Scénarios', 'Rejouer les étapes d’un atelier à partir d’un fichier JSON de confiance.', 'exercises', 'models']
