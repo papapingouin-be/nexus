@@ -162,6 +162,54 @@ function trForward(m, x) {
   return {label: m.classes[best], probs};
 }
 
+/* ----- Réception d'un CSV collé ou choisi (prototype ESP8266) : validation des colonnes et aperçu, sans entraînement ----- */
+const RX_PREVIEW_ROWS = 5, RX_MIN_ROWS = 20;
+const RX_LABEL_NAMES = /^(étiquette|etiquette|label|etat|état|classe|cible|target)$/i;
+function rxReceive(text) {
+  const raw = String(text ?? '').replace(/^\uFEFF/, '');
+  const out = {ok: false, raw, errors: [], warnings: [], delim: ',', head: [], cols: [], rows: [], n: 0, label: -1};
+  if (!raw.trim()) { out.errors.push('aucun texte : coller un CSV ou choisir un fichier'); return out; }
+  out.delim = csvDelim(raw);
+  const all = csvParse(raw, out.delim);
+  if (all.length < 2) { out.errors.push('il faut une ligne d\'en-tête et au moins une ligne de données'); return out; }
+  const head = all[0].map((h, i) => h.trim() || 'colonne ' + (i + 1));
+  const dup = [...new Set(head.filter((h, i) => head.indexOf(h) !== i))];
+  if (dup.length) out.errors.push('noms de colonnes en double : ' + dup.join(', '));
+  if (head.length < 2) out.errors.push('au moins deux colonnes sont nécessaires (entrées et étiquette)');
+  const body = all.slice(1);
+  if (body.length < RX_MIN_ROWS) out.errors.push('moins de ' + RX_MIN_ROWS + ' lignes de données (' + body.length + ')');
+  if (body.length > TR_MAX_ROWS) out.errors.push(body.length + ' lignes : au-delà de ' + TR_MAX_ROWS + ', réduire le fichier');
+  const ragged = body.filter(r => r.length !== head.length).length;
+  if (ragged) out.warnings.push(ragged + ' ligne(s) n\'ont pas ' + head.length + ' valeurs (complétées par des vides, ou tronquées)');
+  out.rows = body.map(r => head.map((_, j) => (r[j] ?? '').trim()));
+  out.cols = head.map((name, j) => {
+    const vals = out.rows.map(r => r[j]), missing = vals.filter(v => v === '').length;
+    const kind = missing < vals.length && vals.every(v => v === '' || !Number.isNaN(trNum(v))) ? 'nombre' : 'texte';
+    return {name, kind, missing};
+  });
+  const hint = head.findIndex(h => RX_LABEL_NAMES.test(h));
+  out.label = hint >= 0 ? hint : head.length - 1;
+  out.cols.forEach((c, j) => { if (c.missing) out.warnings.push('« ' + c.name + ' » : ' + c.missing + ' valeur(s) vide(s)'); });
+  const texts = out.cols.filter((c, j) => c.kind === 'texte' && j !== out.label).map(c => c.name);
+  if (texts.length) out.warnings.push('colonnes non numériques, exclues des entrées : ' + texts.join(', '));
+  out.head = head; out.n = out.rows.length;
+  out.ok = out.errors.length === 0;
+  return out;
+}
+let RX = null;
+function rxPreviewHtml(r) {
+  const meta = r.n + ' ligne(s) · ' + r.head.length + ' colonne(s) · délimiteur « ' + (r.delim === '\t' ? 'tabulation' : r.delim) + ' » · étiquette : ' + (r.label >= 0 ? '<b>' + esc(r.head[r.label]) + '</b>' : '—');
+  const table = r.head.length ? '<div style="overflow:auto;max-width:100%"><table class="simt"><tr>' + r.head.map((h, j) => '<th' + (j === r.label ? ' class="on"' : '') + '>' + esc(h) + ' <small>' + r.cols[j].kind + '</small></th>').join('') + '</tr>' +
+    r.rows.slice(0, RX_PREVIEW_ROWS).map(row => '<tr>' + row.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table></div>' : '';
+  const list = (items, cls) => items.map(s => '<p class="mini ' + cls + '">' + esc(s) + '</p>').join('');
+  return '<p class="mini">' + meta + '</p>' + table + list(r.errors, 'err') + list(r.warnings, '') + (r.ok ? '<p class="mini">Colonnes valides : prêt pour l\'entraînement.</p>' : '');
+}
+function rxPreview(text) {
+  RX = rxReceive(text);
+  $('rxBox').innerHTML = rxPreviewHtml(RX);
+  $('rxLoad').disabled = !RX.ok || TR.run;
+}
+
 /* ----- Interface : vue Entraînement ----- */
 function trReadCfg() {
   const num = (id, d, lo, hi) => Math.max(lo, Math.min(hi, Number($(id).value) || d));
@@ -263,7 +311,9 @@ function trBindView() {
   $('viewTrain').dataset.bound = '1';
   $('trSynth').onclick = () => trLoad(trSynth(600, 7), 'vibrations-esp8266-synthetique.csv', null);
   $('trPickFile').onclick = () => $('trFile').click();
-  $('trFile').onchange = async e => { const f = e.target.files[0]; if (f) trLoad(await f.text(), f.name, null); e.target.value = ''; };
+  $('trFile').onchange = async e => { const f = e.target.files[0]; if (f) { const t = await f.text(); trLoad(t, f.name, null); rxPreview(t); } e.target.value = ''; };
+  $('rxPreview').onclick = () => rxPreview($('rxPaste').value);
+  $('rxLoad').onclick = () => { if (RX?.ok) trLoad(RX.raw, 'collage-csv.csv', null); };
   $('trTarget').onchange = e => { if (TR.raw) trLoad(TR.raw, TR.name, e.target.value); };
   $('trGo').onclick = trStart;
   $('trStop').onclick = () => { TR.stop = true; };
