@@ -28,7 +28,6 @@ Les documents importés, les réponses et les fichiers JSON sont des données à
 | 02 Connaissances | SQL | `[data-mode="sql"]` | Examiner des données dans un laboratoire SQLite local. |
 | 02 Connaissances | Mémoire IA | `[data-mode="memory"]` | Examiner les mémoires et la consolidation manuelle. |
 | 03 Agir | Outils | `[data-mode="tools"]` | Tester les fonctions locales, leurs arguments et leurs autorisations. |
-| 03 Agir | Moodle DEV | `[data-mode="moodle"]` | Consulter la maquette pédagogique du futur connecteur. |
 | 03 Agir | Circuits | `[data-mode="circuits"]` | Vérifier, exécuter et rejouer des chaînes de composants. |
 | 04 Vérifier | Exercices | `[data-mode="exercises"]` | Lancer une expérience et examiner ses mesures. |
 | 04 Vérifier | Scénarios | `[data-mode="scenarios"]` | Rejouer un parcours décrit dans un fichier JSON de confiance. |
@@ -150,8 +149,6 @@ Dans **SQL**, activer le moteur local si nécessaire. Ouvrir une base ou utilise
 ## 9. Outils, circuits et vérification
 
 **Outils** expose quatre fonctions JavaScript locales prédéfinies pour la calculatrice, la conversion d’unités, les dates et les statistiques de texte. Examiner les arguments JSON, le schéma et la politique d’autorisation avant l’appel. Le modèle peut proposer un appel. NEXUS valide puis exécute les fonctions autorisées. Le modèle ne peut pas exécuter du JavaScript arbitraire. Le journal permet de vérifier les étapes.
-
-**Moodle DEV** présente un projet pédagogique de connecteur de type MCP. Aucun serveur Moodle n’est connecté. Aucun cours, devoir ou utilisateur Moodle ne peut être modifié depuis cette maquette. Les fonctions locales de démonstration illustrent la forme d’un appel.
 
 Dans **Circuits**, choisir un circuit et vérifier ses entrées, sorties et prérequis. Lancer le calcul, examiner la trace et utiliser **Rejouer la trace** pour revoir les événements enregistrés. Le rejeu ne recalcule pas le résultat. Les circuits et traces peuvent être importés ou exportés en JSON.
 

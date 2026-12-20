@@ -2848,42 +2848,6 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   </section>
  </div>
 </main>
-<main id="viewMoodle" class="nxWorkspace" hidden>
- <section class="nxPanel courseFlow">
-  <h2 data-icon="diagram">Comment l’IA pourrait agir dans Moodle <span class="nxPlan">Prévu · illustration</span></h2>
-  <div class="nxPlanFlow">
-   <div><span>01</span><h3 data-icon="text">Demande du prof</h3><p>« Prépare trois questions sur le son dans mon cours de physique. »</p></div>
-   <div><span>02</span><h3 data-icon="cpu">Proposition de l’IA</h3><p>Choisir une fonction décrite par le connecteur et proposer les arguments à partir du cours.</p></div>
-   <div><span>03</span><h3 data-icon="lock">Validation du prof</h3><p>Vérifier le cours, la section, les questions et le corrigé. Accepter, modifier ou refuser.</p></div>
-   <div><span>04</span><h3 data-icon="exchange">Retour de Moodle DEV</h3><p>Le serveur vérifierait les droits et renverrait un identifiant ou une erreur. Relire le résultat dans Moodle.</p></div>
-  </div>
-  <div class="nxFoot" data-icon="bulb">Maquette uniquement. Aucun serveur connecté, aucun identifiant demandé et aucune action exécutée.</div>
- </section>
- <div class="nxSplit">
-  <section class="nxPanel">
-   <h2 data-icon="config">Exemple d’appel proposé <span class="nxPlan">ILL</span></h2>
-   <div class="nxBody"><pre>{
-  "outil": "preparer_quiz",
-  "arguments": {
-    "cours": "Physique",
-    "theme": "Le son",
-    "nombre_de_questions": 3,
-    "publication": false
-  }
-}</pre><small>Cet exemple inventé sert à lire la structure d’un appel. Le nom de la fonction et les arguments restent à définir.</small></div>
-  </section>
-  <section class="nxPanel">
-   <h2 data-icon="book">À expliquer en classe</h2>
-   <div class="nxBody">
-    <strong>Qui fait quoi ?</strong>
-    <p>Un protocole comme MCP permet à une application de découvrir des outils et leur mode d’emploi. Le modèle propose un appel structuré. L’application décide de le transmettre. Moodle conserve le contrôle des droits.</p>
-    <strong>Que peut-on déjà tester ?</strong>
-    <p>Dans Outils, observez les arguments et le résultat d’une fonction JavaScript locale. Dans Mes cours, préparez un quiz à partir d’extraits vérifiables.</p>
-    <div class="nxRow"><button data-nx-view="tools">Examiner un outil local</button><button data-nx-view="docs">Préparer un quiz</button></div>
-   </div>
-  </section>
- </div>
-</main>
 
 <main id="viewEmb" class="view" hidden>
  <div class="top">

@@ -90,7 +90,7 @@ Pour la recette avec E5 multilingue et SmolLM2 135M Q4, consulter le [guide ense
 
 ## Limites
 
-La recherche et la génération ont été testées avec E5 et SmolLM2 sur CPU. Les réponses peuvent être inexactes même avec le bon passage dans le contexte. Comparer les extraits avant utilisation en classe. Moodle DEV reste une maquette sans connexion. La largeur mobile a été contrôlée dans Chrome sur ordinateur. Voir aussi les [limites connues](docs/guide/LIMITES-CONNUES.md).
+La recherche et la génération ont été testées avec E5 et SmolLM2 sur CPU. Les réponses peuvent être inexactes même avec le bon passage dans le contexte. Comparer les extraits avant utilisation en classe. La largeur mobile a été contrôlée dans Chrome sur ordinateur. Voir aussi les [limites connues](docs/guide/LIMITES-CONNUES.md).
 
 ## Licence
 

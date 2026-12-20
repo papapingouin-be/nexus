@@ -62,10 +62,6 @@ Cliquer sur **Comparer avec les extraits** sous la réponse. Chercher la phrase 
 4. Couper l’injection, poser la même question et contrôler à nouveau le contexte. Comparer le texte transmis avant de juger la réponse. Le modèle peut deviner. Le compteur de budget de l’historique est une estimation.
 5. Tester une limite de zéro message, une copie mémorisée et une nouvelle conversation. Une copie est conservée localement jusqu’à suppression ou remplacement par les copies plus récentes. La reprise restaure aussi les messages décochés. Une mémoire épisodique importée séparément reste indépendante de cette copie.
 
-## 5. Présenter un futur connecteur Moodle
-
-**03 Agir → Moodle DEV** présente un exemple fictif de quiz et les responsabilités de chaque acteur. La maquette ne comporte aucun client, secret, accès réseau ou outil Moodle. Le format montré est pédagogique. Pour discuter du principe, lire la [description des outils MCP](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Pour exécuter une fonction locale et examiner ses arguments, utiliser **Outils**.
-
 ## Recette reproductible
 
 Depuis la racine, avec Node.js, Playwright et Chrome disponibles, exécuter `node tests/recettes/6.1/parcours-enseignant.cjs`. La recette ouvre le HTML dans un profil temporaire, bloque les requêtes HTTP, produit des supports de test et utilise les lecteurs du dépôt. Les calculs TF-IDF, l’ACP, IndexedDB, le PDF et l’OCR sont réels. L’encodeur et la génération utilisent des doubles déterministes pour tester les raccordements. Cette recette ne valide pas les performances ou la qualité d’un modèle entraîné.
