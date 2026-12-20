@@ -188,14 +188,38 @@ Références indiquées par Lo : Three.js, HeadAudio, TalkingHead (alternative c
 
 Format et structure du modèle 3D d'origine ; logiciel de clonage vocal déjà utilisé ; moteur TTS personnalisé exécutable localement dans le navigateur.
 
-## 6. Questions ouvertes
+## 6. Deux écrans séparés (demande de Lo)
+
+Lo ne peut suivre que si les deux parties sont séparées : **deux onglets ou deux fenêtres** du même NEXUS.
+
+### 6.1 Répartition
+
+- **Écran 1 · Voiture et entraînement** : A (import), B (atelier, rejeu schématique, retour du modèle), C (état capteurs et moteurs).
+- **Écran 2 · Avatar** : D (chat, avatar 3D, popup ⚙).
+
+### 6.2 Partage des données (proposition, non codée)
+
+Deux mécanismes, chacun pour un usage :
+
+1. **Stockage partagé (IndexedDB, déjà utilisé par Nexus)** : essais importés, modèle entraîné, réglages. Les deux onglets lisent la même base ; rien n'est perdu au rechargement. Pas de serveur.
+2. **BroadcastChannel (canal du navigateur, même origine)** : événements en direct, comme la réponse texte de l'avatar, la position du curseur de rejeu, l'état moteur. Fonctionne entre onglets et fenêtres de la même page, sans backend.
+
+Point de vigilance : si le LLM est chargé dans chaque onglet, la mémoire est doublée. Proposition : le LLM vit dans l'écran Avatar (qui en a besoin pour répondre) ; l'écran 1 n'en charge pas. C'est un choix d'architecture à valider.
+
+Repli : si `BroadcastChannel` n'est pas disponible, l'écran 2 relit IndexedDB à intervalle court, sans affichage en direct.
+
+### 6.3 Questions liées
+
+- **Q5 · LLM** : confirmer qu'il ne se charge que dans l'écran Avatar (recommandé) ou dans les deux.
+
+## 7. Questions ouvertes
 
 - **Q1 · Trajectoire** : **tranchée par Lo** : rejeu schématique reconstruit d'abord (B2). La position réelle viendra plus tard, sans date fixée.
 - **Q2 · Avatar** : la spécification est reprise en section 5. Décisions ouvertes en 5.8 (format du GLB, outil de clonage, moteur TTS).
 - **Q3 · Deux usages du CSV** : un CSV d'essai et un CSV de document doivent-ils rester distincts dans l'interface (recommandé) ?
 - **Q4 · Source directe** : la lecture en direct du port série (Web Serial, navigateur Chromium seulement) est-elle voulue pour cette version, ou seul le fichier suffit ?
 
-## 7. Hors périmètre de ce document
+## 8. Hors périmètre de ce document
 
 - Le scénario d'inspection de scan, en attente du chemin du dossier de scan.
 - Tout code. Ce document ne modifie ni `src/` ni `dist/`.
