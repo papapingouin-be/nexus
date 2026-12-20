@@ -54,6 +54,7 @@ async function avgLoad() {
     $('avLoadBtn').disabled = true; $('avVisemeBtn').hidden = false;
     avgRender();
     avgStatus('Tête de test chargée (GNM, Apache-2.0). Déformations réglées à la main, pas de voix.', 'ok');
+    if (typeof avgRefreshGuide === 'function') avgRefreshGuide();
   } catch (e) {
     avgFallback(e && e.message ? '(' + e.message + ')' : '');
   } finally { AVG.loading = false; }

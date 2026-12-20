@@ -25,6 +25,7 @@ async function avvEngine() {
 }
 function avvEnd() {
   AVV.playing = false;
+  if (typeof avgRefreshGuide === 'function') setTimeout(avgRefreshGuide, 0);
   if (AVV.raf) cancelAnimationFrame(AVV.raf);
   AVV.raf = 0; AVV.src = null;
   avvMouth(0);
@@ -66,6 +67,7 @@ async function avvSpeak(text) {
   src.onended = () => { if (AVV.src === src) { avvEnd(); avvStatus('Lecture terminée.', 'ok'); } };
   src.start();
   avvStatus('Lecture. Bouche : amplitude du son, approximative.');
+  if (typeof avgRefreshGuide === 'function') avgRefreshGuide();
   const tick = () => {
     if (!AVV.playing) return;
     const idx = Math.floor((AVV.ctx.currentTime - t0) * 50);
@@ -78,4 +80,37 @@ async function avvSpeak(text) {
   const t = $('avVoiceTest'); if (!t) return;
   t.onclick = () => avvSpeak(AVV_TEST);
   $('avVoiceStop').onclick = () => avvStop();
+})();
+/* Carte de configuration : chaque ligne lit l'état réel (modèle chargé, tête, voix). */
+function avgRefreshGuide() {
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const llmOn = S.loaded && (S.phase === 'ready' || S.phase === 'running' || S.phase === 'stopping');
+  set('avgGuideModel', llmOn
+    ? '<b>Chargé ✓</b> ' + esc((packById(S.loaded) || {}).name || S.loaded) + '. Le chat l’utilise.'
+    : '<b>Requis.</b> Aucun modèle chargé. Charger un modèle dans Modèles et moteurs.');
+  set('avgGuideHead', AVG.loaded
+    ? '<b>Chargée ✓</b> Tête GNM dans la vue. Cliquer « Tester les déformations ».'
+    : '<b>Test.</b> Pas encore chargée. Cliquer « Charger la tête de test » dans la vue.');
+  set('avgGuideVoice', AVV.tts
+    ? '<b>Prêt ✓</b> Kokoro 82M est en mémoire. Cliquer « Dire la phrase de test ».'
+    : (AVV.lib
+      ? '<b>Disponible.</b> Kokoro est importé, le modèle se charge au premier test.'
+      : '<b>Disponible.</b> Kokoro 82M se charge au premier test (connexion requise). Voix anglaises. Pour le français : MMS-TTS dans Modèles et moteurs › Texte → parole, non relié à l’avatar.'));
+}
+/* Lignes 4 à 8 : état réel (lecture en cours, tête chargée, voix utilisée). */
+function avgRefreshRest() {
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  set('avgGuideAudio', AVV.playing
+    ? '<b>En cours.</b> Lecture de la voix Kokoro.'
+    : (AVV.tts ? '<b>Prête ✓</b> Voix Kokoro chargée. « Dire la phrase de test » ou « Lire les réponses ».'
+               : '<b>Prête.</b> La voix se charge au premier essai (connexion requise).'));
+  set('avgGuideLips', (AVG.loaded && AVV.tts)
+    ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
+    : '<b>En attente.</b> Tête et voix doivent être chargées. Approximative : amplitude du son, pas les phonèmes.');
+}
+const _avgRefreshGuideBase = avgRefreshGuide;
+avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
+(function avgGuideBind() {
+  const b = $('avCfgBtn'); if (!b) return;
+  b.addEventListener('click', avgRefreshGuide);
 })();
