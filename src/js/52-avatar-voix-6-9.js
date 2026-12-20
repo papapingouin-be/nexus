@@ -1,6 +1,6 @@
 /* =====================================================================
-   NEXUS 6.13 · onglet Avatar : voix, bouche.
-   Le moteur et la voix sont ceux du gestionnaire commun : Modèles et moteurs › Texte → parole (même choix, mêmes états).
+   NEXUS 6.13 · onglet Avatar : lecture des réponses et bouche.
+   L'Avatar n'a pas sa propre configuration : il utilise le moteur TTS choisi dans Modèles et moteurs › Texte → parole.
    - MMS-TTS français (pack mmsfra) : worker, comme « Lire la réponse ».
    - Kokoro 82M (pack kokoro82, voix anglaises) : kokoro-js dans la page ; les fichiers du pack sont placés dans le cache
      du navigateur sous les URL que lit kokoro-js, puis le modèle est chargé sans réseau pour les poids.
@@ -19,40 +19,6 @@ function avvMouth(a) {
 }
 /* Moteur réel = pack TTS choisi dans Modèles et moteurs (slotPack). null si aucun pack TTS n'est téléchargé. */
 function avvEngine() { const p = slotPack('tts'); return p ? (p.id === KOKORO_ID ? 'kokoro' : 'mms') : null; }
-/* Panneau « Voix de l’avatar » : rendu dans Modèles et moteurs › Texte → parole. Pas de second choix de moteur ici. */
-function avatarCfgHtml() {
-  return '<div class="mm-avcfg" data-i18n-off="">'
-    + '<p class="mm-avcfg-ttl"><b>Voix de l’avatar</b> · sortie de la réponse vers la tête 3D</p>'
-    + '<div class="mm-avcfg-row"><label>Voix <select id="avVoice" disabled></select></label></div>'
-    + '<dl class="av-guide">'
-    +   '<dt>1 · Modèle IA</dt><dd><span id="avgGuideModel"></span></dd>'
-    +   '<dt>2 · Tête 3D</dt><dd><span id="avgGuideHead"></span></dd>'
-    +   '<dt>3 · Moteur vocal</dt><dd><span id="avgGuideVoice"></span></dd>'
-    +   '<dt>4 · Langue</dt><dd><span id="avgGuideLang"></span></dd>'
-    +   '<dt>5 · Sortie audio</dt><dd><span id="avgGuideAudio"></span></dd>'
-    +   '<dt>6 · Synchronisation labiale</dt><dd><span id="avgGuideLips"></span></dd>'
-    +   '<dt>7 · Animation</dt><dd>Aucune animation décorative : la tête ne bouge que pendant la lecture.</dd>'
-    + '</dl>'
-    + '<div class="mm-avcfg-row"><button type="button" id="avDemoBtn">Configuration de démonstration</button></div>'
-    + '</div>';
-}
-function avvRefreshVoiceMenu() {
-  const v = $('avVoice'); if (!v) return;
-  const eng = avvEngine();
-  if (eng === 'kokoro') {
-    const cur = kokoroVoice();
-    v.innerHTML = KOKORO_VOICES.map(([id, lab]) => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + esc(lab) + '</option>').join('');
-    v.disabled = false;
-  } else {
-    v.innerHTML = '<option>' + esc(eng ? 'MMS-TTS français · une voix' : 'Aucune voix téléchargée') + '</option>';
-    v.disabled = true;
-  }
-}
-/* Choix de la voix Kokoro : mémorisé, lu à chaque synthèse. Le fichier de la voix est dans le pack commun. */
-document.addEventListener('change', e => {
-  if (!e.target || e.target.id !== 'avVoice' || avvEngine() !== 'kokoro') return;
-  kokoroSetVoice(e.target.value); avgRefreshGuide();
-});
 /* Attente du pack TTS choisi : même chemin que « Lire la réponse » (specLoad, file de chargement, états du gestionnaire). */
 async function avvEnsure() {
   const p = slotPack('tts');
@@ -74,7 +40,6 @@ async function avvSynth(text) {
 }
 function avvEnd() {
   AVV.playing = false;
-  if (typeof avgRefreshGuide === 'function') setTimeout(avgRefreshGuide, 0);
   if (AVV.raf) cancelAnimationFrame(AVV.raf);
   AVV.raf = 0; AVV.src = null;
   avvMouth(0);
@@ -92,7 +57,7 @@ async function avvSpeak(text) {
   const seq = AVV.seq;
   let out;
   try { out = await avvSynth(clean); }
-  catch (e) { if (seq === AVV.seq) avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); avgRefreshGuide(); return; }
+  catch (e) { if (seq === AVV.seq) avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); return; }
   if (seq !== AVV.seq) return;   // arrêt pendant la synthèse : pas de lecture
   const sr = out.sr, data = out.data;
   AVV.ctx = AVV.ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -115,7 +80,6 @@ async function avvSpeak(text) {
   src.onended = () => { if (AVV.src === src) { avvEnd(); avvStatus('Lecture terminée.', 'ok'); } };
   src.start();
   avvStatus('Lecture. Bouche : amplitude du son, approximative.');
-  if (typeof avgRefreshGuide === 'function') avgRefreshGuide();
   const tick = () => {
     if (!AVV.playing) return;
     const idx = Math.floor((AVV.ctx.currentTime - t0) * 50);
@@ -124,70 +88,22 @@ async function avvSpeak(text) {
   };
   tick();
 }
-/* Configuration de démonstration : tête de test, puis phrase de test avec la voix choisie dans Modèles et moteurs. */
-async function avvDemo() {
-  if (!avvEngine()) return avvStatus('Aucune voix téléchargée : Modèles et moteurs › Texte → parole.', 'err');
-  if (!AVG.loaded && typeof avgLoad === 'function') await avgLoad();
-  avvSpeak(AVV_TEST[avvEngine()]);
-}
+
+/* Bouton « Dire la phrase de test » et « Arrêter la voix » de la vue Avatar. */
 (function avvBind() {
   const t = $('avVoiceTest'); if (!t) return;
   t.onclick = () => avvSpeak(AVV_TEST[avvEngine() || 'mms']);
   $('avVoiceStop').onclick = () => avvStop();
-  avvRefreshVoiceMenu();
 })();
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#avDemoBtn')) avvDemo(); });
-/* Modèles et moteurs se redessine : le panneau voix et la carte sont remis à jour à chaque rendu. */
-const _mmRenderBase = mmRender;
-mmRender = function (force) { _mmRenderBase(force); avvRefreshVoiceMenu(); if (typeof avgRefreshGuide === 'function') avgRefreshGuide(); };
-/* Carte de configuration : chaque ligne lit l'état réel (modèle chargé, tête, voix). */
-function avgRefreshGuide() {
-  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
-  const llmOn = S.loaded && (S.phase === 'ready' || S.phase === 'running' || S.phase === 'stopping');
-  set('avgGuideModel', llmOn
-    ? '<b>Chargé ✓</b> ' + esc((packById(S.loaded) || {}).name || S.loaded) + '. Le chat l’utilise.'
-    : '<b>Requis.</b> Aucun modèle chargé : choisir et charger le modèle du chat ci-dessus.');
-  set('avgGuideHead', AVG.loaded
-    ? '<b>Chargée ✓</b> Tête 3D dans la vue Avatar. Cliquer « Tester les déformations ».'
-    : '<b>Test.</b> Pas encore chargée. Cliquer « Charger la tête de test » dans la vue Avatar.');
-  set('avgGuideVoice', avvVoiceLine());
-  const eng = avvEngine();
-  set('avgGuideLang', eng === 'kokoro'
-    ? 'Voix anglaises (Kokoro 82M). Le français reste sur MMS-TTS.'
-    : eng === 'mms' ? 'Français (MMS-TTS).' : 'Aucune voix : le texte reste dans le chat.');
+/* Choix de la voix Kokoro : une ligne compacte dans la liste standard de Texte → parole. Mémorisé, lu à chaque synthèse. */
+function kokoroVoiceHtml() {
+  const cur = kokoroVoice();
+  return '<div class="mm-voice"><label>Voix Kokoro (anglais) <select id="mmKokoroVoice">'
+    + KOKORO_VOICES.map(([id, lab]) => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + esc(lab) + '</option>').join('')
+    + '</select></label></div>';
 }
-/* Ligne 3 : moteur, appareil, état. Taille : N.D. (non mesurée ici). */
-function avvVoiceLine() {
-  const eng = avvEngine();
-  if (!eng) return '<b>Requis.</b> Aucune voix téléchargée : Modèles et moteurs › Texte → parole.';
-  const st = SPEC.tts || {};
-  const state = st.phase === 'ready' && st.pack === slotPack('tts').id ? '<b>Chargé ✓</b>'
-    : st.phase === 'busy' ? '<b>En cours.</b>' : st.phase === 'loading' ? '<b>Chargement…</b>'
-    : st.phase === 'error' ? '<b>Erreur.</b> ' + esc(st.err || '') : '<b>Disponible.</b> Se charge au premier test.';
-  return state + ' ' + (eng === 'kokoro' ? 'Kokoro 82M · anglais · Apache-2.0' : 'MMS-TTS français · local, sans réseau une fois téléchargé')
-    + ' · rôle : voix (texte → son) · appareil : ' + (st.device === 'webgpu' ? 'GPU (WebGPU)' : 'CPU (WASM)') + '.';
-}
-/* Lignes 4 à 8 : état réel (lecture en cours, tête chargée, voix utilisée). */
-function avgRefreshRest() {
-  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
-  const eng = avvEngine(), ready = !!eng && SPEC.tts.phase === 'ready' && SPEC.tts.pack === slotPack('tts').id;
-  set('avgGuideAudio', AVV.playing
-    ? '<b>En cours.</b> Lecture de la voix (' + (eng === 'kokoro' ? 'Kokoro 82M' : 'MMS-TTS') + ').'
-    : (ready ? '<b>Prête ✓</b> Voix chargée. « Dire la phrase de test » ou « Lire les réponses ».'
-             : '<b>Manquante.</b> La voix n’est pas chargée : la charger dans Modèles et moteurs › Texte → parole.'));
-  set('avgGuideLips', !AVG.loaded
-    ? '<b>En attente.</b> Charger la tête de test dans la vue Avatar.'
-    : (ready
-      ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
-      : '<b>En attente de voix.</b> Pas de mouvement tant que la voix n’est pas chargée. Approximative, pas de phonèmes.'));
-}
-const _avgRefreshGuideBase = avgRefreshGuide;
-avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
+document.addEventListener('change', e => { if (e.target && e.target.id === 'mmKokoroVoice') kokoroSetVoice(e.target.value); });
 
-/* ---------- Kokoro dans le gestionnaire commun ----------
-   Pas de carte ni de bouton propres : la ligne, les états (absent, stocké, chargement, en mémoire, erreur) et le
-   bouton « Télécharger › » viennent du gestionnaire (PACKS, mmState, specState, specLoad). Ici seulement le chargement
-   dans la page et la synthèse. */
 /* Copie les fichiers du pack dans le cache du navigateur, aux URL que lit kokoro-js (transformers.js : « transformers-cache » ;
    voix : « kokoro-voices »). Aucun réseau pour les poids une fois cette copie faite. */
 async function kokoroCacheFiles(p) {
@@ -227,7 +143,7 @@ async function kokoroLoadNow(p) {
     AVV.tts = null; st.phase = 'error'; st.err = String((e && e.message) || e).split('\n')[0];
     lvSpecHide('tts', false); log('Modèle tts : ' + st.err); specInfo(st.err, 'err');
   }
-  renderAll(); if (typeof avgRefreshGuide === 'function') avgRefreshGuide();
+  renderAll();
 }
 /* Synthèse Kokoro avec la voix choisie : même forme de résultat que le worker MMS ({audio, sr, ms}). */
 function kokoroRun(msg) {

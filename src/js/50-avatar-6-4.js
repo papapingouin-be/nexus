@@ -38,5 +38,4 @@ function avSend(ev) {
   f.addEventListener('submit', avSend);
   $('avInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
   $('avStop').onclick = () => { stopRun(); if (typeof avvStop === 'function') avvStop(); };
-  $('avCfgBtn').onclick = () => mmOpen('tts');
 })();

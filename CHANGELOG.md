@@ -6,6 +6,8 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 
 - Kokoro 82M est un pack du catalogue, comme les autres modèles : états, Télécharger, charger, décharger, erreur et nouvel essai. Pas de carte ni de bouton propres.
 - Cinq voix anglaises (af_heart, af_bella, bf_emma, am_michael, bm_george), choisies dans Modèles et moteurs › Texte → parole. La synthèse utilise la voix choisie.
+- Le panneau « Voix de l’avatar », ses sept lignes, la démonstration propre et le bouton ⚙ de la vue Avatar sont retirés. L'Avatar utilise le moteur choisi dans Modèles et moteurs.
+- Les catégories à deux modèles (Texte → parole) affichent les deux lignes, sans « 1 autre modèle au catalogue ».
 - Changer de moteur libère l'ancien (Kokoro → MMS-TTS et retour) : référence et sessions ONNX. Déchargement pendant une synthèse ou un chargement : sans effet à retardement.
 - Arrêt de la voix pendant la synthèse : pas de lecture ensuite.
 - Français : MMS-TTS inchangé.

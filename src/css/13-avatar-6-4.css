@@ -9,12 +9,6 @@
 .av-ia b { color: var(--mint, #57e7b5); }
 #avForm { display: flex; gap: 8px; align-items: flex-end; }
 #avForm textarea { flex: 1; min-width: 0; background: var(--bg, #060b12); color: var(--text, #c0cfde); border: 1px solid var(--border, #223343); border-radius: 8px; padding: 8px; font: inherit; resize: vertical; }
-#avCfg { background: var(--panel, #0b141f); color: var(--text, #c0cfde); border: 1px solid var(--edge, #304558); border-radius: 14px; width: min(520px, 92vw); padding: 20px; }
-#avCfg::backdrop { background: #02070dd6; }
-#avCfg dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; align-items: center; margin: 12px 0; }
-#avCfg dt { color: var(--dim, #91a5b9); }
-#avCfg dd { margin: 0; }
-#avCfg .av-na { color: var(--muted, #758ca1); font-style: italic; }
 @media (max-width: 900px) { #viewAvatar { grid-template-columns: 1fr; } }
 .av-host { width: 100%; aspect-ratio: 4 / 3; max-height: 52vh; border-radius: 10px; overflow: hidden; background: var(--bg, #060b12); }
 .av-host[hidden] { display: none; }
@@ -23,12 +17,5 @@
 .av-status { min-height: 1.4em; margin: 8px 0 0; color: var(--dim, #91a5b9); }
 .av-status.ok { color: var(--mint, #57e7b5); }
 .av-status.err { color: var(--amber, #ffbd66); }
-#avCfg .av-guide dd b { color: var(--white, #eef6ff); font-weight: 600; }
-#avCfg .av-guide dt { white-space: nowrap; }
 .av-check { display: inline-flex; gap: 6px; align-items: center; color: var(--dim, #91a5b9); }
 
-/* 6.12 : panneau « Voix de l’avatar » dans Modèles et moteurs › Texte → parole */
-.mm-avcfg { margin-top: 10px; padding: 10px; border: 1px solid #2d6a80; border-radius: 6px; background: #0b141f; font-size: 13px; }
-.mm-avcfg-ttl { margin: 0 0 8px; color: #aabed2; }
-.mm-avcfg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
-.mm-avcfg .av-guide dt { color: #8fa3b8; }
