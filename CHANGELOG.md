@@ -2,6 +2,12 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 6.4 · Avatar (étape 1) et écrans du projet
+
+- **Avatar** est une nouvelle vue (entrée « Avatar » dans Agir) : un chat avec le modèle déjà chargé dans Modèles et moteurs, avec arrêt de la génération et popup de configuration.
+- Les réglages sans objet (voix, lèvres, animation) restent grisés, avec leur raison. Rien n'est mémorisé à cette étape.
+- Le design des écrans du projet voiture est dans `docs/maquettes/6.4/design-ecrans-projet.md` (sans code).
+
 ## 6.1 · Parcours enseignant
 
 - **Mes cours** regroupe les imports PDF, images et textes, la correction, le découpage et la recherche dans un document ou une collection. Le cours de physique intégré fonctionne sans modèle en mode TF-IDF.
