@@ -198,12 +198,12 @@ function avgRefreshRest() {
   set('avgGuideAudio', AVV.playing
     ? '<b>En cours.</b> Lecture de la voix (' + (AVV.engine === 'mms' ? 'MMS-TTS' : 'Kokoro') + ').'
     : (ready ? '<b>Prête ✓</b> Voix chargée. « Dire la phrase de test » ou « Lire les réponses ».'
-             : '<b>Prête.</b> La voix se charge au premier essai.'));
+             : '<b>Manquante.</b> La voix n’est pas chargée : la charger dans Modèles et moteurs › Texte → parole.'));
   set('avgGuideLips', !AVG.loaded
     ? '<b>En attente.</b> Charger la tête de test dans la vue Avatar.'
     : (ready
       ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
-      : '<b>Prête.</b> La mâchoire suivra la voix dès la première lecture. Approximative, pas de phonèmes.'));
+      : '<b>En attente de voix.</b> Pas de mouvement tant que la voix n’est pas chargée. Approximative, pas de phonèmes.'));
 }
 const _avgRefreshGuideBase = avgRefreshGuide;
 avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
@@ -227,7 +227,7 @@ async function kokoroPrepare() {
   catch (e) { AVV.error = (e && e.message) || String(e); }
   AVV.preparing = false; kokoroRefresh();
 }
-const kokoroLabel = st => (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[st.code]) || st.code;
+function kokoroLabel(st) { return (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[st.code]) || st.code; }
 /* Ligne du catalogue de Modèles et moteurs (même forme que les autres modèles). */
 function kokoroRowHtml() {
   const k = kokoroState();
