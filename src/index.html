@@ -158,7 +158,7 @@
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; avatar 3D, voix et lèvres à venir">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <main id="viewAvatar" class="view" hidden>
@@ -181,7 +181,7 @@
   <dl class="av-guide">
    <dt>1 · Modèle IA</dt><dd><span id="avgGuideModel"><b>Requis.</b> Charger un modèle dans Modèles et moteurs.</span> <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
    <dt>2 · Avatar</dt><dd><span id="avgGuideHead"><b>Test.</b> Cliquer « Charger la tête de test » dans la vue.</span></dd>
-   <dt>3 · Moteur vocal</dt><dd><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
+   <dt>3 · Moteur vocal</dt><dd><label>Moteur <select id="avEngine"><option value="kokoro">Kokoro 82M (anglais, connexion au 1er usage)</option><option value="mms">MMS-TTS français (local, Modèles et moteurs)</option></select></label> <label>Voix <select id="avVoice"></select></label><br><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
    <dt>4 · Profil vocal</dt><dd><span id="avgGuideProfile"><b>Exclu.</b> Clonage vocal soumis au consentement ; aucun profil fourni.</span></dd>
    <dt>5 · Langue</dt><dd><span id="avgGuideLang">Anglais (voix Kokoro af_heart).</span></dd>
    <dt>6 · Sortie audio</dt><dd><span id="avgGuideAudio"><b>Prête.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</span></dd>
@@ -189,6 +189,7 @@
    <dt>8 · Animation</dt><dd><span id="avgGuideAnim">Aucune animation décorative : la tête ne bouge que pendant la lecture.</span></dd>
   </dl>
   <p class="av-na">Réglages non mémorisés à cette étape.</p>
+  <button type="button" id="avDemoBtn">Configuration de démonstration</button>
   <button type="button" id="avCfgClose">Fermer</button>
  </dialog>
 </main>

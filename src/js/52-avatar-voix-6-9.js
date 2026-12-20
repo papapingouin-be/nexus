@@ -1,27 +1,75 @@
 /* =====================================================================
-   NEXUS 6.9 · onglet Avatar : voix Kokoro et bouche.
-   Kokoro (kokoro-js 1.2.1, Apache-2.0) est chargé depuis jsDelivr au premier usage, avec le modèle
-   onnx-community/Kokoro-82M-v1.0-ONNX (Hugging Face). Connexion requise au premier usage.
-   La bouche suit l'amplitude du son (approximatif, pas de phonèmes). Les voix Kokoro de cette version sont anglaises.
-   Si la voix échoue, le texte reste dans le chat. Pas de Supertonic, pas d'ElevenLabs.
+   NEXUS 6.12 · onglet Avatar : moteur vocal, voix, bouche.
+   Deux moteurs au choix dans la configuration :
+   - Kokoro 82M (kokoro-js 1.2.1, Apache-2.0) : chargé depuis jsDelivr au premier usage, modèle
+     onnx-community/Kokoro-82M-v1.0-ONNX (Hugging Face). Voix anglaises. La voix française ff_siwis
+     exige des phonèmes français (espeak-ng fr-fr) : non branchée (voir la carte, ligne 3).
+   - MMS-TTS français : le modèle déjà présent dans Modèles et moteurs › Texte → parole (pack mmsfra),
+     chargé par le même chemin que la lecture de la réponse (specLoad / specRun).
+   La bouche suit l'amplitude du son (approximatif, pas de phonèmes). Si la voix échoue, le texte reste dans le chat.
+   Pas d'ElevenLabs, pas de clonage de voix, pas de Supertonic.
    ===================================================================== */
-const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false};
+const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false, engine: 'kokoro', voice: 'af_heart'};
 const AVV_LIB = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
 const AVV_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
-const AVV_VOICE = 'af_heart';
-const AVV_TEST = 'Hello. This is a test of the NEXUS avatar voice.';
+/* Voix Kokoro utilisables telles quelles (anglais). Chaque nom figure dans la table de kokoro-js 1.2.1. */
+const AVV_VOICES = [['af_heart', 'af_heart · anglais US, femme'], ['af_bella', 'af_bella · anglais US, femme'], ['bf_emma', 'bf_emma · anglais UK, femme'], ['am_michael', 'am_michael · anglais US, homme'], ['bm_george', 'bm_george · anglais UK, homme']];
+const AVV_TEST = {kokoro: 'Hello. This is a test of the NEXUS avatar voice.', mms: 'Bonjour. Ceci est un test de la voix de l’avatar NEXUS.'};
 function avvStatus(text, cls = '') { const s = $('avVoiceStatus'); if (s) { s.textContent = text; s.className = 'av-status ' + cls; } }
 function avvMouth(a) {
   if (typeof avgSetMorph !== 'function' || !AVG.loaded) return;
   avgSetMorph('jawOpen', Math.min(1, a * 1.2));
   avgSetMorph('vowel_AA', Math.min(1, a * 0.6));
 }
-async function avvEngine() {
+/* Configuration : moteur et voix, lus dans les menus de la popup. */
+function avvReadCfg() {
+  const e = $('avEngine'), v = $('avVoice');
+  AVV.engine = e && e.value === 'mms' ? 'mms' : 'kokoro';
+  if (v && v.value && v.value !== 'mms') AVV.voice = v.value;
+  avvRefreshVoiceMenu();
+  avgRefreshGuide();
+}
+function avvRefreshVoiceMenu() {
+  const v = $('avVoice'); if (!v) return;
+  if (AVV.engine === 'mms') {
+    v.innerHTML = '<option value="mms">MMS-TTS français · une voix</option>';
+    v.disabled = true;
+  } else {
+    const cur = AVV.voice;
+    v.innerHTML = AVV_VOICES.map(([id, lab]) => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + esc(lab) + '</option>').join('')
+      + '<option value="ff_siwis" disabled>ff_siwis · français : phonèmes non branchés</option>';
+    v.disabled = false;
+  }
+}
+/* Moteur Kokoro : importé et chargé au premier usage. */
+async function avvKokoro() {
   if (AVV.tts) return AVV.tts;
   avvStatus('Chargement de Kokoro : au premier usage, téléchargement du modèle (connexion requise).');
   if (!AVV.lib) AVV.lib = await import(AVV_LIB);
   AVV.tts = await AVV.lib.KokoroTTS.from_pretrained(AVV_MODEL, {dtype: 'q8', device: 'wasm'});
   return AVV.tts;
+}
+/* Moteur MMS-TTS français : même chemin que « Lire la réponse ». Refusé si le pack n'est pas téléchargé. */
+async function avvMms() {
+  if (SPEC.tts && SPEC.tts.phase === 'ready') return;
+  if (!slotPack('tts')) throw Error('MMS-TTS français non téléchargé (Modèles et moteurs › Texte → parole)');
+  avvStatus('Chargement de MMS-TTS français (modèle local, dans le navigateur).');
+  specLoad('tts');
+  const ok = await waitFor(() => SPEC.tts.phase === 'ready' || SPEC.tts.phase === 'error', 900000);
+  if (!ok || SPEC.tts.phase !== 'ready') throw Error(SPEC.tts.err || 'MMS-TTS n’a pas pu se charger');
+}
+/* Renvoie {data: Float32Array, sr} : la voix du moteur choisi. */
+async function avvSynth(text) {
+  if (AVV.engine === 'mms') {
+    await avvMms();
+    avvStatus('Synthèse en cours (MMS-TTS français)…');
+    const d = await specRun('tts', {text: text.slice(0, 1000)}, []);
+    return {data: d.audio, sr: d.sr};
+  }
+  const tts = await avvKokoro();
+  avvStatus('Synthèse en cours (Kokoro, voix ' + AVV.voice + ')…');
+  const a = await tts.generate(text, {voice: AVV.voice});
+  return {data: a.audio, sr: a.sampling_rate};
 }
 function avvEnd() {
   AVV.playing = false;
@@ -39,14 +87,10 @@ function avvStop() {
 async function avvSpeak(text) {
   const clean = String(text || '').trim(); if (!clean) return;
   avvStop();
-  let tts;
-  try { tts = await avvEngine(); }
-  catch (e) { avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); return; }
-  avvStatus('Synthèse en cours…');
-  let audio;
-  try { audio = await tts.generate(clean, {voice: AVV_VOICE}); }
-  catch (e) { avvStatus('Synthèse échouée : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); return; }
-  const sr = audio.sampling_rate, data = audio.audio;
+  let out;
+  try { out = await avvSynth(clean); }
+  catch (e) { avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); avgRefreshGuide(); return; }
+  const sr = out.sr, data = out.data;
   AVV.ctx = AVV.ctx || new (window.AudioContext || window.webkitAudioContext)();
   await AVV.ctx.resume();
   const buf = AVV.ctx.createBuffer(1, data.length, sr);
@@ -76,10 +120,22 @@ async function avvSpeak(text) {
   };
   tick();
 }
+/* Configuration de démonstration : moteur MMS-TTS français, tête de test, phrase de test. */
+async function avvDemo() {
+  const e = $('avEngine'); if (e) e.value = 'mms';
+  avvReadCfg();
+  $('avCfg').close();
+  if (!AVG.loaded && typeof avgLoad === 'function') await avgLoad();
+  avvSpeak(AVV_TEST.mms);
+}
 (function avvBind() {
   const t = $('avVoiceTest'); if (!t) return;
-  t.onclick = () => avvSpeak(AVV_TEST);
+  t.onclick = () => avvSpeak(AVV_TEST[AVV.engine] || AVV_TEST.kokoro);
   $('avVoiceStop').onclick = () => avvStop();
+  if ($('avEngine')) $('avEngine').onchange = avvReadCfg;
+  if ($('avVoice')) $('avVoice').onchange = avvReadCfg;
+  if ($('avDemoBtn')) $('avDemoBtn').onclick = avvDemo;
+  avvReadCfg();
 })();
 /* Carte de configuration : chaque ligne lit l'état réel (modèle chargé, tête, voix). */
 function avgRefreshGuide() {
@@ -91,20 +147,30 @@ function avgRefreshGuide() {
   set('avgGuideHead', AVG.loaded
     ? '<b>Chargée ✓</b> Tête GNM dans la vue. Cliquer « Tester les déformations ».'
     : '<b>Test.</b> Pas encore chargée. Cliquer « Charger la tête de test » dans la vue.');
-  set('avgGuideVoice', AVV.tts
-    ? '<b>Prêt ✓</b> Kokoro 82M est en mémoire. Cliquer « Dire la phrase de test ».'
-    : (AVV.lib
-      ? '<b>Disponible.</b> Kokoro est importé, le modèle se charge au premier test.'
-      : '<b>Disponible.</b> Kokoro 82M se charge au premier test (connexion requise). Voix anglaises. Pour le français : MMS-TTS dans Modèles et moteurs › Texte → parole, non relié à l’avatar.'));
+  set('avgGuideVoice', avvVoiceLine());
+  set('avgGuideLang', AVV.engine === 'mms'
+    ? 'Français (MMS-TTS français).'
+    : 'Anglais (voix Kokoro ' + esc(AVV.voice) + '). Voix française ff_siwis non branchée.');
+}
+/* Ligne 3 : moteur, appareil, état. Taille : N.D. (non mesurée ici). */
+function avvVoiceLine() {
+  if (AVV.engine === 'mms') {
+    const st = SPEC.tts || {};
+    const state = st.phase === 'ready' ? '<b>Chargé ✓</b>' : st.phase === 'busy' ? '<b>En cours.</b>' : st.phase === 'loading' ? '<b>Chargement…</b>' : (slotPack('tts') ? '<b>Disponible.</b> Se charge au premier test.' : '<b>Requis.</b> Télécharger MMS-TTS français dans Modèles et moteurs › Texte → parole.');
+    return state + ' MMS-TTS français · rôle : voix (texte → son) · appareil : ' + (st.device === 'webgpu' ? 'GPU (WebGPU)' : 'CPU (WASM)') + ' · taille : N.D. · local, sans réseau une fois téléchargé.';
+  }
+  const state = AVV.tts ? '<b>Chargé ✓</b>' : (AVV.lib ? '<b>Disponible.</b> Modèle chargé au premier test.' : '<b>Disponible.</b> Se charge au premier test (connexion requise).');
+  return state + ' Kokoro 82M · rôle : voix (texte → son) · appareil : CPU (WASM) · taille : N.D. · Apache-2.0.';
 }
 /* Lignes 4 à 8 : état réel (lecture en cours, tête chargée, voix utilisée). */
 function avgRefreshRest() {
   const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const ready = AVV.engine === 'mms' ? !!(SPEC.tts && SPEC.tts.phase === 'ready') : !!AVV.tts;
   set('avgGuideAudio', AVV.playing
-    ? '<b>En cours.</b> Lecture de la voix Kokoro.'
-    : (AVV.tts ? '<b>Prête ✓</b> Voix Kokoro chargée. « Dire la phrase de test » ou « Lire les réponses ».'
-               : '<b>Prête.</b> La voix se charge au premier essai (connexion requise).'));
-  set('avgGuideLips', (AVG.loaded && AVV.tts)
+    ? '<b>En cours.</b> Lecture de la voix (' + (AVV.engine === 'mms' ? 'MMS-TTS' : 'Kokoro') + ').'
+    : (ready ? '<b>Prête ✓</b> Voix chargée. « Dire la phrase de test » ou « Lire les réponses ».'
+             : '<b>Prête.</b> La voix se charge au premier essai.'));
+  set('avgGuideLips', (AVG.loaded && ready)
     ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
     : '<b>En attente.</b> Tête et voix doivent être chargées. Approximative : amplitude du son, pas les phonèmes.');
 }
