@@ -2,6 +2,17 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 6.12 · Avatar : moteur vocal et voix au choix
+
+- Configuration de l'Avatar : menu **Moteur** (Kokoro 82M ou MMS-TTS français) et menu **Voix**.
+- **MMS-TTS français** utilise le modèle déjà présent dans Modèles et moteurs › Texte → parole (pack mmsfra), sans réseau une fois téléchargé. Refusé avec un message s'il n'est pas téléchargé.
+- **Kokoro** : voix anglaises (af_heart, af_bella, bf_emma, am_michael, bm_george), chargées depuis jsDelivr au premier usage.
+- **Voix française ff_siwis : non branchée.** Kokoro la phonémise avec espeak-ng (fr-fr). Le paquet `phonemizer` embarqué dans kokoro-js ne contient que l'anglais, et les paquets espeak-ng avec le français sont sous GPL-3 : décision à prendre avant de les ajouter.
+- Bouton « Configuration de démonstration » : MMS-TTS français, tête de test, phrase de test.
+- Carte de configuration : moteur, appareil, état réel ; taille N.D. (non mesurée).
+- Synchronisation labiale toujours approximative : amplitude du son, pas les phonèmes.
+- Non vérifié ici : le téléchargement de Kokoro (Hugging Face, jsDelivr) et la voix MMS réelle ne sont pas accessibles depuis le conteneur de développement.
+
 ## 6.7 · Projet voiture et aide au choix du modèle
 
 - **Charger le projet** (vue Entraînement) : un dossier avec `projet.json`, le CSV et, en option, le GLB. Les données, la voiture et les réglages (vitesse max, braquage, empattement, rayon de roue) sont injectés au bon endroit. Exemple : `samples/projet-voiture/`.
