@@ -30,13 +30,40 @@ async function avvEnsure() {
   const ok = await waitFor(() => SPEC.tts.phase === 'ready' || SPEC.tts.phase === 'error', 900000);
   if (!ok || SPEC.tts.phase !== 'ready') throw Error(SPEC.tts.err || 'la voix n’a pas pu se charger');
 }
-/* Renvoie {data: Float32Array, sr} : la voix du pack choisi (specRun route vers Kokoro ou le worker MMS). */
-async function avvSynth(text) {
+/* Texte long : découpé en morceaux de phrases (au plus ~200 caractères), synthétisé un par un.
+   Entre deux morceaux, la boucle d'événements respire : la page ne reste plus figée (popup « attendre » de Chrome). */
+function avvChunks(text, max = 200) {
+  const sents = (String(text).replace(/\s+/g, ' ').match(/[^.!?…]+[.!?…]*/g) || []).map(x => x.trim()).filter(Boolean);
+  const out = [];
+  for (let sent of sents) {
+    while (sent.length > max) {
+      let cut = sent.lastIndexOf(' ', max); if (cut < 1) cut = max;
+      out.push(sent.slice(0, cut).trim()); sent = sent.slice(cut).trim();
+    }
+    const last = out[out.length - 1];
+    if (last && last.length + sent.length + 1 <= max) out[out.length - 1] = last + ' ' + sent;
+    else if (sent) out.push(sent);
+  }
+  return out;
+}
+/* Renvoie {data: Float32Array, sr} : la voix du pack choisi. Arrêt (avvStop) entre deux morceaux : la synthèse s'interrompt. */
+async function avvSynth(text, seq = AVV.seq) {
   await avvEnsure();
-  const eng = avvEngine();
-  avvStatus('Synthèse en cours (' + (eng === 'kokoro' ? 'Kokoro 82M' : 'MMS-TTS français') + ')…');
-  const d = await specRun('tts', {text: text.slice(0, 1000)}, []);
-  return {data: d.audio, sr: d.sr};
+  const eng = avvEngine(), parts = avvChunks(text), outs = [], pause = [];
+  let sr = 0;
+  for (let i = 0; i < parts.length; i++) {
+    if (seq !== AVV.seq) throw Error('arrêt demandé');
+    avvStatus('Synthèse ' + (i + 1) + ' / ' + parts.length + ' (' + (eng === 'kokoro' ? 'Kokoro 82M' : 'MMS-TTS français') + ')…');
+    const d = await specRun('tts', {text: parts[i]}, []);
+    sr = d.sr; outs.push(d.audio);
+    await new Promise(r => setTimeout(r, 0));   // pause de la boucle d'événements entre deux morceaux
+  }
+  if (!outs.length) throw Error('texte vide');
+  const gap = new Float32Array(Math.round(sr * 0.15));   // 150 ms de silence entre morceaux
+  const total = outs.reduce((n, o) => n + o.length, 0) + gap.length * (outs.length - 1);
+  const data = new Float32Array(total);
+  let off = 0; outs.forEach((o, i) => { data.set(o, off); off += o.length; if (i < outs.length - 1) off += gap.length; });
+  return {data, sr};
 }
 function avvEnd() {
   AVV.playing = false;
@@ -56,7 +83,7 @@ async function avvSpeak(text) {
   avvStop();
   const seq = AVV.seq;
   let out;
-  try { out = await avvSynth(clean); }
+  try { out = await avvSynth(clean, seq); }
   catch (e) { if (seq === AVV.seq) avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); return; }
   if (seq !== AVV.seq) return;   // arrêt pendant la synthèse : pas de lecture
   const sr = out.sr, data = out.data;
