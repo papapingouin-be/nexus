@@ -23,3 +23,5 @@
 .av-status { min-height: 1.4em; margin: 8px 0 0; color: var(--dim, #91a5b9); }
 .av-status.ok { color: var(--mint, #57e7b5); }
 .av-status.err { color: var(--amber, #ffbd66); }
+#avCfg .av-guide dd b { color: var(--white, #eef6ff); font-weight: 600; }
+#avCfg .av-guide dt { white-space: nowrap; }

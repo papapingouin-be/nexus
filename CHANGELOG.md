@@ -15,6 +15,11 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 - Une commande dont la valeur absolue dépasse 1 est ramenée à [-1 ; 1] par son maximum.
 - Pas de capteur simulé, pas de collision, pas de contrôle moteur.
 
+## 6.8 · Carte Avatar guidée, version dans le titre
+
+- Le titre de la page affiche la version (NEXUS 6.8).
+- La carte de configuration de l'Avatar donne, ligne par ligne, le parcours de test : ce qui est requis, la tête de test, le moteur vocal recommandé (Kokoro), et ce qui n'est pas encore branché.
+
 ## 6.5 · Tête de test dans l'onglet Avatar
 
 - L'onglet Avatar charge une tête de test GNM (Apache-2.0, modifiée : morph targets nommés), à la demande.

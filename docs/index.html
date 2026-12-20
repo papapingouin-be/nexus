@@ -2411,6 +2411,8 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 .av-status { min-height: 1.4em; margin: 8px 0 0; color: var(--dim, #91a5b9); }
 .av-status.ok { color: var(--mint, #57e7b5); }
 .av-status.err { color: var(--amber, #ffbd66); }
+#avCfg .av-guide dd b { color: var(--white, #eef6ff); font-weight: 600; }
+#avCfg .av-guide dt { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2567,15 +2569,16 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
  </section>
  <dialog id="avCfg" aria-labelledby="avCfgTitle">
   <h2 id="avCfgTitle">Configuration de l’avatar</h2>
-  <dl>
-   <dt>Modèle IA</dt><dd><button type="button" id="avModelBtn">Modèles et moteurs ›</button></dd>
-   <dt>Avatar</dt><dd>Tête de test GNM (chargée dans la vue)</dd>
-   <dt>Moteur vocal</dt><dd class="av-na">non disponible</dd>
-   <dt>Profil vocal</dt><dd class="av-na">non disponible (consentement requis)</dd>
-   <dt>Langue</dt><dd>Français</dd>
-   <dt>Sortie audio</dt><dd class="av-na">non disponible</dd>
-   <dt>Synchronisation labiale</dt><dd class="av-na">non disponible</dd>
-   <dt>Animation</dt><dd class="av-na">non disponible</dd>
+  <p class="av-na">Parcours de test, dans l'ordre. Chaque ligne indique ce qu'il faut et l'action suivante.</p>
+  <dl class="av-guide">
+   <dt>1 · Modèle IA</dt><dd><b>Requis.</b> Charger un modèle dans Modèles et moteurs. <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
+   <dt>2 · Avatar</dt><dd><b>Test.</b> Cliquer « Charger la tête de test » dans la vue, puis « Tester les déformations ». Tête GNM, sans voix.</dd>
+   <dt>3 · Moteur vocal</dt><dd><b>À choisir.</b> Kokoro recommandé (Apache-2.0, local). <span class="av-na">Pas encore branché.</span></dd>
+   <dt>4 · Profil vocal</dt><dd><b>Non demandé.</b> Clonage vocal exclu tant que le consentement n'est pas confirmé.</dd>
+   <dt>5 · Langue</dt><dd><b>Fixe.</b> Français pour cette version.</dd>
+   <dt>6 · Sortie audio</dt><dd><b>Après le moteur vocal.</b> <span class="av-na">Pas encore branché.</span></dd>
+   <dt>7 · Synchronisation labiale</dt><dd><b>Après la voix.</b> Les visèmes de la tête (vowel_*, jawOpen) seront pilotés par l'audio réel.</dd>
+   <dt>8 · Animation</dt><dd><b>Facultative.</b> Clignements et mouvements légers, à activer après le test.</dd>
   </dl>
   <p class="av-na">Réglages non mémorisés à cette étape.</p>
   <button type="button" id="avCfgClose">Fermer</button>
@@ -3522,7 +3525,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '6.7';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '6.8';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11660,7 +11663,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '6.7';
+  const SCENARIOS_VERSION = '6.8';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
