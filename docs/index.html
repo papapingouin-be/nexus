@@ -2386,6 +2386,24 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #viewInfer #outMods{flex-wrap:wrap}
 #nxRoute[data-page="infer"] .nxRow{flex-wrap:wrap}
 @media(max-width:1050px){#nxRoute #situPill b{display:none}}
+/* NEXUS 6.4 · onglet Avatar (étape 1) */
+#viewAvatar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap, 16px); padding: var(--pad, 16px); }
+#viewAvatar[hidden] { display: none; }
+#avStage, #avChat { min-width: 0; }
+.av-placeholder { margin: 12px 0; padding: 48px 16px; text-align: center; color: var(--muted, #758ca1); border: 1px dashed var(--edge, #304558); border-radius: 10px; }
+#avLog { max-height: 52vh; overflow: auto; display: grid; gap: 10px; margin: 12px 0; }
+.av-msg { padding: 8px 12px; border-radius: 8px; background: var(--soft, #101e2b); line-height: 1.5; white-space: pre-wrap; }
+.av-msg b { color: var(--cyan, #47dfff); font-weight: 600; margin-right: 4px; }
+.av-ia b { color: var(--mint, #57e7b5); }
+#avForm { display: flex; gap: 8px; align-items: flex-end; }
+#avForm textarea { flex: 1; min-width: 0; background: var(--bg, #060b12); color: var(--text, #c0cfde); border: 1px solid var(--border, #223343); border-radius: 8px; padding: 8px; font: inherit; resize: vertical; }
+#avCfg { background: var(--panel, #0b141f); color: var(--text, #c0cfde); border: 1px solid var(--edge, #304558); border-radius: 14px; width: min(520px, 92vw); padding: 20px; }
+#avCfg::backdrop { background: #02070dd6; }
+#avCfg dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; align-items: center; margin: 12px 0; }
+#avCfg dt { color: var(--dim, #91a5b9); }
+#avCfg dd { margin: 0; }
+#avCfg .av-na { color: var(--muted, #758ca1); font-style: italic; }
+@media (max-width: 900px) { #viewAvatar { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -2525,9 +2543,34 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; avatar 3D, voix et lèvres à venir">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
+<main id="viewAvatar" class="view" hidden>
+ <section class="box" id="avStage"><span class="ttl">☺ AVATAR 3D</span><span class="meta" id="avStageMeta">non chargé</span>
+  <div class="av-placeholder">Avatar 3D non chargé. Le fichier GLB, la voix et la synchronisation des lèvres seront ajoutés aux étapes suivantes. Les réponses restent lisibles dans le chat.</div>
+  <button type="button" id="avCfgBtn" title="Configuration de l'avatar">⚙ Configuration</button>
+ </section>
+ <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
+  <div id="avLog" aria-live="polite"></div>
+  <form id="avForm"><textarea id="avInput" rows="2" placeholder="Écrire un message..." aria-label="Message"></textarea><button type="submit" id="avSend">Envoyer</button><button type="button" id="avStop" hidden>Arrêter</button></form>
+ </section>
+ <dialog id="avCfg" aria-labelledby="avCfgTitle">
+  <h2 id="avCfgTitle">Configuration de l’avatar</h2>
+  <dl>
+   <dt>Modèle IA</dt><dd><button type="button" id="avModelBtn">Modèles et moteurs ›</button></dd>
+   <dt>Avatar</dt><dd class="av-na">GLB à fournir (étape suivante)</dd>
+   <dt>Moteur vocal</dt><dd class="av-na">non disponible</dd>
+   <dt>Profil vocal</dt><dd class="av-na">non disponible (consentement requis)</dd>
+   <dt>Langue</dt><dd>Français</dd>
+   <dt>Sortie audio</dt><dd class="av-na">non disponible</dd>
+   <dt>Synchronisation labiale</dt><dd class="av-na">non disponible</dd>
+   <dt>Animation</dt><dd class="av-na">non disponible</dd>
+  </dl>
+  <p class="av-na">Réglages non mémorisés à cette étape.</p>
+  <button type="button" id="avCfgClose">Fermer</button>
+ </dialog>
+</main>
 <main id="viewModels" class="mm-anim" hidden>
  <div class="mm-form">
   <section class="mm-config mm-panel" aria-labelledby="mmCfgTitle">
@@ -3462,7 +3505,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '6.3';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '6.4';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5466,6 +5509,7 @@ function switchView(v) {
   if (v === 'infer' && S.view === 'models' && window.NXAteliers) outputForTask(mmTask().id);
   S.view = v; cancelFlow();
   if ($('viewTrain')) $('viewTrain').hidden = v !== 'train';
+  if ($('viewAvatar')) $('viewAvatar').hidden = v !== 'avatar';
   if (v === 'train') trBindView();
   $('viewHistory').hidden = v !== 'history';
   $('viewModels').hidden = v !== 'models'; $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewScen').hidden = v !== 'scenarios'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises'; $('viewVec').hidden = v !== 'vectors'; $('viewSql').hidden = v !== 'sql';
@@ -11599,7 +11643,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '6.3';
+  const SCENARIOS_VERSION = '6.4';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -14319,6 +14363,49 @@ function trBindView() {
   $('trExp').onclick = trExport;
   $('trPredBtn').onclick = trPredict;
 }
+/* =====================================================================
+   NEXUS 6.4 · onglet Avatar, étape 1
+   Chat avec le LLM déjà chargé (startRun, historique partagé avec Exécution),
+   popup de configuration. Pas de GLB, pas de TTS, pas de profil vocal :
+   ces réglages restent grisés, avec la raison affichée.
+   ===================================================================== */
+const AV = {busy: false};
+function avHint(text, cls = '') { const h = $('avMeta'); if (h) { h.textContent = text; h.className = cls; } }
+function avAppend(role, text) {
+  const log = $('avLog'); if (!log) return;
+  const d = document.createElement('div'); d.className = 'av-msg av-' + role;
+  const who = document.createElement('b'); who.textContent = role === 'user' ? 'Vous' : 'IA';
+  const body = document.createElement('span'); body.textContent = text;
+  d.append(who, ' ', body); log.append(d); log.scrollTop = log.scrollHeight;
+}
+function avSetBusy(on) {
+  AV.busy = on;
+  $('avSend').disabled = on; $('avStop').hidden = !on; $('avInput').disabled = on;
+}
+function avSend(ev) {
+  ev.preventDefault();
+  const text = $('avInput').value.trim();
+  if (!text || AV.busy) return;
+  if (S.phase !== 'ready' || !worker) { avHint('Modèle non prêt : chargez-le dans Modèles et moteurs.', 'warn'); return; }
+  avSetBusy(true); avHint('Génération en cours…');
+  avAppend('user', text); $('avInput').value = '';
+  const ok = startRun({text, onEnd: r => {
+    avSetBusy(false);
+    if (!r || r.aborted) { avHint('Réponse interrompue.', 'warn'); return; }
+    avAppend('ia', r.text || '(réponse vide)');
+    avHint('Texte affiché. Voix et avatar : étapes suivantes.');
+  }});
+  if (!ok) { avSetBusy(false); avHint('Génération non lancée (voir Exécution).', 'err'); }
+}
+(function avBind() {
+  const f = $('avForm'); if (!f) return;
+  f.addEventListener('submit', avSend);
+  $('avInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
+  $('avStop').onclick = () => stopRun();
+  $('avCfgBtn').onclick = () => $('avCfg').showModal();
+  $('avCfgClose').onclick = () => $('avCfg').close();
+  $('avModelBtn').onclick = () => { $('avCfg').close(); mmOpen('txt'); };
+})();
 </script>
 </body>
 </html>
