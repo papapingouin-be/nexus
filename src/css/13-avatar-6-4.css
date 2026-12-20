@@ -16,3 +16,10 @@
 #avCfg dd { margin: 0; }
 #avCfg .av-na { color: var(--muted, #758ca1); font-style: italic; }
 @media (max-width: 900px) { #viewAvatar { grid-template-columns: 1fr; } }
+.av-host { width: 100%; aspect-ratio: 4 / 3; max-height: 52vh; border-radius: 10px; overflow: hidden; background: var(--bg, #060b12); }
+.av-host[hidden] { display: none; }
+.av-host canvas { display: block; width: 100% !important; height: 100% !important; }
+.av-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.av-status { min-height: 1.4em; margin: 8px 0 0; color: var(--dim, #91a5b9); }
+.av-status.ok { color: var(--mint, #57e7b5); }
+.av-status.err { color: var(--amber, #ffbd66); }
