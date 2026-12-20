@@ -829,7 +829,8 @@ La requête SQL filtre les lignes d'une table.</textarea>
   <section class="box"><span class="ttl">VOITURE 3D · REJEU DU CSV</span><span class="meta">robot suiveur (maquette)</span>
    <p class="mini">Rejoue le CSV chargé dans cette vue : <code>commande_traction</code> et <code>commande_direction</code>, ligne par ligne. La trajectoire est <b>schématique</b> : la position n'est pas mesurée. Elle est calculée à partir des commandes, avec une vitesse maximale et un braquage supposés.</p>
    <div class="av-host" id="carHost" hidden></div>
-   <div class="erow"><button id="carLoad">▦ Charger la voiture</button><button class="go" id="carPlay" disabled>▶ Rejouer le CSV</button><button id="carStop" disabled>■ Arrêter</button></div>
+   <div class="erow"><button class="go" id="carProj" title="Dossier contenant projet.json, le CSV et, en option, le GLB">▤ Charger le projet</button><button id="carLoad">▦ Charger la voiture</button><button id="carPlay" disabled>▶ Rejouer le CSV</button><button id="carStop" disabled>■ Arrêter</button></div>
+   <input type="file" id="carProjPick" webkitdirectory directory multiple hidden>
    <small class="mini" id="carNote">Modèle non chargé.</small>
   </section>
  </div>
