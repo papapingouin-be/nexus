@@ -502,7 +502,7 @@ function renderResTools() {
     const pol = toolCfg.policy[t.name], off = pol === 'off', on = !off && !!toolCfg.use?.[t.name], n = TL.log.filter(c => c.name === t.name && c.state === 'exécuté').length;
     const st = off ? 'désactivé dans Outils' : on ? (pol === 'ask' ? 'proposé · demande' : 'proposé · auto') : 'non proposé';
     return '<div class="rrow' + (on ? ' on' : '') + (off ? ' off' : '') + '"><label class="rck"><input type="checkbox" data-tuse="' + t.name + '"' + (on ? ' checked' : '') + (off || busy ? ' disabled' : '') + '><code>' + t.name + '</code></label>' +
-      '<span class="rpill ' + (on ? 'ready' : off ? 'incomp' : 'avail') + '" title="' + n + ' appel(s) exécuté(s) dans cette session">' + st + (n ? ' · ' + n : '') + '</span><button type="button" class="ri" data-tinfo="' + t.name + '" title="Fonction, schéma, règle, historique">ⓘ</button></div>';
+      '<span class="rpill ' + (on ? 'ready' : off ? 'incomp' : 'avail') + '" title="' + n + ' appel(s) exécuté(s) dans cette session">' + st + (n ? ' · ' + n : '') + '</span><button type="button" class="ri" data-tinfo="' + t.name + '" title="Fonction, schéma, principe, historique">ⓘ</button></div>';
   }).join('') + '<small class="rnote">fonctions JavaScript locales : simulation de la forme MCP, pas un serveur MCP</small>';
   box.querySelectorAll('[data-tuse]').forEach(i => i.onchange = () => { if (isBusy()) return; toolCfg.use = {...(toolCfg.use || {}), [i.dataset.tuse]: i.checked}; toolSync(); saveTools(); hint(offeredTools().length ? 'Outils proposés au modèle : ' + offeredTools().map(t => t.name).join(', ') + ' (consigne système ajoutée au prompt).' : 'Aucun outil proposé au modèle.'); renderAll(); });
   box.querySelectorAll('[data-tinfo]').forEach(b => b.onclick = () => openToolInfo(b.dataset.tinfo));
@@ -568,7 +568,7 @@ function openToolInfo(name) {
     '<h4>Fonction</h4><p><code>' + esc(name) + '()</code> · ' + esc(t.title) + '</p><pre data-i18n-off>' + esc(t.desc) + '</pre>' +
     '<h4>Schéma d\'entrée</h4><pre data-i18n-off>' + esc(JSON.stringify(t.schema, null, 1)) + '</pre>' +
     '<h4>Arguments d\'exemple</h4><pre data-i18n-off>' + esc(JSON.stringify(t.example)) + '</pre>' +
-    '<h4>Règle d\'autorisation</h4><p>' + esc(POLICY[pol]) + ' · <span>limite :</span> ' + toolCfg.max + ' <span>appel(s) par question</span> · <span>à changer dans la vue Outils</span></p>' +
+    '<h4>Principe d\'autorisation</h4><p>' + esc(POLICY[pol]) + ' · <span>limite :</span> ' + toolCfg.max + ' <span>appel(s) par question</span> · <span>à changer dans la vue Outils</span></p>' +
     '<h4>Historique d\'exécution ' + T.obs + '</h4>' + (H.length ? '<table><tr><th>n°</th><th>origine</th><th>arguments</th><th>état</th><th>résultat ou erreur</th><th>ms</th></tr>' + H.map(c => '<tr><td>' + c.n + '</td><td>' + (c.origin === 'modèle' ? 'modèle · run ' + c.runNo : esc(c.origin)) + '</td><td><code>' + esc(JSON.stringify(c.args)) + '</code></td><td>' + esc(c.state) + '</td><td><code>' + esc(resultText(c)) + '</code></td><td>' + (c.ms != null ? fmt(c.ms, 3) : '—') + '</td></tr>').join('') + '</table>' : '<p class="dim">Aucun appel dans cette session.</p>') +
     '<p><button id="tiTools">Atelier des outils (vue Outils)</button></p>');
   $('tiTools').onclick = () => { $('modal').close(); switchView('tools'); };
