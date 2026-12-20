@@ -186,10 +186,10 @@ function avvVoiceLine() {
   if (AVV.engine === 'mms') {
     const st = SPEC.tts || {};
     const state = st.phase === 'ready' ? '<b>Chargé ✓</b>' : st.phase === 'busy' ? '<b>En cours.</b>' : st.phase === 'loading' ? '<b>Chargement…</b>' : (slotPack('tts') ? '<b>Disponible.</b> Se charge au premier test.' : '<b>Requis.</b> Télécharger MMS-TTS français dans Modèles et moteurs › Texte → parole.');
-    return state + ' MMS-TTS français · rôle : voix (texte → son) · appareil : ' + (st.device === 'webgpu' ? 'GPU (WebGPU)' : 'CPU (WASM)') + ' · taille : N.D. · local, sans réseau une fois téléchargé.';
+    return state + ' MMS-TTS français · rôle : voix (texte → son) · appareil : ' + (st.device === 'webgpu' ? 'GPU (WebGPU)' : 'CPU (WASM)') + ' · local, sans réseau une fois téléchargé.';
   }
   const state = AVV.tts ? '<b>Chargé ✓</b>' : (AVV.lib ? '<b>Disponible.</b> Modèle chargé au premier test.' : '<b>Disponible.</b> Se charge au premier test (connexion requise).');
-  return state + ' Kokoro 82M · rôle : voix (texte → son) · appareil : CPU (WASM) · taille : N.D. · Apache-2.0.';
+  return state + ' Kokoro 82M · rôle : voix (texte → son) · appareil : CPU (WASM) · Apache-2.0.';
 }
 /* Lignes 4 à 8 : état réel (lecture en cours, tête chargée, voix utilisée). */
 function avgRefreshRest() {
@@ -208,33 +208,38 @@ function avgRefreshRest() {
 const _avgRefreshGuideBase = avgRefreshGuide;
 avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
 
-/* ---------- Kokoro dans Modèles et moteurs et dans Téléchargement (6.12) ----------
-   Kokoro n'est pas un pack de fichiers NEXUS : transformers.js le télécharge et le range dans le cache du navigateur.
-   « Préparer » lance ce téléchargement (une fois) ; l'état est mémorisé après succès. Taille : N.D. */
+/* ---------- Kokoro dans Modèles et moteurs et dans Téléchargement ----------
+   Même vocabulaire que les autres modèles de NEXUS : états absent / stocké / chargement / en mémoire / erreur
+   (MOD_LABEL), bouton « Télécharger › » quand le modèle est absent. Kokoro n'est pas un pack de fichiers :
+   transformers.js le télécharge une fois dans le cache du navigateur ; l'état « stocké » est mémorisé après succès. */
 function kokoroState() {
-  if (AVV.tts) return {code: 'en mémoire', txt: 'En mémoire · prêt à lire'};
-  if (AVV.preparing) return {code: 'chargement', txt: 'Téléchargement en cours (connexion requise)…'};
-  if (AVV.error) return {code: 'erreur', txt: 'Erreur : ' + AVV.error};
+  if (AVV.tts) return {code: 'en mémoire', text: 'Kokoro 82M · en mémoire'};
+  if (AVV.preparing) return {code: 'chargement', text: 'Kokoro 82M · chargement en cours'};
+  if (AVV.error) return {code: 'erreur', text: 'erreur : ' + AVV.error};
   let ok = false; try { ok = localStorage.getItem(KOKORO_KEY) === '1'; } catch {}
-  return ok ? {code: 'prêt', txt: 'Téléchargé dans le navigateur · se charge au premier essai'}
-            : {code: 'non téléchargé', txt: 'Non téléchargé · « Préparer » (connexion requise, une fois)'};
+  return ok ? {code: 'stocké', text: 'Kokoro 82M · téléchargé, non chargé'}
+            : {code: 'absent', text: 'Kokoro 82M · non téléchargé'};
 }
 async function kokoroPrepare() {
   if (AVV.tts || AVV.preparing) return;
   AVV.preparing = true; AVV.error = ''; kokoroRefresh();
-  try { await avvKokoro(); try { localStorage.setItem(KOKORO_KEY, '1'); } catch {} avvStatus('Kokoro 82M prêt.', 'ok'); }
-  catch (e) { AVV.error = (e && e.message) || String(e); avvStatus('Kokoro : ' + AVV.error, 'err'); }
+  try { await avvKokoro(); try { localStorage.setItem(KOKORO_KEY, '1'); } catch {} }
+  catch (e) { AVV.error = (e && e.message) || String(e); }
   AVV.preparing = false; kokoroRefresh();
 }
+const kokoroLabel = st => (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[st.code]) || st.code;
+/* Ligne du catalogue de Modèles et moteurs (même forme que les autres modèles). */
 function kokoroRowHtml() {
   const k = kokoroState();
-  return '<div class="mm-choice mm-option mm-model kokoro-row" data-state="' + (k.code === 'en mémoire' ? 'loaded' : k.code === 'erreur' ? 'error' : '') + '"><b>Kokoro 82M</b><span class="mm-meta">voix anglaises · ' + esc(k.txt) + ' · taille N.D.</span>'
-    + (AVV.tts ? '' : '<button type="button" class="mm-go" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Préparer ›</button>') + '</div>';
+  if (k.code === 'absent')
+    return '<div class="mm-choice mm-option mm-model mm-unavailable" title="' + esc(k.text) + '"><b>Kokoro 82M</b><button type="button" class="mm-go" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Télécharger ›</button></div>';
+  return '<div class="mm-choice mm-option mm-model" title="' + esc(k.text) + '"><b>Kokoro 82M</b><span class="mm-meta">' + esc(kokoroLabel(k)) + '</span></div>';
 }
+/* Carte de Téléchargement, même forme qu'un modèle du catalogue. */
 function kokoroDlHtml() {
   const k = kokoroState();
-  return '<div class="frow kokoro-dl"><b>Kokoro 82M</b> <span>' + esc(k.txt) + ' · taille N.D.</span>'
-    + (AVV.tts ? '' : ' <button type="button" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Préparer</button>') + '</div>';
+  return '<div class="frow kokoro-dl"><b>Kokoro 82M</b> <span>' + esc(kokoroLabel(k)) + '</span>'
+    + (k.code === 'absent' ? ' <button type="button" class="mm-go" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Télécharger ›</button>' : '') + '</div>';
 }
 function kokoroRefresh() {
   const dl = $('kokoroDl'); if (dl) dl.innerHTML = kokoroDlHtml();
