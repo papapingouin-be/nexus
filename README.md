@@ -20,7 +20,17 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 ## Utilisation
 
-[Télécharger NEXUS 6.1 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v6.1-scenarios.html). Enregistrer le fichier puis l’ouvrir dans un navigateur récent, ou utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/).
+**Ouvrir NEXUS** : [télécharger NEXUS 6.8 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v6.8-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
+
+**Entraînement** (groupe « Vérifier ») : entraîner un petit modèle sur un CSV, sur le processeur.
+- **Choisir un CSV** ou prendre le jeu synthétique. La dernière colonne est la cible par défaut.
+- **Charger le projet** : choisir un dossier contenant `projet.json`, le CSV et, en option, le GLB de la voiture. Le CSV, la voiture et les réglages sont chargés d'un coup. Exemple : `samples/projet-voiture/`.
+- **Voiture 3D** : « Charger la voiture », puis « Rejouer le CSV ». Le robot suit les colonnes `commande_traction` et `commande_direction`. La trajectoire est tracée au sol, avec la mention **position non mesurée** : elle est calculée à partir des commandes, avec une vitesse maximale et un braquage supposés (0,3 m/s et ±18° par défaut, modifiables dans `projet.json`).
+
+**Modèles et moteurs** (groupe « Inférence ») : charger un modèle de texte. Le bouton **Bien choisir** ouvre une fenêtre de conseils : quel modèle, quel moteur, CPU ou GPU, et comment lire la RAM ou la VRAM.
+
+**Agir › Avatar** : chat avec le modèle chargé. Le bouton « Charger la tête de test » affiche une tête 3D (GNM, Apache-2.0), et « Tester les déformations » en fait bouger quatre formes.
+- **Pas encore faits** : la voix, le moteur vocal, la sortie audio, la synchronisation des lèvres sur un son réel et l'animation. Le guide de la vue indique l'état de chaque étape.
 
 **[Parcours enseignant](docs/guide/PARCOURS-ENSEIGNANT.md)** — Dans **02 Connaissances → Mes cours**, essayer le cours de physique, rechercher des passages et explorer leur projection 3D sans modèle. Pour produire une réponse, charger un modèle de texte dans **Modèles et moteurs**.
 
@@ -28,8 +38,8 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 - **01 Inférence** regroupe Modèles et moteurs, Exécution, Historique et Téléchargement.
 - **02 Connaissances** regroupe Mes cours, Embedding, Vecteurs 3D, SQL et Mémoire IA.
-- **03 Agir** regroupe Outils et Circuits.
-- **04 Vérifier** regroupe Exercices et Scénarios.
+- **03 Agir** regroupe Outils, Avatar et Circuits.
+- **04 Vérifier** regroupe Entraînement, Exercices et Scénarios.
 
 ## Arborescence
 
