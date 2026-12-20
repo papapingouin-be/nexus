@@ -7,6 +7,7 @@ function switchView(v) {
   if (v === 'infer' && S.view === 'models' && window.NXAteliers) outputForTask(mmTask().id);
   S.view = v; cancelFlow();
   if ($('viewTrain')) $('viewTrain').hidden = v !== 'train';
+  if ($('viewAvatar')) $('viewAvatar').hidden = v !== 'avatar';
   if (v === 'train') trBindView();
   $('viewHistory').hidden = v !== 'history';
   $('viewModels').hidden = v !== 'models'; $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewScen').hidden = v !== 'scenarios'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises'; $('viewVec').hidden = v !== 'vectors'; $('viewSql').hidden = v !== 'sql';

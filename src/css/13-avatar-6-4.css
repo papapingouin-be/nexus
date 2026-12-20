@@ -1,0 +1,18 @@
+/* NEXUS 6.4 · onglet Avatar (étape 1) */
+#viewAvatar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap, 16px); padding: var(--pad, 16px); }
+#viewAvatar[hidden] { display: none; }
+#avStage, #avChat { min-width: 0; }
+.av-placeholder { margin: 12px 0; padding: 48px 16px; text-align: center; color: var(--muted, #758ca1); border: 1px dashed var(--edge, #304558); border-radius: 10px; }
+#avLog { max-height: 52vh; overflow: auto; display: grid; gap: 10px; margin: 12px 0; }
+.av-msg { padding: 8px 12px; border-radius: 8px; background: var(--soft, #101e2b); line-height: 1.5; white-space: pre-wrap; }
+.av-msg b { color: var(--cyan, #47dfff); font-weight: 600; margin-right: 4px; }
+.av-ia b { color: var(--mint, #57e7b5); }
+#avForm { display: flex; gap: 8px; align-items: flex-end; }
+#avForm textarea { flex: 1; min-width: 0; background: var(--bg, #060b12); color: var(--text, #c0cfde); border: 1px solid var(--border, #223343); border-radius: 8px; padding: 8px; font: inherit; resize: vertical; }
+#avCfg { background: var(--panel, #0b141f); color: var(--text, #c0cfde); border: 1px solid var(--edge, #304558); border-radius: 14px; width: min(520px, 92vw); padding: 20px; }
+#avCfg::backdrop { background: #02070dd6; }
+#avCfg dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; align-items: center; margin: 12px 0; }
+#avCfg dt { color: var(--dim, #91a5b9); }
+#avCfg dd { margin: 0; }
+#avCfg .av-na { color: var(--muted, #758ca1); font-style: italic; }
+@media (max-width: 900px) { #viewAvatar { grid-template-columns: 1fr; } }

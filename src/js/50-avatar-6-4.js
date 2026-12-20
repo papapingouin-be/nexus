@@ -1,0 +1,43 @@
+/* =====================================================================
+   NEXUS 6.4 · onglet Avatar, étape 1
+   Chat avec le LLM déjà chargé (startRun, historique partagé avec Exécution),
+   popup de configuration. Pas de GLB, pas de TTS, pas de profil vocal :
+   ces réglages restent grisés, avec la raison affichée.
+   ===================================================================== */
+const AV = {busy: false};
+function avHint(text, cls = '') { const h = $('avMeta'); if (h) { h.textContent = text; h.className = cls; } }
+function avAppend(role, text) {
+  const log = $('avLog'); if (!log) return;
+  const d = document.createElement('div'); d.className = 'av-msg av-' + role;
+  const who = document.createElement('b'); who.textContent = role === 'user' ? 'Vous' : 'IA';
+  const body = document.createElement('span'); body.textContent = text;
+  d.append(who, ' ', body); log.append(d); log.scrollTop = log.scrollHeight;
+}
+function avSetBusy(on) {
+  AV.busy = on;
+  $('avSend').disabled = on; $('avStop').hidden = !on; $('avInput').disabled = on;
+}
+function avSend(ev) {
+  ev.preventDefault();
+  const text = $('avInput').value.trim();
+  if (!text || AV.busy) return;
+  if (S.phase !== 'ready' || !worker) { avHint('Modèle non prêt : chargez-le dans Modèles et moteurs.', 'warn'); return; }
+  avSetBusy(true); avHint('Génération en cours…');
+  avAppend('user', text); $('avInput').value = '';
+  const ok = startRun({text, onEnd: r => {
+    avSetBusy(false);
+    if (!r || r.aborted) { avHint('Réponse interrompue.', 'warn'); return; }
+    avAppend('ia', r.text || '(réponse vide)');
+    avHint('Texte affiché. Voix et avatar : étapes suivantes.');
+  }});
+  if (!ok) { avSetBusy(false); avHint('Génération non lancée (voir Exécution).', 'err'); }
+}
+(function avBind() {
+  const f = $('avForm'); if (!f) return;
+  f.addEventListener('submit', avSend);
+  $('avInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
+  $('avStop').onclick = () => stopRun();
+  $('avCfgBtn').onclick = () => $('avCfg').showModal();
+  $('avCfgClose').onclick = () => $('avCfg').close();
+  $('avModelBtn').onclick = () => { $('avCfg').close(); mmOpen('txt'); };
+})();
