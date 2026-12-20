@@ -2413,6 +2413,7 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 .av-status.err { color: var(--amber, #ffbd66); }
 #avCfg .av-guide dd b { color: var(--white, #eef6ff); font-weight: 600; }
 #avCfg .av-guide dt { white-space: nowrap; }
+.av-check { display: inline-flex; gap: 6px; align-items: center; color: var(--dim, #91a5b9); }
 </style>
 </head>
 <body>
@@ -2561,6 +2562,8 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   <div class="av-host" id="avHost" hidden></div>
   <div class="av-tools"><button type="button" id="avLoadBtn">Charger la tête de test</button><button type="button" id="avVisemeBtn" hidden>Tester les déformations</button></div>
   <p class="av-status" id="avStatus" role="status"></p>
+  <div class="av-tools"><button type="button" id="avVoiceTest">Dire la phrase de test</button><button type="button" id="avVoiceStop" hidden>Arrêter la voix</button><label class="av-check"><input type="checkbox" id="avAutoRead"> Lire les réponses</label></div>
+  <p class="av-status" id="avVoiceStatus" role="status"></p>
   <button type="button" id="avCfgBtn" title="Configuration de l'avatar">⚙ Configuration</button>
  </section>
  <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
@@ -2573,11 +2576,11 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   <dl class="av-guide">
    <dt>1 · Modèle IA</dt><dd><b>Requis.</b> Charger un modèle dans Modèles et moteurs. <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
    <dt>2 · Avatar</dt><dd><b>Test.</b> Cliquer « Charger la tête de test » dans la vue, puis « Tester les déformations ». Tête GNM, sans voix.</dd>
-   <dt>3 · Moteur vocal</dt><dd><b>À choisir.</b> Kokoro recommandé (Apache-2.0, local). <span class="av-na">Pas encore branché.</span></dd>
+   <dt>3 · Moteur vocal</dt><dd><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</dd>
    <dt>4 · Profil vocal</dt><dd><b>Non demandé.</b> Clonage vocal exclu tant que le consentement n'est pas confirmé.</dd>
-   <dt>5 · Langue</dt><dd><b>Fixe.</b> Français pour cette version.</dd>
-   <dt>6 · Sortie audio</dt><dd><b>Après le moteur vocal.</b> <span class="av-na">Pas encore branché.</span></dd>
-   <dt>7 · Synchronisation labiale</dt><dd><b>Après la voix.</b> Les visèmes de la tête (vowel_*, jawOpen) seront pilotés par l'audio réel.</dd>
+   <dt>5 · Langue</dt><dd><b>Limite.</b> Les voix Kokoro de cette version sont anglaises ; pas de voix française dans kokoro-js 1.2.1.</dd>
+   <dt>6 · Sortie audio</dt><dd><b>Test.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</dd>
+   <dt>7 · Synchronisation labiale</dt><dd><b>Approximative.</b> La mâchoire suit l'amplitude du son, pas les phonèmes.</dd>
    <dt>8 · Animation</dt><dd><b>Facultative.</b> Clignements et mouvements légers, à activer après le test.</dd>
   </dl>
   <p class="av-na">Réglages non mémorisés à cette étape.</p>
@@ -3525,7 +3528,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '6.8';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '6.9';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11663,7 +11666,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '6.8';
+  const SCENARIOS_VERSION = '6.9';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -18542,7 +18545,8 @@ function avSend(ev) {
     avSetBusy(false);
     if (!r || r.aborted) { avHint('Réponse interrompue.', 'warn'); return; }
     avAppend('ia', r.text || '(réponse vide)');
-    avHint('Texte affiché. Voix et avatar : étapes suivantes.');
+    avHint('Texte affiché.');
+    if ($('avAutoRead') && $('avAutoRead').checked && typeof avvSpeak === 'function') avvSpeak(r.text);
   }});
   if (!ok) { avSetBusy(false); avHint('Génération non lancée (voir Exécution).', 'err'); }
 }
@@ -18634,6 +18638,87 @@ function avgTestMorphs() {
   const b = $('avLoadBtn'); if (!b) return;
   b.onclick = () => avgLoad();
   $('avVisemeBtn').onclick = avgTestMorphs;
+})();
+/* =====================================================================
+   NEXUS 6.9 · onglet Avatar : voix Kokoro et bouche.
+   Kokoro (kokoro-js 1.2.1, Apache-2.0) est chargé depuis jsDelivr au premier usage, avec le modèle
+   onnx-community/Kokoro-82M-v1.0-ONNX (Hugging Face). Connexion requise au premier usage.
+   La bouche suit l'amplitude du son (approximatif, pas de phonèmes). Les voix Kokoro de cette version sont anglaises.
+   Si la voix échoue, le texte reste dans le chat. Pas de Supertonic, pas d'ElevenLabs.
+   ===================================================================== */
+const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false};
+const AVV_LIB = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
+const AVV_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+const AVV_VOICE = 'af_heart';
+const AVV_TEST = 'Hello. This is a test of the NEXUS avatar voice.';
+function avvStatus(text, cls = '') { const s = $('avVoiceStatus'); if (s) { s.textContent = text; s.className = 'av-status ' + cls; } }
+function avvMouth(a) {
+  if (typeof avgSetMorph !== 'function' || !AVG.loaded) return;
+  avgSetMorph('jawOpen', Math.min(1, a * 1.2));
+  avgSetMorph('vowel_AA', Math.min(1, a * 0.6));
+}
+async function avvEngine() {
+  if (AVV.tts) return AVV.tts;
+  avvStatus('Chargement de Kokoro : au premier usage, téléchargement du modèle (connexion requise).');
+  if (!AVV.lib) AVV.lib = await import(AVV_LIB);
+  AVV.tts = await AVV.lib.KokoroTTS.from_pretrained(AVV_MODEL, {dtype: 'q8', device: 'wasm'});
+  return AVV.tts;
+}
+function avvEnd() {
+  AVV.playing = false;
+  if (AVV.raf) cancelAnimationFrame(AVV.raf);
+  AVV.raf = 0; AVV.src = null;
+  avvMouth(0);
+  const stop = $('avVoiceStop'); if (stop) stop.hidden = true;
+}
+function avvStop() {
+  if (AVV.src) { try { AVV.src.onended = null; AVV.src.stop(); } catch {} }
+  avvEnd();
+  avvStatus('Lecture arrêtée.');
+}
+async function avvSpeak(text) {
+  const clean = String(text || '').trim(); if (!clean) return;
+  avvStop();
+  let tts;
+  try { tts = await avvEngine(); }
+  catch (e) { avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); return; }
+  avvStatus('Synthèse en cours…');
+  let audio;
+  try { audio = await tts.generate(clean, {voice: AVV_VOICE}); }
+  catch (e) { avvStatus('Synthèse échouée : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); return; }
+  const sr = audio.sampling_rate, data = audio.audio;
+  AVV.ctx = AVV.ctx || new (window.AudioContext || window.webkitAudioContext)();
+  await AVV.ctx.resume();
+  const buf = AVV.ctx.createBuffer(1, data.length, sr);
+  buf.copyToChannel(data, 0);
+  const src = AVV.ctx.createBufferSource();
+  src.buffer = buf; src.connect(AVV.ctx.destination);
+  // Enveloppe d'amplitude : une valeur toutes les 20 ms
+  const frame = Math.max(1, Math.round(sr * 0.02)), env = [];
+  for (let i = 0; i < data.length; i += frame) {
+    let s = 0; const end = Math.min(i + frame, data.length);
+    for (let j = i; j < end; j++) s += data[j] * data[j];
+    env.push(Math.sqrt(s / Math.max(1, end - i)));
+  }
+  let peak = 1e-6; for (const v of env) if (v > peak) peak = v;
+  const t0 = AVV.ctx.currentTime;
+  AVV.playing = true; AVV.src = src;
+  const stop = $('avVoiceStop'); if (stop) stop.hidden = false;
+  src.onended = () => { if (AVV.src === src) { avvEnd(); avvStatus('Lecture terminée.', 'ok'); } };
+  src.start();
+  avvStatus('Lecture. Bouche : amplitude du son, approximative.');
+  const tick = () => {
+    if (!AVV.playing) return;
+    const idx = Math.floor((AVV.ctx.currentTime - t0) * 50);
+    avvMouth(idx >= 0 && idx < env.length ? env[idx] / peak : 0);
+    AVV.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+(function avvBind() {
+  const t = $('avVoiceTest'); if (!t) return;
+  t.onclick = () => avvSpeak(AVV_TEST);
+  $('avVoiceStop').onclick = () => avvStop();
 })();
 /* =====================================================================
    NEXUS 6.6 · voiture 3D (rejeu) dans la vue Entraînement, et « Charger le projet ».

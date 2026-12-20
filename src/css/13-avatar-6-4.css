@@ -25,3 +25,4 @@
 .av-status.err { color: var(--amber, #ffbd66); }
 #avCfg .av-guide dd b { color: var(--white, #eef6ff); font-weight: 600; }
 #avCfg .av-guide dt { white-space: nowrap; }
+.av-check { display: inline-flex; gap: 6px; align-items: center; color: var(--dim, #91a5b9); }

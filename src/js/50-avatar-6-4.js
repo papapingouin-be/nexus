@@ -28,7 +28,8 @@ function avSend(ev) {
     avSetBusy(false);
     if (!r || r.aborted) { avHint('Réponse interrompue.', 'warn'); return; }
     avAppend('ia', r.text || '(réponse vide)');
-    avHint('Texte affiché. Voix et avatar : étapes suivantes.');
+    avHint('Texte affiché.');
+    if ($('avAutoRead') && $('avAutoRead').checked && typeof avvSpeak === 'function') avvSpeak(r.text);
   }});
   if (!ok) { avSetBusy(false); avHint('Génération non lancée (voir Exécution).', 'err'); }
 }

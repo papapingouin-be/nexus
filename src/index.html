@@ -167,6 +167,8 @@
   <div class="av-host" id="avHost" hidden></div>
   <div class="av-tools"><button type="button" id="avLoadBtn">Charger la tête de test</button><button type="button" id="avVisemeBtn" hidden>Tester les déformations</button></div>
   <p class="av-status" id="avStatus" role="status"></p>
+  <div class="av-tools"><button type="button" id="avVoiceTest">Dire la phrase de test</button><button type="button" id="avVoiceStop" hidden>Arrêter la voix</button><label class="av-check"><input type="checkbox" id="avAutoRead"> Lire les réponses</label></div>
+  <p class="av-status" id="avVoiceStatus" role="status"></p>
   <button type="button" id="avCfgBtn" title="Configuration de l'avatar">⚙ Configuration</button>
  </section>
  <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
@@ -179,11 +181,11 @@
   <dl class="av-guide">
    <dt>1 · Modèle IA</dt><dd><b>Requis.</b> Charger un modèle dans Modèles et moteurs. <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
    <dt>2 · Avatar</dt><dd><b>Test.</b> Cliquer « Charger la tête de test » dans la vue, puis « Tester les déformations ». Tête GNM, sans voix.</dd>
-   <dt>3 · Moteur vocal</dt><dd><b>À choisir.</b> Kokoro recommandé (Apache-2.0, local). <span class="av-na">Pas encore branché.</span></dd>
+   <dt>3 · Moteur vocal</dt><dd><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</dd>
    <dt>4 · Profil vocal</dt><dd><b>Non demandé.</b> Clonage vocal exclu tant que le consentement n'est pas confirmé.</dd>
-   <dt>5 · Langue</dt><dd><b>Fixe.</b> Français pour cette version.</dd>
-   <dt>6 · Sortie audio</dt><dd><b>Après le moteur vocal.</b> <span class="av-na">Pas encore branché.</span></dd>
-   <dt>7 · Synchronisation labiale</dt><dd><b>Après la voix.</b> Les visèmes de la tête (vowel_*, jawOpen) seront pilotés par l'audio réel.</dd>
+   <dt>5 · Langue</dt><dd><b>Limite.</b> Les voix Kokoro de cette version sont anglaises ; pas de voix française dans kokoro-js 1.2.1.</dd>
+   <dt>6 · Sortie audio</dt><dd><b>Test.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</dd>
+   <dt>7 · Synchronisation labiale</dt><dd><b>Approximative.</b> La mâchoire suit l'amplitude du son, pas les phonèmes.</dd>
    <dt>8 · Animation</dt><dd><b>Facultative.</b> Clignements et mouvements légers, à activer après le test.</dd>
   </dl>
   <p class="av-na">Réglages non mémorisés à cette étape.</p>
@@ -950,6 +952,7 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include vendor/three-gnm-6-5.js
 @@include js/50-avatar-6-4.js
 @@include js/51-avatar-gnm-6-5.js
+@@include js/52-avatar-voix-6-9.js
 @@include js/52-voiture-3d.js
 </script>
 </body>
