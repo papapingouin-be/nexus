@@ -318,6 +318,14 @@ const mmGist = parts => '<div class="mm-example mm-gist">' + parts.map(esc).join
 function mmPopHtml(kind) {
   const t = mmTask(), p = packById(mmCurrentId(t)), eng = MM_ENGINES.find(e => e.id === mmEngineId(t)), d = mmDevice(t), gpu = d.dev === 'webgpu', w = mmWeights(p), cap = mmWasm(t), th = mmThreads(t);
   const h = (title, accent, body) => ({title, accent, body});
+  if (kind === 'choisir') return h('Bien choisir modèle, moteur et cible', 'var(--mint)',
+    '<p><strong>1 · Le modèle.</strong> Partez de la transformation voulue (texte → texte pour un chat, par exemple), puis prenez le plus petit modèle qui remplit la tâche. Son poids, affiché ci-dessus, dit ce qu’il occupe en mémoire. Un modèle plus grand ne garantit pas une meilleure réponse pour votre cas.</p>' +
+    '<p><strong>2 · Le moteur.</strong> Le format du fichier décide du moteur : ONNX pour ONNX Runtime, GGUF pour wllama (CPU uniquement), MLC pour WebLLM (GPU uniquement). Changer de moteur revient donc à changer de famille de fichiers. Choisissez celui dont les fichiers sont présents dans le dossier.</p>' +
+    '<p><strong>3 · CPU ou GPU.</strong> WASM tourne sur le processeur et la RAM ; il fonctionne sur tout navigateur. WebGPU confie le calcul au GPU et place les poids en VRAM ; il exige un navigateur et un GPU compatibles. Si WebGPU est absent, NEXUS l’indique (N.D.) et seul WASM reste disponible.</p>' +
+    '<p><strong>4 · Vérifier après chargement.</strong> Le choix affiché n’est pas toujours celui qui s’exécute : lisez l’appareil de la session. Si le GPU est refusé, le calcul revient au CPU.</p>' +
+    '<p><strong>Conseils pratiques</strong></p>' +
+    '<p>• Testez d’abord un petit modèle en CPU : c’est le cas le plus sûr.<br>• Passez à WebGPU seulement si le modèle est lourd et que votre GPU est compatible.<br>• Ne chargez pas plusieurs gros modèles à la fois : ils se partagent la même mémoire (« Aussi en mémoire »).<br>• Déchargez les modèles inutilisés pour libérer la mémoire.<br>• Pour un comparatif, mesurez le temps de réponse sur votre propre machine : NEXUS ne publie pas de chiffre de vitesse.</p>' +
+    '<p class="mm-fine">Étiquettes : <b>OBS</b> mesuré, <b>EST</b> estimé, <b>N.D.</b> non disponible dans un navigateur. Charge du CPU et du GPU, RAM totale et VRAM ne sont pas lisibles depuis une page web.</p>');
   if (kind === 'help') return h('Lire le schéma', 'var(--cyan)',
     '<p><strong>1 · Choisissez une transformation.</strong> Le signal d’entrée et le résultat attendu déterminent la famille de modèles proposée. Un point vert signale une transformation dont le modèle est en mémoire.</p>' +
     '<p><strong>2 · Choisissez le modèle.</strong> Les poids sont les valeurs apprises pendant l’entraînement. Un modèle absent du dossier se télécharge depuis Téléchargement.</p>' +
