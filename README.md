@@ -1,10 +1,10 @@
 # NEXUS
 
-> **Démo en ligne** : [Ouvrir NEXUS 6.1](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> **Démo en ligne** : [Ouvrir NEXUS 6.8](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 >
-> Online demo: [Open NEXUS 6.1](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> Online demo: [Open NEXUS 6.8](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
-![NEXUS 6.1 · Recherche dans un cours et préparation d’une réponse avec ses sources](docs/medias/nexus-cours-6.1.png)
+![Capture d’une version antérieure (6.1) · Recherche dans un cours et préparation d’une réponse avec ses sources](docs/medias/nexus-cours-6.1.png)
 
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
@@ -44,8 +44,8 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 ## Arborescence
 
 ```
-dist/        livrable généré : nexus-v6.1-scenarios.html (HTML unique, à ouvrir directement)
-docs/        page GitHub Pages : index.html (NEXUS 6.1) et demo-qwen3/ (démo)
+dist/        livrable généré : nexus-v6.8-scenarios.html (HTML unique, à ouvrir directement)
+docs/        page GitHub Pages : index.html (NEXUS 6.8) et demo-qwen3/ (démo)
 src/         sources de la version courante, découpées par domaine
   index.html gabarit du document (lignes « @@include » remplacées au build)
   css/       feuilles de style, dans l'ordre de cascade
