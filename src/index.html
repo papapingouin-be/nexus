@@ -18,6 +18,7 @@
 @@include css/10-design-6-0.css
 @@include css/11-modeles-moteurs-6-0.css
 @@include css/12-ateliers.css
+@@include css/13-avatar-6-4.css
 </style>
 </head>
 <body>
@@ -157,9 +158,34 @@
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; avatar 3D, voix et lèvres à venir">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
+<main id="viewAvatar" class="view" hidden>
+ <section class="box" id="avStage"><span class="ttl">☺ AVATAR 3D</span><span class="meta" id="avStageMeta">non chargé</span>
+  <div class="av-placeholder">Avatar 3D non chargé. Le fichier GLB, la voix et la synchronisation des lèvres seront ajoutés aux étapes suivantes. Les réponses restent lisibles dans le chat.</div>
+  <button type="button" id="avCfgBtn" title="Configuration de l'avatar">⚙ Configuration</button>
+ </section>
+ <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
+  <div id="avLog" aria-live="polite"></div>
+  <form id="avForm"><textarea id="avInput" rows="2" placeholder="Écrire un message..." aria-label="Message"></textarea><button type="submit" id="avSend">Envoyer</button><button type="button" id="avStop" hidden>Arrêter</button></form>
+ </section>
+ <dialog id="avCfg" aria-labelledby="avCfgTitle">
+  <h2 id="avCfgTitle">Configuration de l’avatar</h2>
+  <dl>
+   <dt>Modèle IA</dt><dd><button type="button" id="avModelBtn">Modèles et moteurs ›</button></dd>
+   <dt>Avatar</dt><dd class="av-na">GLB à fournir (étape suivante)</dd>
+   <dt>Moteur vocal</dt><dd class="av-na">non disponible</dd>
+   <dt>Profil vocal</dt><dd class="av-na">non disponible (consentement requis)</dd>
+   <dt>Langue</dt><dd>Français</dd>
+   <dt>Sortie audio</dt><dd class="av-na">non disponible</dd>
+   <dt>Synchronisation labiale</dt><dd class="av-na">non disponible</dd>
+   <dt>Animation</dt><dd class="av-na">non disponible</dd>
+  </dl>
+  <p class="av-na">Réglages non mémorisés à cette étape.</p>
+  <button type="button" id="avCfgClose">Fermer</button>
+ </dialog>
+</main>
 <main id="viewModels" class="mm-anim" hidden>
  <div class="mm-form">
   <section class="mm-config mm-panel" aria-labelledby="mmCfgTitle">
@@ -910,6 +936,7 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/47-cours.js
 @@include js/48-formats-documents.js
 @@include js/49-entrainement.js
+@@include js/50-avatar-6-4.js
 </script>
 </body>
 </html>
