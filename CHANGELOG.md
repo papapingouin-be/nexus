@@ -2,6 +2,13 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 6.5 · Tête de test dans l'onglet Avatar
+
+- L'onglet Avatar charge une tête de test GNM (Apache-2.0, modifiée : morph targets nommés), à la demande.
+- Test des déformations : quatre formes réglées à la main. Pas de voix ni de synchronisation labiale pour l'instant.
+- En cas d'échec de chargement : « Avatar 3D non chargé » avec la raison ; le chat reste utilisable.
+- Provenance et avertissement de checksum : `assets/avatar/NOTICE.md`.
+
 ## 6.4 · Avatar (étape 1) et écrans du projet
 
 - **Avatar** est une nouvelle vue (entrée « Avatar » dans Agir) : un chat avec le modèle déjà chargé dans Modèles et moteurs, avec arrêt de la génération et popup de configuration.

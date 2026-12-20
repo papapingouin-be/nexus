@@ -163,7 +163,10 @@
 
 <main id="viewAvatar" class="view" hidden>
  <section class="box" id="avStage"><span class="ttl">☺ AVATAR 3D</span><span class="meta" id="avStageMeta">non chargé</span>
-  <div class="av-placeholder">Avatar 3D non chargé. Le fichier GLB, la voix et la synchronisation des lèvres seront ajoutés aux étapes suivantes. Les réponses restent lisibles dans le chat.</div>
+  <div class="av-placeholder" id="avHostEmpty">Avatar 3D non chargé. La tête de test (GNM, Apache-2.0) se charge à la demande. Les réponses restent lisibles dans le chat.</div>
+  <div class="av-host" id="avHost" hidden></div>
+  <div class="av-tools"><button type="button" id="avLoadBtn">Charger la tête de test</button><button type="button" id="avVisemeBtn" hidden>Tester les déformations</button></div>
+  <p class="av-status" id="avStatus" role="status"></p>
   <button type="button" id="avCfgBtn" title="Configuration de l'avatar">⚙ Configuration</button>
  </section>
  <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
@@ -936,7 +939,9 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/47-cours.js
 @@include js/48-formats-documents.js
 @@include js/49-entrainement.js
+@@include vendor/three-gnm-6-5.js
 @@include js/50-avatar-6-4.js
+@@include js/51-avatar-gnm-6-5.js
 </script>
 </body>
 </html>
