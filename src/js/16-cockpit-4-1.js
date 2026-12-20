@@ -54,8 +54,7 @@ function renderCockpit() {
     (hs === 'on' ? (S.history.length ? S.history.length + ' <span>message(s)</span>' : '<span>aucun échange</span>') : hs === 'skip' ? '<span>non renvoyé (outils actifs ou injection désactivée)</span>' : '<span>désactivé</span>') + '</label></div>';
   /* ---------- CAPACITÉS EXTERNES ---------- */
   const used = offeredTools();
-  $('capMcp').innerHTML = '<div class="crow">' + cdot_(used.length ? 'on' : 'in') + '<span class="cn">Simulation pédagogique · format d\'appel JSON</span><button type="button" class="ri" id="capSim" title="Ce que fait (et ne fait pas) la simulation">ⓘ</button></div>' +
-    '<div class="crow"><button type="button" data-nx-view="moodle">Moodle DEV · projet MCP ›</button></div>';
+  $('capMcp').innerHTML = '<div class="crow">' + cdot_(used.length ? 'on' : 'in') + '<span class="cn">Simulation pédagogique · format d\'appel JSON</span><button type="button" class="ri" id="capSim" title="Ce que fait (et ne fait pas) la simulation">ⓘ</button></div>';
   $('capMore').innerHTML = ni('api', 'API') + ni('code', 'Code') + ni('web', 'Web') + ni('sens', 'Capteurs') + ni('act', 'Actionneurs');
   $('capMeta').textContent = used.length + ' proposé(s) au modèle';
   /* ---------- INSTRUCTIONS ---------- */

@@ -28,7 +28,7 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 - **01 Inférence** regroupe Modèles et moteurs, Exécution, Historique et Téléchargement.
 - **02 Connaissances** regroupe Mes cours, Embedding, Vecteurs 3D, SQL et Mémoire IA.
-- **03 Agir** regroupe Outils, la maquette pédagogique Moodle DEV sans connexion et Circuits.
+- **03 Agir** regroupe Outils et Circuits.
 - **04 Vérifier** regroupe Exercices et Scénarios.
 
 ## Arborescence
