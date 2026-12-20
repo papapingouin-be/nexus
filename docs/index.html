@@ -2525,7 +2525,7 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes cours</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <main id="viewModels" class="mm-anim" hidden>
@@ -3147,6 +3147,42 @@ La requête SQL filtre les lignes d'une table.</textarea>
   </details>
  </section>
 </main>
+<main id="viewTrain" class="view" hidden>
+ <div class="trwrap" style="display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;padding:4px 2px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+   <section class="box"><span class="ttl">ENTRAÎNER UN PETIT MODÈLE</span>
+    <p class="mini">Un perceptron à une couche cachée (tanh) apprend sur les lignes d'un CSV : descente de gradient Adam, mini-lots, découpage entraînement / validation reproductible (graine). Le calcul tourne dans la page, sur le CPU, sans bibliothèque.</p>
+    <p class="mini"><b>Limites :</b> petits modèles, jusqu'à 60 000 lignes. Le fine-tuning de SmolLM2 ou d'un modèle de langage demande un GPU (WebGPU) et des bibliothèques non incluses : non fait ici. Le modèle exporté n'est pas branché au chat.</p>
+   </section>
+   <section class="box"><span class="ttl">DONNÉES</span><span class="meta" id="trSrcMeta">aucune donnée</span>
+    <div class="erow"><button class="go" id="trSynth" title="600 fenêtres de vibrations simulées : sain, déséquilibre, roulement. Fictif.">▦ Jeu synthétique ESP8266 (fictif)</button><button id="trPickFile">＋ Fichier CSV</button><input id="trFile" type="file" accept=".csv,.tsv,.txt" hidden></div>
+    <div class="erow" id="trDocs"></div>
+    <small class="mini" id="trDataNote">Choisir un CSV : la dernière colonne est la cible par défaut.</small>
+   </section>
+  </div>
+  <div class="labm" id="trMetrics" hidden></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start">
+   <section class="box"><span class="ttl">RÉGLAGES</span><span class="meta" id="trEst">—</span>
+    <label class="mini">Colonne à prédire <select id="trTarget" aria-label="Colonne cible"><option>—</option></select></label>
+    <p class="mini">Tâche : <span id="trTask">—</span></p>
+    <p class="mini">Entrées : <code id="trEntrees">—</code></p>
+    <div class="erow">
+     <label class="mini">Neurones cachés <input id="trH" type="number" min="1" max="64" value="16"></label>
+     <label class="mini">Époques <input id="trEp" type="number" min="1" max="2000" value="60"></label>
+     <label class="mini">Pas <input id="trLr" type="number" min="0.00001" max="1" step="0.001" value="0.01"></label>
+     <label class="mini">Mini-lot <input id="trBs" type="number" min="1" max="4096" value="32"></label>
+     <label class="mini">Graine <input id="trSeed" type="number" min="0" value="42"></label>
+    </div>
+    <div class="erow"><button class="go" id="trGo">▶ Entraîner</button><button id="trStop" disabled>■ Arrêter</button><button id="trExp" disabled>⇣ Exporter le modèle (JSON)</button></div>
+   </section>
+   <section class="box"><span class="ttl">RÉSULTATS</span><span class="meta" id="trResMeta">—</span>
+    <div id="trCurve"></div>
+    <div id="trFinal"></div>
+    <section id="trPredict" hidden><small class="mini">TESTER UNE LIGNE (valeurs brutes)</small><div class="erow" id="trPredForm"></div><div class="erow"><button id="trPredBtn">Prédire</button> <span id="trPredRes" class="mini"></span></div></section>
+   </section>
+  </div>
+ </div>
+</main>
 <main id="viewSql" class="view" hidden>
  <div class="io vltop">
   <section class="box"><span class="ttl">QU'EST-CE QUE SQL</span>
@@ -3420,7 +3456,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '6.1';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '6.3';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4380,7 +4416,7 @@ function showOutput(text, tail = '') {
   if (tail) { const s = document.createElement('span'); s.className = 'end'; s.textContent = tail; o.append(s); }
   o.scrollTop = o.scrollHeight;
 }
-function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); if (window.NXAteliers) { renderAteliers(); renderExecution(); } }
+function renderAll() { mediaRenderInfo(); renderAssembler(); renderHistory(); const hb = $('harnessToggle'); if (hb) hb.textContent = 'Harnais · ' + (harnessOn() ? 'ON' : 'OFF'); const cb = $('constrainToggle'); if (cb) cb.textContent = 'Contrainte · ' + (constrainOn() ? 'ON' : 'OFF'); const cmpb = $('compareHarness'); if (cmpb) cmpb.disabled = isBusy(); renderRag(); renderCockpit(); renderSituation(); renderDocTools(); renderDocs(); renderHeader(); renderStorage(); renderRam(); renderCpu(); renderTokens(); renderMetrics(); renderControls(); if (S.view === 'acquire') renderAcq(); renderEmb(); renderIdx(); renderTools(); renderCir(); renderEx(); renderDev(); renderVecLab(); renderSqlLab(); renderTrain(); if (window.NXAteliers) { renderAteliers(); renderExecution(); } }
 function renderHeader() {
   document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.view); b.disabled = isBusy() || dl.busy || encBusy() || X.busy || CIR.running || EXS.running || GB.running; });
   $('btnSettings').disabled = isBusy(); $('btnArch').disabled = !S.loaded;
@@ -5423,6 +5459,8 @@ function switchView(v) {
   if (CIR.replaying && v !== 'circuits') CIR.replaying = false;
   if (v === 'infer' && S.view === 'models' && window.NXAteliers) outputForTask(mmTask().id);
   S.view = v; cancelFlow();
+  if ($('viewTrain')) $('viewTrain').hidden = v !== 'train';
+  if (v === 'train') trBindView();
   $('viewHistory').hidden = v !== 'history';
   $('viewModels').hidden = v !== 'models'; $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewScen').hidden = v !== 'scenarios'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises'; $('viewVec').hidden = v !== 'vectors'; $('viewSql').hidden = v !== 'sql';
   if (v === 'memory') setMemTab(document.querySelector('[data-memtab].on')?.dataset.memtab || 'epi');
@@ -6861,8 +6899,8 @@ const DOC_SRC = [
   {id: 'scan', ic: '▧', name: 'PDF scanné', ext: '.pdf · pdf.js + OCR', acc: '.pdf,application/pdf', need: ['pdf', 'ocr']},
   {id: 'img', ic: '◩', name: 'Images · OCR', ext: '.png .jpg .webp .bmp', need: ['ocr']},
   {id: 'example', ic: '✦', name: 'Corpus d\'exemple', ext: '3 textes fictifs (anglais)'},
-  {id: 'docx', ic: 'W', name: 'DOCX', ext: 'non implémenté', na: true},
-  {id: 'office', ic: '▦', name: 'Bureautique', ext: '.odt .xlsx .pptx', na: true},
+  {id: 'office', ic: 'W', name: 'Bureautique', ext: '.docx .odt .odp .xlsx .ods .pptx · ZIP + XML', acc: '.docx,.odt,.odp,.xlsx,.ods,.pptx'},
+  {id: 'any', ic: '∗', name: 'Autre fichier', ext: 'texte UTF-8 détecté, sinon refusé', acc: '*/*'},
   {id: 'web', ic: '⌘', name: 'Page web (URL)', ext: 'téléchargement d\'une page', na: true},
 ];
 const DOC_STATE = {wait: '○ en attente', run: '◌ en cours', ready: '● texte prêt', err: '✗ erreur'};
@@ -6870,7 +6908,7 @@ let DOCS = [], DOC_N = 0; const DQ = {busy: false, stop: false, sel: null};
 const dDocOf = id => DOCS.find(d => d.id === id);
 function docSrcOk(s) { return !s.na && (s.need || []).every(toolActive); }
 function docKind(name) { const e = (name.split('.').pop() || '').toLowerCase(); return e === 'pdf' ? 'PDF' : OCR_EXT.includes(e) ? 'Image' : e === 'json' ? 'JSON' : e === 'html' || e === 'htm' ? 'HTML' : TEXT_EXT.includes(e) ? 'Texte' : e.toUpperCase() || '?'; }
-function docTool(d) { if (!d.file) return 'saisie'; const k = docKind(d.name); return k === 'PDF' ? (d.how ? (/par OCR/.test(d.how) ? 'pdf.js + OCR' : 'pdf.js') : toolActive('ocr') ? 'pdf.js (+ OCR)' : 'pdf.js') : k === 'Image' ? 'Tesseract.js' : k === 'HTML' ? 'DOMParser' : 'UTF-8'; }
+function docTool(d) { if (!d.file) return 'saisie'; const k = docKind(d.name); return k === 'PDF' ? (d.how ? (/par OCR/.test(d.how) ? 'pdf.js + OCR' : 'pdf.js') : toolActive('ocr') ? 'pdf.js (+ OCR)' : 'pdf.js') : k === 'Image' ? 'Tesseract.js' : k === 'HTML' ? 'DOMParser' : OFFICE_EXT.includes((d.name.split('.').pop() || '').toLowerCase()) ? 'ZIP + XML (navigateur)' : ['csv', 'tsv'].includes((d.name.split('.').pop() || '').toLowerCase()) ? 'CSV → « colonne : valeur »' : 'UTF-8'; }
 function docPaste() {
   popup('Texte collé', '<p><input id="dpName" placeholder="nom du document" style="width:100%;background:#071725;border:1px solid #28617a;padding:4px" value="texte-colle.txt"></p><textarea id="dpText" style="height:40vh"></textarea><p><button id="dpGo">Ajouter ce texte</button></p>');
   $('dpGo').onclick = () => { const t = $('dpText').value, n = $('dpName').value.trim() || 'texte-colle.txt'; $('modal').close(); if (t.trim()) docAdd([{name: n, raw: t}]); };
@@ -8245,7 +8283,14 @@ async function extractFile(f, onPage) {
   const ext = (f.name.split('.').pop() || '').toLowerCase();
   if (ext === 'pdf') { if (!toolActive('pdf')) throw Error('outil PDF non chargé (Téléchargement → Outils documentaires)'); return await pdfExtract(f, onPage); }
   if (OCR_EXT.includes(ext)) { if (!toolActive('ocr')) throw Error('outil OCR non chargé (Téléchargement → Outils documentaires)'); const r = await ocrImage(f); return {text: r.text, how: 'OCR · Tesseract.js 5.1.1 · eng+fra · confiance ' + Math.round(r.conf) + ' %', warn: r.conf < 60 ? 'confiance OCR faible : relire le texte extrait' : null}; }
-  if (!TEXT_EXT.includes(ext)) throw Error('extraction non disponible dans le navigateur pour « .' + ext + ' » (DOCX… exige une bibliothèque non incluse) : convertir en texte');
+  if (AUDIO_EXT.includes(ext)) throw Error('audio « .' + ext + ' » : transcription non reliée à Mes documents dans cette version');
+  if (OFFICE_EXT.includes(ext)) return await officeExtract(f, ext);
+  if (ext === 'csv' || ext === 'tsv') return csvToText(await f.text(), ext === 'tsv' ? '\t' : null);
+  if (!TEXT_EXT.includes(ext)) {
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    if (!sniffText(u8)) throw Error('format non lu : « .' + ext + ' » n\'est ni du texte UTF-8, ni un PDF, une image ou un document Office');
+    return {text: new TextDecoder().decode(u8), how: 'texte détecté (UTF-8) · extension .' + ext, warn: null};
+  }
   let text = await f.text(); let how = 'texte UTF-8 (File.text)';
   if (ext === 'html' || ext === 'htm') { const d = new DOMParser().parseFromString(text, 'text/html'); d.querySelectorAll('script,style,noscript').forEach(e => e.remove()); text = d.body?.textContent || ''; how = 'HTML → texte (DOMParser, scripts et styles retirés)'; }
   const bad = (text.match(/�/g) || []).length;
@@ -11053,7 +11098,7 @@ function vlDemo() {
 
 /* ---------- Encodeur : celui de NEXUS (vue Embedding), ou une fonction fournie par l'API ---------- */
 function vlEncBlocker(forQuery) {
-  if (forQuery && VL.kind === 'lexical') return 'ces vecteurs TF-IDF utilisent un vocabulaire local. Recherchez des mots ou retournez dans Mes cours.';
+  if (forQuery && VL.kind === 'lexical') return 'ces vecteurs TF-IDF utilisent un vocabulaire local. Recherchez des mots ou retournez dans Mes documents.';
   if (VL.embedder && forQuery) return null;
   if (!E.loaded || !E.info) return 'aucun encodeur chargé (vue Embedding → Charger)';
   if (E.phase !== 'ready') return 'encodeur occupé';
@@ -11548,7 +11593,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '6.1';
+  const SCENARIOS_VERSION = '6.3';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -13263,7 +13308,7 @@ const NX_PAGES = {
   infer: ['cpu', 'Exécution', 'Suivre la demande, le contexte et la génération token par token.', 'history', 'docs'],
   history: ['reset', 'Historique et contexte', 'Comparer les échanges conservés aux messages inclus dans la prochaine demande.', 'memory', 'infer'],
   acquire: ['upload', 'Ressources locales', 'Choisir les fichiers des modèles et activer les lecteurs de documents.', 'docs', 'models'],
-  docs: ['book', 'Mes cours', 'Importer, explorer et interroger vos supports de cours.', 'history', 'embed'],
+  docs: ['book', 'Mes documents', 'Importer des fichiers de tout type, lire leur contenu et les rendre disponibles aux modèles.', 'history', 'embed'],
   embed: ['vector', 'Découpage et indexation', 'Vérifier la source, la taille des passages et la collection de destination.', 'docs', 'vectors'],
   vectors: ['cube', 'Carte des vecteurs', 'Chaque point représente un passage. La recherche compare toutes les dimensions.', 'docs', 'sql'],
   sql: ['stack', 'Laboratoire SQL', 'Interroger une copie des données avec SQLite. Le RAG utilise son propre index.', 'vectors', 'docs'],
@@ -13271,6 +13316,7 @@ const NX_PAGES = {
   tools: ['config', 'Outils locaux', 'Examiner les arguments, les autorisations et le résultat d’un appel JavaScript.', 'tools', 'circuits'],
   circuits: ['diagram', 'Circuits', 'Assembler plusieurs étapes et vérifier les entrées avant l’exécution.', 'tools', 'exercises'],
   exercises: ['flask', 'Exercices', 'Choisir une expérience et confronter une hypothèse aux mesures.', 'infer', 'scenarios'],
+  train: ['cube', 'Entraînement', 'Entraîner un petit modèle sur un fichier de données, dans la page (CPU), puis l’exporter.', 'docs', 'exercises'],
   scenarios: ['diagram', 'Scénarios', 'Rejouer les étapes d’un atelier à partir d’un fichier JSON de confiance.', 'exercises', 'models']
 };
 const NX_PATHS = {
@@ -13564,7 +13610,7 @@ function courseMap() {
     } else VL.sel = 0;
     nxJump('vectors');
     $('vlReset').click();
-    if (VL.q.last) vlHint('Résultats de Mes cours · cosinus sur ' + dim + ' dimensions. Les points ambre représentent les passages candidats.');
+    if (VL.q.last) vlHint('Résultats de Mes documents · cosinus sur ' + dim + ' dimensions. Les points ambre représentent les passages candidats.');
     else vlModeHelp();
     $('vlPlotBox').scrollIntoView({block:'start'});
   } catch (e) { courseMessage(e.message, true); }
@@ -13787,6 +13833,436 @@ function initCourse() {
   coursePane('text');
 }
 initCourse();
+/* =====================================================================
+   6.3 — FORMATS DE DOCUMENTS (Mes documents)
+   Chaque fichier est lu selon son type, puis le texte suit la chaîne habituelle (normalisation, découpage,
+   encodage, index RAG) :
+   · CSV / TSV : une ligne par enregistrement, « colonne : valeur » (la structure reste lisible dans chaque passage) ;
+   · DOCX, ODT, ODP, XLSX, ODS, PPTX : archive ZIP + XML, lue dans le navigateur (DecompressionStream, sans bibliothèque) ;
+   · autre fichier : lu comme texte seulement s'il est UTF-8 sans octet nul ; sinon refusé avec la raison.
+   Audio : non traité (pas de transcription reliée à Mes documents dans cette version).
+   ===================================================================== */
+const OFFICE_EXT = ['docx', 'odt', 'odp', 'xlsx', 'ods', 'pptx'];
+const AUDIO_EXT = ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'flac', 'opus', 'webm'];
+
+/* ----- Archive ZIP (répertoire central, entrées « stored » ou « deflate ») ----- */
+function zipList(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw Error('archive ZIP introuvable : fichier corrompu ou pas un document Office/OpenDocument');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = [];
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw Error('répertoire ZIP invalide');
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    out.push({name: new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)), method, csize, usize, off});
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+async function zipRead(u8, ent) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (dv.getUint32(ent.off, true) !== 0x04034b50) throw Error('entrée ZIP invalide : ' + ent.name);
+  const start = ent.off + 30 + dv.getUint16(ent.off + 26, true) + dv.getUint16(ent.off + 28, true);
+  const data = u8.subarray(start, start + ent.csize);
+  if (ent.method === 0) return data;
+  if (ent.method !== 8) throw Error('compression ZIP non prise en charge (méthode ' + ent.method + ') : ' + ent.name);
+  if (typeof DecompressionStream !== 'function') throw Error('DecompressionStream indisponible : navigateur trop ancien pour lire ce format');
+  const s = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+/* ----- XML : extraction de texte par expressions régulières (aucun DOMParser requis) ----- */
+const xmlDecode = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, '\'')
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&');
+const xmlInner = s => xmlDecode(s.replace(/<[^>]+>/g, ''));
+const naturalKey = s => s.replace(/\d+/g, d => d.padStart(6, '0'));
+
+/* Un fichier Office est lu entièrement dans le navigateur. Retourne {text, how, warn}. */
+async function officeExtract(f, ext) {
+  const u8 = new Uint8Array(await f.arrayBuffer());
+  const list = zipList(u8), byName = new Map(list.map(e => [e.name, e]));
+  const read = async n => { const e = byName.get(n); return e ? new TextDecoder().decode(await zipRead(u8, e)) : null; };
+  const names = re => list.map(e => e.name).filter(n => re.test(n)).sort((a, b) => naturalKey(a) < naturalKey(b) ? -1 : 1);
+  let text = '', how = '', parts = 0;
+  if (ext === 'docx') {
+    const x = await read('word/document.xml'); if (x == null) throw Error('word/document.xml absent : pas un DOCX valide');
+    const paras = [];
+    for (const m of x.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)) {
+      const t = [...m[0].matchAll(/<w:t(?: [^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\/>/g)].map(k => k[0] === '<w:tab/>' ? '\t' : xmlDecode(k[1])).join('');
+      if (t.trim()) paras.push(t);
+    }
+    text = paras.join('\n'); parts = paras.length; how = 'DOCX · ZIP + XML · ' + parts + ' paragraphe(s)';
+  } else if (ext === 'odt' || ext === 'odp') {
+    const x = await read('content.xml'); if (x == null) throw Error('content.xml absent : pas un document OpenDocument');
+    const chunks = ext === 'odp' ? x.split(/<draw:page\b/).slice(1) : [x];
+    const out = [];
+    chunks.forEach((c, i) => {
+      if (ext === 'odp') out.push('Diapositive ' + (i + 1));
+      for (const m of c.matchAll(/<text:(p|h)\b[^>]*>([\s\S]*?)<\/text:\1>/g)) {
+        const t = xmlDecode(m[2].replace(/<text:s(?: text:c="(\d+)")?\/>/g, (_, k) => ' '.repeat(+(k || 1))).replace(/<text:tab\/>/g, '\t').replace(/<[^>]+>/g, ''));
+        if (t.trim()) { out.push(t); parts++; }
+      }
+    });
+    text = out.join('\n'); how = (ext === 'odp' ? 'ODP' : 'ODT') + ' · ZIP + XML · ' + parts + ' paragraphe(s)';
+  } else if (ext === 'ods') {
+    const x = await read('content.xml'); if (x == null) throw Error('content.xml absent : pas un classeur OpenDocument');
+    const out = [];
+    for (const t of x.matchAll(/<table:table\b[^>]*?table:name="([^"]*)"[^>]*>([\s\S]*?)<\/table:table>/g)) {
+      out.push('Feuille : ' + xmlDecode(t[1]));
+      for (const r of t[2].matchAll(/<table:table-row\b[\s\S]*?<\/table:table-row>/g)) {
+        const cells = [...r[0].matchAll(/<table:(?:table-cell|covered-table-cell)\b[^>]*?(?:\/>|>([\s\S]*?)<\/table:(?:table-cell|covered-table-cell)>)/g)]
+          .map(c => (c[1] || '').match(/<text:p\b[^>]*>[\s\S]*?<\/text:p>/g)?.map(xmlInner).join(' ') || '');
+        if (cells.some(v => v.trim())) { out.push(cells.join(' | ').replace(/( \| )+$/, '')); parts++; }
+      }
+    }
+    text = out.join('\n'); how = 'ODS · ZIP + XML · ' + parts + ' ligne(s)';
+  } else if (ext === 'xlsx') {
+    const ss = [];
+    const sx = await read('xl/sharedStrings.xml');
+    if (sx) for (const m of sx.matchAll(/<si>([\s\S]*?)<\/si>/g)) ss.push(xmlInner(m[1]));
+    const out = [];
+    for (const n of names(/^xl\/worksheets\/sheet\d+\.xml$/)) {
+      const x = await read(n), rows = new Map();
+      for (const c of x.matchAll(/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const body = c[4] || '', tt = (c[3].match(/\bt="(\w+)"/) || [])[1];
+        let v = '';
+        if (tt === 's') v = ss[+((body.match(/<v>([^<]*)<\/v>/) || [])[1] || 0)] ?? '';
+        else if (tt === 'inlineStr') v = xmlInner(body);
+        else v = xmlDecode((body.match(/<v>([^<]*)<\/v>/) || [])[1] || '');
+        if (v === '') continue;
+        const r = +c[2]; if (!rows.has(r)) rows.set(r, []);
+        rows.get(r).push(v);
+      }
+      out.push('Feuille : ' + n.split('/').pop().replace('.xml', ''));
+      for (const [, vals] of [...rows].sort((a, b) => a[0] - b[0])) { out.push(vals.join(' | ')); parts++; }
+    }
+    text = out.join('\n'); how = 'XLSX · ZIP + XML · ' + parts + ' ligne(s) non vide(s)';
+  } else if (ext === 'pptx') {
+    const out = [];
+    for (const n of names(/^ppt\/slides\/slide\d+\.xml$/)) {
+      const x = await read(n);
+      out.push('Diapositive ' + n.match(/slide(\d+)/)[1]);
+      for (const m of x.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)) { const t = [...m[1].matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map(k => xmlDecode(k[1])).join(''); if (t.trim()) { out.push(t); parts++; } }
+    }
+    text = out.join('\n'); how = 'PPTX · ZIP + XML · ' + names(/^ppt\/slides\/slide\d+\.xml$/).length + ' diapositive(s)';
+  } else throw Error('format Office non pris en charge : .' + ext);
+  return {text, how, warn: parts ? null : 'aucun texte trouvé dans ce document'};
+}
+
+/* ----- CSV / TSV : une ligne par enregistrement, « colonne : valeur » ----- */
+function csvParse(text, delim) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => !(r.length === 1 && r[0].trim() === ''));
+}
+function csvDelim(text) {
+  const first = text.split(/\r?\n/, 1)[0] || '', cnt = {',': 0, ';': 0, '\t': 0};
+  for (const ch of first) if (ch in cnt) cnt[ch]++;
+  const best = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  return cnt[best] ? best : ',';
+}
+function csvToText(raw, delim) {
+  const text = raw.replace(/^\uFEFF/, ''), d = delim || csvDelim(text);
+  const rows = csvParse(text, d);
+  if (rows.length < 2) return {text: rows.map(r => r.join(' ')).join('\n'), how: 'CSV · ' + rows.length + ' ligne(s) · pas d\'en-tête détecté', warn: 'une seule ligne : traitée comme texte'};
+  const head = rows[0].map((h, i) => h.trim() || 'colonne ' + (i + 1));
+  const ragged = rows.slice(1).filter(r => r.length !== head.length).length;
+  const lines = rows.slice(1).map((r, i) => 'Ligne ' + (i + 1) + ' — ' + head.map((h, j) => [h, (r[j] ?? '').trim()]).filter(([, v]) => v !== '').map(([h, v]) => h + ' : ' + v).join(' ; '));
+  return {
+    text: lines.join('\n'),
+    how: 'CSV · ' + (rows.length - 1) + ' ligne(s) · ' + head.length + ' colonne(s) · délimiteur « ' + (d === '\t' ? 'tabulation' : d) + ' »',
+    warn: ragged ? ragged + ' ligne(s) n\'ont pas le même nombre de colonnes que l\'en-tête' : null
+  };
+}
+
+/* ----- Texte détecté : pas d'octet nul dans le fichier et UTF-8 valide ----- */
+function sniffText(u8) {
+  for (let i = 0; i < u8.length; i++) if (u8[i] === 0) return false;
+  try { new TextDecoder('utf-8', {fatal: true}).decode(u8); return true; } catch { return false; }
+}
+/* =====================================================================
+   6.3 — ENTRAÎNEMENT
+   Petit perceptron multicouche (une couche cachée, tanh) entraîné dans la page, en JavaScript pur (CPU).
+   Les poids apprennent sur les lignes d'un CSV : descente de gradient Adam, mini-lots, découpage
+   entraînement / validation reproductible (graine). Pas de GPU, pas de bibliothèque : limité aux petits modèles
+   et à quelques dizaines de milliers de lignes. Le modèle entraîné n'est pas branché au chat (SmolLM2 reste inchangé).
+   Jeu de données synthétique « ESP8266 vibrations moteur » : fictif, pour éprouver la chaîne ; ce n'est pas une mesure.
+   ===================================================================== */
+const TR_MAX_ROWS = 60000, TR_MAX_H = 64, TR_MAX_EPOCHS = 2000;
+const TR_DEF = {H: 16, epochs: 60, lr: 0.01, bs: 32, seed: 42, split: 0.2};
+let TR = {raw: null, name: '', ds: null, model: null, hist: [], run: false, stop: false, err: null, note: '', target: null};
+
+/* Générateur reproductible (mulberry32) */
+function trRng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/* Nombre au format français ou anglais ; NaN si vide ou non numérique */
+function trNum(v) {
+  const s = String(v ?? '').trim().replace(/^([-+]?\d+),(\d+)$/, '$1.$2');
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN;
+  return Number(s);
+}
+
+/* Lit un CSV : colonne cible (par défaut la dernière), entrées numériques, lignes incomplètes écartées. */
+function trParseDataset(text, target) {
+  const raw = String(text).replace(/^\uFEFF/, ''), rows = csvParse(raw, csvDelim(raw));
+  if (rows.length < 21) return {err: 'moins de 20 lignes de données (en-tête compris : ' + rows.length + ' ligne(s))'};
+  const head = rows[0].map(h => h.trim()), body = rows.slice(1);
+  const ti = target && head.includes(target) ? head.indexOf(target) : head.length - 1;
+  const cell = (r, i) => (r[i] ?? '').trim();
+  const isNum = i => body.every(r => cell(r, i) === '' || !Number.isNaN(trNum(cell(r, i))));
+  const feats = head.map((_, i) => i).filter(i => i !== ti && isNum(i) && body.some(r => cell(r, i) !== ''));
+  if (!feats.length) return {err: 'aucune colonne numérique à utiliser comme entrée'};
+  const tv = body.map(r => cell(r, ti));
+  const numT = tv.every(v => v !== '' && !Number.isNaN(trNum(v)));
+  const kind = numT && new Set(tv).size > 10 ? 'reg' : 'class';
+  const X = [], Y = [], keep = [];
+  let dropped = 0;
+  body.forEach((r, k) => {
+    if (tv[k] === '') { dropped++; return; }
+    const x = feats.map(i => trNum(cell(r, i)));
+    if (x.some(Number.isNaN)) { dropped++; return; }
+    X.push(x); keep.push(k);
+    Y.push(kind === 'reg' ? trNum(tv[k]) : tv[k]);
+  });
+  if (X.length > TR_MAX_ROWS) return {err: X.length + ' lignes : au-delà de ' + TR_MAX_ROWS + ' la page se bloque. Réduire le fichier (échantillon).'};
+  if (X.length < 20) return {err: 'après écart des lignes incomplètes, il reste ' + X.length + ' ligne(s) utilisable(s)'};
+  const classes = kind === 'class' ? [...new Set(Y)].sort((a, b) => (trNum(a) - trNum(b)) || (a < b ? -1 : a > b ? 1 : 0)) : null;
+  const Yi = kind === 'class' ? Y.map(v => classes.indexOf(v)) : Y;
+  return {ok: true, ds: {head, target: head[ti], feats: feats.map(i => head[i]), excluded: head.filter((h, i) => i !== ti && !feats.includes(i)), kind, X, Y: Yi, classes, n: X.length, dropped}};
+}
+
+/* Jeu synthétique : vibrations d'un moteur mesurées par un ESP8266 (accéléromètre, 1 kHz, fenêtres de 256 points).
+   Le fichier ne contient que les caractéristiques calculées sur chaque fenêtre. Données fictives. */
+function trSynth(n, seed) {
+  const rng = trRng(seed), g = () => { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const FS = 1000, N = 256, cls = ['sain', 'desequilibre', 'roulement'], out = ['rms_g,pic_g,crete,kurtosis,amp_1x,amp_2x,temp_c,etat'];
+  for (let r = 0; r < n; r++) {
+    const etat = cls[r % 3], fr = 23 + 4 * rng(), ph = 2 * Math.PI * rng();
+    const a1 = etat === 'desequilibre' ? 1.0 + 0.5 * rng() : 0.4 + 0.3 * rng(), a2 = 0.1 + 0.1 * rng();
+    const sd = 0.08 + 0.04 * rng(), x = new Float64Array(N);
+    for (let t = 0; t < N; t++) x[t] = a1 * Math.sin(2 * Math.PI * fr * t / FS + ph) + a2 * Math.sin(4 * Math.PI * fr * t / FS + ph) + sd * g();
+    if (etat === 'roulement') {   // chocs périodiques d'un défaut de bague, amortis à 300 Hz
+      const per = Math.round(FS / (90 + 40 * rng())), amp = 0.6 + 0.6 * rng(); let s0 = Math.floor(rng() * per);
+      for (let k = s0; k < N; k += per) for (let d = 0; d < 30 && k + d < N; d++) x[k + d] += amp * Math.exp(-d / 6) * Math.sin(2 * Math.PI * 300 * d / FS);
+    }
+    let mu = 0; for (const v of x) mu += v / N;
+    let m2 = 0, m4 = 0, pk = 0; for (const v of x) { const e = v - mu; m2 += e * e / N; m4 += e ** 4 / N; pk = Math.max(pk, Math.abs(v)); }
+    const rms = Math.sqrt(m2), amp = f => { let c = 0, s = 0; for (let t = 0; t < N; t++) { c += x[t] * Math.cos(2 * Math.PI * f * t / FS); s += x[t] * Math.sin(2 * Math.PI * f * t / FS); } return 2 / N * Math.hypot(c, s); };
+    const temp = etat === 'sain' ? 40 + 4 * g() : etat === 'desequilibre' ? 44 + 4 * g() : 46 + 5 * g();
+    out.push([rms, pk, pk / rms, m4 / (m2 * m2), amp(fr), amp(2 * fr), temp, etat].map((v, i) => i === 7 ? v : v.toFixed(3)).join(','));
+  }
+  return out.join('\n') + '\n';
+}
+
+/* Entraînement. hooks.onEpoch(rec) après chaque époque ; hooks.stop() → true pour arrêter proprement. */
+async function trTrain(ds, cfg, hooks = {}) {
+  const rng = trRng(cfg.seed), n = ds.X.length;
+  const idx = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const nVal = Math.max(1, Math.round(n * cfg.split)), va = idx.slice(0, nVal), tr = idx.slice(nVal);
+  const nIn = ds.feats.length, nO = ds.kind === 'class' ? ds.classes.length : 1, nH = cfg.H;
+  const mean = new Float64Array(nIn), std = new Float64Array(nIn);
+  for (const i of tr) for (let j = 0; j < nIn; j++) mean[j] += ds.X[i][j] / tr.length;
+  for (const i of tr) for (let j = 0; j < nIn; j++) std[j] += (ds.X[i][j] - mean[j]) ** 2 / tr.length;
+  for (let j = 0; j < nIn; j++) std[j] = Math.sqrt(std[j]) || 1;
+  const Xn = ds.X.map(r => Float64Array.from(r, (v, j) => (v - mean[j]) / std[j]));
+  let ym = 0, ys = 1;
+  if (ds.kind === 'reg') { for (const i of tr) ym += ds.Y[i] / tr.length; let s = 0; for (const i of tr) s += (ds.Y[i] - ym) ** 2 / tr.length; ys = Math.sqrt(s) || 1; }
+  const T = i => ds.kind === 'class' ? ds.Y[i] : (ds.Y[i] - ym) / ys;
+
+  const oB1 = nH * nIn, oW2 = oB1 + nH, oB2 = oW2 + nO * nH, P = oB2 + nO;
+  const p = new Float64Array(P), m = new Float64Array(P), v = new Float64Array(P), g = new Float64Array(P);
+  const a1 = Math.sqrt(6 / (nIn + nH)), a2 = Math.sqrt(6 / (nH + nO));
+  for (let i = 0; i < oB1; i++) p[i] = (2 * rng() - 1) * a1;
+  for (let i = oW2; i < oB2; i++) p[i] = (2 * rng() - 1) * a2;
+  const h = new Float64Array(nH), o = new Float64Array(nO), dO = new Float64Array(nO), dH = new Float64Array(nH);
+  const fwd = x => {
+    for (let j = 0; j < nH; j++) { let s = p[oB1 + j]; const b = j * nIn; for (let i = 0; i < nIn; i++) s += p[b + i] * x[i]; h[j] = Math.tanh(s); }
+    for (let k = 0; k < nO; k++) { let s = p[oB2 + k]; const b = oW2 + k * nH; for (let j = 0; j < nH; j++) s += p[b + j] * h[j]; o[k] = s; }
+  };
+  const lossGrad = y => {   // remplit dO (gradient de la perte par rapport aux sorties), retourne la perte
+    if (ds.kind === 'class') {
+      let mx = -Infinity; for (let k = 0; k < nO; k++) mx = Math.max(mx, o[k]);
+      let z = 0; for (let k = 0; k < nO; k++) { dO[k] = Math.exp(o[k] - mx); z += dO[k]; }
+      for (let k = 0; k < nO; k++) dO[k] /= z;
+      const L = -Math.log(Math.max(dO[y], 1e-12)); dO[y] -= 1; return L;
+    }
+    const e = o[0] - y; dO[0] = e; return 0.5 * e * e;
+  };
+  const backward = x => {
+    for (let k = 0; k < nO; k++) { g[oB2 + k] += dO[k]; const b = oW2 + k * nH; for (let j = 0; j < nH; j++) g[b + j] += dO[k] * h[j]; }
+    for (let j = 0; j < nH; j++) { let s = 0; for (let k = 0; k < nO; k++) s += dO[k] * p[oW2 + k * nH + j]; dH[j] = s * (1 - h[j] * h[j]); }
+    for (let j = 0; j < nH; j++) { g[oB1 + j] += dH[j]; const b = j * nIn; for (let i = 0; i < nIn; i++) g[b + i] += dH[j] * x[i]; }
+  };
+  let t = 0; const B1 = 0.9, B2 = 0.999, EPS = 1e-8;
+  const adam = scale => {
+    t++; const c1 = 1 - B1 ** t, c2 = 1 - B2 ** t;
+    for (let i = 0; i < P; i++) { const gi = g[i] * scale; m[i] = B1 * m[i] + (1 - B1) * gi; v[i] = B2 * v[i] + (1 - B2) * gi * gi; p[i] -= cfg.lr * (m[i] / c1) / (Math.sqrt(v[i] / c2) + EPS); g[i] = 0; }
+  };
+  const evalSet = list => {   // métriques sur un ensemble, sans mise à jour
+    let L = 0, ok = 0, mae = 0, sse = 0, sst = 0, ybar = 0; const cm = nO > 1 ? Array.from({length: nO}, () => new Array(nO).fill(0)) : null;
+    for (const i of list) { fwd(Xn[i]); if (ds.kind === 'class') { L += lossGrad(T(i)); let best = 0; for (let k = 1; k < nO; k++) if (o[k] > o[best]) best = k; if (best === ds.Y[i]) ok++; cm[ds.Y[i]][best]++; } else { const e = o[0] - T(i); L += 0.5 * e * e; mae += Math.abs(e * ys); sse += (e * ys) ** 2; ybar += ds.Y[i] / list.length; } }
+    if (ds.kind === 'reg') for (const i of list) sst += (ds.Y[i] - ybar) ** 2;
+    return ds.kind === 'class' ? {loss: L / list.length, acc: ok / list.length, cm} : {loss: L / list.length, mae: mae / list.length, r2: sst ? 1 - sse / sst : NaN};
+  };
+
+  const hist = []; let stopped = false;
+  for (let ep = 1; ep <= cfg.epochs; ep++) {
+    if (hooks.stop && hooks.stop()) { stopped = true; break; }
+    for (let i = tr.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [tr[i], tr[j]] = [tr[j], tr[i]]; }
+    let sum = 0;
+    for (let b = 0; b < tr.length; b += cfg.bs) {
+      const end = Math.min(tr.length, b + cfg.bs);
+      for (let q = b; q < end; q++) { const i = tr[q]; fwd(Xn[i]); sum += lossGrad(T(i)); backward(Xn[i]); }
+      adam(1 / (end - b));
+    }
+    const ttr = evalSet(tr), tva = evalSet(va);
+    const rec = {ep, trainLoss: sum / tr.length, valLoss: tva.loss, trainMetric: ttr.acc ?? ttr.r2, valMetric: tva.acc ?? tva.r2};
+    hist.push(rec); if (hooks.onEpoch) hooks.onEpoch(rec, hist);
+    await new Promise(r => setTimeout(r, 0));
+  }
+  const fin = evalSet(va);
+  const model = {format: 'nexus-mlp', version: 1, nexus: '6.3', kind: ds.kind, target: ds.target, features: ds.feats,
+    classes: ds.classes, norm: {mean: Array.from(mean), std: Array.from(std), ym, ys}, arch: {nIn, nH, nO, act: 'tanh'},
+    params: Array.from(p, x => +x.toFixed(6)), cfg: {...cfg}, split: {train: tr.length, val: va.length, seed: cfg.seed},
+    final: ds.kind === 'class' ? {valAcc: fin.acc, valLoss: fin.loss, confusion: fin.cm} : {valMAE: fin.mae, valR2: fin.r2, valLoss: fin.loss},
+    epochs: hist.length, stopped};
+  return {model, hist, valIdx: va, stopped};
+}
+
+/* Prédiction avec un modèle exporté (même calcul que l'entraînement). x : valeurs brutes des entrées, dans l'ordre des features. */
+function trForward(m, x) {
+  const {nIn, nH, nO} = m.arch, pr = m.params, xn = x.map((v, j) => (v - m.norm.mean[j]) / m.norm.std[j]);
+  const oB1 = nH * nIn, oW2 = oB1 + nH, oB2 = oW2 + nO * nH, hv = new Array(nH), ov = new Array(nO);
+  for (let j = 0; j < nH; j++) { let s = pr[oB1 + j]; for (let i = 0; i < nIn; i++) s += pr[j * nIn + i] * xn[i]; hv[j] = Math.tanh(s); }
+  for (let k = 0; k < nO; k++) { let s = pr[oB2 + k]; for (let j = 0; j < nH; j++) s += pr[oW2 + k * nH + j] * hv[j]; ov[k] = s; }
+  if (m.kind === 'reg') return {value: ov[0] * m.norm.ys + m.norm.ym};
+  const mx = Math.max(...ov), e = ov.map(v => Math.exp(v - mx)), z = e.reduce((a, b) => a + b, 0), probs = e.map(v => v / z);
+  const best = probs.indexOf(Math.max(...probs));
+  return {label: m.classes[best], probs};
+}
+
+/* ----- Interface : vue Entraînement ----- */
+function trReadCfg() {
+  const num = (id, d, lo, hi) => Math.max(lo, Math.min(hi, Number($(id).value) || d));
+  return {H: num('trH', TR_DEF.H, 1, TR_MAX_H), epochs: num('trEp', TR_DEF.epochs, 1, TR_MAX_EPOCHS), lr: num('trLr', TR_DEF.lr, 0.00001, 1),
+    bs: num('trBs', TR_DEF.bs, 1, 4096), seed: Math.round(num('trSeed', TR_DEF.seed, 0, 2147483647)), split: TR_DEF.split};
+}
+function trLoad(text, name, target) {
+  const r = trParseDataset(text, target);
+  TR.raw = text; TR.name = name; TR.model = null; TR.hist = []; TR.err = null;
+  if (!r.ok) { TR.ds = null; TR.err = r.err; TR.note = ''; }
+  else { TR.ds = r.ds; TR.target = r.ds.target; TR.note = r.ds.n + ' lignes utilisables' + (r.ds.dropped ? ' · ' + r.ds.dropped + ' écartée(s), incomplètes' : '') + (r.ds.excluded.length ? ' · colonnes non numériques ignorées : ' + r.ds.excluded.join(', ') : ''); }
+  renderTrain();
+}
+function trEstimate(cfg, rows) {
+  const ops = rows * cfg.epochs * cfg.H * 6 * (TR.ds ? TR.ds.feats.length + (TR.ds.classes ? TR.ds.classes.length : 1) : 1);
+  return ops < 3e8 ? 'quelques secondes' : ops < 3e9 ? 'de l\'ordre de la minute' : 'plusieurs minutes : réduire les époques ou H';
+}
+async function trStart() {
+  if (TR.run || !TR.ds) return;
+  const cfg = trReadCfg(); TR.run = true; TR.stop = false; TR.hist = []; TR.model = null; TR.err = null;
+  const t0 = performance.now(); renderTrain();
+  try {
+    const res = await trTrain(TR.ds, cfg, {stop: () => TR.stop, onEpoch: (rec) => { TR.hist.push(rec); if (rec.ep % 3 === 0 || rec.ep === cfg.epochs) renderTrainCurve(); renderTrainLive(); }});
+    res.model.ms = performance.now() - t0; TR.model = res.model; TR.hist = res.hist;
+    log('Entraînement · ' + TR.name + ' · ' + res.hist.length + ' époque(s) · ' + (res.model.ms / 1000).toFixed(1) + ' s' + (res.stopped ? ' · arrêté' : ''));
+  } catch (e) { TR.err = String(e.message || e); }
+  finally { TR.run = false; renderTrain(); }
+}
+function trExport() {
+  if (!TR.model) return;
+  const blob = new Blob([JSON.stringify(TR.model, null, 1)], {type: 'application/json'}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'nexus-modele-' + (TR.name || 'donnees').replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-') + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function trCurveSvg() {
+  const H = TR.hist; if (!H.length) return '<p class="mini">La courbe de perte apparaît pendant l\'entraînement.</p>';
+  const W = 640, Hh = 190, pad = 34, maxE = Math.max(...H.map(r => r.ep), 2), vals = H.flatMap(r => [r.trainLoss, r.valLoss]).filter(Number.isFinite);
+  const top = Math.max(...vals, 1e-9), bot = Math.min(...vals, 0);
+  const X = ep => pad + (W - pad - 8) * (ep - 1) / Math.max(1, maxE - 1), Y = v => Hh - pad + 8 - (Hh - pad - 8) * (v - bot) / Math.max(top - bot, 1e-9);
+  const line = (k, cls) => '<polyline class="' + cls + '" fill="none" stroke="' + (cls === 'trl' ? '#5ec8e8' : '#f0a040') + '" stroke-width="2" points="' + H.map(r => X(r.ep).toFixed(1) + ',' + Y(r[k]).toFixed(1)).join(' ') + '"/>';
+  return '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Perte par époque" style="max-width:' + W + 'px;width:100%;height:auto;font-size:11px">' +
+    '<line x1="' + pad + '" y1="' + (Hh - pad + 8) + '" x2="' + W + '" y2="' + (Hh - pad + 8) + '" stroke="#28617a"/><line x1="' + pad + '" y1="8" x2="' + pad + '" y2="' + (Hh - pad + 8) + '" stroke="#28617a"/>' +
+    '<text x="' + pad + '" y="' + (Hh - 4) + '" font-size="10" fill="#9fd7e8">époque 1 → ' + maxE + '</text><text x="2" y="14" font-size="10" fill="#9fd7e8">' + fmt(top, 3) + '</text><text x="2" y="' + (Hh - pad + 8) + '" font-size="10" fill="#9fd7e8">' + fmt(bot, 3) + '</text>' +
+    line('trainLoss', 'trl') + line('valLoss', 'val') + '</svg><p class="mini"><span style="color:#f0a040">━ validation</span> · <span style="color:#5ec8e8">━ entraînement</span> · perte moyenne par époque (OBS)</p>';
+}
+function renderTrainCurve() { const c = $('trCurve'); if (c) c.innerHTML = trCurveSvg(); }
+function renderTrainLive() {
+  const r = TR.hist[TR.hist.length - 1]; if (!r) return;
+  $('trMetrics').innerHTML = '<span>époque <b>' + r.ep + '</b> / ' + TR.hist.length + '</span><span>perte entraînement <b>' + fmt(r.trainLoss, 4) + '</b></span><span>perte validation <b>' + fmt(r.valLoss, 4) + '</b></span>';
+}
+function renderTrain() {
+  if (S.view !== 'train' || !$('viewTrain')) return;
+  const ds = TR.ds, cfg = trReadCfg();
+  $('trSrcMeta').textContent = TR.name ? TR.name + (ds ? ' · ' + ds.n + ' lignes' : '') : 'aucune donnée';
+  $('trDataNote').textContent = TR.err ? 'Données refusées : ' + TR.err : TR.note || 'Choisir un CSV : la dernière colonne est la cible par défaut (étiquette ou valeur à prédire).';
+  $('trDataNote').className = 'mini' + (TR.err ? ' err' : '');
+  const docs = DOCS.filter(d => d.file && /\.(csv|tsv)$/i.test(d.name));
+  $('trDocs').innerHTML = docs.length ? '<small class="mini">Depuis Mes documents :</small> ' + docs.map(d => '<button data-trdoc="' + d.id + '">' + esc(d.name) + '</button>').join(' ') : '';
+  $('trDocs').querySelectorAll('[data-trdoc]').forEach(b => b.onclick = async () => { const d = dDocOf(b.dataset.trdoc); if (d?.file) trLoad(await d.file.text(), d.name, null); });
+  const sel = $('trTarget'); sel.innerHTML = ds ? ds.head.map(h => '<option' + (h === ds.target ? ' selected' : '') + '>' + esc(h) + '</option>').join('') : '<option>—</option>';
+  sel.disabled = !ds || TR.run;
+  if (ds) $('trTask').textContent = ds.kind === 'class' ? 'classification · ' + ds.classes.length + ' classe(s) : ' + ds.classes.join(', ') : 'régression · valeur numérique à prédire';
+  else $('trTask').textContent = '—';
+  $('trEntrees').textContent = ds ? ds.feats.join(', ') : '—';
+  const est = ds ? (trEstimate(cfg, Math.round(ds.n * 0.8)) ) : '—';
+  $('trEst').textContent = ds ? 'Durée estimée : ' + est + ' · CPU de la page, aucun GPU' : '';
+  ['trH', 'trEp', 'trLr', 'trBs', 'trSeed'].forEach(id => { $(id).disabled = TR.run; });
+  $('trGo').disabled = TR.run || !ds; $('trStop').disabled = !TR.run; $('trExp').disabled = !TR.model || TR.run;
+  $('trPredict').hidden = !TR.model;
+  if (TR.model) {
+    const m = TR.model, f = m.final;
+    $('trResMeta').textContent = (m.kind === 'class' ? 'classification' : 'régression') + ' · ' + m.arch.nIn + ' → ' + m.arch.nH + ' tanh → ' + m.arch.nO + ' · ' + m.params.length + ' paramètres' + (m.stopped ? ' · arrêté' : '');
+    $('trFinal').innerHTML = m.kind === 'class'
+      ? '<p>Précision sur validation <b>' + fmt(100 * f.valAcc, 1) + ' %</b> (' + m.split.val + ' lignes non vues) · hasard : ' + fmt(100 / m.classes.length, 1) + ' %</p>' + trConfusion(m)
+      : '<p>Erreur moyenne sur validation <b>' + fmt(f.valMAE, 3) + '</b> · R² <b>' + fmt(f.valR2, 3) + '</b> (' + m.split.val + ' lignes)</p>';
+    $('trPredForm').innerHTML = m.features.map((f, i) => '<label>' + esc(f) + ' <input type="number" step="any" data-tri="' + i + '" value="' + (m.norm.mean[i]).toFixed(3) + '"></label>').join('');
+    $('trPredRes').textContent = '';
+  } else { $('trResMeta').textContent = '—'; $('trFinal').innerHTML = TR.err && !TR.run ? '<p class="err">' + esc(TR.err) + '</p>' : '<p class="mini">Aucun modèle entraîné.</p>'; $('trPredForm').innerHTML = ''; }
+  renderTrainCurve();
+  renderTrainLive();
+  $('trMetrics').hidden = !TR.hist.length;
+}
+function trConfusion(m) {
+  const cm = m.final.confusion; if (!cm) return '';
+  return '<table class="simt"><tr><th>réel \\ prédit</th>' + m.classes.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>' +
+    cm.map((row, i) => '<tr><th>' + esc(m.classes[i]) + '</th>' + row.map((v, j) => '<td' + (i === j ? ' class="on"' : '') + '>' + v + '</td>').join('') + '</tr>').join('') + '</table>';
+}
+function trPredict() {
+  if (!TR.model) return;
+  const x = [...document.querySelectorAll('[data-tri]')].map(i => Number(i.value));
+  if (x.some(Number.isNaN)) { $('trPredRes').textContent = 'valeurs non numériques'; return; }
+  const r = trForward(TR.model, x);
+  $('trPredRes').innerHTML = r.label !== undefined
+    ? '<b>' + esc(r.label) + '</b> · ' + r.probs.map((p, i) => esc(TR.model.classes[i]) + ' ' + fmt(100 * p, 1) + ' %').join(' · ')
+    : '<b>' + fmt(r.value, 3) + '</b> (valeur prédite de « ' + esc(TR.model.target) + ' »)';
+}
+function trBindView() {
+  if (!$('viewTrain') || $('viewTrain').dataset.bound) return;
+  $('viewTrain').dataset.bound = '1';
+  $('trSynth').onclick = () => trLoad(trSynth(600, 7), 'vibrations-esp8266-synthetique.csv', null);
+  $('trPickFile').onclick = () => $('trFile').click();
+  $('trFile').onchange = async e => { const f = e.target.files[0]; if (f) trLoad(await f.text(), f.name, null); e.target.value = ''; };
+  $('trTarget').onchange = e => { if (TR.raw) trLoad(TR.raw, TR.name, e.target.value); };
+  $('trGo').onclick = trStart;
+  $('trStop').onclick = () => { TR.stop = true; };
+  $('trExp').onclick = trExport;
+  $('trPredBtn').onclick = trPredict;
+}
 </script>
 </body>
 </html>
