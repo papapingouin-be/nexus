@@ -2,6 +2,13 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 6.6 · Voiture 3D : rejeu du CSV
+
+- La vue Entraînement affiche le robot suiveur (GLB, assets/car/) et rejoue le CSV chargé : `commande_traction` et `commande_direction`, ligne par ligne.
+- La trajectoire est schématique : **position non mesurée**. Vitesse maximale (0,3 m/s) et braquage (±18°) sont des hypothèses écrites dans le code.
+- Une commande dont la valeur absolue dépasse 1 est ramenée à [-1 ; 1] par son maximum.
+- Pas de capteur simulé, pas de collision, pas de contrôle moteur.
+
 ## 6.5 · Tête de test dans l'onglet Avatar
 
 - L'onglet Avatar charge une tête de test GNM (Apache-2.0, modifiée : morph targets nommés), à la demande.
