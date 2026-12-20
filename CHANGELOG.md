@@ -15,6 +15,15 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 - Une commande dont la valeur absolue dépasse 1 est ramenée à [-1 ; 1] par son maximum.
 - Pas de capteur simulé, pas de collision, pas de contrôle moteur.
 
+## 6.9 · Voix Kokoro et bouche dans l'onglet Avatar
+
+- « Dire la phrase de test » lit une phrase avec Kokoro 82M (kokoro-js, Apache-2.0), chargé depuis jsDelivr au premier usage. Connexion requise.
+- La mâchoire de la tête suit l'amplitude du son pendant la lecture, puis revient au repos. C'est approximatif : pas de phonèmes.
+- « Lire les réponses » lit les réponses du chat au fur et à mesure.
+- Si la voix échoue, le message d'erreur s'affiche et le texte reste dans le chat.
+- Limite : les voix Kokoro de cette version sont anglaises. Pas de voix française dans kokoro-js 1.2.1.
+- Supertonic et ElevenLabs ne sont pas inclus.
+
 ## 6.8 · Carte Avatar guidée, version dans le titre
 
 - Le titre de la page affiche la version (NEXUS 6.8).
