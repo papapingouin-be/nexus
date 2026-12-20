@@ -38,7 +38,5 @@ function avSend(ev) {
   f.addEventListener('submit', avSend);
   $('avInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
   $('avStop').onclick = () => stopRun();
-  $('avCfgBtn').onclick = () => $('avCfg').showModal();
-  $('avCfgClose').onclick = () => $('avCfg').close();
-  $('avModelBtn').onclick = () => { $('avCfg').close(); mmOpen('txt'); };
+  $('avCfgBtn').onclick = () => mmOpen('tts');
 })();

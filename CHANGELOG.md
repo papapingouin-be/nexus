@@ -9,6 +9,8 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 - **Kokoro** : voix anglaises (af_heart, af_bella, bf_emma, am_michael, bm_george), chargées depuis jsDelivr au premier usage.
 - **Voix française ff_siwis : non branchée.** Kokoro la phonémise avec espeak-ng (fr-fr). Le paquet `phonemizer` embarqué dans kokoro-js ne contient que l'anglais, et les paquets espeak-ng avec le français sont sous GPL-3 : décision à prendre avant de les ajouter.
 - Kokoro 82M apparaît dans Modèles et moteurs (Texte → parole) et dans Téléchargement, avec son état et un bouton « Préparer » (téléchargement unique, connexion requise, cache du navigateur). Taille N.D.
+- Configuration des voix déplacée dans Modèles et moteurs › Texte → parole (panneau « Voix de l’avatar ») : moteur, voix, langue, état de la tête, de la voix et des lèvres. La vue Avatar ne garde que la tête et les boutons de test. Le bouton ⚙ de la vue Avatar ouvre ce panneau.
+- Le panneau est en français quelle que soit la langue de l’interface.
 - Bouton « Configuration de démonstration » : MMS-TTS français, tête de test, phrase de test.
 - Carte de configuration : moteur, appareil, état réel ; taille N.D. (non mesurée).
 - Synchronisation labiale toujours approximative : amplitude du son, pas les phonèmes.

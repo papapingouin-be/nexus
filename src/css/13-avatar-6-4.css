@@ -26,3 +26,9 @@
 #avCfg .av-guide dd b { color: var(--white, #eef6ff); font-weight: 600; }
 #avCfg .av-guide dt { white-space: nowrap; }
 .av-check { display: inline-flex; gap: 6px; align-items: center; color: var(--dim, #91a5b9); }
+
+/* 6.12 : panneau « Voix de l’avatar » dans Modèles et moteurs › Texte → parole */
+.mm-avcfg { margin-top: 10px; padding: 10px; border: 1px solid #2d6a80; border-radius: 6px; background: #0b141f; font-size: 13px; }
+.mm-avcfg-ttl { margin: 0 0 8px; color: #aabed2; }
+.mm-avcfg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.mm-avcfg .av-guide dt { color: #8fa3b8; }
