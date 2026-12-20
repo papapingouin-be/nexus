@@ -94,14 +94,103 @@ Note : le firmware étape 1 envoie `0` pour les deux commandes et ne pilote pas 
 
 ## 5. Écran D · Onglet Avatar
 
-**Non spécifié à ce stade.** La spécification de Lo n'est pas dans les sources accessibles. Ce design ne propose aucun contenu pour cet onglet.
+Source : message de Lo dans le fil projet (14:58 UTC, 20 décembre). Première version prévue pour l'avatar de Lo lui-même (visage et voix de Lo), pas celui de Noé.
 
-À fournir par Lo : le rôle de l'avatar (représentation de la voiture, du modèle, ou de l'utilisateur ?), les états à montrer, les données qu'il lit, et s'il doit être animé (et sur quelle donnée réelle).
+### 5.1 Maquette de l'onglet
+
+```
+┌────────────────────────────────────────┐
+│ Nexus / Avatar                   [⚙]  │
+├────────────────────────────────────────┤
+│              AVATAR 3D                 │
+│           Visage animé                 │
+├────────────────────────────────────────┤
+│ Historique du chat                     │
+│ Vous : Bonjour                         │
+│ IA   : Bonjour, comment vas-tu ?       │
+├────────────────────────────────────────┤
+│ Écrire un message...    [🎙] [Envoyer] │
+└────────────────────────────────────────┘
+```
+
+- Haut : avatar 3D cadré sur le visage, animé pendant la lecture audio réelle.
+- Bas : conversation textuelle, saisie et envoi.
+- ⚙ ouvre une fenêtre popup, sans quitter le chat.
+- Le texte reste visible même si la sortie vocale est désactivée.
+- Bouton d'arrêt de la parole.
+- Microphone facultatif, via la reconnaissance vocale de Nexus si elle est disponible.
+
+### 5.2 Configuration (popup ⚙)
+
+| Paramètre | Fonction | Source / état |
+|---|---|---|
+| Modèle IA | Choix parmi les modèles déjà disponibles dans Nexus | Réutilisation |
+| Avatar | Import ou sélection d'un fichier GLB | À préparer |
+| Moteur vocal | TTS disponible et compatible | À valider |
+| Profil vocal | Sélection ou import, propre au moteur TTS | À valider |
+| Langue | Français par défaut | — |
+| Sortie audio | Activer / désactiver, volume, vitesse si supportée | — |
+| Synchronisation labiale | Activer / désactiver, intensité | — |
+| Animation | Clignements et mouvements légers de la tête, facultatifs | — |
+
+Les réglages sont mémorisés localement, avec le système de stockage de Nexus.
+
+### 5.3 Chaîne de traitement
+
+Message utilisateur → moteur LLM existant de Nexus → (a) affichage texte dans le chat ; (b) synthèse vocale locale avec le profil sélectionné → lecture audio → analyse audio / visèmes → déformations du GLB → rendu Three.js.
+
+Les mouvements suivent l'audio effectivement lu, pas le rythme de génération du texte. Au repos, le visage reprend une expression neutre.
+
+### 5.4 Composants et état
+
+| Composant | Solution envisagée | État |
+|---|---|---|
+| Réponse textuelle | Modèles ONNX déjà dans Nexus | Réutilisation |
+| Modèle 3D | Fichier GLB avec textures | Format et structure du fichier d'origine inconnus |
+| Déformations du visage | Shape keys / morph targets (Blender) | À créer si absentes |
+| Profil vocal | Outil de clonage vocal (Voicebox ou autre) | Outil et format exportable à identifier |
+| Synthèse vocale | TTS local compatible avec le profil et le navigateur | À valider ; ne pas supposer la compatibilité Voicebox → Kokoro |
+| Analyse audio / lèvres | HeadAudio ou équivalent | À tester |
+| Rendu 3D | Three.js / WebGL | À ajouter |
+| Reconnaissance vocale | Whisper ONNX existant, si disponible | Facultatif |
+
+Références indiquées par Lo : Three.js, HeadAudio, TalkingHead (alternative complète, rig requis). Ce sont des candidats, pas des intégrations existantes.
+
+### 5.5 États de l'onglet
+
+- Avatar absent ou GLB non chargé : visage remplacé par un message ; le chat reste utilisable.
+- TTS indisponible ou profil non compatible : voix TTS standard locale en repli. Le clonage n'est pas présenté comme fonctionnel tant qu'il n'est pas validé.
+- Parole en cours : lèvres synchronisées sur l'audio ; bouton d'arrêt actif.
+- Parole arrêtée : retour à l'expression neutre.
+
+### 5.6 Découpage proposé (ordre de Lo)
+
+1. Onglet Avatar, chat et popup ⚙ ; vérifier la réutilisation du LLM de Nexus.
+2. Chargement du GLB, affichage de la tête sans animation.
+3. Déformations testées avec des commandes manuelles.
+4. Lecture d'un audio local avec synchronisation des lèvres.
+5. TTS local branché sur les réponses.
+6. Voix personnalisée validée séparément en français, puis profil intégré.
+7. Yeux et tête, si utile.
+
+### 5.7 Critères de validation (liste de Lo)
+
+- Réponse textuelle visible dans le chat, en utilisant les modèles configurés.
+- Parole prononcée, lèvres synchronisées ; immobilité à la fin de la parole.
+- Changement de modèle 3D et de voix sans modifier le code.
+- Chat utilisable si TTS ou avatar indisponible.
+- Aucun service supplémentaire pour le fonctionnement local.
+- Voix personnalisée en français validée séparément.
+- Mémoire et stabilité testées sur les appareils cibles.
+
+### 5.8 Décisions ouvertes (côté Lo)
+
+Format et structure du modèle 3D d'origine ; logiciel de clonage vocal déjà utilisé ; moteur TTS personnalisé exécutable localement dans le navigateur.
 
 ## 6. Questions ouvertes
 
 - **Q1 · Trajectoire** : faut-il ajouter une position ou un cap au CSV (changement de format du firmware), ou se limiter à un rejeu schématique des commandes ? *Impact : architecture des données, firmware.*
-- **Q2 · Avatar** : envoyer la spécification (fichier ou texte) pour compléter la section 5.
+- **Q2 · Avatar** : la spécification est reprise en section 5. Décisions ouvertes en 5.8 (format du GLB, outil de clonage, moteur TTS).
 - **Q3 · Deux usages du CSV** : un CSV d'essai et un CSV de document doivent-ils rester distincts dans l'interface (recommandé) ?
 - **Q4 · Source directe** : la lecture en direct du port série (Web Serial, navigateur Chromium seulement) est-elle voulue pour cette version, ou seul le fichier suffit ?
 
