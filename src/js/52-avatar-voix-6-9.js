@@ -23,6 +23,7 @@ function avvEngine() { const p = slotPack('tts'); return p ? (p.id === KOKORO_ID
 async function avvEnsure() {
   const p = slotPack('tts');
   if (!p) throw Error('aucune voix téléchargée (Modèles et moteurs › Texte → parole)');
+  if (p.id === KOKORO_ID && !kokoroInstalled().length) throw Error('aucune voix Kokoro installée (Téléchargement › Voix Kokoro)');
   const st = SPEC.tts;
   if (st.phase === 'ready' && st.pack === p.id) return;
   if (st.phase !== 'idle') specUnload('tts');   // autre voix chargée, ou erreur à effacer avant un nouvel essai
@@ -122,11 +123,13 @@ async function avvSpeak(text) {
   t.onclick = () => avvSpeak(AVV_TEST[avvEngine() || 'mms']);
   $('avVoiceStop').onclick = () => avvStop();
 })();
-/* Choix de la voix Kokoro : une ligne compacte dans la liste standard de Texte → parole. Mémorisé, lu à chaque synthèse. */
+/* Choix de la voix Kokoro : une ligne compacte dans la liste standard de Texte → parole. Seules les voix installées sont proposées. */
 function kokoroVoiceHtml() {
-  const cur = kokoroVoice();
-  return '<div class="mm-voice"><label>Voix Kokoro (anglais) <select id="mmKokoroVoice">'
-    + KOKORO_VOICES.map(([id, lab]) => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + esc(lab) + '</option>').join('')
+  const cur = kokoroVoice(), inst = PACKS.filter(p => p.kind === 'Voix Kokoro' && isComplete(p));
+  if (!inst.length) return '<div class="mm-voice"><span class="mini">Aucune voix Kokoro installée : Téléchargement › Voix Kokoro.</span></div>';
+  const langs = [...new Set(inst.map(p => p.lang))];
+  return '<div class="mm-voice"><label>Voix Kokoro <select id="mmKokoroVoice">'
+    + langs.map(l => '<optgroup label="' + esc(l) + '">' + inst.filter(p => p.lang === l).map(p => '<option value="' + esc(p.name) + '"' + (p.name === cur ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</optgroup>').join('')
     + '</select></label></div>';
 }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'mmKokoroVoice') kokoroSetVoice(e.target.value); });
@@ -142,6 +145,13 @@ async function kokoroCacheFiles(p) {
     const headers = {'Content-Type': n.endsWith('.json') ? 'application/json' : 'application/octet-stream', 'Content-Length': String(f.size)};
     await (n.startsWith('voices/') ? voices : main).put(url, new Response(f, {headers}));
   }
+}
+/* Fichier de voix dans le cache du navigateur, à l'URL que kokoro-js lit (« kokoro-voices »). Sans réseau une fois copié. */
+async function kokoroCacheVoice(vp) {
+  const f = fileOf(vp, vp.urls[0][0]);
+  if (!f) throw Error('fichier de voix absent : ' + vp.name);
+  const c = await caches.open('kokoro-voices');
+  await c.put(vp.urls[0][1], new Response(f, {headers: {'Content-Type': 'application/octet-stream', 'Content-Length': String(f.size)}}));
 }
 /* Libère Kokoro : la référence, puis les sessions ONNX du modèle. Les fichiers du pack restent. */
 function kokoroRelease() {
@@ -164,6 +174,8 @@ async function kokoroLoadNow(p) {
     AVV.lib = AVV.lib || await import(AVV_LIB);
     const model = await AVV.lib.KokoroTTS.from_pretrained(KOKORO_REPO, {dtype: 'q8', device: 'wasm'});
     if (epoch !== KOKORO_EPOCH) { kokoroDispose(model); lvSpecHide('tts', false); return; }   // déchargé pendant le chargement : la file se libère
+    const vp = kvPackOf(kokoroVoice()); if (vp && isComplete(vp)) await kokoroCacheVoice(vp);
+    if (epoch !== KOKORO_EPOCH) { kokoroDispose(model); lvSpecHide('tts', false); return; }
     AVV.tts = model; st.phase = 'ready'; lvSpecHide('tts', true); log('Modèle tts prêt (' + p.name + ')');
   } catch (e) {
     if (epoch !== KOKORO_EPOCH) { lvSpecHide('tts', false); return; }
@@ -173,15 +185,102 @@ async function kokoroLoadNow(p) {
   renderAll();
 }
 /* Synthèse Kokoro avec la voix choisie : même forme de résultat que le worker MMS ({audio, sr, ms}). */
-function kokoroRun(msg) {
+async function kokoroRun(msg) {
   const st = SPEC.tts, model = AVV.tts;
-  if (!model || st.phase !== 'ready') return Promise.reject(Error('modèle non chargé'));
+  if (!model || st.phase !== 'ready') throw Error('modèle non chargé');
+  const vp = kvPackOf(kokoroVoice());
+  if (!vp || !isComplete(vp)) throw Error('voix Kokoro absente');
+  await kokoroCacheVoice(vp);
   const epoch = KOKORO_EPOCH;
   st.phase = 'busy'; renderAll();
   const t0 = performance.now();
-  return model.generate(String(msg.text || ''), {voice: kokoroVoice()}).then(a => {
-    if (epoch !== KOKORO_EPOCH) throw Error('synthèse interrompue (voix déchargée)');
-    st.phase = 'ready'; st.ms = performance.now() - t0; renderAll();
-    return {audio: a.audio, sr: a.sampling_rate, ms: st.ms};
-  }, e => { if (epoch === KOKORO_EPOCH) { st.phase = 'ready'; renderAll(); } throw e; });
+  let a;
+  try { a = await model.generate(String(msg.text || ''), {voice: vp.name}); }
+  catch (e) { if (epoch === KOKORO_EPOCH) { st.phase = 'ready'; renderAll(); } throw e; }
+  if (epoch !== KOKORO_EPOCH) throw Error('synthèse interrompue (voix déchargée)');
+  st.phase = 'ready'; st.ms = performance.now() - t0; renderAll();
+  return {audio: a.audio, sr: a.sampling_rate, ms: st.ms};
 }
+
+/* ---------- Téléchargement › Voix Kokoro : voix officielles et voix personnelles ----------
+   Chaque voix est un pack du gestionnaire commun : « Télécharger › » appelle downloadPack (même file, même états, même stockage). */
+function kvMsg(text, cls = '') { const m = $('kvMsg'); if (m) { m.textContent = text; m.className = 'mini ' + cls; } }
+function kvState(p) {
+  const r = dl.rows.get(p.id + '/' + p.urls[0][0]);
+  if (isComplete(p)) return '<span class="ok">téléchargée · ' + bytes(packBytes(p)) + '</span>';
+  if (r && r.status === 'échec') return '<span class="bad">échec</span>';
+  if (r && r.status !== 'OK') return '<span>en cours · ' + bytes(r.bytes) + '</span>';
+  return '<span>absente</span>';
+}
+function renderKokoroVoices() {
+  const box = $('kvList'); if (!box) return;
+  box.innerHTML = KOKORO_CATALOG.map(g => '<h4 class="kv-lang">' + esc(g.lang) + '</h4>' + g.voices.map(v => {
+    const p = kvPackOf(v);
+    return '<div class="frow kv-row"><b>' + esc(v) + '</b> ' + kvState(p) + ' ' + (isComplete(p) ? '' : '<button type="button" class="mm-go" data-kvdl="' + esc(v) + '"' + (dl.busy ? ' disabled' : '') + '>Télécharger ›</button>') + '</div>';
+  }).join('')).join('');
+  box.querySelectorAll('[data-kvdl]').forEach(b => b.onclick = () => kokoroDownloadVoice(b.dataset.kvdl));
+  renderKokoroCustom();
+}
+function kokoroDownloadVoice(v) {
+  const p = kvPackOf(v); if (!p || dl.busy) return;
+  selectedAcq = p.id; downloadPack();
+}
+function renderKokoroCustom() {
+  const box = $('kvCustom'); if (!box || box.dataset.built) { renderKokoroCustomList(); return; }
+  box.dataset.built = '1';
+  box.innerHTML = '<h4 class="kv-lang">Voix personnelle</h4>'
+    + '<p class="mini">Fichier de voix Kokoro (.bin, 510 × 256 float32, ' + KOKORO_VOICE_BYTES + ' octets). Import local : nom et langue demandés. Seules les voix anglaises sont utilisables.</p>'
+    + '<div class="frow"><input id="kvName" placeholder="nom : a-z, 0-9, _" maxlength="30"> <select id="kvLang"><option>Anglais (États-Unis)</option><option>Anglais (Royaume-Uni)</option></select> <input type="file" id="kvFile" accept=".bin"> <button type="button" id="kvImport">Importer</button></div>'
+    + '<p class="mini" id="kvMsg"></p><div id="kvCustomList"></div>';
+  $('kvImport').onclick = () => kokoroImportVoice();
+  renderKokoroCustomList();
+}
+function renderKokoroCustomList() {
+  const box = $('kvCustomList'); if (!box) return;
+  const list = kokoroCustomList();
+  box.innerHTML = list.length ? list.map(c => '<div class="frow kv-row"><b>' + esc(c.id) + '</b> <span>' + esc(c.lang) + ' · ' + (isComplete(kvPackOf(c.id)) ? '<span class="ok">importée</span>' : '<span>absente (fichier non retrouvé)</span>') + '</span></div>').join('') : '';
+}
+async function kokoroImportVoice() {
+  const name = ($('kvName').value || '').trim(), lang = $('kvLang').value, file = ($('kvFile').files || [])[0];
+  if (!/^[a-z0-9_]{2,30}$/.test(name)) return kvMsg('Nom refusé : minuscules, chiffres et _ (2 à 30 caractères).', 'bad');
+  if (kvPackOf(name)) return kvMsg('Ce nom existe déjà.', 'bad');
+  if (!file) return kvMsg('Choisir un fichier .bin.', 'bad');
+  if (file.size !== KOKORO_VOICE_BYTES) return kvMsg('Fichier refusé : ' + file.size + ' octets, ' + KOKORO_VOICE_BYTES + ' attendus pour une voix Kokoro.', 'bad');
+  const p = kvPack(name, lang, true);
+  PACKS.push(p);
+  packFiles(p).set(name + '.bin', file);
+  kokoroCustomSave([...kokoroCustomList(), {id: name, lang}]);
+  if (dest) {
+    try {
+      const d = await dest.getDirectoryHandle(p.id, {create: true});
+      const w = await (await d.getFileHandle(name + '.bin', {create: true})).createWritable();
+      await w.write(file); await w.close();
+      kvMsg('Voix « ' + name + ' » importée et enregistrée dans le dossier choisi.', 'ok');
+    } catch (e) { kvMsg('Voix importée en mémoire seulement : écriture dans le dossier impossible (' + (e.message || e) + ').', 'bad'); }
+  } else kvMsg('Voix importée en mémoire. Choisir un dossier (Stockage local) pour la garder après rechargement.', 'ok');
+  renderAll();
+}
+
+/* ---------- Vue Avatar : tête personnalisée (GLB) et liste lisible des voix installées ---------- */
+function renderAvVoices() {
+  const box = $('avVoices'); if (!box) return;
+  const inst = PACKS.filter(p => p.kind === 'Voix Kokoro' && isComplete(p));
+  box.innerHTML = '<p class="mini"><b>Voix installées</b> · lecture seule, le choix se fait dans Modèles et moteurs › Texte → parole</p>'
+    + (inst.length ? inst.map(p => '<div class="frow"><b>' + esc(p.name) + '</b> <span>' + esc(p.lang) + ' · installée · ' + bytes(packBytes(p)) + '</span></div>').join('') : '<div class="frow"><span>Aucune voix Kokoro installée.</span></div>')
+    + '<div class="frow"><span>MMS-TTS français · ' + (isComplete(packById('mmsfra')) ? 'installé' : 'non installé') + '</span></div>';
+}
+(function avHeadBind() {
+  const f = $('avHeadFile'); if (!f) return;
+  f.onchange = () => {
+    const file = f.files[0]; if (!file) return;
+    if (AVG.loaded) return avgStatus('Une tête est déjà chargée : recharger la page pour en choisir une autre.', 'err');
+    avgLoad(URL.createObjectURL(file)).then(() => { if (AVG.loaded) avgStatus('Tête personnalisée chargée : ' + file.name + '. La bouche ne bouge que si le GLB a les déformations jawOpen et vowel_AA.', 'ok'); });
+  };
+})();
+/* Téléchargement et Avatar se redessinent avec le reste de l'interface, seulement quand leur vue est ouverte. */
+const _renderAllBase2 = renderAll;
+renderAll = function () {
+  _renderAllBase2();
+  if (S.view === 'acquire') renderKokoroVoices();
+  if (S.view === 'avatar') renderAvVoices();
+};

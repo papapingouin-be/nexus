@@ -22,7 +22,7 @@ function avgSetMorph(name, value) {
   avgRender();
   return true;
 }
-async function avgLoad() {
+async function avgLoad(url = AVG_URL) {
   if (AVG.loaded || AVG.loading) return;
   if (!window.NXThree) { avgFallback('bibliothèque 3D absente de cette version.'); return; }
   AVG.loading = true; avgStatus('Chargement de la tête de test…');
@@ -44,7 +44,7 @@ async function avgLoad() {
     const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(0.6, 1.2, 1.5); scene.add(key);
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await new Promise((ok, ko) => loader.load(AVG_URL, ok, undefined, ko));
+    const gltf = await new Promise((ok, ko) => loader.load(url, ok, undefined, ko));
     let mesh = null;
     gltf.scene.traverse(o => { if (o.isMesh && o.morphTargetDictionary && !mesh) mesh = o; });
     if (!mesh) throw new Error('aucun maillage à déformations dans le GLB.');

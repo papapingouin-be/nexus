@@ -37,17 +37,41 @@ PACKS.push(
    Fichiers listés d'après kokoro-js 1.2.1 (dtype q8 → onnx/model_quantized.onnx) : NON vérifiés sur le dépôt, non testés avec de vrais poids.
    Pas de worker : le module kokoro-js tourne dans la page (52-avatar-voix-6-9.js). Français : toujours MMS-TTS. */
 const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
-/* Voix anglaises de Kokoro (noms de la table de kokoro-js 1.2.1). Toutes dans le pack : le téléchargement commun les prend. */
-const KOKORO_VOICES = [['af_heart', 'af_heart · anglais US, femme'], ['af_bella', 'af_bella · anglais US, femme'], ['bf_emma', 'bf_emma · anglais UK, femme'], ['am_michael', 'am_michael · anglais US, homme'], ['bm_george', 'bm_george · anglais UK, homme']];
-function kokoroVoice() { try { const v = localStorage.getItem('nexus.kokoroVoice'); if (KOKORO_VOICES.some(([id]) => id === v)) return v; } catch {} return 'af_heart'; }
+/* Voix officielles de Kokoro-82M, par langue. Noms d'après la liste publiée avec le modèle : NON vérifiés sur le dépôt depuis ce conteneur.
+   Seules les voix anglaises sont utilisables : la prononciation française (ff_siwis) n'est pas branchée. */
+const KOKORO_CATALOG = [
+  {lang: 'Anglais (États-Unis)', voices: ['af_alloy', 'af_aoede', 'af_bella', 'af_heart', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa']},
+  {lang: 'Anglais (Royaume-Uni)', voices: ['bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis']},
+];
+/* Un fichier de voix Kokoro : tenseur float32 510 × 1 × 256 (d'après kokoro-js). Import refusé si la taille ne correspond pas. */
+const KOKORO_VOICE_BYTES = 510 * 256 * 4;
+const KOKORO_VOICE_DEFAULT = 'af_heart';
+const KOKORO_CUSTOM_KEY = 'nexus.kokoroCustom';
+/* Pack d'une voix : un fichier, dans le gestionnaire commun (téléchargement, stockage, présence). Pas un modèle : kind « Voix Kokoro ». */
+const kvPack = (v, lang, custom = false) => ({id: 'kv-' + v, name: v, kind: 'Voix Kokoro', lang, verified: false, root: false, repo: HF + KOKORO_REPO,
+  note: custom ? 'voix personnelle importée · fichier local' : 'voix officielle Kokoro-82M · non vérifiée sur le dépôt',
+  urls: [[v + '.bin', HF + KOKORO_REPO + '/resolve/main/voices/' + v + '.bin']]});
+function kokoroCustomList() { try { return JSON.parse(localStorage.getItem(KOKORO_CUSTOM_KEY) || '[]'); } catch { return []; } }
+function kokoroCustomSave(list) { try { localStorage.setItem(KOKORO_CUSTOM_KEY, JSON.stringify(list)); } catch {} }
+const kvPackOf = name => PACKS.find(p => p.kind === 'Voix Kokoro' && p.name === name) || null;
+/* Voix installées (fichier présent). */
+function kokoroInstalled() { return PACKS.filter(p => p.kind === 'Voix Kokoro' && isComplete(p)).map(p => p.name); }
+/* Voix choisie : celle de Modèles et moteurs si elle est installée, sinon af_heart, sinon la première installée. */
+function kokoroVoice() {
+  const inst = kokoroInstalled(); let v = null; try { v = localStorage.getItem('nexus.kokoroVoice'); } catch {}
+  if (inst.includes(v)) return v;
+  return inst.includes(KOKORO_VOICE_DEFAULT) ? KOKORO_VOICE_DEFAULT : (inst[0] || KOKORO_VOICE_DEFAULT);
+}
 function kokoroSetVoice(v) { try { localStorage.setItem('nexus.kokoroVoice', v); } catch {} }
 /* Incrémenté à chaque déchargement de la voix : une synthèse ou un chargement en cours le voit et ne remet rien en service. */
 let KOKORO_EPOCH = 0;
 PACKS.push(
+  /* Modèle seul : les voix sont des fichiers à part (kvPack). */
   {id: KOKORO_ID, name: 'Kokoro 82M · voix anglaises', kind: 'TTS', lang: 'EN', verified: false, repo: HF + KOKORO_REPO,
    note: 'fichiers d\'après kokoro-js 1.2.1 ; non vérifiés sur le dépôt ; non testé avec de vrais poids',
-   urls: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx', ...KOKORO_VOICES.map(([v]) => 'voices/' + v + '.bin')]
-     .map(n => [n, HF + KOKORO_REPO + '/resolve/main/' + n])},
+   urls: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx'].map(n => [n, HF + KOKORO_REPO + '/resolve/main/' + n])},
+  ...KOKORO_CATALOG.flatMap(g => g.voices.map(v => kvPack(v, g.lang))),
+  ...kokoroCustomList().map(c => kvPack(c.id, c.lang, true)),
 );
 
 const SPEC = {stt: {phase: 'idle'}, tts: {phase: 'idle'}, vis: {phase: 'idle'}};

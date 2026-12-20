@@ -17,7 +17,7 @@ function switchView(v) {
 }
 function renderAcq() {
   const p = packById(selectedAcq);
-  $('acqPacks').innerHTML = PACKS.map(x => '<button class="packbtn ' + (x.id === selectedAcq ? 'on' : '') + '" data-pk="' + x.id + '" ' + (dl.busy ? 'disabled' : '') + '>' + esc(x.name) + '<small>' + esc(x.kind + (x.lang ? ' · ' + x.lang : '') + ' · ' + (x.verified ? 'référence' : 'non vérifié') + ' · ' + (isComplete(x) ? 'complet' : isPresent(x) ? 'partiel' : 'absent')) + '</small></button>').join('');
+  $('acqPacks').innerHTML = PACKS.filter(x => x.kind !== 'Voix Kokoro').map(x => '<button class="packbtn ' + (x.id === selectedAcq ? 'on' : '') + '" data-pk="' + x.id + '" ' + (dl.busy ? 'disabled' : '') + '>' + esc(x.name) + '<small>' + esc(x.kind + (x.lang ? ' · ' + x.lang : '') + ' · ' + (x.verified ? 'référence' : 'non vérifié') + ' · ' + (isComplete(x) ? 'complet' : isPresent(x) ? 'partiel' : 'absent')) + '</small></button>').join('');
   document.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { selectedAcq = b.dataset.pk; dl.msg = ''; scanPack(packById(selectedAcq)).then(renderAcq); renderAcq(); });
   $('acqMeta').textContent = p.name + (p.note ? ' · ' + p.note : '');
   renderAcqRows();
