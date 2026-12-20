@@ -2577,11 +2577,11 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
    <dt>1 · Modèle IA</dt><dd><span id="avgGuideModel"><b>Requis.</b> Charger un modèle dans Modèles et moteurs.</span> <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
    <dt>2 · Avatar</dt><dd><span id="avgGuideHead"><b>Test.</b> Cliquer « Charger la tête de test » dans la vue.</span></dd>
    <dt>3 · Moteur vocal</dt><dd><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
-   <dt>4 · Profil vocal</dt><dd><b>Non demandé.</b> Clonage vocal exclu tant que le consentement n'est pas confirmé.</dd>
-   <dt>5 · Langue</dt><dd><b>Limite.</b> Les voix Kokoro de cette version sont anglaises ; pas de voix française dans kokoro-js 1.2.1.</dd>
-   <dt>6 · Sortie audio</dt><dd><b>Test.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</dd>
-   <dt>7 · Synchronisation labiale</dt><dd><b>Approximative.</b> La mâchoire suit l'amplitude du son, pas les phonèmes.</dd>
-   <dt>8 · Animation</dt><dd><b>Facultative.</b> Clignements et mouvements légers, à activer après le test.</dd>
+   <dt>4 · Profil vocal</dt><dd><span id="avgGuideProfile"><b>Exclu.</b> Clonage vocal soumis au consentement ; aucun profil fourni.</span></dd>
+   <dt>5 · Langue</dt><dd><span id="avgGuideLang">Anglais (voix Kokoro af_heart).</span></dd>
+   <dt>6 · Sortie audio</dt><dd><span id="avgGuideAudio"><b>Prête.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</span></dd>
+   <dt>7 · Synchronisation labiale</dt><dd><span id="avgGuideLips"><b>En attente.</b> Tête et voix chargées. Approximative : amplitude du son, pas les phonèmes.</span></dd>
+   <dt>8 · Animation</dt><dd><span id="avgGuideAnim">Aucune animation décorative : la tête ne bouge que pendant la lecture.</span></dd>
   </dl>
   <p class="av-na">Réglages non mémorisés à cette étape.</p>
   <button type="button" id="avCfgClose">Fermer</button>
@@ -3528,7 +3528,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '6.10';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '6.11';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11666,7 +11666,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '6.10';
+  const SCENARIOS_VERSION = '6.11';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -18615,6 +18615,7 @@ async function avgLoad() {
     $('avLoadBtn').disabled = true; $('avVisemeBtn').hidden = false;
     avgRender();
     avgStatus('Tête de test chargée (GNM, Apache-2.0). Déformations réglées à la main, pas de voix.', 'ok');
+    if (typeof avgRefreshGuide === 'function') avgRefreshGuide();
   } catch (e) {
     avgFallback(e && e.message ? '(' + e.message + ')' : '');
   } finally { AVG.loading = false; }
@@ -18666,6 +18667,7 @@ async function avvEngine() {
 }
 function avvEnd() {
   AVV.playing = false;
+  if (typeof avgRefreshGuide === 'function') setTimeout(avgRefreshGuide, 0);
   if (AVV.raf) cancelAnimationFrame(AVV.raf);
   AVV.raf = 0; AVV.src = null;
   avvMouth(0);
@@ -18707,6 +18709,7 @@ async function avvSpeak(text) {
   src.onended = () => { if (AVV.src === src) { avvEnd(); avvStatus('Lecture terminée.', 'ok'); } };
   src.start();
   avvStatus('Lecture. Bouche : amplitude du son, approximative.');
+  if (typeof avgRefreshGuide === 'function') avgRefreshGuide();
   const tick = () => {
     if (!AVV.playing) return;
     const idx = Math.floor((AVV.ctx.currentTime - t0) * 50);
@@ -18736,6 +18739,19 @@ function avgRefreshGuide() {
       ? '<b>Disponible.</b> Kokoro est importé, le modèle se charge au premier test.'
       : '<b>Disponible.</b> Kokoro 82M se charge au premier test (connexion requise). Voix anglaises. Pour le français : MMS-TTS dans Modèles et moteurs › Texte → parole, non relié à l’avatar.'));
 }
+/* Lignes 4 à 8 : état réel (lecture en cours, tête chargée, voix utilisée). */
+function avgRefreshRest() {
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  set('avgGuideAudio', AVV.playing
+    ? '<b>En cours.</b> Lecture de la voix Kokoro.'
+    : (AVV.tts ? '<b>Prête ✓</b> Voix Kokoro chargée. « Dire la phrase de test » ou « Lire les réponses ».'
+               : '<b>Prête.</b> La voix se charge au premier essai (connexion requise).'));
+  set('avgGuideLips', (AVG.loaded && AVV.tts)
+    ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
+    : '<b>En attente.</b> Tête et voix doivent être chargées. Approximative : amplitude du son, pas les phonèmes.');
+}
+const _avgRefreshGuideBase = avgRefreshGuide;
+avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
 (function avgGuideBind() {
   const b = $('avCfgBtn'); if (!b) return;
   b.addEventListener('click', avgRefreshGuide);

@@ -15,6 +15,11 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 - Une commande dont la valeur absolue dépasse 1 est ramenée à [-1 ; 1] par son maximum.
 - Pas de capteur simulé, pas de collision, pas de contrôle moteur.
 
+## 6.11 · Carte Avatar complète
+
+- Les huit lignes de la configuration de l'Avatar affichent l'état réel : modèle, tête, voix, profil (exclu, consentement), langue, sortie audio, synchronisation labiale, animation.
+- Plus de « Limite » ou « Pas encore branché » : chaque ligne dit ce qui est prêt, en cours ou en attente.
+
 ## 6.10 · Carte Avatar lit l'état réel
 
 - La carte de configuration de l'Avatar affiche l'état réel : modèle chargé ou non, tête chargée ou non, voix prête ou non.
