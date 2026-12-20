@@ -33,6 +33,16 @@ PACKS.push(
    urls: SPEC_FILES.florence.map(n => [n, HF + 'onnx-community/Florence-2-base-ft/resolve/main/' + n])},
 );
 
+/* Kokoro 82M : deuxième voix de synthèse, anglaise, dans le même catalogue (pack « kokoro82 »).
+   Fichiers listés d'après kokoro-js 1.2.1 (dtype q8 → onnx/model_quantized.onnx) : NON vérifiés sur le dépôt, non testés avec de vrais poids.
+   Pas de worker : le module kokoro-js tourne dans la page (52-avatar-voix-6-9.js). Français : toujours MMS-TTS. */
+const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX', KOKORO_VOICE = 'af_heart';
+PACKS.push(
+  {id: KOKORO_ID, name: 'Kokoro 82M · voix anglaises', kind: 'TTS', lang: 'EN', verified: false, repo: HF + KOKORO_REPO,
+   note: 'fichiers d\'après kokoro-js 1.2.1 ; non vérifiés sur le dépôt ; non testé avec de vrais poids',
+   urls: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx', 'voices/' + KOKORO_VOICE + '.bin'].map(n => [n, HF + KOKORO_REPO + '/resolve/main/' + n])},
+);
+
 const SPEC = {stt: {phase: 'idle'}, tts: {phase: 'idle'}, vis: {phase: 'idle'}};
 let sttRec = null, sttChunks = [];
 
@@ -188,8 +198,10 @@ function specLoadNow(mid) {
   /* 4.92 : comme la 4.40, un seul modèle par type en mémoire : celui qui est chargé est libéré avant. */
   for (const k of Object.keys(SPEC_TASK)) if (k !== mid && SPEC[k] && SPEC[k].w) { specUnload(k); log('Modèle ' + k + ' libéré avant le chargement de ' + mid); }
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
+  if (st.w && st.pack !== (p && p.id)) specUnload(mid);   // 6.13 : changer de voix libère l'ancienne (MMS-TTS ↔ Kokoro)
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
+  if (mid === 'tts' && p.id === KOKORO_ID) return kokoroLoadNow(p);
   st.phase = 'loading'; st.err = ''; st.pack = p.id; st.device = specDeviceOf(mid); st.unl = false; renderAll(); lvSpecShow(mid, p);
   st.url = URL.createObjectURL(new Blob(['(' + nexusSpecWorker.toString() + ')()'], {type: 'text/javascript'}));
   const w = new Worker(st.url); st.w = w;
@@ -225,12 +237,14 @@ function specFail(mid, text) {
 function specUnload(mid) {
   if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
+  if (mid === 'tts') AVV.tts = null;   // Kokoro vit dans la page, pas dans un worker
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
   st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); renderAll();
 }
 /* Envoie une requête au worker du modèle et attend son résultat. */
 function specRun(mid, msg, tr) {
   const st = SPEC[mid];
+  if (mid === 'tts' && st.pack === KOKORO_ID) return kokoroRun(msg);
   if (!st.w || st.phase !== 'ready') return Promise.reject(Error('modèle non chargé'));
   st.phase = 'busy'; renderAll();
   return new Promise((res, rej) => { st.pending = {res, rej}; st.w.postMessage({type: 'run', ...msg}, tr || []); });

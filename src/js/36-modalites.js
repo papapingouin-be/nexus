@@ -10,7 +10,7 @@
 const MODALITES = [
   {id: 'enc', kind: 'Embedding', label: 'Encodeur documentaire', phase: 2, real: true, note: 'MiniLM / E5 · déjà en service (phase 2 : lecture de son état)'},
   {id: 'stt', kind: 'STT', label: 'Parole → texte (Whisper)', phase: 3, real: true, note: 'Whisper Tiny · français · phase 3'},
-  {id: 'tts', kind: 'TTS', label: 'Texte → parole (MMS-TTS fra)', phase: 4, real: true, note: 'MMS-TTS français · phase 4 (Kokoro non retenu pour l\'instant)'},
+  {id: 'tts', kind: 'TTS', label: 'Texte → parole (MMS-TTS fra)', phase: 4, real: true, note: 'MMS-TTS français (défaut) ou Kokoro 82M (anglais) · phase 4'},
   {id: 'vis', kind: 'Vision', label: 'Image → texte (Florence-2)', phase: 5, real: true, note: 'Florence-2 base · phase 5 · description en anglais'},
   {id: 'img', kind: 'Image', label: 'Texte → image (Janus-Pro-1B)', phase: 6, real: true, note: 'Janus-Pro-1B · phase 6 · WebGPU requis, grisée sans WebGPU · non testé avec de vrais poids'},
 ];
