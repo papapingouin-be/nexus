@@ -9,7 +9,7 @@
    La bouche suit l'amplitude du son (approximatif, pas de phonèmes). Si la voix échoue, le texte reste dans le chat.
    Pas d'ElevenLabs, pas de clonage de voix, pas de Supertonic.
    ===================================================================== */
-const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false, engine: 'kokoro', voice: 'af_heart'};
+/* AVV et KOKORO_KEY sont déclarés dans 44-modeles-moteurs.js, lu au chargement par Modèles et moteurs (évite l'erreur « before initialization ») */
 const AVV_LIB = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
 const AVV_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 /* Voix Kokoro utilisables telles quelles (anglais). Chaque nom figure dans la table de kokoro-js 1.2.1. */
@@ -184,7 +184,6 @@ avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
 /* ---------- Kokoro dans Modèles et moteurs et dans Téléchargement (6.12) ----------
    Kokoro n'est pas un pack de fichiers NEXUS : transformers.js le télécharge et le range dans le cache du navigateur.
    « Préparer » lance ce téléchargement (une fois) ; l'état est mémorisé après succès. Taille : N.D. */
-const KOKORO_KEY = 'nexus.kokoroReady';
 function kokoroState() {
   if (AVV.tts) return {code: 'en mémoire', txt: 'En mémoire · prêt à lire'};
   if (AVV.preparing) return {code: 'chargement', txt: 'Téléchargement en cours (connexion requise)…'};
