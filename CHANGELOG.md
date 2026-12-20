@@ -2,6 +2,15 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 6.13 · Kokoro dans le gestionnaire commun
+
+- Kokoro 82M est un pack du catalogue, comme les autres modèles : états, Télécharger, charger, décharger, erreur et nouvel essai. Pas de carte ni de bouton propres.
+- Cinq voix anglaises (af_heart, af_bella, bf_emma, am_michael, bm_george), choisies dans Modèles et moteurs › Texte → parole. La synthèse utilise la voix choisie.
+- Changer de moteur libère l'ancien (Kokoro → MMS-TTS et retour) : référence et sessions ONNX. Déchargement pendant une synthèse ou un chargement : sans effet à retardement.
+- Arrêt de la voix pendant la synthèse : pas de lecture ensuite.
+- Français : MMS-TTS inchangé.
+- Testé avec des fichiers de test et un module Kokoro simulé (Chromium). Poids réels non testés : huggingface.co et cdn.jsdelivr.net sont inaccessibles depuis le conteneur.
+
 ## 6.12 · Avatar : moteur vocal et voix au choix
 
 - Moteur et voix : ceux du gestionnaire commun, choisis dans Modèles et moteurs › Texte → parole. L'Avatar lit le pack choisi, sans second réglage.
