@@ -11,6 +11,7 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 - Changer de moteur libère l'ancien (Kokoro → MMS-TTS et retour) : référence et sessions ONNX. Déchargement pendant une synthèse ou un chargement : sans effet à retardement.
 - Arrêt de la voix pendant la synthèse : pas de lecture ensuite.
 - Français : MMS-TTS inchangé.
+- Avatar : la question part avec la consigne « Réponds en français. », comme le cours. Le texte affiché reste celui de l’utilisateur. Test avec un vrai modèle non fait (huggingface.co bloqué ici).
 - Testé avec des fichiers de test et un module Kokoro simulé (Chromium). Poids réels non testés : huggingface.co et cdn.jsdelivr.net sont inaccessibles depuis le conteneur.
 
 ## 6.12 · Avatar : moteur vocal et voix au choix

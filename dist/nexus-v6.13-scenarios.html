@@ -18540,7 +18540,8 @@ function avSend(ev) {
   if (S.phase !== 'ready' || !worker) { avHint('Modèle non prêt : chargez-le dans Modèles et moteurs.', 'warn'); return; }
   avSetBusy(true); avHint('Génération en cours…');
   avAppend('user', text); $('avInput').value = '';
-  const ok = startRun({text, onEnd: r => {
+  /* Même consigne de langue que le cours (47-cours.js) : le modèle répond en français. Le texte affiché reste celui de l'utilisateur. */
+  const ok = startRun({text: text + ' Réponds en français.', onEnd: r => {
     avSetBusy(false);
     if (!r || r.aborted) { avHint('Réponse interrompue.', 'warn'); return; }
     avAppend('ia', r.text || '(réponse vide)');
