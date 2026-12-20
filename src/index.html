@@ -181,14 +181,12 @@
   <dl class="av-guide">
    <dt>1 · Modèle IA</dt><dd><span id="avgGuideModel"><b>Requis.</b> Charger un modèle dans Modèles et moteurs.</span> <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
    <dt>2 · Avatar</dt><dd><span id="avgGuideHead"><b>Test.</b> Cliquer « Charger la tête de test » dans la vue.</span></dd>
-   <dt>3 · Moteur vocal</dt><dd><label>Moteur <select id="avEngine"><option value="kokoro">Kokoro 82M (anglais, connexion au 1er usage)</option><option value="mms">MMS-TTS français (local, Modèles et moteurs)</option></select></label> <label>Voix <select id="avVoice"></select></label><br><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
-   <dt>4 · Profil vocal</dt><dd><span id="avgGuideProfile"><b>Exclu.</b> Clonage vocal soumis au consentement ; aucun profil fourni.</span></dd>
-   <dt>5 · Langue</dt><dd><span id="avgGuideLang">Anglais (voix Kokoro af_heart).</span></dd>
+   <dt>3 · Moteur vocal</dt><dd><label>Moteur <select id="avEngine"><option value="mms" selected>MMS-TTS français (défaut, local, Modèles et moteurs)</option><option value="kokoro">Kokoro 82M (voix non françaises, connexion au 1er usage)</option></select></label> <label>Voix <select id="avVoice"></select></label><br><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
+   <dt>5 · Langue</dt><dd><span id="avgGuideLang">Français (MMS-TTS).</span></dd>
    <dt>6 · Sortie audio</dt><dd><span id="avgGuideAudio"><b>Prête.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</span></dd>
-   <dt>7 · Synchronisation labiale</dt><dd><span id="avgGuideLips"><b>En attente.</b> Tête et voix chargées. Approximative : amplitude du son, pas les phonèmes.</span></dd>
+   <dt>7 · Synchronisation labiale</dt><dd><span id="avgGuideLips"><b>En attente.</b> Charger la tête de test.</span></dd>
    <dt>8 · Animation</dt><dd><span id="avgGuideAnim">Aucune animation décorative : la tête ne bouge que pendant la lecture.</span></dd>
   </dl>
-  <p class="av-na">Réglages non mémorisés à cette étape.</p>
   <button type="button" id="avDemoBtn">Configuration de démonstration</button>
   <button type="button" id="avCfgClose">Fermer</button>
  </dialog>
@@ -259,7 +257,7 @@
    <div class="ctree">
     <details open><summary>SYSTEM PROMPT <small>· rôle system</small></summary><div id="insSys"></div></details>
     <details open><summary>PERSONNALITÉ</summary><div id="insPerso"></div></details>
-    <details open><summary>RÈGLES</summary><div id="insRules"></div></details>
+    <details open><summary>LIMITES</summary><div id="insRules"></div></details>
     <details open><summary>FORMAT DE SORTIE</summary><div id="insFmt"></div></details>
     <div class="crow nirow" id="insMore"></div>
    </div>
@@ -606,7 +604,7 @@ The cat is sleeping on the sofa.</textarea>
    <div id="tList" class="xlist"></div>
   </section>
   <section class="box" id="tPol">
-   <span class="ttl">⚖ RÈGLES</span><span class="meta">politique et limites</span>
+   <span class="ttl">LIMITES</span><span class="meta">politique et limites</span>
    <div class="erow"><span class="mini">Contrainte : le nom d'outil écrit par le modèle ne peut être qu'un nom proposé. NON VALIDÉ sur SmolLM2.</span> <button id="constrainToggle" type="button" title="Contrainte des noms d'outils, OFF par défaut">Contrainte · OFF</button></div>
    <div class="erow"><label class="mini"><input type="checkbox" id="tOn"> LLM · proposer les outils au modèle (vue Inférence)</label><label class="mini">appels max par question <input id="tMax" type="number" min="1" max="5" step="1"></label><button id="tLearn">Comment ça marche</button></div>
    <ul class="mini tRules"><li>Fonctions JavaScript écrites dans NEXUS, locales et déterministes. Aucun accès réseau, aucun fichier.</li><li>Le modèle ne fait que <b>proposer</b> un appel (texte). Aucun code produit par le modèle n'est exécuté.</li><li>Arguments validés contre le schéma, sans conversion implicite. Erreurs renvoyées au modèle, en nombre limité.</li></ul>
@@ -704,7 +702,7 @@ The cat is sleeping on the sofa.</textarea>
  <div class="io" data-memsec="sem" hidden>
   <section class="box"><span class="ttl">QU'EST-CE QUE C'EST</span>
    <p class="mini">Un fait durable : un sujet, une information, sa provenance. Exemple illustratif, non réel : « Chat · il miaule · document ».</p>
-   <p class="mini"><b>Règle :</b> une réponse du modèle n'est jamais un fait validé. Elle reste « à valider » jusqu'à votre validation.</p>
+   <p class="mini"><b>Principe :</b> une réponse du modèle n'est jamais un fait validé. Elle reste « à valider » jusqu'à votre validation.</p>
    <p class="mini"><b>Ce que NEXUS détecte :</b> les doublons (même sujet, même information) et les contradictions (même sujet, informations différentes).</p>
   </section>
   <section class="box" id="semBox"><span class="ttl">FAITS</span><span class="meta" id="semMeta">—</span><div id="semPanel"></div></section>
@@ -712,7 +710,7 @@ The cat is sleeping on the sofa.</textarea>
  <div class="io" data-memsec="proc" hidden>
   <section class="box"><span class="ttl">QU'EST-CE QUE C'EST</span>
    <p class="mini">Une suite d'étapes pour faire quelque chose. Exemple illustratif, non réel : « Faire du café : remplir, allumer, servir ».</p>
-   <p class="mini"><b>Règle :</b> une procédure décrit, elle ne s'exécute pas. NEXUS ne lance aucune étape.</p>
+   <p class="mini"><b>Principe :</b> une procédure décrit, elle ne s'exécute pas. NEXUS ne lance aucune étape.</p>
    <p class="mini">Chaque enregistrement modifié augmente la version.</p>
   </section>
   <section class="box" id="procBox"><span class="ttl">PROCÉDURES</span><span class="meta" id="procMeta">—</span><div id="procPanel"></div></section>

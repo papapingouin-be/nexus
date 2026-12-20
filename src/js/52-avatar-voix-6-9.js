@@ -150,8 +150,8 @@ function avgRefreshGuide() {
     : '<b>Test.</b> Pas encore chargée. Cliquer « Charger la tête de test » dans la vue.');
   set('avgGuideVoice', avvVoiceLine());
   set('avgGuideLang', AVV.engine === 'mms'
-    ? 'Français (MMS-TTS français).'
-    : 'Anglais (voix Kokoro ' + esc(AVV.voice) + '). Voix française ff_siwis non branchée.');
+    ? 'Français (MMS-TTS).'
+    : 'Voix non françaises (Kokoro). Le français passe par MMS-TTS ; ff_siwis non branchée.');
 }
 /* Ligne 3 : moteur, appareil, état. Taille : N.D. (non mesurée ici). */
 function avvVoiceLine() {
@@ -171,9 +171,11 @@ function avgRefreshRest() {
     ? '<b>En cours.</b> Lecture de la voix (' + (AVV.engine === 'mms' ? 'MMS-TTS' : 'Kokoro') + ').'
     : (ready ? '<b>Prête ✓</b> Voix chargée. « Dire la phrase de test » ou « Lire les réponses ».'
              : '<b>Prête.</b> La voix se charge au premier essai.'));
-  set('avgGuideLips', (AVG.loaded && ready)
-    ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
-    : '<b>En attente.</b> Tête et voix doivent être chargées. Approximative : amplitude du son, pas les phonèmes.');
+  set('avgGuideLips', !AVG.loaded
+    ? '<b>En attente.</b> Charger la tête de test.'
+    : (ready
+      ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
+      : '<b>Prête.</b> La mâchoire suivra la voix dès la première lecture. Approximative, pas de phonèmes.'));
 }
 const _avgRefreshGuideBase = avgRefreshGuide;
 avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };

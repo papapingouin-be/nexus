@@ -37,7 +37,7 @@ Recherche cosinus exhaustive, top-k et seuil. Le worker LLM compose le prompt et
 ### 2.4 Outils
 Protocole : consigne système en anglais listant les outils (`<tools>`), proposition du modèle sous forme de texte `<tool_call>{"name", "arguments"}</tool_call>`.
 
-| Étape | Règle |
+| Étape | Principe |
 |---|---|
 | Analyse | balise puis JSON ; arguments objet ou chaîne JSON |
 | Validation | sous-ensemble de JSON Schema : type, required, additionalProperties false, enum, min/max, longueur, motif ; **aucune conversion implicite** |

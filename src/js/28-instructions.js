@@ -8,7 +8,7 @@ const PROFILE_CATEGORIES = [
   {id: 'identity', label: 'Identité'},
   {id: 'role', label: 'Rôle'},
   {id: 'style', label: 'Style'},
-  {id: 'rules', label: 'Règles'},
+  {id: 'rules', label: 'Limites'},
   {id: 'objectives', label: 'Objectifs'},
   {id: 'format', label: 'Format'}
 ];
