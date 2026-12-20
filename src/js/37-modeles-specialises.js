@@ -36,11 +36,18 @@ PACKS.push(
 /* Kokoro 82M : deuxième voix de synthèse, anglaise, dans le même catalogue (pack « kokoro82 »).
    Fichiers listés d'après kokoro-js 1.2.1 (dtype q8 → onnx/model_quantized.onnx) : NON vérifiés sur le dépôt, non testés avec de vrais poids.
    Pas de worker : le module kokoro-js tourne dans la page (52-avatar-voix-6-9.js). Français : toujours MMS-TTS. */
-const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX', KOKORO_VOICE = 'af_heart';
+const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+/* Voix anglaises de Kokoro (noms de la table de kokoro-js 1.2.1). Toutes dans le pack : le téléchargement commun les prend. */
+const KOKORO_VOICES = [['af_heart', 'af_heart · anglais US, femme'], ['af_bella', 'af_bella · anglais US, femme'], ['bf_emma', 'bf_emma · anglais UK, femme'], ['am_michael', 'am_michael · anglais US, homme'], ['bm_george', 'bm_george · anglais UK, homme']];
+function kokoroVoice() { try { const v = localStorage.getItem('nexus.kokoroVoice'); if (KOKORO_VOICES.some(([id]) => id === v)) return v; } catch {} return 'af_heart'; }
+function kokoroSetVoice(v) { try { localStorage.setItem('nexus.kokoroVoice', v); } catch {} }
+/* Incrémenté à chaque déchargement de la voix : une synthèse ou un chargement en cours le voit et ne remet rien en service. */
+let KOKORO_EPOCH = 0;
 PACKS.push(
   {id: KOKORO_ID, name: 'Kokoro 82M · voix anglaises', kind: 'TTS', lang: 'EN', verified: false, repo: HF + KOKORO_REPO,
    note: 'fichiers d\'après kokoro-js 1.2.1 ; non vérifiés sur le dépôt ; non testé avec de vrais poids',
-   urls: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx', 'voices/' + KOKORO_VOICE + '.bin'].map(n => [n, HF + KOKORO_REPO + '/resolve/main/' + n])},
+   urls: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx', ...KOKORO_VOICES.map(([v]) => 'voices/' + v + '.bin')]
+     .map(n => [n, HF + KOKORO_REPO + '/resolve/main/' + n])},
 );
 
 const SPEC = {stt: {phase: 'idle'}, tts: {phase: 'idle'}, vis: {phase: 'idle'}};
@@ -198,7 +205,7 @@ function specLoadNow(mid) {
   /* 4.92 : comme la 4.40, un seul modèle par type en mémoire : celui qui est chargé est libéré avant. */
   for (const k of Object.keys(SPEC_TASK)) if (k !== mid && SPEC[k] && SPEC[k].w) { specUnload(k); log('Modèle ' + k + ' libéré avant le chargement de ' + mid); }
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
-  if (st.w && st.pack !== (p && p.id)) specUnload(mid);   // 6.13 : changer de voix libère l'ancienne (MMS-TTS ↔ Kokoro)
+  if (st.pack && st.pack !== (p && p.id)) specUnload(mid);   // changer de voix libère l'ancienne (MMS-TTS ↔ Kokoro), worker ou pas
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
   if (mid === 'tts' && p.id === KOKORO_ID) return kokoroLoadNow(p);
@@ -237,7 +244,8 @@ function specFail(mid, text) {
 function specUnload(mid) {
   if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
-  if (mid === 'tts') AVV.tts = null;   // Kokoro vit dans la page, pas dans un worker
+  if (mid === 'tts') kokoroRelease();   // Kokoro vit dans la page, pas dans un worker : libéré ici
+  if (st.pending) { st.pending.rej(Error('modèle déchargé')); st.pending = null; }
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
   st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); renderAll();
 }

@@ -6,14 +6,14 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 
 - Moteur et voix : ceux du gestionnaire commun, choisis dans Modèles et moteurs › Texte → parole. L'Avatar lit le pack choisi, sans second réglage.
 - **MMS-TTS français** utilise le modèle déjà présent dans Modèles et moteurs › Texte → parole (pack mmsfra), sans réseau une fois téléchargé. Refusé avec un message s'il n'est pas téléchargé.
-- **Kokoro 82M** : pack `kokoro82` du catalogue (voix anglaise af_heart), téléchargé et géré comme les autres modèles : états, Télécharger, charger, décharger, erreur et nouvel essai. Les fichiers du pack sont copiés dans le cache du navigateur sous les URL que lit kokoro-js ; le module kokoro-js vient toujours de jsDelivr au premier chargement. Fichiers listés d'après kokoro-js 1.2.1, non vérifiés sur le dépôt.
+- **Kokoro 82M** : pack `kokoro82` du catalogue (cinq voix anglaises : af_heart, af_bella, bf_emma, am_michael, bm_george, choisies dans Modèles et moteurs › Texte → parole), téléchargé et géré comme les autres modèles : états, Télécharger, charger, décharger, erreur et nouvel essai. Les fichiers du pack sont copiés dans le cache du navigateur sous les URL que lit kokoro-js ; le module kokoro-js vient toujours de jsDelivr au premier chargement. Fichiers listés d'après kokoro-js 1.2.1, non vérifiés sur le dépôt.
 - **Voix française ff_siwis : non branchée.** Kokoro la phonémise avec espeak-ng (fr-fr). Le paquet `phonemizer` embarqué dans kokoro-js ne contient que l'anglais, et les paquets espeak-ng avec le français sont sous GPL-3 : décision à prendre avant de les ajouter.
 - Configuration des voix déplacée dans Modèles et moteurs › Texte → parole (panneau « Voix de l’avatar ») : moteur, voix, langue, état de la tête, de la voix et des lèvres. La vue Avatar ne garde que la tête et les boutons de test. Le bouton ⚙ de la vue Avatar ouvre ce panneau.
 - Le panneau est en français quelle que soit la langue de l’interface.
 - Bouton « Configuration de démonstration » : tête de test et phrase de test avec la voix choisie.
 - Carte de configuration : moteur, appareil, état réel ; taille N.D. (non mesurée).
 - Synchronisation labiale toujours approximative : amplitude du son, pas les phonèmes.
-- Testé avec des fichiers de test et un module Kokoro simulé (Chromium) : états, cache, synthèse, déchargement, erreur et nouvel essai.
+- Testé avec des fichiers de test et un module Kokoro simulé (Chromium) : états, cache, cinq voix, synthèse, arrêt pendant la synthèse, changement Kokoro → MMS-TTS avec libération de Kokoro, chargement interrompu, erreur et nouvel essai.
 - Non vérifié ici : l'inférence réelle de Kokoro et de MMS-TTS (Hugging Face et jsDelivr ne sont pas accessibles depuis le conteneur de développement).
 
 ## 6.7 · Projet voiture et aide au choix du modèle

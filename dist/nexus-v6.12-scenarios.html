@@ -5836,11 +5836,18 @@ PACKS.push(
 /* Kokoro 82M : deuxième voix de synthèse, anglaise, dans le même catalogue (pack « kokoro82 »).
    Fichiers listés d'après kokoro-js 1.2.1 (dtype q8 → onnx/model_quantized.onnx) : NON vérifiés sur le dépôt, non testés avec de vrais poids.
    Pas de worker : le module kokoro-js tourne dans la page (52-avatar-voix-6-9.js). Français : toujours MMS-TTS. */
-const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX', KOKORO_VOICE = 'af_heart';
+const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+/* Voix anglaises de Kokoro (noms de la table de kokoro-js 1.2.1). Toutes dans le pack : le téléchargement commun les prend. */
+const KOKORO_VOICES = [['af_heart', 'af_heart · anglais US, femme'], ['af_bella', 'af_bella · anglais US, femme'], ['bf_emma', 'bf_emma · anglais UK, femme'], ['am_michael', 'am_michael · anglais US, homme'], ['bm_george', 'bm_george · anglais UK, homme']];
+function kokoroVoice() { try { const v = localStorage.getItem('nexus.kokoroVoice'); if (KOKORO_VOICES.some(([id]) => id === v)) return v; } catch {} return 'af_heart'; }
+function kokoroSetVoice(v) { try { localStorage.setItem('nexus.kokoroVoice', v); } catch {} }
+/* Incrémenté à chaque déchargement de la voix : une synthèse ou un chargement en cours le voit et ne remet rien en service. */
+let KOKORO_EPOCH = 0;
 PACKS.push(
   {id: KOKORO_ID, name: 'Kokoro 82M · voix anglaises', kind: 'TTS', lang: 'EN', verified: false, repo: HF + KOKORO_REPO,
    note: 'fichiers d\'après kokoro-js 1.2.1 ; non vérifiés sur le dépôt ; non testé avec de vrais poids',
-   urls: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx', 'voices/' + KOKORO_VOICE + '.bin'].map(n => [n, HF + KOKORO_REPO + '/resolve/main/' + n])},
+   urls: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx', ...KOKORO_VOICES.map(([v]) => 'voices/' + v + '.bin')]
+     .map(n => [n, HF + KOKORO_REPO + '/resolve/main/' + n])},
 );
 
 const SPEC = {stt: {phase: 'idle'}, tts: {phase: 'idle'}, vis: {phase: 'idle'}};
@@ -5998,7 +6005,7 @@ function specLoadNow(mid) {
   /* 4.92 : comme la 4.40, un seul modèle par type en mémoire : celui qui est chargé est libéré avant. */
   for (const k of Object.keys(SPEC_TASK)) if (k !== mid && SPEC[k] && SPEC[k].w) { specUnload(k); log('Modèle ' + k + ' libéré avant le chargement de ' + mid); }
   const cfg = SPEC_TASK[mid], p = slotPack(mid), st = SPEC[mid];
-  if (st.w && st.pack !== (p && p.id)) specUnload(mid);   // 6.13 : changer de voix libère l'ancienne (MMS-TTS ↔ Kokoro)
+  if (st.pack && st.pack !== (p && p.id)) specUnload(mid);   // changer de voix libère l'ancienne (MMS-TTS ↔ Kokoro), worker ou pas
   if (st.w) return;
   if (!p || !runtimeReady()) return specInfo('Modèle non disponible : ' + (p ? p.name : mid) + ' (téléchargement incomplet).', 'err');
   if (mid === 'tts' && p.id === KOKORO_ID) return kokoroLoadNow(p);
@@ -6037,7 +6044,8 @@ function specFail(mid, text) {
 function specUnload(mid) {
   if (mid === 'img') return imgUnload();
   const st = SPEC[mid]; if (!st) return;
-  if (mid === 'tts') AVV.tts = null;   // Kokoro vit dans la page, pas dans un worker
+  if (mid === 'tts') kokoroRelease();   // Kokoro vit dans la page, pas dans un worker : libéré ici
+  if (st.pending) { st.pending.rej(Error('modèle déchargé')); st.pending = null; }
   if (st.w) st.w.terminate(); if (st.url) URL.revokeObjectURL(st.url);
   st.w = null; st.url = null; st.pending = null; st.phase = 'idle'; st.ms = null; st.unl = true; st.pack = null; st.wasm = st.wasmLoad = st.wasmDelta = null; if (mid === 'vis' && typeof mediaSyncVis === 'function') mediaSyncVis(); renderAll();
 }
@@ -18664,7 +18672,6 @@ function avvMouth(a) {
 }
 /* Moteur réel = pack TTS choisi dans Modèles et moteurs (slotPack). null si aucun pack TTS n'est téléchargé. */
 function avvEngine() { const p = slotPack('tts'); return p ? (p.id === KOKORO_ID ? 'kokoro' : 'mms') : null; }
-function avvVoiceName(eng) { return eng === 'kokoro' ? KOKORO_VOICE + ' · anglais US, femme' : 'MMS-TTS français · une voix'; }
 /* Panneau « Voix de l’avatar » : rendu dans Modèles et moteurs › Texte → parole. Pas de second choix de moteur ici. */
 function avatarCfgHtml() {
   return '<div class="mm-avcfg" data-i18n-off="">'
@@ -18685,9 +18692,20 @@ function avatarCfgHtml() {
 function avvRefreshVoiceMenu() {
   const v = $('avVoice'); if (!v) return;
   const eng = avvEngine();
-  v.innerHTML = '<option>' + esc(eng ? avvVoiceName(eng) : 'Aucune voix téléchargée') + '</option>';
-  v.disabled = true;
+  if (eng === 'kokoro') {
+    const cur = kokoroVoice();
+    v.innerHTML = KOKORO_VOICES.map(([id, lab]) => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + esc(lab) + '</option>').join('');
+    v.disabled = false;
+  } else {
+    v.innerHTML = '<option>' + esc(eng ? 'MMS-TTS français · une voix' : 'Aucune voix téléchargée') + '</option>';
+    v.disabled = true;
+  }
 }
+/* Choix de la voix Kokoro : mémorisé, lu à chaque synthèse. Le fichier de la voix est dans le pack commun. */
+document.addEventListener('change', e => {
+  if (!e.target || e.target.id !== 'avVoice' || avvEngine() !== 'kokoro') return;
+  kokoroSetVoice(e.target.value); avgRefreshGuide();
+});
 /* Attente du pack TTS choisi : même chemin que « Lire la réponse » (specLoad, file de chargement, états du gestionnaire). */
 async function avvEnsure() {
   const p = slotPack('tts');
@@ -18716,6 +18734,7 @@ function avvEnd() {
   const stop = $('avVoiceStop'); if (stop) stop.hidden = true;
 }
 function avvStop() {
+  AVV.seq = (AVV.seq || 0) + 1;   // annule une synthèse en cours
   if (AVV.src) { try { AVV.src.onended = null; AVV.src.stop(); } catch {} }
   avvEnd();
   avvStatus('Lecture arrêtée.');
@@ -18723,9 +18742,11 @@ function avvStop() {
 async function avvSpeak(text) {
   const clean = String(text || '').trim(); if (!clean) return;
   avvStop();
+  const seq = AVV.seq;
   let out;
   try { out = await avvSynth(clean); }
-  catch (e) { avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); avgRefreshGuide(); return; }
+  catch (e) { if (seq === AVV.seq) avvStatus('Voix non disponible : ' + (e && e.message || e) + '. Le texte reste dans le chat.', 'err'); avgRefreshGuide(); return; }
+  if (seq !== AVV.seq) return;   // arrêt pendant la synthèse : pas de lecture
   const sr = out.sr, data = out.data;
   AVV.ctx = AVV.ctx || new (window.AudioContext || window.webkitAudioContext)();
   await AVV.ctx.resume();
@@ -18832,32 +18853,47 @@ async function kokoroCacheFiles(p) {
     await (n.startsWith('voices/') ? voices : main).put(url, new Response(f, {headers}));
   }
 }
+/* Libère Kokoro : la référence, puis les sessions ONNX du modèle. Les fichiers du pack restent. */
+function kokoroRelease() {
+  KOKORO_EPOCH++;
+  const m = AVV.tts; AVV.tts = null;
+  if (m) kokoroDispose(m);
+}
+function kokoroDispose(m) {
+  const inner = m && m.model;
+  if (inner && typeof inner.dispose === 'function') Promise.resolve().then(() => inner.dispose()).catch(() => {});
+}
 async function kokoroLoadNow(p) {
   const st = SPEC.tts;
   if (st.phase === 'ready' && st.pack === p.id) return;
   if (st.w) specUnload('tts');   // MMS-TTS (worker) remplacé par Kokoro
+  const epoch = KOKORO_EPOCH;
   st.phase = 'loading'; st.err = ''; st.pack = p.id; st.device = 'wasm'; st.unl = false; renderAll(); lvSpecShow('tts', p);
   try {
     await kokoroCacheFiles(p);
     AVV.lib = AVV.lib || await import(AVV_LIB);
-    AVV.tts = await AVV.lib.KokoroTTS.from_pretrained(KOKORO_REPO, {dtype: 'q8', device: 'wasm'});
-    st.phase = 'ready'; lvSpecHide('tts', true); log('Modèle tts prêt (' + p.name + ')');
+    const model = await AVV.lib.KokoroTTS.from_pretrained(KOKORO_REPO, {dtype: 'q8', device: 'wasm'});
+    if (epoch !== KOKORO_EPOCH) { kokoroDispose(model); lvSpecHide('tts', false); return; }   // déchargé pendant le chargement : la file se libère
+    AVV.tts = model; st.phase = 'ready'; lvSpecHide('tts', true); log('Modèle tts prêt (' + p.name + ')');
   } catch (e) {
+    if (epoch !== KOKORO_EPOCH) { lvSpecHide('tts', false); return; }
     AVV.tts = null; st.phase = 'error'; st.err = String((e && e.message) || e).split('\n')[0];
     lvSpecHide('tts', false); log('Modèle tts : ' + st.err); specInfo(st.err, 'err');
   }
   renderAll(); if (typeof avgRefreshGuide === 'function') avgRefreshGuide();
 }
-/* Synthèse Kokoro : même forme de résultat que le worker MMS ({audio, sr, ms}). */
+/* Synthèse Kokoro avec la voix choisie : même forme de résultat que le worker MMS ({audio, sr, ms}). */
 function kokoroRun(msg) {
-  const st = SPEC.tts;
-  if (!AVV.tts || st.phase !== 'ready') return Promise.reject(Error('modèle non chargé'));
+  const st = SPEC.tts, model = AVV.tts;
+  if (!model || st.phase !== 'ready') return Promise.reject(Error('modèle non chargé'));
+  const epoch = KOKORO_EPOCH;
   st.phase = 'busy'; renderAll();
   const t0 = performance.now();
-  return AVV.tts.generate(String(msg.text || ''), {voice: KOKORO_VOICE}).then(a => {
+  return model.generate(String(msg.text || ''), {voice: kokoroVoice()}).then(a => {
+    if (epoch !== KOKORO_EPOCH) throw Error('synthèse interrompue (voix déchargée)');
     st.phase = 'ready'; st.ms = performance.now() - t0; renderAll();
     return {audio: a.audio, sr: a.sampling_rate, ms: st.ms};
-  }, e => { st.phase = 'ready'; renderAll(); throw e; });
+  }, e => { if (epoch === KOKORO_EPOCH) { st.phase = 'ready'; renderAll(); } throw e; });
 }
 /* =====================================================================
    NEXUS 6.6 · voiture 3D (rejeu) dans la vue Entraînement, et « Charger le projet ».
