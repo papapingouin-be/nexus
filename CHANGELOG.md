@@ -2,6 +2,12 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 6.7 · Projet voiture et aide au choix du modèle
+
+- **Charger le projet** (vue Entraînement) : un dossier avec `projet.json`, le CSV et, en option, le GLB. Les données, la voiture et les réglages (vitesse max, braquage, empattement, rayon de roue) sont injectés au bon endroit. Exemple : `samples/projet-voiture/`.
+- Popup « Bien choisir » dans Modèles et moteurs : modèle, moteur, CPU ou GPU, avec des conseils (PR #94).
+- Toujours hypothèse, non mesurée : la vitesse et le braquage de la trajectoire de la voiture.
+
 ## 6.6 · Voiture 3D : rejeu du CSV
 
 - La vue Entraînement affiche le robot suiveur (GLB, assets/car/) et rejoue le CSV chargé : `commande_traction` et `commande_direction`, ligne par ligne.
