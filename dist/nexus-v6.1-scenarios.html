@@ -1098,7 +1098,7 @@ button.ni:hover{border-color:#6b8a99;box-shadow:none;color:#8aa3b3}
 header{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 header>*:not(.spacer){flex:none}
 /* Catalogue Hugging Face */
-#viewAcq{grid-auto-rows:max-content}#hfBox{grid-column:1/-1}#hfResults{max-height:320px;overflow:auto}
+#viewAcq{grid-auto-rows:max-content}#hfBox{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}#hfResults{max-height:320px;overflow:auto}
 .hfdel{float:right;margin-left:6px;padding:0 4px;color:var(--dim);cursor:pointer}.hfdel:hover{color:var(--red,#e55)}.hfdel.off{pointer-events:none;opacity:.3}
 .hfrow{grid-template-columns:minmax(0,1fr) auto auto}.hfrow button{padding:2px 8px}
 /* NEXUS 4.34 — vues Vecteurs et SQL. Mêmes boîtes, mêmes couleurs que le reste ; la page de la vue défile. */
@@ -2072,14 +2072,11 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #viewHistory #histPanel .mini{font:13px/1.5 "Segoe UI",sans-serif}
 #viewHistory #histPanel button{display:inline-flex}
 #viewHistory #histPanel [data-hsend]{width:17px;height:17px}
-#viewMoodle .nxSplit{margin-top:var(--nxSpace)}
-#viewMoodle .nxPlan{font:12px var(--mono);color:var(--amber)}
 .nxPlanFlow{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--nxSpace);padding:var(--nxPad)}
 .nxPlanFlow>div{background:var(--panel);border:1px solid var(--border);border-top:2px solid var(--accent);border-radius:8px;padding:var(--nxPad)}
 .nxPlanFlow>div :is(span,.nxIcon){color:var(--accent)}
 .nxPlanFlow h3{margin:8px 0;font-size:16px}
 .nxPlanFlow p{margin:0;color:var(--dim)}
-#viewMoodle pre{background:#07121c;border-radius:8px;padding:16px;color:var(--mint)}
 .nxExplain{padding:var(--nxPad)}
 .nxExplain .box{margin-top:18px}
 .nxVecSource{display:block!important}
@@ -2528,7 +2525,7 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes cours</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="moodle" data-group="act">Moodle DEV</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes cours</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <main id="viewModels" class="mm-anim" hidden>
@@ -2848,42 +2845,6 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   </section>
   <section class="nxPanel"><h2 data-icon="book">Copies dans ce navigateur</h2>
    <div class="nxBody"><div id="historyArchive"></div><small>Une copie conserve le texte des échanges, y compris les messages décochés. Elle reste hors du contexte tant que vous ne la reprenez pas. 20 copies au maximum.</small></div>
-  </section>
- </div>
-</main>
-<main id="viewMoodle" class="nxWorkspace" hidden>
- <section class="nxPanel courseFlow">
-  <h2 data-icon="diagram">Comment l’IA pourrait agir dans Moodle <span class="nxPlan">Prévu · illustration</span></h2>
-  <div class="nxPlanFlow">
-   <div><span>01</span><h3 data-icon="text">Demande du prof</h3><p>« Prépare trois questions sur le son dans mon cours de physique. »</p></div>
-   <div><span>02</span><h3 data-icon="cpu">Proposition de l’IA</h3><p>Choisir une fonction décrite par le connecteur et proposer les arguments à partir du cours.</p></div>
-   <div><span>03</span><h3 data-icon="lock">Validation du prof</h3><p>Vérifier le cours, la section, les questions et le corrigé. Accepter, modifier ou refuser.</p></div>
-   <div><span>04</span><h3 data-icon="exchange">Retour de Moodle DEV</h3><p>Le serveur vérifierait les droits et renverrait un identifiant ou une erreur. Relire le résultat dans Moodle.</p></div>
-  </div>
-  <div class="nxFoot" data-icon="bulb">Maquette uniquement. Aucun serveur connecté, aucun identifiant demandé et aucune action exécutée.</div>
- </section>
- <div class="nxSplit">
-  <section class="nxPanel">
-   <h2 data-icon="config">Exemple d’appel proposé <span class="nxPlan">ILL</span></h2>
-   <div class="nxBody"><pre>{
-  "outil": "preparer_quiz",
-  "arguments": {
-    "cours": "Physique",
-    "theme": "Le son",
-    "nombre_de_questions": 3,
-    "publication": false
-  }
-}</pre><small>Cet exemple inventé sert à lire la structure d’un appel. Le nom de la fonction et les arguments restent à définir.</small></div>
-  </section>
-  <section class="nxPanel">
-   <h2 data-icon="book">À expliquer en classe</h2>
-   <div class="nxBody">
-    <strong>Qui fait quoi ?</strong>
-    <p>Un protocole comme MCP permet à une application de découvrir des outils et leur mode d’emploi. Le modèle propose un appel structuré. L’application décide de le transmettre. Moodle conserve le contrôle des droits.</p>
-    <strong>Que peut-on déjà tester ?</strong>
-    <p>Dans Outils, observez les arguments et le résultat d’une fonction JavaScript locale. Dans Mes cours, préparez un quiz à partir d’extraits vérifiables.</p>
-    <div class="nxRow"><button data-nx-view="tools">Examiner un outil local</button><button data-nx-view="docs">Préparer un quiz</button></div>
-   </div>
   </section>
  </div>
 </main>
@@ -5463,7 +5424,6 @@ function switchView(v) {
   if (v === 'infer' && S.view === 'models' && window.NXAteliers) outputForTask(mmTask().id);
   S.view = v; cancelFlow();
   $('viewHistory').hidden = v !== 'history';
-  $('viewMoodle').hidden = v !== 'moodle';
   $('viewModels').hidden = v !== 'models'; $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewScen').hidden = v !== 'scenarios'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises'; $('viewVec').hidden = v !== 'vectors'; $('viewSql').hidden = v !== 'sql';
   if (v === 'memory') setMemTab(document.querySelector('[data-memtab].on')?.dataset.memtab || 'epi');
   if (v === 'acquire') { const p = packById(selectedAcq); if (p) scanPack(p).then(renderAcq); }
@@ -8028,8 +7988,7 @@ function renderCockpit() {
     (hs === 'on' ? (S.history.length ? S.history.length + ' <span>message(s)</span>' : '<span>aucun échange</span>') : hs === 'skip' ? '<span>non renvoyé (outils actifs ou injection désactivée)</span>' : '<span>désactivé</span>') + '</label></div>';
   /* ---------- CAPACITÉS EXTERNES ---------- */
   const used = offeredTools();
-  $('capMcp').innerHTML = '<div class="crow">' + cdot_(used.length ? 'on' : 'in') + '<span class="cn">Simulation pédagogique · format d\'appel JSON</span><button type="button" class="ri" id="capSim" title="Ce que fait (et ne fait pas) la simulation">ⓘ</button></div>' +
-    '<div class="crow"><button type="button" data-nx-view="moodle">Moodle DEV · projet MCP ›</button></div>';
+  $('capMcp').innerHTML = '<div class="crow">' + cdot_(used.length ? 'on' : 'in') + '<span class="cn">Simulation pédagogique · format d\'appel JSON</span><button type="button" class="ri" id="capSim" title="Ce que fait (et ne fait pas) la simulation">ⓘ</button></div>';
   $('capMore').innerHTML = ni('api', 'API') + ni('code', 'Code') + ni('web', 'Web') + ni('sens', 'Capteurs') + ni('act', 'Actionneurs');
   $('capMeta').textContent = used.length + ' proposé(s) au modèle';
   /* ---------- INSTRUCTIONS ---------- */
@@ -13309,8 +13268,7 @@ const NX_PAGES = {
   vectors: ['cube', 'Carte des vecteurs', 'Chaque point représente un passage. La recherche compare toutes les dimensions.', 'docs', 'sql'],
   sql: ['stack', 'Laboratoire SQL', 'Interroger une copie des données avec SQLite. Le RAG utilise son propre index.', 'vectors', 'docs'],
   memory: ['stack', 'Mémoires de l’IA', 'Observer ce qui reste entre deux conversations et ce qui revient dans le contexte.', 'history', 'infer'],
-  tools: ['config', 'Outils locaux', 'Examiner les arguments, les autorisations et le résultat d’un appel JavaScript.', 'moodle', 'circuits'],
-  moodle: ['exchange', 'Moodle DEV', 'Projet de connecteur pédagogique de type MCP.', 'docs', 'tools'],
+  tools: ['config', 'Outils locaux', 'Examiner les arguments, les autorisations et le résultat d’un appel JavaScript.', 'tools', 'circuits'],
   circuits: ['diagram', 'Circuits', 'Assembler plusieurs étapes et vérifier les entrées avant l’exécution.', 'tools', 'exercises'],
   exercises: ['flask', 'Exercices', 'Choisir une expérience et confronter une hypothèse aux mesures.', 'infer', 'scenarios'],
   scenarios: ['diagram', 'Scénarios', 'Rejouer les étapes d’un atelier à partir d’un fichier JSON de confiance.', 'exercises', 'models']
