@@ -49,10 +49,11 @@ Trois zones : configuration à gauche, rejeu 3D au centre, retour du modèle à 
 - 03 Entraînement : séparation 80/20 (fixe, comme en 6.3), nombre de passes, taille du modèle. Limite de 60 000 lignes affichée.
 - Bouton « Entraîner » : grisé tant qu'aucun essai n'est chargé.
 
-**B2 · Rejeu de la trajectoire (3D)** — **bloqué par une question de données** (Q1).
-- Le firmware actuel ne journalise ni position ni cap : il n'existe aucune trajectoire réelle à rejouer en 3D.
-- Option retenue pour la maquette, à valider : un véhicule schématique dont l'état (direction, traction, frein) est reconstruit à partir des commandes journalisées. Chaque image est étiquetée **ILL**, et l'écran dit en clair « position non mesurée ».
-- Le rejeu 3D réel ne sera présenté que lorsqu'un champ de position existera dans le CSV.
+**B2 · Rejeu schématique reconstruit (3D)** — choix de Lo : « Schéma reconstruit d'abord ».
+- Le firmware actuel ne journalise ni position ni cap. Le rejeu n'est donc pas une trajectoire mesurée.
+- Le véhicule schématique est reconstruit à partir de `commande_direction` et `commande_traction` : direction, sens de traction, freinage.
+- Chaque image est étiquetée **ILL** et le titre de l'écran porte la mention « reconstruit à partir des commandes, position non mesurée ».
+- Étape ultérieure, hors de ce lot : une position réelle, qui demande d'ajouter un champ au CSV et de modifier le firmware.
 - Contrôles : lecture / pause, curseur temporel, vitesse 0,5× / 1× / 2×. Pas de caméra animée.
 
 **B3 · Retour du modèle**
@@ -189,7 +190,7 @@ Format et structure du modèle 3D d'origine ; logiciel de clonage vocal déjà u
 
 ## 6. Questions ouvertes
 
-- **Q1 · Trajectoire** : faut-il ajouter une position ou un cap au CSV (changement de format du firmware), ou se limiter à un rejeu schématique des commandes ? *Impact : architecture des données, firmware.*
+- **Q1 · Trajectoire** : **tranchée par Lo** : rejeu schématique reconstruit d'abord (B2). La position réelle viendra plus tard, sans date fixée.
 - **Q2 · Avatar** : la spécification est reprise en section 5. Décisions ouvertes en 5.8 (format du GLB, outil de clonage, moteur TTS).
 - **Q3 · Deux usages du CSV** : un CSV d'essai et un CSV de document doivent-ils rester distincts dans l'interface (recommandé) ?
 - **Q4 · Source directe** : la lecture en direct du port série (Web Serial, navigateur Chromium seulement) est-elle voulue pour cette version, ou seul le fichier suffit ?
