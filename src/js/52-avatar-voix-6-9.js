@@ -47,6 +47,7 @@ async function avvKokoro() {
   avvStatus('Chargement de Kokoro : au premier usage, téléchargement du modèle (connexion requise).');
   if (!AVV.lib) AVV.lib = await import(AVV_LIB);
   AVV.tts = await AVV.lib.KokoroTTS.from_pretrained(AVV_MODEL, {dtype: 'q8', device: 'wasm'});
+  try { localStorage.setItem(KOKORO_KEY, '1'); } catch {}
   return AVV.tts;
 }
 /* Moteur MMS-TTS français : même chemin que « Lire la réponse ». Refusé si le pack n'est pas téléchargé. */
@@ -180,3 +181,39 @@ avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
   const b = $('avCfgBtn'); if (!b) return;
   b.addEventListener('click', avgRefreshGuide);
 })();
+/* ---------- Kokoro dans Modèles et moteurs et dans Téléchargement (6.12) ----------
+   Kokoro n'est pas un pack de fichiers NEXUS : transformers.js le télécharge et le range dans le cache du navigateur.
+   « Préparer » lance ce téléchargement (une fois) ; l'état est mémorisé après succès. Taille : N.D. */
+const KOKORO_KEY = 'nexus.kokoroReady';
+function kokoroState() {
+  if (AVV.tts) return {code: 'en mémoire', txt: 'En mémoire · prêt à lire'};
+  if (AVV.preparing) return {code: 'chargement', txt: 'Téléchargement en cours (connexion requise)…'};
+  if (AVV.error) return {code: 'erreur', txt: 'Erreur : ' + AVV.error};
+  let ok = false; try { ok = localStorage.getItem(KOKORO_KEY) === '1'; } catch {}
+  return ok ? {code: 'prêt', txt: 'Téléchargé dans le navigateur · se charge au premier essai'}
+            : {code: 'non téléchargé', txt: 'Non téléchargé · « Préparer » (connexion requise, une fois)'};
+}
+async function kokoroPrepare() {
+  if (AVV.tts || AVV.preparing) return;
+  AVV.preparing = true; AVV.error = ''; kokoroRefresh();
+  try { await avvKokoro(); try { localStorage.setItem(KOKORO_KEY, '1'); } catch {} avvStatus('Kokoro 82M prêt.', 'ok'); }
+  catch (e) { AVV.error = (e && e.message) || String(e); avvStatus('Kokoro : ' + AVV.error, 'err'); }
+  AVV.preparing = false; kokoroRefresh();
+}
+function kokoroRowHtml() {
+  const k = kokoroState();
+  return '<div class="mm-choice mm-option mm-model kokoro-row" data-state="' + (k.code === 'en mémoire' ? 'loaded' : k.code === 'erreur' ? 'error' : '') + '"><b>Kokoro 82M</b><span class="mm-meta">voix anglaises · ' + esc(k.txt) + ' · taille N.D.</span>'
+    + (AVV.tts ? '' : '<button type="button" class="mm-go" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Préparer ›</button>') + '</div>';
+}
+function kokoroDlHtml() {
+  const k = kokoroState();
+  return '<div class="frow kokoro-dl"><b>Kokoro 82M</b> <span>' + esc(k.txt) + ' · taille N.D.</span>'
+    + (AVV.tts ? '' : ' <button type="button" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Préparer</button>') + '</div>';
+}
+function kokoroRefresh() {
+  const dl = $('kokoroDl'); if (dl) dl.innerHTML = kokoroDlHtml();
+  if (S.view === 'models' && typeof mmRender === 'function') mmRender(true);
+  avgRefreshGuide();
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-kokoro-prep]')) kokoroPrepare(); });
+(function kokoroInit() { const dl = $('kokoroDl'); if (dl) dl.innerHTML = kokoroDlHtml(); })();
