@@ -1,18 +1,18 @@
 /* =====================================================================
-   NEXUS 6.6 · voiture 3D (rejeu) dans la vue Entraînement.
-   Charge le robot suiveur (GLB, assets/car/) avec three.js déjà inclus (NXThree) et rejoue le CSV
-   chargé dans la vue : colonnes t_ms, commande_traction, commande_direction.
+   NEXUS 6.6 · voiture 3D (rejeu) dans la vue Entraînement, et « Charger le projet ».
+   Charge le robot suiveur (GLB, assets/car/ ou celui du projet) avec three.js déjà inclus (NXThree)
+   et rejoue le CSV chargé dans la vue : colonnes t_ms, commande_traction, commande_direction.
    La trajectoire est SCHÉMATIQUE : la position n'est pas mesurée. Elle est intégrée à partir des
-   commandes, avec deux hypothèses écrites (CAR_V_MAX, CAR_STEER_MAX). Pas de capteur simulé,
-   pas de collision, pas de contrôle moteur. Si une commande dépasse 1 en valeur absolue, la colonne
-   entière est ramenée à [-1 ; 1] par son maximum absolu.
+   commandes, avec des hypothèses écrites (vitesse max, braquage) qu'un projet peut remplacer.
+   Pas de capteur simulé, pas de collision, pas de contrôle moteur.
+   Un projet est un dossier contenant projet.json (format nexus-projet-voiture), le CSV et, en option, le GLB.
    ===================================================================== */
-const CAR_URL = 'assets/car/robot-suiveur.glb';
-const CAR_V_MAX = 0.3;                      // m/s pour une commande de traction de 1 : HYPOTHÈSE, non mesurée
-const CAR_STEER_MAX = 18 * Math.PI / 180;   // rad pour une commande de direction de 1 (valeur du README du modèle)
-const CAR_WHEELBASE = 0.103;                // m, empattement (README du modèle)
-const CAR_WHEEL_R = 0.019;                  // m, rayon des roues (README du modèle)
-const CAR = {loaded: false, loading: false, renderer: null, scene: null, camera: null, root: null, nodes: null, line: null, path: null, playing: false, raf: 0, t0: 0};
+let CAR_URL = 'assets/car/robot-suiveur.glb';
+let CAR_V_MAX = 0.3;                        // m/s pour une commande de traction de 1 : HYPOTHÈSE, non mesurée
+let CAR_STEER_MAX = 18 * Math.PI / 180;     // rad pour une commande de direction de 1 (valeur du README du modèle)
+let CAR_WHEELBASE = 0.103;                  // m, empattement (README du modèle)
+let CAR_WHEEL_R = 0.019;                    // m, rayon des roues (README du modèle)
+const CAR = {loaded: false, loading: false, renderer: null, scene: null, camera: null, root: null, nodes: null, line: null, path: null, playing: false, raf: 0, t0: 0, objUrl: null, projectName: ''};
 
 /* Nombre au format français ou anglais ; NaN si non numérique */
 function carNum(v) {
@@ -57,13 +57,42 @@ function carIndexAt(pts, s) {
   return lo;
 }
 
+/* Lit projet.json. Pure (testée sans DOM). Retour : {ok, nom, donnees, modele, reglages} ou {err}. */
+function carParseManifest(text) {
+  let m;
+  try { m = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch (e) { return {err: 'projet.json illisible (JSON invalide)'}; }
+  if (!m || m.format !== 'nexus-projet-voiture') return {err: 'format inconnu (attendu : nexus-projet-voiture)'};
+  const safe = p => typeof p === 'string' && p.length > 0 && !p.startsWith('/') && !p.split('/').includes('..');
+  if (!safe(m.donnees)) return {err: 'champ « donnees » absent ou chemin non valide (ex. « donnees/essai.csv »)'};
+  if (m.modele !== undefined && m.modele !== null && m.modele !== '' && !safe(m.modele)) return {err: 'champ « modele » : chemin non valide'};
+  const s = m.voiture || {};
+  const bornes = [
+    ['vitesse_max_ms', 'vmax', 0.01, 2], ['braquage_max_deg', 'braquage', 1, 45],
+    ['empattement_m', 'empattement', 0.05, 0.3], ['rayon_roue_m', 'rayon', 0.005, 0.1]];
+  const reglages = {};
+  const base = {vitesse_max_ms: CAR_V_MAX, braquage_max_deg: CAR_STEER_MAX * 180 / Math.PI, empattement_m: CAR_WHEELBASE, rayon_roue_m: CAR_WHEEL_R};
+  for (const [cle, nom, lo, hi] of bornes) {
+    const v = s[cle] === undefined ? base[cle] : s[cle];
+    if (typeof v !== 'number' || !(v >= lo && v <= hi)) return {err: 'réglage « ' + cle + ' » hors de ' + lo + ' à ' + hi};
+    reglages[nom] = v;
+  }
+  return {ok: true, nom: String(m.nom || ''), donnees: m.donnees, modele: m.modele || null, reglages};
+}
+
+/* Applique les réglages d'un projet (ou les valeurs par défaut) aux constantes du rejeu. */
+function carApplySettings(r) {
+  CAR_V_MAX = r.vmax;
+  CAR_STEER_MAX = r.braquage * Math.PI / 180;
+  CAR_WHEELBASE = r.empattement;
+  CAR_WHEEL_R = r.rayon;
+}
+
 function carNote(text, cls = '') { const n = $('carNote'); if (n) { n.textContent = text; n.className = 'mini' + (cls ? ' ' + cls : ''); } }
 function carButtons() {
-  const ok = CAR.loaded && !!TR.raw;
   if ($('carLoad')) $('carLoad').disabled = CAR.loaded || CAR.loading;
   if ($('carPlay')) $('carPlay').disabled = !CAR.loaded || CAR.playing || !TR.raw;
   if ($('carStop')) $('carStop').disabled = !CAR.playing;
-  return ok;
+  if ($('carProj')) $('carProj').disabled = CAR.loading;
 }
 
 /* Pose du robot au point p : position et lacet du nœud RobotSuiveur, rotation des roues, braquage. */
@@ -105,7 +134,7 @@ async function carLoad() {
     scene.add(new THREE.HemisphereLight(0xffffff, 0x223343, 1.6));
     const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(0.6, 1.2, 0.8); scene.add(key);
     scene.add(new THREE.GridHelper(1, 20, 0x28617a, 0x143344));
-    const gltf = await new Promise((ok, ko) => new GLTFLoader().load(CAR_URL, ok, undefined, ko));
+    const gltf = await new Promise((ok, ko) => new GLTFLoader().load(CAR.url || CAR_URL, ok, undefined, ko));
     scene.add(gltf.scene);
     const root = gltf.scene.getObjectByName('RobotSuiveur');
     if (!root) throw new Error('nœud RobotSuiveur absent du GLB.');
@@ -117,7 +146,7 @@ async function carLoad() {
     }
     Object.assign(CAR, {renderer, scene, camera, root, nodes, loaded: true});
     carApply({x: 0, z: 0, phi: 0, delta: 0, sd: 0});
-    carNote('Robot chargé. Choisir un CSV dans Entraînement, puis Rejouer.', 'ok');
+    carNote(TR.raw ? 'Robot chargé. Rejouer le CSV est prêt.' : 'Robot chargé. Choisir un CSV dans Entraînement, puis Rejouer.', 'ok');
   } catch (e) {
     carNote('Voiture 3D non chargée' + (e && e.message ? ' (' + e.message + ')' : '') + '.', 'err');
   } finally { CAR.loading = false; carButtons(); }
@@ -154,10 +183,41 @@ function carStop(finished = false) {
   if (finished) carNote('Rejeu terminé · position non mesurée.', 'ok');
 }
 
+/* Charge un projet choisi comme dossier : projet.json, CSV (dans Entraînement), GLB (dans la voiture), réglages. */
+async function carProjectPick(files) {
+  const map = new Map();
+  for (const f of files) {
+    const parts = (f.webkitRelativePath || f.name).split('/');
+    map.set(parts.slice(1).join('/') || f.name, f);   // on retire le dossier racine
+  }
+  const mf = map.get('projet.json');
+  if (!mf) { carNote('Projet refusé : projet.json absent à la racine du dossier choisi.', 'err'); return; }
+  const r = carParseManifest(await mf.text());
+  if (!r.ok) { carNote('Projet refusé : ' + r.err, 'err'); return; }
+  const csvF = map.get(r.donnees);
+  if (!csvF) { carNote('Projet refusé : le CSV « ' + r.donnees + ' » est absent du dossier.', 'err'); return; }
+  const glbF = r.modele ? map.get(r.modele) : null;
+  if (r.modele && !glbF) { carNote('Projet refusé : le modèle « ' + r.modele + ' » est absent du dossier.', 'err'); return; }
+  carStop(false);
+  carApplySettings(r.reglages);
+  trLoad(await csvF.text(), csvF.name, null);
+  if (glbF) {
+    if (CAR.objUrl) URL.revokeObjectURL(CAR.objUrl);
+    CAR.objUrl = URL.createObjectURL(glbF); CAR.url = CAR.objUrl;
+  } else { CAR.url = CAR_URL; }
+  if (CAR.renderer) { CAR.renderer.dispose(); }
+  Object.assign(CAR, {loaded: false, renderer: null, scene: null, camera: null, root: null, nodes: null, line: null, projectName: r.nom || csvF.name});
+  await carLoad();
+  if (CAR.loaded) carNote('Projet « ' + CAR.projectName + ' » chargé : ' + TR.note + '. Rejouer le CSV est prêt.', 'ok');
+  carButtons();
+}
+
 (function carBind() {
   const b = $('carLoad'); if (!b) return;
   b.onclick = carLoad;
   $('carPlay').onclick = carPlay;
   $('carStop').onclick = () => carStop(false);
+  $('carProj').onclick = () => $('carProjPick').click();
+  $('carProjPick').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; if (fs.length) carProjectPick(fs); };
   carButtons();
 })();
