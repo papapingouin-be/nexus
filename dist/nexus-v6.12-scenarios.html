@@ -2568,7 +2568,7 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   <div class="av-host" id="avHost" hidden></div>
   <div class="av-tools"><button type="button" id="avLoadBtn">Charger la tête de test</button><button type="button" id="avVisemeBtn" hidden>Tester les déformations</button></div>
   <p class="av-status" id="avStatus" role="status"></p>
-  <div class="av-tools"><button type="button" id="avVoiceTest">Dire la phrase de test</button><button type="button" id="avVoiceStop" hidden>Arrêter la voix</button><label class="av-check"><input type="checkbox" id="avAutoRead"> Lire les réponses</label></div>
+  <div class="av-tools"><button type="button" id="avVoiceTest">Dire la phrase de test</button><button type="button" id="avVoiceStop" hidden>Arrêter la voix</button><label class="av-check"><input type="checkbox" id="avAutoRead" checked> Lire les réponses</label></div>
   <p class="av-status" id="avVoiceStatus" role="status"></p>
   <button type="button" id="avCfgBtn" title="Voix, moteur et état : Modèles et moteurs">⚙ Voix et moteurs (Modèles et moteurs)</button>
  </section>
@@ -18546,7 +18546,7 @@ function avSend(ev) {
   const f = $('avForm'); if (!f) return;
   f.addEventListener('submit', avSend);
   $('avInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
-  $('avStop').onclick = () => stopRun();
+  $('avStop').onclick = () => { stopRun(); if (typeof avvStop === 'function') avvStop(); };
   $('avCfgBtn').onclick = () => mmOpen('tts');
 })();
 /* =====================================================================
@@ -18830,12 +18830,12 @@ function avgRefreshRest() {
   set('avgGuideAudio', AVV.playing
     ? '<b>En cours.</b> Lecture de la voix (' + (AVV.engine === 'mms' ? 'MMS-TTS' : 'Kokoro') + ').'
     : (ready ? '<b>Prête ✓</b> Voix chargée. « Dire la phrase de test » ou « Lire les réponses ».'
-             : '<b>Prête.</b> La voix se charge au premier essai.'));
+             : '<b>Manquante.</b> La voix n’est pas chargée : la charger dans Modèles et moteurs › Texte → parole.'));
   set('avgGuideLips', !AVG.loaded
     ? '<b>En attente.</b> Charger la tête de test dans la vue Avatar.'
     : (ready
       ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
-      : '<b>Prête.</b> La mâchoire suivra la voix dès la première lecture. Approximative, pas de phonèmes.'));
+      : '<b>En attente de voix.</b> Pas de mouvement tant que la voix n’est pas chargée. Approximative, pas de phonèmes.'));
 }
 const _avgRefreshGuideBase = avgRefreshGuide;
 avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
@@ -18859,7 +18859,7 @@ async function kokoroPrepare() {
   catch (e) { AVV.error = (e && e.message) || String(e); }
   AVV.preparing = false; kokoroRefresh();
 }
-const kokoroLabel = st => (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[st.code]) || st.code;
+function kokoroLabel(st) { return (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[st.code]) || st.code; }
 /* Ligne du catalogue de Modèles et moteurs (même forme que les autres modèles). */
 function kokoroRowHtml() {
   const k = kokoroState();
