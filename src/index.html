@@ -181,10 +181,10 @@
   <dl class="av-guide">
    <dt>1 · Modèle IA</dt><dd><span id="avgGuideModel"><b>Requis.</b> Charger un modèle dans Modèles et moteurs.</span> <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
    <dt>2 · Avatar</dt><dd><span id="avgGuideHead"><b>Test.</b> Cliquer « Charger la tête de test » dans la vue.</span></dd>
-   <dt>3 · Moteur vocal</dt><dd><label>Moteur <select id="avEngine"><option value="kokoro">Kokoro 82M (anglais, connexion au 1er usage)</option><option value="mms">MMS-TTS français (local, Modèles et moteurs)</option></select></label> <label>Voix <select id="avVoice"></select></label><br><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
-   <dt>5 · Langue</dt><dd><span id="avgGuideLang">Anglais (voix Kokoro af_heart).</span></dd>
+   <dt>3 · Moteur vocal</dt><dd><label>Moteur <select id="avEngine"><option value="mms" selected>MMS-TTS français (défaut, local, Modèles et moteurs)</option><option value="kokoro">Kokoro 82M (voix non françaises, connexion au 1er usage)</option></select></label> <label>Voix <select id="avVoice"></select></label><br><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
+   <dt>5 · Langue</dt><dd><span id="avgGuideLang">Français (MMS-TTS).</span></dd>
    <dt>6 · Sortie audio</dt><dd><span id="avgGuideAudio"><b>Prête.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</span></dd>
-   <dt>7 · Synchronisation labiale</dt><dd><span id="avgGuideLips"><b>En attente.</b> Tête et voix chargées. Approximative : amplitude du son, pas les phonèmes.</span></dd>
+   <dt>7 · Synchronisation labiale</dt><dd><span id="avgGuideLips"><b>En attente.</b> Charger la tête de test.</span></dd>
    <dt>8 · Animation</dt><dd><span id="avgGuideAnim">Aucune animation décorative : la tête ne bouge que pendant la lecture.</span></dd>
   </dl>
   <button type="button" id="avDemoBtn">Configuration de démonstration</button>

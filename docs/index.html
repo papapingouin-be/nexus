@@ -2576,10 +2576,10 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   <dl class="av-guide">
    <dt>1 · Modèle IA</dt><dd><span id="avgGuideModel"><b>Requis.</b> Charger un modèle dans Modèles et moteurs.</span> <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
    <dt>2 · Avatar</dt><dd><span id="avgGuideHead"><b>Test.</b> Cliquer « Charger la tête de test » dans la vue.</span></dd>
-   <dt>3 · Moteur vocal</dt><dd><label>Moteur <select id="avEngine"><option value="kokoro">Kokoro 82M (anglais, connexion au 1er usage)</option><option value="mms">MMS-TTS français (local, Modèles et moteurs)</option></select></label> <label>Voix <select id="avVoice"></select></label><br><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
-   <dt>5 · Langue</dt><dd><span id="avgGuideLang">Anglais (voix Kokoro af_heart).</span></dd>
+   <dt>3 · Moteur vocal</dt><dd><label>Moteur <select id="avEngine"><option value="mms" selected>MMS-TTS français (défaut, local, Modèles et moteurs)</option><option value="kokoro">Kokoro 82M (voix non françaises, connexion au 1er usage)</option></select></label> <label>Voix <select id="avVoice"></select></label><br><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
+   <dt>5 · Langue</dt><dd><span id="avgGuideLang">Français (MMS-TTS).</span></dd>
    <dt>6 · Sortie audio</dt><dd><span id="avgGuideAudio"><b>Prête.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</span></dd>
-   <dt>7 · Synchronisation labiale</dt><dd><span id="avgGuideLips"><b>En attente.</b> Tête et voix chargées. Approximative : amplitude du son, pas les phonèmes.</span></dd>
+   <dt>7 · Synchronisation labiale</dt><dd><span id="avgGuideLips"><b>En attente.</b> Charger la tête de test.</span></dd>
    <dt>8 · Animation</dt><dd><span id="avgGuideAnim">Aucune animation décorative : la tête ne bouge que pendant la lecture.</span></dd>
   </dl>
   <button type="button" id="avDemoBtn">Configuration de démonstration</button>
@@ -12864,7 +12864,7 @@ function renderDossierBtn() {
   };
   renderDossierBtn();
 })();
-const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false, engine: 'kokoro', voice: 'af_heart'};
+const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false, engine: 'mms', voice: 'af_heart'};
 const KOKORO_KEY = 'nexus.kokoroReady';
 /* =====================================================================
    NEXUS 6.0 · « Modèles et moteurs » : l'unique endroit où l'on choisit
@@ -18793,8 +18793,8 @@ function avgRefreshGuide() {
     : '<b>Test.</b> Pas encore chargée. Cliquer « Charger la tête de test » dans la vue.');
   set('avgGuideVoice', avvVoiceLine());
   set('avgGuideLang', AVV.engine === 'mms'
-    ? 'Français (MMS-TTS français).'
-    : 'Anglais (voix Kokoro ' + esc(AVV.voice) + '). Voix française ff_siwis non branchée.');
+    ? 'Français (MMS-TTS).'
+    : 'Voix non françaises (Kokoro). Le français passe par MMS-TTS ; ff_siwis non branchée.');
 }
 /* Ligne 3 : moteur, appareil, état. Taille : N.D. (non mesurée ici). */
 function avvVoiceLine() {
@@ -18814,9 +18814,11 @@ function avgRefreshRest() {
     ? '<b>En cours.</b> Lecture de la voix (' + (AVV.engine === 'mms' ? 'MMS-TTS' : 'Kokoro') + ').'
     : (ready ? '<b>Prête ✓</b> Voix chargée. « Dire la phrase de test » ou « Lire les réponses ».'
              : '<b>Prête.</b> La voix se charge au premier essai.'));
-  set('avgGuideLips', (AVG.loaded && ready)
-    ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
-    : '<b>En attente.</b> Tête et voix doivent être chargées. Approximative : amplitude du son, pas les phonèmes.');
+  set('avgGuideLips', !AVG.loaded
+    ? '<b>En attente.</b> Charger la tête de test.'
+    : (ready
+      ? '<b>Active ✓</b> La mâchoire suit l’amplitude du son. Approximative, pas de phonèmes.'
+      : '<b>Prête.</b> La mâchoire suivra la voix dès la première lecture. Approximative, pas de phonèmes.'));
 }
 const _avgRefreshGuideBase = avgRefreshGuide;
 avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };

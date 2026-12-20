@@ -1,4 +1,4 @@
-const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false, engine: 'kokoro', voice: 'af_heart'};
+const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false, engine: 'mms', voice: 'af_heart'};
 const KOKORO_KEY = 'nexus.kokoroReady';
 /* =====================================================================
    NEXUS 6.0 · « Modèles et moteurs » : l'unique endroit où l'on choisit
