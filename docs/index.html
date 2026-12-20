@@ -3296,7 +3296,7 @@ La requête SQL filtre les lignes d'une table.</textarea>
 </main>
 <main id="viewScen" class="view" hidden></main>
 <main id="viewAcq" hidden>
- <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p><button id="hfRestore" hidden>↺ Restaurer la présélection</button></section>
+ <section class="box"><span class="ttl">◉ CATALOGUE</span><div id="acqPacks"></div><div id="kokoroDl"></div><p class="mini">SmolLM2 135M Q4 est la référence du projet pour la génération. Les encodeurs MiniLM et E5 ont leurs URL et licences vérifiées (voir Embedding → Catalogue encodeurs). Les autres LLM restent <b>non vérifiés</b>.</p><button id="hfRestore" hidden>↺ Restaurer la présélection</button></section>
  <section class="box"><span class="ttl">⇣ FICHIERS DU PACK</span><span class="meta" id="acqMeta"></span><div id="acqFiles"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="dlGo">⇣ Télécharger les manquants</button><button id="dlStop" disabled>■ Interrompre</button></div><div class="mini" id="dlMsg"></div><p class="mini">Chaque lien ouvre le fichier sur Hugging Face pour un téléchargement manuel si l'écriture directe est bloquée (CORS, permission). Déposez ensuite les fichiers dans le dossier et importez-le.</p></section>
  <section class="box"><span class="ttl">▱ STOCKAGE LOCAL</span><button id="acqDest">▱ Choisir le dossier (lecture/écriture)</button><button id="acqImport">＋ Importer un dossier existant</button><button id="acqFilesBtn">＋ Importer des fichiers</button><div class="mini" id="acqDisk"></div><button id="acqLoad">▶ Charger en RAM</button><p class="mini">Le navigateur n'accède qu'au dossier que vous autorisez. NEXUS ne parcourt pas le disque.</p></section>
  <section class="box" id="hfBox"><span class="ttl">◇ HUGGING FACE · LLM COMPATIBLES</span><span class="meta">aucun appel réseau sans clic</span><p class="mini">Recherche les dépôts Transformers.js « text-generation » qui contiennent les fichiers que NEXUS charge : <code>onnx/model_q4.onnx</code>, <code>config.json</code>, <code>tokenizer.json</code>, <code>tokenizer_config.json</code>. Un modèle ajouté est <b>non vérifié</b> : son format est conforme, son fonctionnement dans NEXUS n'est pas garanti. ✕ retire un LLM du catalogue sans effacer ses fichiers.</p><div style="display:flex;gap:6px"><input id="hfQ" placeholder="ex. qwen, smol, phi, gemma" style="flex:1"><button id="hfGo">⌕ Rechercher</button></div><div class="mini" id="hfMsg"></div><div id="hfResults"></div></section>
@@ -13049,7 +13049,7 @@ function mmControlsHtml() {
     if (!ok) return '<div class="mm-choice mm-option mm-model mm-unavailable"><b>' + esc(mmShort(p)) + '</b>' + (runtimeReady() || isComplete(p) ? '' : '') +
       '<button type="button" class="mm-go" data-mmdl="' + esc(p.id) + '" title="Ouvrir Téléchargement sur ce modèle">' + (isComplete(p) ? 'runtime manquant ›' : 'Télécharger ›') + '</button></div>';
     return '<label class="mm-choice mm-option mm-model" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><input class="mm-sr" type="radio" name="mmModel" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>' + esc(mmShort(p)) + '</b><span class="mm-meta">' + esc(meta) + '</span></label>';
-  }).join('') + (rest.length ? '<div class="mm-choice mm-option mm-model mm-more"><span>' + rest.length + ' autre' + (rest.length > 1 ? 's' : '') + ' modèle' + (rest.length > 1 ? 's' : '') + ' au catalogue</span><button type="button" class="mm-go" data-mmdl="' + esc(rest[0].id) + '" title="' + esc(rest.map(mmShort).join(', ')) + '">Téléchargement ›</button></div>' : '') + ('<label class="mm-choice mm-option mm-model"><input class="mm-sr" type="radio" name="mmModel" value=""' + (cur === '' ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>Aucun</b><span class="mm-meta">rien ne se charge</span></label>');
+  }).join('') + (t.id === 'tts' && typeof kokoroRowHtml === 'function' ? kokoroRowHtml() : '') + (rest.length ? '<div class="mm-choice mm-option mm-model mm-more"><span>' + rest.length + ' autre' + (rest.length > 1 ? 's' : '') + ' modèle' + (rest.length > 1 ? 's' : '') + ' au catalogue</span><button type="button" class="mm-go" data-mmdl="' + esc(rest[0].id) + '" title="' + esc(rest.map(mmShort).join(', ')) + '">Téléchargement ›</button></div>' : '') + ('<label class="mm-choice mm-option mm-model"><input class="mm-sr" type="radio" name="mmModel" value=""' + (cur === '' ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>Aucun</b><span class="mm-meta">rien ne se charge</span></label>');
   const modelHint = locked ? 'Décharger le modèle pour en changer.' : !runtimeReady() && t.id !== 'txt' ? 'Runtime Transformers.js absent : il se télécharge dans Téléchargement.' : t.id === 'txt' && eng !== 'onnx' ? 'Le moteur ' + (eng === 'wllama' ? 'wllama' : 'WebLLM') + ' prend Qwen3 sur le réseau (cache du navigateur).' : 'Taille : fichiers présents dans le dossier.';
   /* 03 · moteurs : tous visibles ; ceux qui ne servent pas cette transformation restent verrouillés */
   const engines = MM_ENGINES.map(e => {
@@ -18690,6 +18690,7 @@ async function avvKokoro() {
   avvStatus('Chargement de Kokoro : au premier usage, téléchargement du modèle (connexion requise).');
   if (!AVV.lib) AVV.lib = await import(AVV_LIB);
   AVV.tts = await AVV.lib.KokoroTTS.from_pretrained(AVV_MODEL, {dtype: 'q8', device: 'wasm'});
+  try { localStorage.setItem(KOKORO_KEY, '1'); } catch {}
   return AVV.tts;
 }
 /* Moteur MMS-TTS français : même chemin que « Lire la réponse ». Refusé si le pack n'est pas téléchargé. */
@@ -18823,6 +18824,42 @@ avgRefreshGuide = function () { _avgRefreshGuideBase(); avgRefreshRest(); };
   const b = $('avCfgBtn'); if (!b) return;
   b.addEventListener('click', avgRefreshGuide);
 })();
+/* ---------- Kokoro dans Modèles et moteurs et dans Téléchargement (6.12) ----------
+   Kokoro n'est pas un pack de fichiers NEXUS : transformers.js le télécharge et le range dans le cache du navigateur.
+   « Préparer » lance ce téléchargement (une fois) ; l'état est mémorisé après succès. Taille : N.D. */
+const KOKORO_KEY = 'nexus.kokoroReady';
+function kokoroState() {
+  if (AVV.tts) return {code: 'en mémoire', txt: 'En mémoire · prêt à lire'};
+  if (AVV.preparing) return {code: 'chargement', txt: 'Téléchargement en cours (connexion requise)…'};
+  if (AVV.error) return {code: 'erreur', txt: 'Erreur : ' + AVV.error};
+  let ok = false; try { ok = localStorage.getItem(KOKORO_KEY) === '1'; } catch {}
+  return ok ? {code: 'prêt', txt: 'Téléchargé dans le navigateur · se charge au premier essai'}
+            : {code: 'non téléchargé', txt: 'Non téléchargé · « Préparer » (connexion requise, une fois)'};
+}
+async function kokoroPrepare() {
+  if (AVV.tts || AVV.preparing) return;
+  AVV.preparing = true; AVV.error = ''; kokoroRefresh();
+  try { await avvKokoro(); try { localStorage.setItem(KOKORO_KEY, '1'); } catch {} avvStatus('Kokoro 82M prêt.', 'ok'); }
+  catch (e) { AVV.error = (e && e.message) || String(e); avvStatus('Kokoro : ' + AVV.error, 'err'); }
+  AVV.preparing = false; kokoroRefresh();
+}
+function kokoroRowHtml() {
+  const k = kokoroState();
+  return '<div class="mm-choice mm-option mm-model kokoro-row" data-state="' + (k.code === 'en mémoire' ? 'loaded' : k.code === 'erreur' ? 'error' : '') + '"><b>Kokoro 82M</b><span class="mm-meta">voix anglaises · ' + esc(k.txt) + ' · taille N.D.</span>'
+    + (AVV.tts ? '' : '<button type="button" class="mm-go" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Préparer ›</button>') + '</div>';
+}
+function kokoroDlHtml() {
+  const k = kokoroState();
+  return '<div class="frow kokoro-dl"><b>Kokoro 82M</b> <span>' + esc(k.txt) + ' · taille N.D.</span>'
+    + (AVV.tts ? '' : ' <button type="button" data-kokoro-prep="1"' + (AVV.preparing ? ' disabled' : '') + '>Préparer</button>') + '</div>';
+}
+function kokoroRefresh() {
+  const dl = $('kokoroDl'); if (dl) dl.innerHTML = kokoroDlHtml();
+  if (S.view === 'models' && typeof mmRender === 'function') mmRender(true);
+  avgRefreshGuide();
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-kokoro-prep]')) kokoroPrepare(); });
+(function kokoroInit() { const dl = $('kokoroDl'); if (dl) dl.innerHTML = kokoroDlHtml(); })();
 /* =====================================================================
    NEXUS 6.6 · voiture 3D (rejeu) dans la vue Entraînement, et « Charger le projet ».
    Charge le robot suiveur (GLB, assets/car/ ou celui du projet) avec three.js déjà inclus (NXThree)
