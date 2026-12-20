@@ -184,7 +184,14 @@ async function extractFile(f, onPage) {
   const ext = (f.name.split('.').pop() || '').toLowerCase();
   if (ext === 'pdf') { if (!toolActive('pdf')) throw Error('outil PDF non chargé (Téléchargement → Outils documentaires)'); return await pdfExtract(f, onPage); }
   if (OCR_EXT.includes(ext)) { if (!toolActive('ocr')) throw Error('outil OCR non chargé (Téléchargement → Outils documentaires)'); const r = await ocrImage(f); return {text: r.text, how: 'OCR · Tesseract.js 5.1.1 · eng+fra · confiance ' + Math.round(r.conf) + ' %', warn: r.conf < 60 ? 'confiance OCR faible : relire le texte extrait' : null}; }
-  if (!TEXT_EXT.includes(ext)) throw Error('extraction non disponible dans le navigateur pour « .' + ext + ' » (DOCX… exige une bibliothèque non incluse) : convertir en texte');
+  if (AUDIO_EXT.includes(ext)) throw Error('audio « .' + ext + ' » : transcription non reliée à Mes documents dans cette version');
+  if (OFFICE_EXT.includes(ext)) return await officeExtract(f, ext);
+  if (ext === 'csv' || ext === 'tsv') return csvToText(await f.text(), ext === 'tsv' ? '\t' : null);
+  if (!TEXT_EXT.includes(ext)) {
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    if (!sniffText(u8)) throw Error('format non lu : « .' + ext + ' » n\'est ni du texte UTF-8, ni un PDF, une image ou un document Office');
+    return {text: new TextDecoder().decode(u8), how: 'texte détecté (UTF-8) · extension .' + ext, warn: null};
+  }
   let text = await f.text(); let how = 'texte UTF-8 (File.text)';
   if (ext === 'html' || ext === 'htm') { const d = new DOMParser().parseFromString(text, 'text/html'); d.querySelectorAll('script,style,noscript').forEach(e => e.remove()); text = d.body?.textContent || ''; how = 'HTML → texte (DOMParser, scripts et styles retirés)'; }
   const bad = (text.match(/�/g) || []).length;

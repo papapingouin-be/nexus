@@ -182,7 +182,7 @@ function courseMap() {
     } else VL.sel = 0;
     nxJump('vectors');
     $('vlReset').click();
-    if (VL.q.last) vlHint('Résultats de Mes cours · cosinus sur ' + dim + ' dimensions. Les points ambre représentent les passages candidats.');
+    if (VL.q.last) vlHint('Résultats de Mes documents · cosinus sur ' + dim + ' dimensions. Les points ambre représentent les passages candidats.');
     else vlModeHelp();
     $('vlPlotBox').scrollIntoView({block:'start'});
   } catch (e) { courseMessage(e.message, true); }

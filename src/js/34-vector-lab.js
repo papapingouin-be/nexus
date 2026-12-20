@@ -119,7 +119,7 @@ function vlDemo() {
 
 /* ---------- Encodeur : celui de NEXUS (vue Embedding), ou une fonction fournie par l'API ---------- */
 function vlEncBlocker(forQuery) {
-  if (forQuery && VL.kind === 'lexical') return 'ces vecteurs TF-IDF utilisent un vocabulaire local. Recherchez des mots ou retournez dans Mes cours.';
+  if (forQuery && VL.kind === 'lexical') return 'ces vecteurs TF-IDF utilisent un vocabulaire local. Recherchez des mots ou retournez dans Mes documents.';
   if (VL.embedder && forQuery) return null;
   if (!E.loaded || !E.info) return 'aucun encodeur chargé (vue Embedding → Charger)';
   if (E.phase !== 'ready') return 'encodeur occupé';

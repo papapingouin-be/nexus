@@ -14,8 +14,8 @@ const DOC_SRC = [
   {id: 'scan', ic: '▧', name: 'PDF scanné', ext: '.pdf · pdf.js + OCR', acc: '.pdf,application/pdf', need: ['pdf', 'ocr']},
   {id: 'img', ic: '◩', name: 'Images · OCR', ext: '.png .jpg .webp .bmp', need: ['ocr']},
   {id: 'example', ic: '✦', name: 'Corpus d\'exemple', ext: '3 textes fictifs (anglais)'},
-  {id: 'docx', ic: 'W', name: 'DOCX', ext: 'non implémenté', na: true},
-  {id: 'office', ic: '▦', name: 'Bureautique', ext: '.odt .xlsx .pptx', na: true},
+  {id: 'office', ic: 'W', name: 'Bureautique', ext: '.docx .odt .odp .xlsx .ods .pptx · ZIP + XML', acc: '.docx,.odt,.odp,.xlsx,.ods,.pptx'},
+  {id: 'any', ic: '∗', name: 'Autre fichier', ext: 'texte UTF-8 détecté, sinon refusé', acc: '*/*'},
   {id: 'web', ic: '⌘', name: 'Page web (URL)', ext: 'téléchargement d\'une page', na: true},
 ];
 const DOC_STATE = {wait: '○ en attente', run: '◌ en cours', ready: '● texte prêt', err: '✗ erreur'};
@@ -23,7 +23,7 @@ let DOCS = [], DOC_N = 0; const DQ = {busy: false, stop: false, sel: null};
 const dDocOf = id => DOCS.find(d => d.id === id);
 function docSrcOk(s) { return !s.na && (s.need || []).every(toolActive); }
 function docKind(name) { const e = (name.split('.').pop() || '').toLowerCase(); return e === 'pdf' ? 'PDF' : OCR_EXT.includes(e) ? 'Image' : e === 'json' ? 'JSON' : e === 'html' || e === 'htm' ? 'HTML' : TEXT_EXT.includes(e) ? 'Texte' : e.toUpperCase() || '?'; }
-function docTool(d) { if (!d.file) return 'saisie'; const k = docKind(d.name); return k === 'PDF' ? (d.how ? (/par OCR/.test(d.how) ? 'pdf.js + OCR' : 'pdf.js') : toolActive('ocr') ? 'pdf.js (+ OCR)' : 'pdf.js') : k === 'Image' ? 'Tesseract.js' : k === 'HTML' ? 'DOMParser' : 'UTF-8'; }
+function docTool(d) { if (!d.file) return 'saisie'; const k = docKind(d.name); return k === 'PDF' ? (d.how ? (/par OCR/.test(d.how) ? 'pdf.js + OCR' : 'pdf.js') : toolActive('ocr') ? 'pdf.js (+ OCR)' : 'pdf.js') : k === 'Image' ? 'Tesseract.js' : k === 'HTML' ? 'DOMParser' : OFFICE_EXT.includes((d.name.split('.').pop() || '').toLowerCase()) ? 'ZIP + XML (navigateur)' : ['csv', 'tsv'].includes((d.name.split('.').pop() || '').toLowerCase()) ? 'CSV → « colonne : valeur »' : 'UTF-8'; }
 function docPaste() {
   popup('Texte collé', '<p><input id="dpName" placeholder="nom du document" style="width:100%;background:#071725;border:1px solid #28617a;padding:4px" value="texte-colle.txt"></p><textarea id="dpText" style="height:40vh"></textarea><p><button id="dpGo">Ajouter ce texte</button></p>');
   $('dpGo').onclick = () => { const t = $('dpText').value, n = $('dpName').value.trim() || 'texte-colle.txt'; $('modal').close(); if (t.trim()) docAdd([{name: n, raw: t}]); };

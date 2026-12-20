@@ -3,7 +3,7 @@ const NX_PAGES = {
   infer: ['cpu', 'Exécution', 'Suivre la demande, le contexte et la génération token par token.', 'history', 'docs'],
   history: ['reset', 'Historique et contexte', 'Comparer les échanges conservés aux messages inclus dans la prochaine demande.', 'memory', 'infer'],
   acquire: ['upload', 'Ressources locales', 'Choisir les fichiers des modèles et activer les lecteurs de documents.', 'docs', 'models'],
-  docs: ['book', 'Mes cours', 'Importer, explorer et interroger vos supports de cours.', 'history', 'embed'],
+  docs: ['book', 'Mes documents', 'Importer des fichiers de tout type, lire leur contenu et les rendre disponibles aux modèles.', 'history', 'embed'],
   embed: ['vector', 'Découpage et indexation', 'Vérifier la source, la taille des passages et la collection de destination.', 'docs', 'vectors'],
   vectors: ['cube', 'Carte des vecteurs', 'Chaque point représente un passage. La recherche compare toutes les dimensions.', 'docs', 'sql'],
   sql: ['stack', 'Laboratoire SQL', 'Interroger une copie des données avec SQLite. Le RAG utilise son propre index.', 'vectors', 'docs'],
@@ -11,6 +11,7 @@ const NX_PAGES = {
   tools: ['config', 'Outils locaux', 'Examiner les arguments, les autorisations et le résultat d’un appel JavaScript.', 'tools', 'circuits'],
   circuits: ['diagram', 'Circuits', 'Assembler plusieurs étapes et vérifier les entrées avant l’exécution.', 'tools', 'exercises'],
   exercises: ['flask', 'Exercices', 'Choisir une expérience et confronter une hypothèse aux mesures.', 'infer', 'scenarios'],
+  train: ['cube', 'Entraînement', 'Entraîner un petit modèle sur un fichier de données, dans la page (CPU), puis l’exporter.', 'docs', 'exercises'],
   scenarios: ['diagram', 'Scénarios', 'Rejouer les étapes d’un atelier à partir d’un fichier JSON de confiance.', 'exercises', 'models']
 };
 const NX_PATHS = {

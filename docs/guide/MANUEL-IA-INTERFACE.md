@@ -22,7 +22,7 @@ Les documents importés, les réponses et les fichiers JSON sont des données à
 | 01 Inférence | Exécution | `[data-mode="infer"]` | Saisir une demande et observer le contexte, le calcul et la sortie. |
 | 01 Inférence | Historique | `[data-mode="history"]` | Gérer les échanges conservés et ceux transmis au prochain tour. |
 | 01 Inférence | Téléchargement | `[data-mode="acquire"]` | Importer des fichiers locaux et télécharger les ressources choisies. |
-| 02 Connaissances | Mes cours | `[data-mode="docs"]` | Importer un support, chercher des passages et préparer un travail pédagogique. |
+| 02 Connaissances | Mes documents | `[data-mode="docs"]` | Importer un support, chercher des passages et préparer un travail pédagogique. |
 | 02 Connaissances | Embedding | `[data-mode="embed"]` | Découper, encoder, indexer et rechercher dans les collections. |
 | 02 Connaissances | Vecteurs 3D | `[data-mode="vectors"]` | Explorer les vecteurs, les voisins et les projections. |
 | 02 Connaissances | SQL | `[data-mode="sql"]` | Examiner des données dans un laboratoire SQLite local. |
@@ -102,7 +102,7 @@ Dans **Historique**, distinguer l’enregistrement des échanges, leur injection
 
 ### Sans modèle
 
-1. Ouvrir **Mes cours**. Cliquer sur **Exemple** ou **Importer des fichiers**. Le texte peut aussi être collé.
+1. Ouvrir **Mes documents**. Cliquer sur **Exemple** ou **Importer des fichiers**. Le texte peut aussi être collé.
 2. Pour un PDF, activer le lecteur dans **Outils PDF et OCR**. Pour une image, activer l’OCR. Un PDF scanné demande les deux. Les fichiers des lecteurs doivent être disponibles localement ou téléchargés à la demande.
 3. Vérifier la bibliothèque et **Texte extrait**. Relancer le traitement après activation d’un lecteur si nécessaire. Utiliser **Corriger le texte** pour les erreurs de reconnaissance, les unités et les formules.
 4. Choisir **Document actif · mots (TF-IDF)**. Saisir une question, puis **Rechercher les passages**. Lire les extraits avant de conclure. Cette recherche lexicale utilise les mots du document actif.
@@ -110,7 +110,7 @@ Dans **Historique**, distinguer l’enregistrement des échanges, leur injection
 
 ### Avec un encodeur et un modèle de texte
 
-1. Dans **Mes cours**, choisir **Collection · sens (encodeur)**. Créer ou sélectionner une collection.
+1. Dans **Mes documents**, choisir **Collection · sens (encodeur)**. Créer ou sélectionner une collection.
 2. Charger un encodeur compatible dans **Modèles et moteurs**. Revenir puis choisir **Indexer ce document**. **Réglages** ouvre le traitement avancé des passages et des documents.
 3. Rechercher une question sur la collection. Vérifier les passages candidats et leurs scores. Les préfixes de question et de passage sont appliqués selon le modèle.
 4. Choisir le **Travail demandé à l’IA**, par exemple fiche de révision, plan de séance, quiz et corrigé, exercice différencié, grille d’évaluation ou remédiation.
@@ -136,7 +136,7 @@ Dans **Embedding**, sélectionner un encodeur et le charger. **Encoder** sur des
 
 La taille des passages et leur chevauchement changent les extraits. Les vecteurs sont calculés par l’encodeur et stockés avec les passages dans l’index. Ils sont distincts des poids appris du modèle. En mode texte → vecteur d’**Exécution**, la génération d’un vecteur de requête n’ajoute rien à la base.
 
-Pour une demande RAG ordinaire, cocher une collection dans la carte **Mémoire IA** d’Exécution, charger l’encodeur qui a servi à la créer et charger le LLM. Vérifier que le harnais est actif. Le système recherche les voisins, sélectionne des passages puis les ajoute au contexte dans le budget disponible. Si les prérequis manquent, lire l’avertissement. Certaines demandes ordinaires peuvent partir sans RAG. La génération depuis **Mes cours** utilise les passages sélectionnés dans cette vue et vérifie ses prérequis.
+Pour une demande RAG ordinaire, cocher une collection dans la carte **Mémoire IA** d’Exécution, charger l’encodeur qui a servi à la créer et charger le LLM. Vérifier que le harnais est actif. Le système recherche les voisins, sélectionne des passages puis les ajoute au contexte dans le budget disponible. Si les prérequis manquent, lire l’avertissement. Certaines demandes ordinaires peuvent partir sans RAG. La génération depuis **Mes documents** utilise les passages sélectionnés dans cette vue et vérifie ses prérequis.
 
 Pour une démonstration, lancer **Comparer** dans Exécution pour observer les runs sans puis avec RAG. Contrôler les sources et les autres éléments du contexte. Exporter une collection avant de la vider ou de la remplacer. Une collection incompatible avec l’encodeur doit être réindexée avec le modèle approprié.
 

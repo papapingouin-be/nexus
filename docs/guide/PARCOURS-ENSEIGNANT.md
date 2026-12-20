@@ -1,6 +1,6 @@
 # NEXUS en classe
 
-Ouvrir `dist/nexus-v6.1-scenarios.html` dans un navigateur récent. Choisir **Explorer un cours sans modèle** au démarrage ou **02 Connaissances → Mes cours**. Le calcul se fait dans le navigateur. Les lecteurs et les modèles sont des fichiers séparés. Les téléchargements nécessitent une connexion.
+Ouvrir `dist/nexus-v6.1-scenarios.html` dans un navigateur récent. Choisir **Explorer un cours sans modèle** au démarrage ou **02 Connaissances → Mes documents**. Le calcul se fait dans le navigateur. Les lecteurs et les modèles sont des fichiers séparés. Les téléchargements nécessitent une connexion.
 
 ## 1. Une démonstration sans modèle
 
@@ -39,14 +39,14 @@ La bibliothèque et les collections sont séparées. La bibliothèque conserve l
 
 Si le dossier de modèles est déjà prêt, l’importer depuis **01 Inférence → Téléchargement → Importer un dossier existant**. Dans l’organisation standard, le runtime et SmolLM2 135M sont à la racine et E5 se trouve dans `e5small`. Le sélecteur de dossier peut ouvrir tous les fichiers qu’il contient. Utiliser de préférence un dossier réservé aux modèles.
 
-1. Dans **Mes cours**, choisir **Collection · sens (encodeur)**. Créer une collection avec **＋**. Donner au cours un nom distinct.
-2. Avec **Choisir l’encodeur**, ouvrir **Modèles et moteurs**. Charger par exemple E5 multilingue pour un cours en français. Revenir dans **Mes cours**. Le [modèle E5](https://huggingface.co/intfloat/multilingual-e5-small) distingue les préfixes de question et de passage. NEXUS les applique automatiquement pour ce pack.
+1. Dans **Mes documents**, choisir **Collection · sens (encodeur)**. Créer une collection avec **＋**. Donner au cours un nom distinct.
+2. Avec **Choisir l’encodeur**, ouvrir **Modèles et moteurs**. Charger par exemple E5 multilingue pour un cours en français. Revenir dans **Mes documents**. Le [modèle E5](https://huggingface.co/intfloat/multilingual-e5-small) distingue les préfixes de question et de passage. NEXUS les applique automatiquement pour ce pack.
 3. Cliquer sur **Indexer le texte**. Répéter pour chaque support, ou passer par **Réglages** pour le traitement de plusieurs documents. Les doublons identiques sont ignorés dans une collection. L’index partagé nécessite un encodeur compatible.
 4. Rechercher une question ou un thème. Vérifier la collection, les extraits retenus et les scores. La recherche porte sur toute la collection choisie. Le mode **Document actif · mots** se limite au seul texte affiché.
 5. Choisir une tâche, par exemple **Quiz et corrigé**. Charger un modèle de texte depuis **Modèles et moteurs** et revenir au cours. Garder le harnais actif. Cliquer sur **Générer avec les sources**.
 6. Dans **Exécution**, cliquer sur les sources pour contrôler les extraits effectivement injectés et le message final. Le budget, les instructions, l’historique et la place réservée à la réponse peuvent écarter des passages. Un modèle de petite taille peut produire une réponse médiocre ou citer une mauvaise source. Vérifier le corrigé avant diffusion.
 
-Le bouton de génération du cours utilise la recherche visible pour cette demande, sans activer les outils. Les collections cochées dans Exécution pour les demandes ordinaires restent indépendantes. Pour interroger à nouveau le même cours, revenir à **Mes cours**. Pour une comparaison sans puis avec recherche sémantique, cocher la collection dans Exécution et utiliser **Comparer**. Écarter les autres sources de contexte pour isoler l’effet du cours.
+Le bouton de génération du cours utilise la recherche visible pour cette demande, sans activer les outils. Les collections cochées dans Exécution pour les demandes ordinaires restent indépendantes. Pour interroger à nouveau le même cours, revenir à **Mes documents**. Pour une comparaison sans puis avec recherche sémantique, cocher la collection dans Exécution et utiliser **Comparer**. Écarter les autres sources de contexte pour isoler l’effet du cours.
 
 ### Exemple à discuter après la génération
 
