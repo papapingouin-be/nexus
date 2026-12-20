@@ -1,3 +1,5 @@
+const AVV = {lib: null, tts: null, ctx: null, src: null, raf: 0, playing: false, engine: 'kokoro', voice: 'af_heart'};
+const KOKORO_KEY = 'nexus.kokoroReady';
 /* =====================================================================
    NEXUS 6.0 · « Modèles et moteurs » : l'unique endroit où l'on choisit
    la transformation, le modèle, le moteur et la cible de calcul, puis où l'on charge.
