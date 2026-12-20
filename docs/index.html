@@ -2574,9 +2574,9 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   <h2 id="avCfgTitle">Configuration de l’avatar</h2>
   <p class="av-na">Parcours de test, dans l'ordre. Chaque ligne indique ce qu'il faut et l'action suivante.</p>
   <dl class="av-guide">
-   <dt>1 · Modèle IA</dt><dd><b>Requis.</b> Charger un modèle dans Modèles et moteurs. <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
-   <dt>2 · Avatar</dt><dd><b>Test.</b> Cliquer « Charger la tête de test » dans la vue, puis « Tester les déformations ». Tête GNM, sans voix.</dd>
-   <dt>3 · Moteur vocal</dt><dd><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</dd>
+   <dt>1 · Modèle IA</dt><dd><span id="avgGuideModel"><b>Requis.</b> Charger un modèle dans Modèles et moteurs.</span> <button type="button" id="avModelBtn">Ouvrir Modèles et moteurs ›</button></dd>
+   <dt>2 · Avatar</dt><dd><span id="avgGuideHead"><b>Test.</b> Cliquer « Charger la tête de test » dans la vue.</span></dd>
+   <dt>3 · Moteur vocal</dt><dd><span id="avgGuideVoice"><b>Test.</b> Kokoro 82M (jsDelivr, Apache-2.0). Connexion requise au premier usage.</span></dd>
    <dt>4 · Profil vocal</dt><dd><b>Non demandé.</b> Clonage vocal exclu tant que le consentement n'est pas confirmé.</dd>
    <dt>5 · Langue</dt><dd><b>Limite.</b> Les voix Kokoro de cette version sont anglaises ; pas de voix française dans kokoro-js 1.2.1.</dd>
    <dt>6 · Sortie audio</dt><dd><b>Test.</b> « Dire la phrase de test », ou cocher « Lire les réponses ».</dd>
@@ -3528,7 +3528,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '6.9';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '6.10';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11666,7 +11666,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '6.9';
+  const SCENARIOS_VERSION = '6.10';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -18719,6 +18719,26 @@ async function avvSpeak(text) {
   const t = $('avVoiceTest'); if (!t) return;
   t.onclick = () => avvSpeak(AVV_TEST);
   $('avVoiceStop').onclick = () => avvStop();
+})();
+/* Carte de configuration : chaque ligne lit l'état réel (modèle chargé, tête, voix). */
+function avgRefreshGuide() {
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const llmOn = S.loaded && (S.phase === 'ready' || S.phase === 'running' || S.phase === 'stopping');
+  set('avgGuideModel', llmOn
+    ? '<b>Chargé ✓</b> ' + esc((packById(S.loaded) || {}).name || S.loaded) + '. Le chat l’utilise.'
+    : '<b>Requis.</b> Aucun modèle chargé. Charger un modèle dans Modèles et moteurs.');
+  set('avgGuideHead', AVG.loaded
+    ? '<b>Chargée ✓</b> Tête GNM dans la vue. Cliquer « Tester les déformations ».'
+    : '<b>Test.</b> Pas encore chargée. Cliquer « Charger la tête de test » dans la vue.');
+  set('avgGuideVoice', AVV.tts
+    ? '<b>Prêt ✓</b> Kokoro 82M est en mémoire. Cliquer « Dire la phrase de test ».'
+    : (AVV.lib
+      ? '<b>Disponible.</b> Kokoro est importé, le modèle se charge au premier test.'
+      : '<b>Disponible.</b> Kokoro 82M se charge au premier test (connexion requise). Voix anglaises. Pour le français : MMS-TTS dans Modèles et moteurs › Texte → parole, non relié à l’avatar.'));
+}
+(function avgGuideBind() {
+  const b = $('avCfgBtn'); if (!b) return;
+  b.addEventListener('click', avgRefreshGuide);
 })();
 /* =====================================================================
    NEXUS 6.6 · voiture 3D (rejeu) dans la vue Entraînement, et « Charger le projet ».

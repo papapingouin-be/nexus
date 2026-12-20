@@ -79,3 +79,23 @@ async function avvSpeak(text) {
   t.onclick = () => avvSpeak(AVV_TEST);
   $('avVoiceStop').onclick = () => avvStop();
 })();
+/* Carte de configuration : chaque ligne lit l'état réel (modèle chargé, tête, voix). */
+function avgRefreshGuide() {
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const llmOn = S.loaded && (S.phase === 'ready' || S.phase === 'running' || S.phase === 'stopping');
+  set('avgGuideModel', llmOn
+    ? '<b>Chargé ✓</b> ' + esc((packById(S.loaded) || {}).name || S.loaded) + '. Le chat l’utilise.'
+    : '<b>Requis.</b> Aucun modèle chargé. Charger un modèle dans Modèles et moteurs.');
+  set('avgGuideHead', AVG.loaded
+    ? '<b>Chargée ✓</b> Tête GNM dans la vue. Cliquer « Tester les déformations ».'
+    : '<b>Test.</b> Pas encore chargée. Cliquer « Charger la tête de test » dans la vue.');
+  set('avgGuideVoice', AVV.tts
+    ? '<b>Prêt ✓</b> Kokoro 82M est en mémoire. Cliquer « Dire la phrase de test ».'
+    : (AVV.lib
+      ? '<b>Disponible.</b> Kokoro est importé, le modèle se charge au premier test.'
+      : '<b>Disponible.</b> Kokoro 82M se charge au premier test (connexion requise). Voix anglaises. Pour le français : MMS-TTS dans Modèles et moteurs › Texte → parole, non relié à l’avatar.'));
+}
+(function avgGuideBind() {
+  const b = $('avCfgBtn'); if (!b) return;
+  b.addEventListener('click', avgRefreshGuide);
+})();

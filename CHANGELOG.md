@@ -15,6 +15,11 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 - Une commande dont la valeur absolue dépasse 1 est ramenée à [-1 ; 1] par son maximum.
 - Pas de capteur simulé, pas de collision, pas de contrôle moteur.
 
+## 6.10 · Carte Avatar lit l'état réel
+
+- La carte de configuration de l'Avatar affiche l'état réel : modèle chargé ou non, tête chargée ou non, voix prête ou non.
+- Limite connue : Kokoro n'est pas encore une entrée de Modèles et moteurs ; il reste utilisé par l'onglet Avatar.
+
 ## 6.9 · Voix Kokoro et bouche dans l'onglet Avatar
 
 - « Dire la phrase de test » lit une phrase avec Kokoro 82M (kokoro-js, Apache-2.0), chargé depuis jsDelivr au premier usage. Connexion requise.
