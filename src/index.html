@@ -768,6 +768,12 @@ La requête SQL filtre les lignes d'une table.</textarea>
     <div class="erow"><button class="go" id="trSynth" title="600 fenêtres de vibrations simulées : sain, déséquilibre, roulement. Fictif.">▦ Jeu synthétique ESP8266 (fictif)</button><button id="trPickFile">＋ Fichier CSV</button><input id="trFile" type="file" accept=".csv,.tsv,.txt" hidden></div>
     <div class="erow" id="trDocs"></div>
     <small class="mini" id="trDataNote">Choisir un CSV : la dernière colonne est la cible par défaut.</small>
+    <details class="mini"><summary>Coller un CSV (réception, aperçu)</summary>
+     <p class="mini">Une ligne d'en-tête, puis une ligne par pas. Aucune donnée ne quitte la page.</p>
+     <textarea id="rxPaste" rows="5" spellcheck="false" aria-label="CSV à coller" style="width:100%;font-family:monospace;font-size:12px" placeholder="capteur_g1,capteur_g2,commande,erreur_bord,etiquette&#10;512,498,40,0.12,ok"></textarea>
+     <div class="erow"><button id="rxPreview">Vérifier et aperçu</button><button class="go" id="rxLoad" disabled>Utiliser pour l'entraînement</button></div>
+     <div id="rxBox"></div>
+    </details>
    </section>
   </div>
   <div class="labm" id="trMetrics" hidden></div>
