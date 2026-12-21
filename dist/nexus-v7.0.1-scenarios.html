@@ -2583,7 +2583,14 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   <div class="av-tools"><button type="button" id="avVoiceTest">Dire la phrase de test</button><button type="button" id="avVoiceStop" hidden>Arrêter la voix</button><label class="av-check"><input type="checkbox" id="avAutoRead" checked> Lire les réponses</label></div>
   <p class="av-status" id="avVoiceStatus" role="status"></p>
   <div class="av-tools"><label class="av-check">Tête personnalisée (GLB) <input type="file" id="avHeadFile" accept=".glb,model/gltf-binary"></label></div>
-  <div id="avHeadCheck" class="av-check-list" hidden></div>
+  <div id="avHeadCheck" class="av-check-list">
+   <p class="mini"><b>Contrôle de la tête importée (GLB)</b> · aucune tête importée. Points vérifiés à l’import :</p>
+   <div class="avt-row avt-nd"><b>○</b> <span>Format GLB 2.0 (un seul fichier .glb)</span></div>
+   <div class="avt-row avt-nd"><b>○</b> <span>Maillage et forme jawOpen (mâchoire) et vowel_AA (voyelle « a »)</span></div>
+   <div class="avt-row avt-nd"><b>○</b> <span>Nombre de triangles (environ 500 à 100 000)</span></div>
+   <div class="avt-row avt-nd"><b>○</b> <span>Hauteur en mètres (0,15 à 0,45 m) et tête debout (axe Y)</span></div>
+   <div class="avt-row avt-nd"><b>○</b> <span>Textures (facultatif)</span></div>
+  </div>
   <div id="avVoices" class="av-voices"></div>
  </section>
  <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
