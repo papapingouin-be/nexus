@@ -170,6 +170,7 @@
   <div class="av-tools"><button type="button" id="avVoiceTest">Dire la phrase de test</button><button type="button" id="avVoiceStop" hidden>Arrêter la voix</button><label class="av-check"><input type="checkbox" id="avAutoRead" checked> Lire les réponses</label></div>
   <p class="av-status" id="avVoiceStatus" role="status"></p>
   <div class="av-tools"><label class="av-check">Tête personnalisée (GLB) <input type="file" id="avHeadFile" accept=".glb,model/gltf-binary"></label></div>
+  <div id="avHeadCheck" class="av-check-list" hidden></div>
   <div id="avVoices" class="av-voices"></div>
  </section>
  <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
@@ -889,6 +890,7 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/50-avatar-6-4.js
 @@include js/51-avatar-gnm-6-5.js
 @@include js/52-avatar-voix-6-9.js
+@@include js/53-avatar-controle-tete.js
 </script>
 </body>
 </html>

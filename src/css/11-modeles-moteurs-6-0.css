@@ -579,3 +579,8 @@ main#viewModels[hidden]{display:none}
 #viewModels .mm-actbar:empty{display:none}
 /* capacité inconnue : les poids sont présents mais la barre n'est pas à l'échelle (hachures, pas d'aplat « plein ») */
 #viewModels .mm-meter.mm-np i{background:repeating-linear-gradient(125deg,#bb98ffaa 0 6px,#bb98ff38 6px 10px);border-right:0}
+
+/* [FR] discret à côté de Kokoro 82M, et liste des langues installées */
+#viewModels .mm-lang { font:9px var(--mono); background:none; border:0; padding:0 2px; margin-left:4px; color:var(--dim); cursor:pointer; text-decoration:underline dotted; opacity:.75 }
+#viewModels .mm-lang:hover { opacity:1; color:var(--sel) }
+#viewModels .mm-langs { font:10px var(--mono); color:var(--dim); margin-left:6px; white-space:nowrap }

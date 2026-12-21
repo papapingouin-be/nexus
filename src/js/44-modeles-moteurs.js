@@ -181,7 +181,7 @@ function mmControlsHtml() {
     const ok = mmUsable(p), meta = isAltPack(p) ? 'réseau' : ok ? bytes(packBytes(p)) : '';
     if (!ok) return '<div class="mm-choice mm-option mm-model mm-unavailable"><b>' + esc(mmShort(p)) + '</b>' + (runtimeReady() || isComplete(p) ? '' : '') +
       '<button type="button" class="mm-go" data-mmdl="' + esc(p.id) + '" title="Ouvrir Téléchargement sur ce modèle">' + (isComplete(p) ? 'runtime manquant ›' : 'Télécharger ›') + '</button></div>';
-    return '<label class="mm-choice mm-option mm-model" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><input class="mm-sr" type="radio" name="mmModel" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>' + esc(mmShort(p)) + '</b><span class="mm-meta">' + esc(meta) + '</span></label>';
+    return '<label class="mm-choice mm-option mm-model" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><input class="mm-sr" type="radio" name="mmModel" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>' + esc(mmShort(p)) + '</b>' + (p.id === KOKORO_ID ? mmLangLink() : '') + '<span class="mm-meta">' + esc(meta) + '</span></label>';
   }).join('') + (rest.length ? '<div class="mm-choice mm-option mm-model mm-more"><span>' + rest.length + ' autre' + (rest.length > 1 ? 's' : '') + ' modèle' + (rest.length > 1 ? 's' : '') + ' au catalogue</span><button type="button" class="mm-go" data-mmdl="' + esc(rest[0].id) + '" title="' + esc(rest.map(mmShort).join(', ')) + '">Téléchargement ›</button></div>' : '') + ('<label class="mm-choice mm-option mm-model"><input class="mm-sr" type="radio" name="mmModel" value=""' + (cur === '' ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>Aucun</b><span class="mm-meta">rien ne se charge</span></label>');
   const modelHint = locked ? 'Décharger le modèle pour en changer.' : !runtimeReady() && t.id !== 'txt' ? 'Runtime Transformers.js absent : il se télécharge dans Téléchargement.' : t.id === 'txt' && eng !== 'onnx' ? 'Le moteur ' + (eng === 'wllama' ? 'wllama' : 'WebLLM') + ' prend Qwen3 sur le réseau (cache du navigateur).' : 'Taille : fichiers présents dans le dossier.';
   /* 03 · moteurs : tous visibles ; ceux qui ne servent pas cette transformation restent verrouillés */
@@ -443,3 +443,16 @@ function mmRender(force) {
   /* Les workers changent d'état sans toujours passer par renderAll : relecture légère tant que la vue est ouverte. */
   setInterval(() => { if (S.view === 'models' && !document.hidden) mmRender(); }, 700);
 })();
+
+/* [FR] discret à côté de Kokoro 82M : affiche les langues des voix Kokoro installées (sans nouvelle interface). */
+function mmLangLink() {
+  const langs = [...new Set(PACKS.filter(p => p.kind === 'Voix Kokoro' && isComplete(p)).map(p => p.lang))];
+  const txt = langs.length ? 'Langues installées : ' + langs.join(', ') : 'Aucune voix Kokoro installée.';
+  return ' <button type="button" class="mm-lang" aria-expanded="false" title="Langues installées pour Kokoro 82M">[FR]</button><span class="mm-langs" hidden>' + esc(txt) + '</span>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.mm-lang'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const s = b.nextElementSibling; if (!s) return;
+  s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden));
+});

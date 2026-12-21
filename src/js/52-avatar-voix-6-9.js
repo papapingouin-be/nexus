@@ -304,7 +304,10 @@ function renderAvVoices() {
   f.onchange = () => {
     const file = f.files[0]; if (!file) return;
     if (AVG.loaded) return avgStatus('Une tête est déjà chargée : recharger la page pour en choisir une autre.', 'err');
-    avgLoad(URL.createObjectURL(file)).then(() => { if (AVG.loaded) avgStatus('Tête personnalisée chargée : ' + file.name + '. La bouche ne bouge que si le GLB a les déformations jawOpen et vowel_AA.', 'ok'); });
+    avtCheckHead(file).then(ok => {
+      if (!ok) return;
+      avgLoad(URL.createObjectURL(file)).then(() => { if (AVG.loaded) avgStatus('Tête personnalisée chargée : ' + file.name + '. La bouche ne bouge que si le GLB a les déformations jawOpen et vowel_AA.', 'ok'); });
+    });
   };
 })();
 /* Téléchargement et Avatar se redessinent avec le reste de l'interface, seulement quand leur vue est ouverte. */

@@ -19,3 +19,14 @@
 .av-status.err { color: var(--amber, #ffbd66); }
 .av-check { display: inline-flex; gap: 6px; align-items: center; color: var(--dim, #91a5b9); }
 
+
+/* Contrôle d'une tête GLB importée (53-avatar-controle-tete.js) */
+.av-check-list { margin-top: 8px; font: 11px var(--mono); }
+.av-check-list .mini { margin: 0 0 4px; }
+.avt-row { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 2px 6px; padding: 3px 0; border-bottom: 1px dashed #1d3a4b; color: var(--dim, #91a5b9); }
+.avt-row b { text-align: center; }
+.avt-row small { grid-column: 2; font-size: 10px; line-height: 1.4; color: var(--dim, #91a5b9); }
+.avt-ok b { color: var(--mint, #57e7b5); }
+.avt-warn b { color: var(--amber, #ffbd66); }
+.avt-bad b { color: var(--red, #ff7d7d); }
+.avt-bad > span { color: var(--amber, #ffbd66); }
