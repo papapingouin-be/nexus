@@ -18,6 +18,26 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 - **Mesures transparentes** : chaque valeur indique si elle est observée (OBS), estimée (EST), illustrative (ILL) ou non disponible (N.D.).
 - **Rien de simulé** : une fonction non implémentée reste grisée, sans animation ni commande d'exécution.
 
+## Captures de NEXUS 7.0
+
+1. Page principale de NEXUS 7.0.
+
+   ![Page principale de NEXUS 7.0](docs/medias/7.0/1-page-principale-nexus-7.0.png)
+
+2. Vue Entraînement, telle que capturée avant son retrait de NEXUS 7.0.
+
+   ![Vue Entraînement de NEXUS 7.0](docs/medias/7.0/2-nexus-7.0-entrainement.png)
+
+3. Fichier NEXUS 7.0 ouvert en local.
+
+   ![Fichier NEXUS 7.0 ouvert](docs/medias/7.0/3-fichier-nexus-7.0.png)
+
+4. Atelier robot 1.0, fichier autonome ouvert depuis le lien de NEXUS.
+
+   ![Atelier robot 1.0 ouvert](docs/medias/7.0/4-fichier-atelier-robot-1.0.png)
+
+Captures prises à partir des fichiers publiés (Chromium, sans erreur de page).
+
 ## Utilisation
 
 **Ouvrir NEXUS** : [télécharger NEXUS 7.0 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v7.0-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
