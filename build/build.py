@@ -40,7 +40,7 @@ def include(path_rel, seen):
 def build(out_path):
     with open(VERSION_FILE, encoding='utf-8') as f:
         version = f.read().strip()
-    if not re.fullmatch(r'[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?', version):
+    if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?', version):
         raise SystemExit(f'Version invalide dans VERSION : {version!r}')
     html = include('index.html', frozenset())
     marker = '__NEXUS_VERSION__'

@@ -1,27 +1,27 @@
 # NEXUS
 
-> **Démo en ligne** : [Ouvrir NEXUS 7.0](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> **Démo en ligne** : [Ouvrir NEXUS 7.0.1](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 >
-> Online demo: [Open NEXUS 7.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> Online demo: [Open NEXUS 7.0.1](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
 
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
 Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun serveur ni compte n'est nécessaire.
 
-## Captures de NEXUS 7.0
+## Captures de NEXUS 7.0.1
 
-1. Page principale de NEXUS 7.0.
+1. Page principale de NEXUS 7.0.1.
 
-   ![Page principale de NEXUS 7.0](docs/medias/7.0/1-page-principale-nexus-7.0.png)
+   ![Page principale de NEXUS 7.0.1](docs/medias/7.0/1-page-principale-nexus-7.0.png)
 
-2. Vue Entraînement, telle que capturée avant son retrait de NEXUS 7.0.
+2. Vue Entraînement, telle que capturée avant son retrait de NEXUS 7.0.1.
 
-   ![Vue Entraînement de NEXUS 7.0](docs/medias/7.0/2-nexus-7.0-entrainement.png)
+   ![Vue Entraînement de NEXUS 7.0.1](docs/medias/7.0/2-nexus-7.0-entrainement.png)
 
-3. Fichier NEXUS 7.0 ouvert en local.
+3. Fichier NEXUS 7.0.1 ouvert en local.
 
-   ![Fichier NEXUS 7.0 ouvert](docs/medias/7.0/3-fichier-nexus-7.0.png)
+   ![Fichier NEXUS 7.0.1 ouvert](docs/medias/7.0/3-fichier-nexus-7.0.png)
 
 4. Atelier robot 1.0, fichier autonome ouvert depuis le lien de NEXUS.
 
@@ -38,7 +38,7 @@ Captures prises à partir des fichiers publiés (Chromium, sans erreur de page).
 
 ## Utilisation
 
-**Ouvrir NEXUS** : [télécharger NEXUS 7.0 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v7.0-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
+**Ouvrir NEXUS** : [télécharger NEXUS 7.0.1 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v7.0.1-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
 
 **Modèles et moteurs** (groupe « Inférence ») : charger un modèle de texte. Le bouton **Bien choisir** ouvre une fenêtre de conseils : quel modèle, quel moteur, CPU ou GPU, et comment lire la RAM ou la VRAM.
 
@@ -57,9 +57,9 @@ Captures prises à partir des fichiers publiés (Chromium, sans erreur de page).
 ## Arborescence
 
 ```
-dist/        livrable généré : nexus-v7.0-scenarios.html (HTML unique, à ouvrir directement)
+dist/        livrable généré : nexus-v7.0.1-scenarios.html (HTML unique, à ouvrir directement)
 robot-lab/  Atelier robot 1.0 (source et build) ; son fichier autonome : dist/robot-lab-atelier-v1.0.html
-docs/        page GitHub Pages : index.html (NEXUS 7.0) et demo-qwen3/ (démo)
+docs/        page GitHub Pages : index.html (NEXUS 7.0.1) et demo-qwen3/ (démo)
 src/         sources de la version courante, découpées par domaine
   index.html gabarit du document (lignes « @@include » remplacées au build)
   css/       feuilles de style, dans l'ordre de cascade

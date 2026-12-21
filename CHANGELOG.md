@@ -2,6 +2,11 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 7.0.1 · Page en ligne à jour
+
+- La page GitHub Pages (`docs/index.html`) reprend désormais le livrable `dist/` de cette version. Elle n'était pas reconstruite depuis 7.0 : le bloc « VOIX KOKORO 82M » et ses styles (`#kvBox`, `[FR]` à côté de Kokoro) manquaient à la page publiée.
+- Numéro de version passé à 7.0.1 (`VERSION`, README, livrable `dist/nexus-v7.0.1-scenarios.html`). Le livrable 7.0 reste dans `dist/`.
+
 ## 7.0 · Atelier robot séparé ; voix française
 
 - **Entraînement retiré de NEXUS** : la vue, son code (`js/49-entrainement.js`), son bouton, la réception de CSV collé et son test 6.3 sont supprimés. Le dossier `Vérifier` garde Exercices et Scénarios.

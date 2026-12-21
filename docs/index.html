@@ -1955,6 +1955,11 @@ main#viewModels[hidden]{display:none}
 #viewModels .mm-actbar:empty{display:none}
 /* capacité inconnue : les poids sont présents mais la barre n'est pas à l'échelle (hachures, pas d'aplat « plein ») */
 #viewModels .mm-meter.mm-np i{background:repeating-linear-gradient(125deg,#bb98ffaa 0 6px,#bb98ff38 6px 10px);border-right:0}
+
+/* [FR] discret à côté de Kokoro 82M, et liste des langues installées */
+#viewModels .mm-lang { font:9px var(--mono); background:none; border:0; padding:0 2px; margin-left:4px; color:var(--dim); cursor:pointer; text-decoration:underline dotted; opacity:.75 }
+#viewModels .mm-lang:hover { opacity:1; color:var(--sel) }
+#viewModels .mm-langs { font:10px var(--mono); color:var(--dim); margin-left:6px; white-space:nowrap }
 /* NEXUS · même grille, typographie et couleurs que Modèles et moteurs. */
 :root{--nxSpace:clamp(14px,1.3vw,24px);--nxPad:clamp(14px,1.2vw,22px);--nxEdge:clamp(16px,2.1vw,40px)}
 .nxIcon{display:inline-block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
@@ -2126,6 +2131,11 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 #viewAcq #acqPacks button{padding:9px 10px;border-radius:7px}
 #viewAcq .tcard{background:#081420;border-color:var(--border);border-radius:9px;padding:12px}
 #viewAcq .tcard.active{border-color:#277361}
+#kvBox{grid-column:1/-1}
+#kvBox .kv-lang{font:11px var(--mono);color:var(--cyan);margin:8px 0 2px}
+#kvBox .kv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 10px}
+#kvBox .kv-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:10px var(--mono);padding:3px 6px;border:1px solid #1d3a4b;border-radius:5px;min-width:0}
+#kvBox .kv-row .mm-go{margin-left:auto;padding:1px 6px;font:10px var(--mono);white-space:nowrap}
 #viewMem{grid-template-rows:auto minmax(290px,1fr);align-content:start}
 #viewMem .io,#viewTools .io,#viewCir .io{gap:var(--nxSpace)}
 #viewMem .io{grid-template-columns:minmax(220px,.65fr) minmax(0,1.35fr)}
@@ -2411,6 +2421,17 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
 .av-status.err { color: var(--amber, #ffbd66); }
 .av-check { display: inline-flex; gap: 6px; align-items: center; color: var(--dim, #91a5b9); }
 
+
+/* Contrôle d'une tête GLB importée (53-avatar-controle-tete.js) */
+.av-check-list { margin-top: 8px; font: 11px var(--mono); }
+.av-check-list .mini { margin: 0 0 4px; }
+.avt-row { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 2px 6px; padding: 3px 0; border-bottom: 1px dashed #1d3a4b; color: var(--dim, #91a5b9); }
+.avt-row b { text-align: center; }
+.avt-row small { grid-column: 2; font-size: 10px; line-height: 1.4; color: var(--dim, #91a5b9); }
+.avt-ok b { color: var(--mint, #57e7b5); }
+.avt-warn b { color: var(--amber, #ffbd66); }
+.avt-bad b { color: var(--red, #ff7d7d); }
+.avt-bad > span { color: var(--amber, #ffbd66); }
 </style>
 </head>
 <body>
@@ -2562,6 +2583,7 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
   <div class="av-tools"><button type="button" id="avVoiceTest">Dire la phrase de test</button><button type="button" id="avVoiceStop" hidden>Arrêter la voix</button><label class="av-check"><input type="checkbox" id="avAutoRead" checked> Lire les réponses</label></div>
   <p class="av-status" id="avVoiceStatus" role="status"></p>
   <div class="av-tools"><label class="av-check">Tête personnalisée (GLB) <input type="file" id="avHeadFile" accept=".glb,model/gltf-binary"></label></div>
+  <div id="avHeadCheck" class="av-check-list" hidden></div>
   <div id="avVoices" class="av-voices"></div>
  </section>
  <section class="box" id="avChat"><span class="ttl">CONVERSATION</span><span class="meta" id="avMeta">modèle chargé dans Modèles et moteurs</span>
@@ -3462,7 +3484,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '7.0';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '7.0.1';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11654,7 +11676,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '7.0';
+  const SCENARIOS_VERSION = '7.0.1';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -13036,7 +13058,7 @@ function mmControlsHtml() {
     const ok = mmUsable(p), meta = isAltPack(p) ? 'réseau' : ok ? bytes(packBytes(p)) : '';
     if (!ok) return '<div class="mm-choice mm-option mm-model mm-unavailable"><b>' + esc(mmShort(p)) + '</b>' + (runtimeReady() || isComplete(p) ? '' : '') +
       '<button type="button" class="mm-go" data-mmdl="' + esc(p.id) + '" title="Ouvrir Téléchargement sur ce modèle">' + (isComplete(p) ? 'runtime manquant ›' : 'Télécharger ›') + '</button></div>';
-    return '<label class="mm-choice mm-option mm-model" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><input class="mm-sr" type="radio" name="mmModel" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>' + esc(mmShort(p)) + '</b><span class="mm-meta">' + esc(meta) + '</span></label>';
+    return '<label class="mm-choice mm-option mm-model" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><input class="mm-sr" type="radio" name="mmModel" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>' + esc(mmShort(p)) + '</b>' + (p.id === KOKORO_ID ? mmLangLink() : '') + '<span class="mm-meta">' + esc(meta) + '</span></label>';
   }).join('') + (rest.length ? '<div class="mm-choice mm-option mm-model mm-more"><span>' + rest.length + ' autre' + (rest.length > 1 ? 's' : '') + ' modèle' + (rest.length > 1 ? 's' : '') + ' au catalogue</span><button type="button" class="mm-go" data-mmdl="' + esc(rest[0].id) + '" title="' + esc(rest.map(mmShort).join(', ')) + '">Téléchargement ›</button></div>' : '') + ('<label class="mm-choice mm-option mm-model"><input class="mm-sr" type="radio" name="mmModel" value=""' + (cur === '' ? ' checked' : '') + (locked ? ' disabled' : '') + '><b>Aucun</b><span class="mm-meta">rien ne se charge</span></label>');
   const modelHint = locked ? 'Décharger le modèle pour en changer.' : !runtimeReady() && t.id !== 'txt' ? 'Runtime Transformers.js absent : il se télécharge dans Téléchargement.' : t.id === 'txt' && eng !== 'onnx' ? 'Le moteur ' + (eng === 'wllama' ? 'wllama' : 'WebLLM') + ' prend Qwen3 sur le réseau (cache du navigateur).' : 'Taille : fichiers présents dans le dossier.';
   /* 03 · moteurs : tous visibles ; ceux qui ne servent pas cette transformation restent verrouillés */
@@ -13298,6 +13320,19 @@ function mmRender(force) {
   /* Les workers changent d'état sans toujours passer par renderAll : relecture légère tant que la vue est ouverte. */
   setInterval(() => { if (S.view === 'models' && !document.hidden) mmRender(); }, 700);
 })();
+
+/* [FR] discret à côté de Kokoro 82M : affiche les langues des voix Kokoro installées (sans nouvelle interface). */
+function mmLangLink() {
+  const langs = [...new Set(PACKS.filter(p => p.kind === 'Voix Kokoro' && isComplete(p)).map(p => p.lang))];
+  const txt = langs.length ? 'Langues installées : ' + langs.join(', ') : 'Aucune voix Kokoro installée.';
+  return ' <button type="button" class="mm-lang" aria-expanded="false" title="Langues installées pour Kokoro 82M">[FR]</button><span class="mm-langs" hidden>' + esc(txt) + '</span>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.mm-lang'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const s = b.nextElementSibling; if (!s) return;
+  s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden));
+});
 /* =====================================================================
    NEXUS 6.0 · parcours de l'utilisateur
    1. Navigation en quatre étapes (Inférence, Connaissances, Agir, Vérifier) ; la rangée du dessous
@@ -18549,10 +18584,10 @@ function kvState(p) {
 }
 function renderKokoroVoices() {
   const box = $('kvList'); if (!box) return;
-  box.innerHTML = KOKORO_CATALOG.map(g => '<h4 class="kv-lang">' + esc(g.lang) + '</h4>' + g.voices.map(v => {
+  box.innerHTML = KOKORO_CATALOG.map(g => '<h4 class="kv-lang">' + esc(g.lang) + '</h4><div class="kv-grid">' + g.voices.map(v => {
     const p = kvPackOf(v);
-    return '<div class="frow kv-row"><b>' + esc(v) + '</b> ' + kvState(p) + ' ' + (isComplete(p) ? '' : '<button type="button" class="mm-go" data-kvdl="' + esc(v) + '"' + (dl.busy ? ' disabled' : '') + '>Télécharger ›</button>') + '</div>';
-  }).join('')).join('');
+    return '<div class="kv-row"><b>' + esc(v) + '</b> ' + kvState(p) + (isComplete(p) ? '' : ' <button type="button" class="mm-go" data-kvdl="' + esc(v) + '"' + (dl.busy ? ' disabled' : '') + '>Télécharger ›</button>') + '</div>';
+  }).join('') + '</div>').join('');
   box.innerHTML += kokoroVoiceHtml();
   box.querySelectorAll('[data-kvdl]').forEach(b => b.onclick = () => kokoroDownloadVoice(b.dataset.kvdl));
   renderKokoroCustom();
@@ -18610,7 +18645,10 @@ function renderAvVoices() {
   f.onchange = () => {
     const file = f.files[0]; if (!file) return;
     if (AVG.loaded) return avgStatus('Une tête est déjà chargée : recharger la page pour en choisir une autre.', 'err');
-    avgLoad(URL.createObjectURL(file)).then(() => { if (AVG.loaded) avgStatus('Tête personnalisée chargée : ' + file.name + '. La bouche ne bouge que si le GLB a les déformations jawOpen et vowel_AA.', 'ok'); });
+    avtCheckHead(file).then(ok => {
+      if (!ok) return;
+      avgLoad(URL.createObjectURL(file)).then(() => { if (AVG.loaded) avgStatus('Tête personnalisée chargée : ' + file.name + '. La bouche ne bouge que si le GLB a les déformations jawOpen et vowel_AA.', 'ok'); });
+    });
   };
 })();
 /* Téléchargement et Avatar se redessinent avec le reste de l'interface, seulement quand leur vue est ouverte. */
@@ -18620,6 +18658,105 @@ renderAll = function () {
   if (S.view === 'acquire') renderKokoroVoices();
   if (S.view === 'avatar') renderAvVoices();
 };
+/* =====================================================================
+   NEXUS · onglet Avatar : contrôle d'une tête GLB importée.
+   Chaque point est vérifié sur le fichier lui-même : en-tête GLB, maillage, formes de clé
+   jawOpen et vowel_AA, nombre de triangles, hauteur en mètres, axe vertical, textures.
+   Un point manqué affiche une aide courte. Le fichier ne quitte pas le navigateur.
+   ===================================================================== */
+const AVT = {maxBytes: 30e6, trisMin: 500, trisWarn: 100000, hMin: 0.15, hMax: 0.45};
+
+function avtRow(state, label, help) {
+  const mark = {ok: '✓', warn: '◐', bad: '✗', nd: '○'}[state];
+  return '<div class="avt-row avt-' + state + '"><b>' + mark + '</b> <span>' + esc(label) + '</span>'
+    + (state === 'ok' ? '' : '<small>' + esc(help) + '</small>') + '</div>';
+}
+function avtShow(rows, summary, cls) {
+  const box = $('avHeadCheck'); if (!box) return;
+  const ok = rows.filter(r => r.s === 'ok').length;
+  box.hidden = false;
+  box.innerHTML = '<p class="mini"><b>Contrôle de la tête</b> · ' + ok + ' / ' + rows.length + ' points validés' + (summary ? ' · ' + summary : '') + '</p>'
+    + rows.map(r => avtRow(r.s, r.label, r.help)).join('');
+  if (cls) avgStatus(summary, cls);
+}
+/* Renvoie true si la tête peut être chargée (aucun point bloquant). Les points non bloquants sont signalés sans empêcher le chargement. */
+async function avtCheckHead(file) {
+  const rows = [];
+  const add = (s, label, help = '') => rows.push({s, label, help});
+  const fail = (msg) => { avtShow(rows, msg, 'err'); return false; };
+
+  /* 1. En-tête GLB 2.0 : « glTF » puis version 2 */
+  const head = new DataView(await file.slice(0, 12).arrayBuffer());
+  const isGlb = file.size >= 12 && head.getUint32(0, true) === 0x46546C67 && head.getUint32(4, true) === 2;
+  if (!isGlb) {
+    add('bad', 'Format GLB 2.0 absent', 'Exporter la tête en « glTF 2.0 », format GLB (un seul fichier .glb). Les .fbx, .obj et .gltf séparés ne sont pas acceptés.');
+    return fail('Fichier refusé : ce n’est pas un GLB 2.0.');
+  }
+  add('ok', 'Format GLB 2.0 · ' + bytes(file.size));
+  if (file.size > AVT.maxBytes) add('warn', 'Fichier lourd (' + bytes(file.size) + ')', 'Réduire les textures (1024 px) ou le nombre de polygones pour un chargement plus rapide.');
+
+  /* 2. Lecture par le chargeur 3D */
+  if (!window.NXThree) {
+    add('nd', 'Lecture 3D impossible : bibliothèque absente', 'Recharger la page. Les autres points ne peuvent pas être vérifiés.');
+    avtShow(rows, 'contrôle partiel.', 'err');
+    return true;
+  }
+  const {THREE, GLTFLoader, MeshoptDecoder} = NXThree;
+  let gltf;
+  try {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const buf = await file.arrayBuffer();
+    gltf = await new Promise((ok, ko) => loader.parse(buf, '', ok, ko));
+  } catch (e) {
+    add('bad', 'Lecture du GLB impossible', 'Le fichier est incomplet ou corrompu : le ré-exporter depuis le logiciel 3D.');
+    return fail('Fichier refusé : lecture impossible (' + (e && e.message ? e.message : 'erreur') + ').');
+  }
+
+  /* 3. Maillage et formes de clé */
+  const meshes = [], morphs = new Set(); let tris = 0;
+  gltf.scene.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    meshes.push(o);
+    const g = o.geometry;
+    tris += Math.floor((g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3);
+    if (o.morphTargetDictionary) Object.keys(o.morphTargetDictionary).forEach(n => morphs.add(n));
+  });
+  if (meshes.length) add('ok', 'Maillage présent (' + meshes.length + ' objet' + (meshes.length > 1 ? 's' : '') + ')');
+  else add('bad', 'Aucun maillage', 'Vérifier que l’objet de la tête est visible et inclus dans l’export (pas seulement une collection vide ou un squelette).');
+  if (morphs.has('jawOpen')) add('ok', 'Forme jawOpen (mâchoire)');
+  else add('bad', 'Forme jawOpen absente', 'Dans Blender : Object Data › Shape Keys, créer une forme nommée exactement jawOpen (bouche ouverte), puis ré-exporter.');
+  if (morphs.has('vowel_AA')) add('ok', 'Forme vowel_AA (voyelle « a »)');
+  else add('bad', 'Forme vowel_AA absente', 'Créer une forme nommée exactement vowel_AA (bouche ouverte en « a ») dans les Shape Keys, puis ré-exporter.');
+
+  /* 4. Nombre de polygones */
+  if (tris && tris < AVT.trisMin) add('warn', 'Très peu de triangles (' + tris + ')', 'Une tête trop simple ne suit pas bien les mouvements de la bouche : prévoir quelques milliers de triangles.');
+  else if (tris > AVT.trisWarn) add('warn', 'Maillage lourd (' + tris.toLocaleString('fr-FR') + ' triangles)', 'Réduire les polygones (Decimate ou Remesh) pour garder la page fluide : environ 100 000 triangles au plus.');
+  else if (tris) add('ok', 'Polygones : ' + tris.toLocaleString('fr-FR') + ' triangles');
+
+  /* 5. Échelle : hauteur en mètres */
+  const size = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
+  const h = size.y;
+  const hTxt = h.toFixed(2).replace('.', ',') + ' m';
+  if (h >= AVT.hMin && h <= AVT.hMax) add('ok', 'Échelle en mètres : hauteur ' + hTxt);
+  else add('bad', 'Hauteur ' + hTxt + ' (attendu 0,15 à 0,45 m)', 'Une tête fait environ 0,2 à 0,4 m. Dans Blender, appliquer l’échelle (Ctrl+A › Scale) et vérifier les dimensions en mètres avant l’export.');
+
+  /* 6. Orientation : tête debout, axe vertical en Y */
+  if (size.y >= size.x) add('ok', 'Tête debout : axe vertical Y');
+  else add('bad', 'Tête couchée ou mauvais axe vertical', 'Dans Blender, redresser la tête pour qu’elle soit debout, puis exporter avec « +Y Up ».');
+
+  /* 7. Face vers +Z : pas vérifiable par le code */
+  add('nd', 'Face vers +Z : à vérifier à l’œil', 'Non vérifiable automatiquement. Après chargement, la tête doit regarder vers la caméra ; sinon la tourner de 180° dans le logiciel 3D.');
+
+  /* 8. Textures : facultatives */
+  const nTex = (gltf.parser && gltf.parser.json && gltf.parser.json.textures) ? gltf.parser.json.textures.length : 0;
+  if (nTex) add('ok', 'Textures : ' + nTex);
+  else add('nd', 'Aucune texture (facultatif)', 'La tête sera unie. Ajouter une texture de peau (PNG ou JPEG, 1024 px au plus) pour un rendu plus réaliste.');
+
+  const blocking = rows.some(r => r.s === 'bad');
+  avtShow(rows, blocking ? 'points à corriger avant export.' : 'fichier conforme aux points vérifiés.', blocking ? 'err' : 'ok');
+  return true;
+}
 </script>
 </body>
 </html>
