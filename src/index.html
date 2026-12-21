@@ -158,7 +158,7 @@
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <a id="robotLink" class="hd-link" href="robot-lab-atelier-v1.0.html" target="_blank" rel="noopener" title="Atelier de robotique : fichier autonome, ouvert dans un nouvel onglet">Atelier robot</a><button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <main id="viewAvatar" class="view" hidden>
@@ -774,48 +774,6 @@ La requête SQL filtre les lignes d'une table.</textarea>
   </details>
  </section>
 </main>
-<main id="viewTrain" class="view" hidden>
- <div class="trwrap" style="display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;padding:4px 2px">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
-   <section class="box"><span class="ttl">ENTRAÎNER UN PETIT MODÈLE</span>
-    <p class="mini">Un perceptron à une couche cachée (tanh) apprend sur les lignes d'un CSV : descente de gradient Adam, mini-lots, découpage entraînement / validation reproductible (graine). Le calcul tourne dans la page, sur le CPU, sans bibliothèque.</p>
-    <p class="mini"><b>Limites :</b> petits modèles, jusqu'à 60 000 lignes. Le fine-tuning de SmolLM2 ou d'un modèle de langage demande un GPU (WebGPU) et des bibliothèques non incluses : non fait ici. Le modèle exporté n'est pas branché au chat.</p>
-   </section>
-   <section class="box"><span class="ttl">DONNÉES</span><span class="meta" id="trSrcMeta">aucune donnée</span>
-    <div class="erow"><button class="go" id="trSynth" title="600 fenêtres de vibrations simulées : sain, déséquilibre, roulement. Fictif.">▦ Jeu synthétique ESP8266 (fictif)</button><button id="trPickFile">＋ Fichier CSV</button><input id="trFile" type="file" accept=".csv,.tsv,.txt" hidden></div>
-    <div class="erow" id="trDocs"></div>
-    <small class="mini" id="trDataNote">Choisir un CSV : la dernière colonne est la cible par défaut.</small>
-    <details class="mini"><summary>Coller un CSV (réception, aperçu)</summary>
-     <p class="mini">Une ligne d'en-tête, puis une ligne par pas. Aucune donnée ne quitte la page.</p>
-     <textarea id="rxPaste" rows="5" spellcheck="false" aria-label="CSV à coller" style="width:100%;font-family:monospace;font-size:12px" placeholder="capteur_g1,capteur_g2,commande,erreur_bord,etiquette&#10;512,498,40,0.12,ok"></textarea>
-     <div class="erow"><button id="rxPreview">Vérifier et aperçu</button><button class="go" id="rxLoad" disabled>Utiliser pour l'entraînement</button></div>
-     <div id="rxBox"></div>
-    </details>
-   </section>
-  </div>
-  <div class="labm" id="trMetrics" hidden></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start">
-   <section class="box"><span class="ttl">RÉGLAGES</span><span class="meta" id="trEst">—</span>
-    <label class="mini">Colonne à prédire <select id="trTarget" aria-label="Colonne cible"><option>—</option></select></label>
-    <p class="mini">Tâche : <span id="trTask">—</span></p>
-    <p class="mini">Entrées : <code id="trEntrees">—</code></p>
-    <div class="erow">
-     <label class="mini">Neurones cachés <input id="trH" type="number" min="1" max="64" value="16"></label>
-     <label class="mini">Époques <input id="trEp" type="number" min="1" max="2000" value="60"></label>
-     <label class="mini">Pas <input id="trLr" type="number" min="0.00001" max="1" step="0.001" value="0.01"></label>
-     <label class="mini">Mini-lot <input id="trBs" type="number" min="1" max="4096" value="32"></label>
-     <label class="mini">Graine <input id="trSeed" type="number" min="0" value="42"></label>
-    </div>
-    <div class="erow"><button class="go" id="trGo">▶ Entraîner</button><button id="trStop" disabled>■ Arrêter</button><button id="trExp" disabled>⇣ Exporter le modèle (JSON)</button></div>
-   </section>
-   <section class="box"><span class="ttl">RÉSULTATS</span><span class="meta" id="trResMeta">—</span>
-    <div id="trCurve"></div>
-    <div id="trFinal"></div>
-    <section id="trPredict" hidden><small class="mini">TESTER UNE LIGNE (valeurs brutes)</small><div class="erow" id="trPredForm"></div><div class="erow"><button id="trPredBtn">Prédire</button> <span id="trPredRes" class="mini"></span></div></section>
-   </section>
-  </div>
- </div>
-</main>
 <main id="viewSql" class="view" hidden>
  <div class="io vltop">
   <section class="box"><span class="ttl">QU'EST-CE QUE SQL</span>
@@ -927,7 +885,6 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/46-ateliers.js
 @@include js/47-cours.js
 @@include js/48-formats-documents.js
-@@include js/49-entrainement.js
 @@include vendor/three-gnm-6-5.js
 @@include js/50-avatar-6-4.js
 @@include js/51-avatar-gnm-6-5.js

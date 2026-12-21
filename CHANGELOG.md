@@ -4,6 +4,7 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 
 ## 7.0 · Atelier robot séparé ; voix française
 
+- **Entraînement retiré de NEXUS** : la vue, son code (`js/49-entrainement.js`), son bouton, la réception de CSV collé et son test 6.3 sont supprimés. Le dossier `Vérifier` garde Exercices et Scénarios.
 - **Retiré de NEXUS** : la boîte « Voiture 3D · rejeu du CSV » (Entraînement), son script, son modèle GLB, son projet d'exemple, son test et les puces du README.
 - **Atelier robot 1.0** : application autonome, hors de NEXUS. Sources dans `robot-lab/src/`, fichier livré `dist/robot-lab-atelier-v1.0.html`. Un lien « Atelier robot » ouvre ce fichier depuis l'en-tête de NEXUS. Reconstruire depuis les sources redonne le fichier livré à l'identique.
 - Voix française ff_siwis : voir 6.13 (eSpeak-NG téléchargé avec la voix et réutilisé hors connexion).

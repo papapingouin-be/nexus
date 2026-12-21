@@ -22,9 +22,6 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 **Ouvrir NEXUS** : [télécharger NEXUS 7.0 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v7.0-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
 
-**Entraînement** (groupe « Vérifier ») : entraîner un petit modèle sur un CSV, sur le processeur.
-- **Choisir un CSV** ou prendre le jeu synthétique. La dernière colonne est la cible par défaut.
-
 **Modèles et moteurs** (groupe « Inférence ») : charger un modèle de texte. Le bouton **Bien choisir** ouvre une fenêtre de conseils : quel modèle, quel moteur, CPU ou GPU, et comment lire la RAM ou la VRAM.
 
 **Agir › Avatar** : chat avec le modèle chargé. Le bouton « Charger la tête de test » affiche une tête 3D (GNM, Apache-2.0), et « Tester les déformations » en fait bouger quatre formes.
@@ -37,7 +34,7 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 - **01 Inférence** regroupe Modèles et moteurs, Exécution, Historique et Téléchargement.
 - **02 Connaissances** regroupe Mes cours, Embedding, Vecteurs 3D, SQL et Mémoire IA.
 - **03 Agir** regroupe Outils, Avatar et Circuits.
-- **04 Vérifier** regroupe Entraînement, Exercices et Scénarios.
+- **04 Vérifier** regroupe Exercices et Scénarios.
 
 ## Arborescence
 

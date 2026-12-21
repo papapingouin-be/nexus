@@ -32,7 +32,6 @@ fs.writeFileSync(csvPath, 'pompe;debit;temp\nA;12,5;41\nB;9,0;44\nC;11,2;\n');
   await page.waitForTimeout(200);
   // Libellé « Mes documents » dans la barre des vues
   ok('Bouton « Mes documents » présent', await page.locator('#modes button[data-mode="docs"]').innerText().then(t => t.trim() === 'Mes documents'));
-  ok('Bouton « Entraînement » présent', await page.locator('#modes button[data-mode="train"]').count() === 1);
 
   // Documents : DOCX et CSV via le sélecteur de fichiers
   await page.evaluate(() => switchView('docs'));
@@ -48,22 +47,6 @@ fs.writeFileSync(csvPath, 'pompe;debit;temp\nA;12,5;41\nB;9,0;44\nC;11,2;\n');
   ok('CSV : « colonne : valeur » par ligne', /Ligne 1 — pompe : A ; debit : 12,5 ; temp : 41/.test(prev), prev.slice(0, 200));
   ok('CSV : cellule vide omise', /Ligne 3 — pompe : C ; debit : 11,2(?! ; temp)/.test(prev), prev.slice(0, 300));
   await page.screenshot({path: path.join(OUT, 'documents-6.3.png')});
-
-  // Entraînement : jeu synthétique, 12 époques
-  await page.evaluate(() => switchView('train'));
-  await page.waitForTimeout(300);
-  await page.locator('#trSynth').click();
-  await page.waitForTimeout(300);
-  ok('Données synthétiques chargées', /600 lignes utilisables/.test(await page.locator('#trDataNote').innerText()));
-  await page.locator('#trEp').fill('12');
-  await page.locator('#trGo').click();
-  await page.waitForFunction(() => /classification/.test(document.querySelector('#trFinal')?.innerText || ''), null, {timeout: 60000}).catch(() => {});
-  const fin = await page.locator('#trFinal').innerText();
-  ok('Entraînement terminé avec précision affichée', /Précision sur validation/.test(fin), fin.slice(0, 200));
-  ok('Courbe de perte tracée', await page.locator('#trCurve polyline').count() === 2);
-  await page.locator('#trPredBtn').click();
-  ok('Prédiction affichée', /·|valeur prédite/.test(await page.locator('#trPredRes').innerText()));
-  await page.screenshot({path: path.join(OUT, 'entrainement-6.3.png'), fullPage: false});
 
   ok('Aucune erreur JavaScript', errors.length === 0, errors.join(' | '));
   console.log(`Recette 6.3 navigateur : ${pass} réussie(s), ${fail} échec(s). Captures dans ${OUT}.`);

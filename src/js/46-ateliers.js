@@ -11,7 +11,6 @@ const NX_PAGES = {
   tools: ['config', 'Outils locaux', 'Examiner les arguments, les autorisations et le résultat d’un appel JavaScript.', 'tools', 'circuits'],
   circuits: ['diagram', 'Circuits', 'Assembler plusieurs étapes et vérifier les entrées avant l’exécution.', 'tools', 'exercises'],
   exercises: ['flask', 'Exercices', 'Choisir une expérience et confronter une hypothèse aux mesures.', 'infer', 'scenarios'],
-  train: ['cube', 'Entraînement', 'Entraîner un petit modèle sur un fichier de données, dans la page (CPU), puis l’exporter.', 'docs', 'exercises'],
   scenarios: ['diagram', 'Scénarios', 'Rejouer les étapes d’un atelier à partir d’un fichier JSON de confiance.', 'exercises', 'models']
 };
 const NX_PATHS = {
