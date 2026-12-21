@@ -4,19 +4,10 @@
 >
 > Online demo: [Open NEXUS 7.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
-![Capture d’une version antérieure (6.1) · Recherche dans un cours et préparation d’une réponse avec ses sources](docs/medias/nexus-cours-6.1.png)
 
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
 
 Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun serveur ni compte n'est nécessaire.
-
-![Interface de NEXUS 1.2 : une passe d'inférence, les logits et le choix du token suivant](docs/medias/NEXUS.png)
-
-## Principes
-
-- **Local d'abord** : le modèle et les documents restent sur votre machine.
-- **Mesures transparentes** : chaque valeur indique si elle est observée (OBS), estimée (EST), illustrative (ILL) ou non disponible (N.D.).
-- **Rien de simulé** : une fonction non implémentée reste grisée, sans animation ni commande d'exécution.
 
 ## Captures de NEXUS 7.0
 
@@ -37,6 +28,13 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
    ![Atelier robot 1.0 ouvert](docs/medias/7.0/4-fichier-atelier-robot-1.0.png)
 
 Captures prises à partir des fichiers publiés (Chromium, sans erreur de page).
+
+## Principes
+
+- **Local d'abord** : le modèle et les documents restent sur votre machine.
+- **Mesures transparentes** : chaque valeur indique si elle est observée (OBS), estimée (EST), illustrative (ILL) ou non disponible (N.D.).
+- **Rien de simulé** : une fonction non implémentée reste grisée, sans animation ni commande d'exécution.
+
 
 ## Utilisation
 
