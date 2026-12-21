@@ -75,6 +75,14 @@ PACKS.push(
   ...KOKORO_CATALOG.flatMap(g => g.voices.map(v => kvPack(v, g.lang))),
   ...kokoroCustomList().map(c => kvPack(c.id, c.lang, true)),
 );
+/* Phonèmes français : fichiers d'eSpeak-NG 0.3.5 (paquet npm @echogarden/espeak-ng-emscripten, GPL-3.0), téléchargés avec la voix
+   française dans le stockage local, comme les autres fichiers de NEXUS. Rien n'est hébergé dans le dépôt. */
+const ESPEAK_NPM = 'https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/';
+{
+  const ff = kvPackOf('ff_siwis');
+  if (ff) ff.urls.push(['espeak-ng.js', ESPEAK_NPM + 'espeak-ng.js'], ['espeak-ng.data', ESPEAK_NPM + 'espeak-ng.data']);
+  if (ff) ff.note = 'voix française officielle · phonèmes eSpeak-NG téléchargés avec elle · non testée avec de vrais poids dans NEXUS';
+}
 
 const SPEC = {stt: {phase: 'idle'}, tts: {phase: 'idle'}, vis: {phase: 'idle'}};
 let sttRec = null, sttChunks = [];

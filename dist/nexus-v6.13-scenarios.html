@@ -5864,6 +5864,14 @@ PACKS.push(
   ...KOKORO_CATALOG.flatMap(g => g.voices.map(v => kvPack(v, g.lang))),
   ...kokoroCustomList().map(c => kvPack(c.id, c.lang, true)),
 );
+/* Phonèmes français : fichiers d'eSpeak-NG 0.3.5 (paquet npm @echogarden/espeak-ng-emscripten, GPL-3.0), téléchargés avec la voix
+   française dans le stockage local, comme les autres fichiers de NEXUS. Rien n'est hébergé dans le dépôt. */
+const ESPEAK_NPM = 'https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/';
+{
+  const ff = kvPackOf('ff_siwis');
+  if (ff) ff.urls.push(['espeak-ng.js', ESPEAK_NPM + 'espeak-ng.js'], ['espeak-ng.data', ESPEAK_NPM + 'espeak-ng.data']);
+  if (ff) ff.note = 'voix française officielle · phonèmes eSpeak-NG téléchargés avec elle · non testée avec de vrais poids dans NEXUS';
+}
 
 const SPEC = {stt: {phase: 'idle'}, tts: {phase: 'idle'}, vis: {phase: 'idle'}};
 let sttRec = null, sttChunks = [];
@@ -18852,13 +18860,17 @@ async function kokoroLoadNow(p) {
   }
   renderAll();
 }
-/* Phonèmes français : eSpeak-NG (Emscripten), chargé au premier usage depuis un CDN, jamais copié dans le dépôt.
+/* Phonèmes français : eSpeak-NG lu depuis le stockage local (fichiers de la voix ff_siwis, téléchargés avec elle).
    Lecture de la chaîne UTF-8 dans la mémoire WASM, puis libération du pointeur ; « _ » retirés. */
-const ESPEAK_LIB = 'https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/espeak-ng.js';
 let ESPEAK = null;
 async function frenchPhonemes(text) {
   if (!ESPEAK) {
-    const M = await ((await import(ESPEAK_LIB)).default)({});
+    const p = kvPackOf('ff_siwis');
+    const js = p && fileOf(p, 'espeak-ng.js'), data = p && fileOf(p, 'espeak-ng.data');
+    if (!js || !data) throw Error('eSpeak-NG absent : télécharger la voix française ff_siwis (Téléchargement › Voix Kokoro)');
+    const jsUrl = URL.createObjectURL(new Blob([await js.text()], {type: 'text/javascript'}));
+    const bytes = await data.arrayBuffer();   /* fichier stocké lu en mémoire : pas de fetch d'URL blob (refusé depuis une page file://) */
+    const M = await ((await import(jsUrl)).default)({getPreloadedPackage: () => bytes});
     const w = new M.eSpeakNGWorker();
     w.set_voice('French', 'fr-fr');
     ESPEAK = {M, w};
