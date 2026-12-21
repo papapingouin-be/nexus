@@ -123,7 +123,7 @@ async function avvSpeak(text) {
   t.onclick = () => avvSpeak(AVV_TEST[avvEngine() || 'mms']);
   $('avVoiceStop').onclick = () => avvStop();
 })();
-/* Choix de la voix Kokoro : une ligne compacte dans la liste standard de Texte → parole. Seules les voix installées sont proposées. */
+/* Choix de la voix Kokoro : sélecteur placé dans Téléchargement › Voix Kokoro. Seules les voix installées sont proposées. */
 function kokoroVoiceHtml() {
   const cur = kokoroVoice(), inst = PACKS.filter(p => p.kind === 'Voix Kokoro' && isComplete(p));
   if (!inst.length) return '<div class="mm-voice"><span class="mini">Aucune voix Kokoro installée : Téléchargement › Voix Kokoro.</span></div>';
@@ -247,6 +247,7 @@ function renderKokoroVoices() {
     const p = kvPackOf(v);
     return '<div class="frow kv-row"><b>' + esc(v) + '</b> ' + kvState(p) + ' ' + (isComplete(p) ? '' : '<button type="button" class="mm-go" data-kvdl="' + esc(v) + '"' + (dl.busy ? ' disabled' : '') + '>Télécharger ›</button>') + '</div>';
   }).join('')).join('');
+  box.innerHTML += kokoroVoiceHtml();
   box.querySelectorAll('[data-kvdl]').forEach(b => b.onclick = () => kokoroDownloadVoice(b.dataset.kvdl));
   renderKokoroCustom();
 }
