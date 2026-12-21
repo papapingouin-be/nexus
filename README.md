@@ -1,8 +1,8 @@
 # NEXUS
 
-> **Démo en ligne** : [Ouvrir NEXUS 6.13](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> **Démo en ligne** : [Ouvrir NEXUS 7.0](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 >
-> Online demo: [Open NEXUS 6.13](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> Online demo: [Open NEXUS 7.0](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
 ![Capture d’une version antérieure (6.1) · Recherche dans un cours et préparation d’une réponse avec ses sources](docs/medias/nexus-cours-6.1.png)
 
@@ -20,12 +20,10 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 
 ## Utilisation
 
-**Ouvrir NEXUS** : [télécharger NEXUS 6.13 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v6.13-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
+**Ouvrir NEXUS** : [télécharger NEXUS 7.0 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v7.0-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
 
 **Entraînement** (groupe « Vérifier ») : entraîner un petit modèle sur un CSV, sur le processeur.
 - **Choisir un CSV** ou prendre le jeu synthétique. La dernière colonne est la cible par défaut.
-- **Charger le projet** : choisir un dossier contenant `projet.json`, le CSV et, en option, le GLB de la voiture. Le CSV, la voiture et les réglages sont chargés d'un coup. Exemple : `samples/projet-voiture/`.
-- **Voiture 3D** : « Charger la voiture », puis « Rejouer le CSV ». Le robot suit les colonnes `commande_traction` et `commande_direction`. La trajectoire est tracée au sol, avec la mention **position non mesurée** : elle est calculée à partir des commandes, avec une vitesse maximale et un braquage supposés (0,3 m/s et ±18° par défaut, modifiables dans `projet.json`).
 
 **Modèles et moteurs** (groupe « Inférence ») : charger un modèle de texte. Le bouton **Bien choisir** ouvre une fenêtre de conseils : quel modèle, quel moteur, CPU ou GPU, et comment lire la RAM ou la VRAM.
 
@@ -44,8 +42,9 @@ Le modèle s'exécute dans le navigateur (Transformers.js, ONNX/WASM). Aucun ser
 ## Arborescence
 
 ```
-dist/        livrable généré : nexus-v6.13-scenarios.html (HTML unique, à ouvrir directement)
-docs/        page GitHub Pages : index.html (NEXUS 6.13) et demo-qwen3/ (démo)
+dist/        livrable généré : nexus-v7.0-scenarios.html (HTML unique, à ouvrir directement)
+robot-lab/  Atelier robot 1.0 (source et build) ; son fichier autonome : dist/robot-lab-atelier-v1.0.html
+docs/        page GitHub Pages : index.html (NEXUS 7.0) et demo-qwen3/ (démo)
 src/         sources de la version courante, découpées par domaine
   index.html gabarit du document (lignes « @@include » remplacées au build)
   css/       feuilles de style, dans l'ordre de cascade

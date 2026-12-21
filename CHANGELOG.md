@@ -2,6 +2,13 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## 7.0 · Atelier robot séparé ; voix française
+
+- **Retiré de NEXUS** : la boîte « Voiture 3D · rejeu du CSV » (Entraînement), son script, son modèle GLB, son projet d'exemple, son test et les puces du README.
+- **Atelier robot 1.0** : application autonome, hors de NEXUS. Sources dans `robot-lab/src/`, fichier livré `dist/robot-lab-atelier-v1.0.html`. Un lien « Atelier robot » ouvre ce fichier depuis l'en-tête de NEXUS. Reconstruire depuis les sources redonne le fichier livré à l'identique.
+- Voix française ff_siwis : voir 6.13 (eSpeak-NG téléchargé avec la voix et réutilisé hors connexion).
+- Notices de licence : NOTICES.md.
+
 ## 6.13 · Kokoro dans le gestionnaire commun
 
 - Kokoro 82M est un pack du catalogue, comme les autres modèles : états, Télécharger, charger, décharger, erreur et nouvel essai. Pas de carte ni de bouton propres.

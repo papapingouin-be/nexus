@@ -157,7 +157,7 @@
  <button id="btnHw" title="Matériel lu par le navigateur, sans rien inventer">Matériel</button>
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
- <button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
+ <a id="robotLink" class="hd-link" href="robot-lab-atelier-v1.0.html" target="_blank" rel="noopener" title="Atelier de robotique : fichier autonome, ouvert dans un nouvel onglet">Atelier robot</a><button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
  <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="train" data-group="chk" title="Entraîner un petit modèle sur un CSV, dans la page (CPU)">Entraînement</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
@@ -814,13 +814,6 @@ La requête SQL filtre les lignes d'une table.</textarea>
     <section id="trPredict" hidden><small class="mini">TESTER UNE LIGNE (valeurs brutes)</small><div class="erow" id="trPredForm"></div><div class="erow"><button id="trPredBtn">Prédire</button> <span id="trPredRes" class="mini"></span></div></section>
    </section>
   </div>
-  <section class="box"><span class="ttl">VOITURE 3D · REJEU DU CSV</span><span class="meta">robot suiveur (maquette)</span>
-   <p class="mini">Rejoue le CSV chargé dans cette vue : <code>commande_traction</code> et <code>commande_direction</code>, ligne par ligne. La trajectoire est <b>schématique</b> : la position n'est pas mesurée. Elle est calculée à partir des commandes, avec une vitesse maximale et un braquage supposés.</p>
-   <div class="av-host" id="carHost" hidden></div>
-   <div class="erow"><button class="go" id="carProj" title="Dossier contenant projet.json, le CSV et, en option, le GLB">▤ Charger le projet</button><button id="carLoad">▦ Charger la voiture</button><button id="carPlay" disabled>▶ Rejouer le CSV</button><button id="carStop" disabled>■ Arrêter</button></div>
-   <input type="file" id="carProjPick" webkitdirectory directory multiple hidden>
-   <small class="mini" id="carNote">Modèle non chargé.</small>
-  </section>
  </div>
 </main>
 <main id="viewSql" class="view" hidden>
@@ -939,7 +932,6 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/50-avatar-6-4.js
 @@include js/51-avatar-gnm-6-5.js
 @@include js/52-avatar-voix-6-9.js
-@@include js/52-voiture-3d.js
 </script>
 </body>
 </html>

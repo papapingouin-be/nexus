@@ -93,3 +93,7 @@ header .badge.gpu{border-color:#3d5d8c;color:var(--blue)}
  body.menuOpen #btnHw{display:block;flex:1 1 100%;text-align:left;min-height:48px;font-size:15px;order:22}
 }
 #prefsBox.v6 #btnLlmCfg{display:none!important}
+
+/* 7.0 : lien vers l’Atelier robot (fichier autonome), même gabarit que les boutons de l’en-tête */
+.hd-link{font:inherit;font-size:13px;color:inherit;opacity:.85;text-decoration:none;padding:4px 10px;border:1px solid currentColor;border-radius:6px;white-space:nowrap}
+.hd-link:hover{opacity:1}
