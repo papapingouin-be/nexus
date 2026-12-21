@@ -12,6 +12,9 @@ Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/
 - Arrêt de la voix pendant la synthèse : pas de lecture ensuite.
 - Français : MMS-TTS inchangé.
 - Téléchargement › Voix Kokoro 82M : chaque voix officielle est une ligne (par langue), avec « Télécharger › » du gestionnaire commun. Import d'une voix personnelle (.bin de 522 240 octets, nom et langue). Les voix installées apparaissent dans le sélecteur Texte → parole. Seules les voix anglaises sont utilisables.
+- Voix française ff_siwis (Téléchargement › Voix Kokoro 82M, groupe Français). Phonèmes : eSpeak-NG (@echogarden/espeak-ng-emscripten 0.3.5), chargé à l'exécution depuis jsDelivr, sans copie dans le dépôt ; puis tokenizer et modèle Kokoro existants (generate_from_ids). Anglais et MMS-TTS inchangés. Notices de licence : NOTICES.md.
+  - Testé : phonèmes réels d'eSpeak-NG dans Chromium (paquet npm 0.3.5 servi localement) ; choix de ff_siwis et chemin de synthèse (tokenizer, generate_from_ids, voix ff_siwis) avec un module Kokoro simulé ; téléchargement de la voix ; anglais inchangé.
+  - Non testé : la voix française réelle (poids Kokoro et fichier ff_siwis.bin, Hugging Face inaccessible depuis le conteneur). Non vérifié : que le tokenizer de Kokoro accepte tous les symboles IPA produits.
 - Vue Avatar : liste lecture seule des voix installées, et chargement d'une tête GLB personnelle (la bouche ne bouge que si le GLB a les déformations jawOpen et vowel_AA).
 - Texte long : lu par morceaux de phrases (≈200 caractères), avec une pause entre deux morceaux : la page ne se fige plus. L'arrêt interrompt la synthèse.
 - Avatar : la question part avec la consigne « Réponds en français. », comme le cours. Le texte affiché reste celui de l’utilisateur. Test avec un vrai modèle non fait (huggingface.co bloqué ici).

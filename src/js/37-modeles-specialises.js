@@ -38,10 +38,12 @@ PACKS.push(
    Pas de worker : le module kokoro-js tourne dans la page (52-avatar-voix-6-9.js). Français : toujours MMS-TTS. */
 const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 /* Voix officielles de Kokoro-82M, par langue. Noms d'après la liste publiée avec le modèle : NON vérifiés sur le dépôt depuis ce conteneur.
-   Seules les voix anglaises sont utilisables : la prononciation française (ff_siwis) n'est pas branchée. */
+   La voix française ff_siwis passe par eSpeak-NG (phonèmes) ; les voix anglaises par le phonémiseur de kokoro-js. */
 const KOKORO_CATALOG = [
   {lang: 'Anglais (États-Unis)', voices: ['af_alloy', 'af_aoede', 'af_bella', 'af_heart', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa']},
   {lang: 'Anglais (Royaume-Uni)', voices: ['bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis']},
+  /* Français : phonèmes produits par eSpeak-NG (fr-fr), chargé au premier usage depuis un CDN (52-avatar-voix-6-9.js). */
+  {lang: 'Français', voices: ['ff_siwis']},
 ];
 /* Un fichier de voix Kokoro : tenseur float32 510 × 1 × 256 (d'après kokoro-js). Import refusé si la taille ne correspond pas. */
 const KOKORO_VOICE_BYTES = 510 * 256 * 4;

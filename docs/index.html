@@ -5827,10 +5827,12 @@ PACKS.push(
    Pas de worker : le module kokoro-js tourne dans la page (52-avatar-voix-6-9.js). Français : toujours MMS-TTS. */
 const KOKORO_ID = 'kokoro82', KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 /* Voix officielles de Kokoro-82M, par langue. Noms d'après la liste publiée avec le modèle : NON vérifiés sur le dépôt depuis ce conteneur.
-   Seules les voix anglaises sont utilisables : la prononciation française (ff_siwis) n'est pas branchée. */
+   La voix française ff_siwis passe par eSpeak-NG (phonèmes) ; les voix anglaises par le phonémiseur de kokoro-js. */
 const KOKORO_CATALOG = [
   {lang: 'Anglais (États-Unis)', voices: ['af_alloy', 'af_aoede', 'af_bella', 'af_heart', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa']},
   {lang: 'Anglais (Royaume-Uni)', voices: ['bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis']},
+  /* Français : phonèmes produits par eSpeak-NG (fr-fr), chargé au premier usage depuis un CDN (52-avatar-voix-6-9.js). */
+  {lang: 'Français', voices: ['ff_siwis']},
 ];
 /* Un fichier de voix Kokoro : tenseur float32 510 × 1 × 256 (d'après kokoro-js). Import refusé si la taille ne correspond pas. */
 const KOKORO_VOICE_BYTES = 510 * 256 * 4;
@@ -18850,6 +18852,24 @@ async function kokoroLoadNow(p) {
   }
   renderAll();
 }
+/* Phonèmes français : eSpeak-NG (Emscripten), chargé au premier usage depuis un CDN, jamais copié dans le dépôt.
+   Lecture de la chaîne UTF-8 dans la mémoire WASM, puis libération du pointeur ; « _ » retirés. */
+const ESPEAK_LIB = 'https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/espeak-ng.js';
+let ESPEAK = null;
+async function frenchPhonemes(text) {
+  if (!ESPEAK) {
+    const M = await ((await import(ESPEAK_LIB)).default)({});
+    const w = new M.eSpeakNGWorker();
+    w.set_voice('French', 'fr-fr');
+    ESPEAK = {M, w};
+  }
+  const {M, w} = ESPEAK;
+  const p = w.text_to_phonemes(String(text), 1);
+  let end = p.ptr; while (M.HEAPU8[end] !== 0) end++;
+  const s = new TextDecoder('utf-8').decode(M.HEAPU8.subarray(p.ptr, end));
+  M._free(p.ptr);
+  return s.replace(/_/g, '');
+}
 /* Synthèse Kokoro avec la voix choisie : même forme de résultat que le worker MMS ({audio, sr, ms}). */
 async function kokoroRun(msg) {
   const st = SPEC.tts, model = AVV.tts;
@@ -18861,7 +18881,14 @@ async function kokoroRun(msg) {
   st.phase = 'busy'; renderAll();
   const t0 = performance.now();
   let a;
-  try { a = await model.generate(String(msg.text || ''), {voice: vp.name}); }
+  try {
+    if (vp.lang === 'Français') {
+      /* Français : phonèmes eSpeak-NG → tokenizer Kokoro (déjà chargé) → generate_from_ids, comme generate() de kokoro-js. */
+      const ph = await frenchPhonemes(msg.text || '');
+      const {input_ids} = model.tokenizer(ph, {truncation: true});
+      a = await model.generate_from_ids(input_ids, {voice: vp.name});
+    } else a = await model.generate(String(msg.text || ''), {voice: vp.name});
+  }
   catch (e) { if (epoch === KOKORO_EPOCH) { st.phase = 'ready'; renderAll(); } throw e; }
   if (epoch !== KOKORO_EPOCH) throw Error('synthèse interrompue (voix déchargée)');
   st.phase = 'ready'; st.ms = performance.now() - t0; renderAll();
