@@ -1,7 +1,7 @@
 {
  "format": "nexus-lang",
  "version": 1,
- "nexus": "5.0",
+ "nexus": "7.0.1",
  "lang": "en-GB",
  "name": "English (UK)",
  "reference": "fr",
@@ -2446,7 +2446,7 @@
   "ui.navigator_storage_estimate_mesure": " (navigator.storage.estimate, measured)",
   "ui.vitesse_non_accessible_depuis_le_navigateur_2": "speed: not accessible from the browser",
   "ui.navigateur_indexeddb": "Browser (IndexedDB)",
-  "ui.dossier_des_modeles": "Models folder",
+  "ui.dossier_des_modeles": "Model folder",
   "ui.assistant": "Assistant",
   "ui.echanges_en_cours": "LIVE EXCHANGES",
   "ui.contexte_v34": "context",
