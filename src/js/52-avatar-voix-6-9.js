@@ -243,10 +243,10 @@ function kvState(p) {
 }
 function renderKokoroVoices() {
   const box = $('kvList'); if (!box) return;
-  box.innerHTML = KOKORO_CATALOG.map(g => '<h4 class="kv-lang">' + esc(g.lang) + '</h4>' + g.voices.map(v => {
+  box.innerHTML = KOKORO_CATALOG.map(g => '<h4 class="kv-lang">' + esc(g.lang) + '</h4><div class="kv-grid">' + g.voices.map(v => {
     const p = kvPackOf(v);
-    return '<div class="frow kv-row"><b>' + esc(v) + '</b> ' + kvState(p) + ' ' + (isComplete(p) ? '' : '<button type="button" class="mm-go" data-kvdl="' + esc(v) + '"' + (dl.busy ? ' disabled' : '') + '>Télécharger ›</button>') + '</div>';
-  }).join('')).join('');
+    return '<div class="kv-row"><b>' + esc(v) + '</b> ' + kvState(p) + (isComplete(p) ? '' : ' <button type="button" class="mm-go" data-kvdl="' + esc(v) + '"' + (dl.busy ? ' disabled' : '') + '>Télécharger ›</button>') + '</div>';
+  }).join('') + '</div>').join('');
   box.innerHTML += kokoroVoiceHtml();
   box.querySelectorAll('[data-kvdl]').forEach(b => b.onclick = () => kokoroDownloadVoice(b.dataset.kvdl));
   renderKokoroCustom();
