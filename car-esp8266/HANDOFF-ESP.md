@@ -6,6 +6,8 @@ Ce document résume ce qui est fait, ce qui reste à faire et ce qui manque, pou
 - `conception/conception-breadboard.md` : schémas, câblage, composants, questions ouvertes (référence détaillée).
 - `firmware/etape1_csv/etape1_csv.ino` : premier firmware (étape 1).
 
+> **Mise à jour du 2026-12-25.** Le firmware `firmware/nexus_robot/` (version 2) couvre les étapes suivantes : commande des moteurs en PWM, lecture des LDR sans blocage, codage des colonnes `commande_*` (en %, direction positive = droite), page web et IA. Son README fait foi. Le reste de ce document décrit l'étape 1 et le matériel ; les mesures du § 5.3 restent à faire.
+
 Tout ce qui est écrit ici est tiré de ces fichiers ou du code NEXUS. Quand une information manque, c'est signalé.
 
 ---

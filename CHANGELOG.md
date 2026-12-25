@@ -2,6 +2,13 @@
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.
 
+## Robot ESP8266 · firmware v2
+
+- Page servie par l'ESP entièrement refaite : robot vu de dessus, chaîne capteurs, cerveau, moteurs, schéma du réseau et carte des décisions en direct, manette, éditeur de blocs, oscilloscope.
+- IA sur la carte : réseaux de RobotLab, apprentissage par l'exemple (petit réseau entraîné sur l'ESP, plus proches voisins qui demandent de l'aide), détecteur d'anomalie et reconnaissance de signaux.
+- Import direct des fichiers `robot-policy-v2.json`, `robot-program-v3.json` et `robot-blockly.json`.
+- Aperçu sans robot : `docs/robot-esp-apercu.html`. Détails : `car-esp8266/firmware/nexus_robot/README.md`.
+
 ## 7.0.1 · Page en ligne à jour
 
 - La page GitHub Pages (`docs/index.html`) reprend désormais le livrable `dist/` de cette version. Elle n'était pas reconstruite depuis 7.0 : le bloc « VOIX KOKORO 82M » et ses styles (`#kvBox`, `[FR]` à côté de Kokoro) manquaient à la page publiée.

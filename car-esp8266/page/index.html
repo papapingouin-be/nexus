@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>NEXUS robot</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="cache" aria-hidden="true">
+<symbol id="i-volant" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 14.4V21M9.7 11.3 3.4 9.5M14.3 11.3l6.3-1.8"/></symbol>
+<symbol id="i-ia" viewBox="0 0 24 24"><circle cx="5" cy="7" r="2.2"/><circle cx="5" cy="17" r="2.2"/><circle cx="12.5" cy="12" r="2.2"/><circle cx="20" cy="12" r="2.2"/><path d="m7 8 3.7 2.8M7 16l3.7-2.8M14.7 12h3"/></symbol>
+<symbol id="i-blocs" viewBox="0 0 24 24"><path d="M4 4h12v5H4zM8 9v6M8 12h12v5H8"/><path d="M4 9v11h9"/></symbol>
+<symbol id="i-mesure" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14L17 12h4"/></symbol>
+<symbol id="i-disque" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.3 11.7 8.2-8.2M16 7l3 3"/></symbol>
+<symbol id="i-prof" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/></symbol>
+</svg>
+
+<header class="haut">
+  <div class="marque"><b>NEXUS</b><span id="nom">robot</span></div>
+  <nav id="onglets" role="tablist" aria-label="Vues"></nav>
+  <div class="droite">
+    <span id="volant" class="puce"></span>
+    <button id="stop" class="stop"><svg class="ico"><use href="#i-stop"/></svg>STOP</button>
+  </div>
+</header>
+<p id="consigne" class="consigne" hidden></p>
+<p id="alerte" class="alerte" role="status" hidden></p>
+
+<main>
+<!-- Conduire -->
+<section id="v-conduire" class="vue" hidden>
+  <div class="chaine">
+    <article class="carte capteurs">
+      <h2><i>01</i>Capteurs</h2>
+      <div class="robot">
+        <canvas id="film"></canvas>
+        <svg id="dessus" viewBox="0 -36 240 336" role="img" aria-label="Robot vu de dessus">
+          <defs>
+            <pattern id="crans" width="22" height="9" patternUnits="userSpaceOnUse"><path d="M0 1.5h22" stroke="#4b647a" stroke-width="2"/></pattern>
+            <pattern id="crans2" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 1.5h16" stroke="#4b647a" stroke-width="2"/></pattern>
+          </defs>
+          <path class="chassis" d="M78 84q0-20 20-22h44q20 2 20 22l8 60v104q0 18-18 18H88q-18 0-18-18V144z"/>
+          <path class="essieu" d="M48 108h144M46 222h148"/>
+          <g id="roueG" class="roue"><rect x="40" y="90" width="16" height="36" rx="4"/><rect class="cran" x="40" y="90" width="16" height="36" rx="4" fill="url(#crans2)"/></g>
+          <g id="roueD" class="roue"><rect x="184" y="90" width="16" height="36" rx="4"/><rect class="cran" x="184" y="90" width="16" height="36" rx="4" fill="url(#crans2)"/></g>
+          <g class="roue"><rect x="32" y="196" width="22" height="52" rx="5"/><rect class="cran" x="32" y="196" width="22" height="52" rx="5" fill="url(#crans)"/><rect x="186" y="196" width="22" height="52" rx="5"/><rect class="cran" x="186" y="196" width="22" height="52" rx="5" fill="url(#crans)"/></g>
+          <rect class="puce-esp" x="98" y="140" width="44" height="60" rx="5"/>
+          <path class="antenne" d="M104 146h32v5h-32v5h32"/>
+          <text x="120" y="182" class="petit">ESP8266</text>
+          <path class="bras" d="M104 62 96 40M136 62l8-22"/>
+          <circle id="ldrG" cx="94" cy="30" r="13"/><circle id="ldrD" cx="146" cy="30" r="13"/>
+          <path id="fleche" class="fleche"/>
+        </svg>
+      </div>
+      <div class="paire">
+        <div class="lecture g"><span>LDR gauche</span><b id="valG">0 %</b><small id="usG"></small></div>
+        <div class="lecture d"><span>LDR droite</span><b id="valD">0 %</b><small id="usD"></small></div>
+      </div>
+    </article>
+
+    <article class="carte cerveau">
+      <h2><i>02</i>Cerveau<span id="etatCerveau" class="etat"></span></h2>
+      <div id="choix" class="choix" role="radiogroup" aria-label="Cerveau"></div>
+      <div class="ecran"><canvas id="pensee"></canvas><div id="texteCerveau"></div></div>
+      <div class="ligne" id="optionsCerveau"></div>
+    </article>
+
+    <article class="carte moteurs">
+      <h2><i>03</i>Moteurs</h2>
+      <div class="jauges">
+        <div class="jauge v"><span>Propulsion</span><div><i id="jP"></i></div><b id="nP">0 %</b></div>
+        <div class="jauge h"><span>Direction</span><div><i id="jD"></i></div><b id="nD">0 %</b></div>
+      </div>
+      <div id="manche" class="manche" tabindex="0" role="application" aria-label="Manette : glisser, ou flèches du clavier"><i></i><span class="a">avant</span><span class="b">arrière</span><span class="c">gauche</span><span class="e">droite</span></div>
+      <label class="glissiere">Puissance <input id="puissance" type="range" min="20" max="100" step="5" value="60"><output>60 %</output></label>
+    </article>
+  </div>
+
+  <article class="carte">
+    <h2>12 dernières secondes<span class="etat"><a id="csv" class="lien">CSV</a></span></h2>
+    <div class="graphes"><figure><figcaption>Lumière</figcaption><canvas id="gLum"></canvas></figure><figure><figcaption>Commandes</figcaption><canvas id="gCmd"></canvas></figure></div>
+  </article>
+</section>
+
+<!-- Apprendre -->
+<section id="v-apprendre" class="vue" hidden>
+  <div class="deux">
+    <div class="colonne" id="colMontrer">
+    <article class="carte">
+      <h2><i>01</i>Montrer<span id="nbEx" class="etat"></span></h2>
+      <canvas id="carteEx" class="carree"></canvas>
+      <div id="legendeEx" class="legende"></div>
+      <div class="ligne"><button id="montrer" class="bouton plein">Montrer</button><button id="viderEx" class="bouton">Effacer les exemples</button></div>
+    </article>
+    </div>
+    <div class="colonne">
+      <article class="carte">
+        <h2><i>02</i>Entraîner sur l'ESP<span id="epoque" class="etat"></span></h2>
+        <canvas id="perte" class="basse"></canvas>
+        <div class="tuiles"><div><span>Exemples appris</span><b id="just">N.D.</b></div><div><span>Exemples tenus à l'écart</span><b id="justT">N.D.</b></div><div><span>Poids</span><b>121</b></div></div>
+        <div class="ligne"><button id="entrainer" class="bouton plein">Entraîner</button></div>
+      </article>
+      <article class="carte">
+        <h2><i>03</i>Laisser conduire</h2>
+        <div class="ligne"><button data-lancer="appris" class="bouton plein">Petit réseau</button><button data-lancer="voisins" class="bouton plein violet">Plus proches voisins</button></div>
+        <p id="aide" class="aide" hidden>Situation jamais vue. Le robot attend : montre-lui avec la manette.</p>
+        <canvas id="reseauAppris" class="basse"></canvas>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Programmer -->
+<section id="v-programmer" class="vue" hidden>
+  <div class="deux">
+    <article class="carte">
+      <h2>Blocs<span id="etatBlocs" class="etat"></span></h2>
+      <div class="ligne outils" id="palette"></div>
+      <div id="editeur" class="editeur"></div>
+      <div class="ligne"><button id="envoyerBlocs" class="bouton plein">Envoyer au robot</button><button data-lancer="blocs" class="bouton">Lancer</button><button data-importer class="bouton">Importer de RobotLab</button></div>
+    </article>
+    <article class="carte">
+      <h2>Séquence<span id="etatSeq" class="etat"></span></h2>
+      <div id="frise" class="frise"></div>
+      <div class="ligne outils" id="gestes"></div>
+      <textarea id="texteSeq" spellcheck="false" rows="12" aria-label="Séquence">avancer 800 60
+gauche 400
+centrer
+avancer 800
+stop</textarea>
+      <div class="ligne"><button id="envoyerSeq" class="bouton plein">Envoyer au robot</button><button data-lancer="sequence" class="bouton">Lancer</button></div>
+    </article>
+  </div>
+</section>
+
+<!-- Banc -->
+<section id="v-banc" class="vue" hidden>
+  <article class="carte">
+    <h2>Oscilloscope A0<span class="etat"><span id="retards"></span><span id="cadences" class="segments"></span></span></h2>
+    <canvas id="oscillo" class="oscillo"></canvas>
+    <div class="tuiles" id="grandeurs"></div>
+  </article>
+  <div class="deux">
+    <article class="carte">
+      <h2>Détecteur d'anomalie<span id="etatNormal" class="etat"></span></h2>
+      <canvas id="score" class="basse"></canvas>
+      <div id="ecarts" class="ecarts"></div>
+      <div class="ligne"><button id="normal" class="bouton plein">Apprendre le normal</button><label class="glissiere">Seuil <input id="seuil" type="range" min="1" max="12" step="0.5"><output></output></label></div>
+    </article>
+    <article class="carte">
+      <h2>Reconnaître un signal<span id="reconnu" class="etat"></span></h2>
+      <canvas id="nuage" class="carree"></canvas>
+      <div id="classes" class="classes"></div>
+      <div class="ligne"><input id="nomClasse" maxlength="13" placeholder="Nom du signal" aria-label="Nom du signal"><button id="montrerClasse" class="bouton plein">Montrer</button><button id="entrainerBanc" class="bouton">Entraîner le petit réseau</button><button id="viderBanc" class="bouton">Effacer</button></div>
+    </article>
+  </div>
+  <article class="carte"><h2>Sorties</h2><div id="sorties" class="sorties"></div></article>
+</section>
+
+<!-- Acquisition -->
+<section id="v-acquisition" class="vue" hidden>
+  <article class="carte">
+    <h2>Acquisition<span id="etatAcq" class="etat"></span></h2>
+    <div class="tuiles"><div><span>Lignes</span><b id="acqN">0</b></div><div><span>Durée</span><b id="acqD">0 s</b></div><div><span>Mémoire libre</span><b id="acqM"></b></div><div><span>Autonomie</span><b id="acqA"></b></div></div>
+    <div class="ligne"><label>Une ligne toutes les <select id="periode"><option value="50">50 ms</option><option value="200">200 ms</option><option value="1000">1 s</option><option value="10000">10 s</option><option value="60000">1 min</option><option value="600000">10 min</option></select></label><button id="acqGo" class="bouton plein">Démarrer</button><a id="acqCsv" class="bouton" download>Télécharger le CSV</a><button id="acqVide" class="bouton">Effacer</button></div>
+  </article>
+  <article class="carte"><h2>En direct</h2><canvas id="gAcq" class="oscillo"></canvas></article>
+</section>
+
+<!-- Code -->
+<section id="v-code" class="vue etroite" hidden>
+  <article class="carte" id="premiere" hidden>
+    <h2>Première mise en route</h2>
+    <div class="codes"><div><span>Code des élèves</span><b id="cE"></b></div><div><span>Code du professeur</span><b id="cP"></b></div></div>
+    <p class="note">Calculés à partir de la MAC de la carte : ils ne changent pas. Relier D3 à GND pendant 5 s les affiche à nouveau.</p>
+    <button id="notes" class="bouton plein">Codes notés</button>
+  </article>
+  <article class="carte">
+    <h2>Code du robot<span id="etatCode" class="etat"></span></h2>
+    <input id="code" class="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code à 6 caractères">
+    <label class="champ">Prénom <input id="prenom" maxlength="16" autocomplete="off"></label>
+    <div class="ligne"><button id="prendre" class="bouton plein">Prendre le volant</button><button id="lacher" class="bouton">Lâcher</button></div>
+  </article>
+</section>
+
+<!-- Professeur -->
+<section id="v-prof" class="vue" hidden>
+  <div class="deux">
+    <article class="carte">
+      <h2>Classe</h2>
+      <div class="ligne"><button id="gel" class="bouton rouge">Bloquer les élèves</button></div>
+      <div id="presents" class="presents"></div>
+      <label class="champ">Consigne affichée <input id="texteConsigne" maxlength="150"></label>
+      <div class="ligne"><button id="envoyerConsigne" class="bouton">Afficher</button></div>
+      <div class="codes petits"><div><span>Élèves</span><b id="cE2"></b></div><div><span>Professeur</span><b id="cP2"></b></div></div>
+      <div class="ligne"><input id="nouveauCode" maxlength="6" placeholder="Autre code professeur" aria-label="Autre code professeur"><button id="changerCode" class="bouton">Changer</button></div>
+    </article>
+    <div class="colonne">
+      <article class="carte"><h2>Profil</h2><div id="profils" class="choix trois"></div></article>
+      <article class="carte">
+        <h2>Voiture</h2>
+        <label class="glissiere">Propulsion max. <input id="rP" type="range" min="20" max="100" step="5"><output></output></label>
+        <label class="glissiere">Direction max. <input id="rD" type="range" min="20" max="100" step="5"><output></output></label>
+        <div class="ligne"><label class="coche"><input id="invP" type="checkbox">Inverser la propulsion</label><label class="coche"><input id="invD" type="checkbox">Inverser la direction</label></div>
+        <div class="ligne"><label class="coche"><input id="roue" type="checkbox">Capteur de roue sur A0</label><label>Repères <input id="reperes" type="number" min="1" max="60"></label><label>Roue <input id="diametre" type="number" min="5" max="250"> mm</label></div>
+      </article>
+      <article class="carte">
+        <h2>Étalonnage des LDR<span id="etatEtal" class="etat"></span></h2>
+        <canvas id="etal" class="basse"></canvas>
+        <div class="ligne"><button id="etalonner" class="bouton plein">Commencer</button><span id="noteEtal" class="note">Promener le robot de gauche à droite au-dessus de la ligne.</span></div>
+      </article>
+    </div>
+  </div>
+  <article class="carte">
+    <h2>Wi-Fi<span id="etatWifi" class="etat"></span></h2>
+    <div class="deux">
+      <div><p class="note" id="wifiInfo"></p><div class="ligne"><input id="passeAp" type="text" maxlength="63" placeholder="Mot de passe du Wi-Fi robot" aria-label="Mot de passe du Wi-Fi robot"><button id="changerAp" class="bouton">Appliquer</button><button id="retourAp" class="bouton">Revenir au point d'accès</button></div></div>
+      <div><div class="ligne"><button id="scanner" class="bouton">Chercher les réseaux</button></div><div id="reseaux" class="reseaux"></div><div class="ligne"><input id="ssid" maxlength="32" placeholder="Réseau" aria-label="Réseau"><input id="passe" type="password" maxlength="63" placeholder="Mot de passe" aria-label="Mot de passe"><button id="rejoindre" class="bouton plein">Rejoindre</button></div></div>
+    </div>
+  </article>
+</section>
+</main>
+<input type="file" id="fichier" accept=".json" hidden>
+<script>/*APP*/</script>
+</body>
+</html>

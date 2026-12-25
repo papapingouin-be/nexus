@@ -1,14 +1,12 @@
-# Tests de la logique du robot
+# Essais de nexus_robot
 
-Teste les modules purs du firmware (codes d'accès, lecture codebloc et exécution, réseau entraîné). Pas besoin de carte ni de cœur ESP8266.
+Depuis `car-esp8266/`, avec Node et emscripten :
 
 ```
-cd car-esp8266
-g++ -std=c++11 -Wall -Wextra -O1 -Ifirmware/nexus_robot \
-  -o /tmp/test_logique tests/nexus_robot/test_logique.cpp \
-  firmware/nexus_robot/codes.cpp firmware/nexus_robot/codebloc.cpp \
-  firmware/nexus_robot/reseau.cpp -lm
-/tmp/test_logique
+node outils/construire.mjs --virtuel            # page.h, ppo_livre.h, firmware WebAssembly, aperçu
+node tests/nexus_robot/comparaison.test.mjs     # réseau et blocs, face à RobotLab
+node tests/nexus_robot/boucle.test.mjs          # vrai firmware, API et tours de piste ; un mot du titre filtre
+node tests/nexus_robot/page.test.cjs [captures] # page sur ordinateur et téléphone (Playwright)
 ```
 
-Résultat attendu : `81/81 vérifications réussies`, code de sortie 0.
+`outils/esp-virtuel/` remplace l'API Arduino ; `outils/virtuel.js` relie les broches à la voiture de RobotLab.

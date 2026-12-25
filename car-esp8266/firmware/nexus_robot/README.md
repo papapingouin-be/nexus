@@ -1,66 +1,85 @@
-# nexus_robot : firmware ESP8266, version 1
+# nexus_robot : firmware ESP8266, version 2
 
-Firmware de la voiture et du banc de mesure. Un seul sketch Arduino (`nexus_robot.ino`) et des modules purs (`codes`, `codebloc`, `reseau`), sans dépendance Arduino pour les modules.
+Voiture à deux LDR, banc de mesure et acquisition, pilotés par une page que la carte sert elle-même. Aucun fichier à copier sur la carte : la page est dans le sketch.
 
-## Démarrage
+Aperçu sans robot : `docs/robot-esp-apercu.html`. C'est la même page, reliée au même firmware compilé en WebAssembly, avec la voiture et la piste de RobotLab.
 
-- Par défaut, l'ESP crée un point d'accès ouvert nommé `ROBOT_` suivi des 6 caractères hexadécimaux de sa MAC (ex. `ROBOT_123456`). Ouvrir `http://192.168.4.1/`.
-- Le professeur peut passer en client DHCP (onglet Professeur). Si la connexion échoue pendant 15 s, le robot revient au point d'accès.
-- Le moniteur série (115200 bauds) affiche le nom, l'adresse et les deux codes au démarrage.
+## Installer
 
-## Codes d'accès
+1. IDE Arduino, cartes « esp8266 » (cœur 3.x), carte **LOLIN(WEMOS) D1 R2 & mini** ou **NodeMCU 1.0**.
+2. Flash Size : **4MB (FS:2MB OTA:~1019KB)**. Sans zone FS, les cerveaux et les séries ne survivent pas à une coupure.
+3. Ouvrir `nexus_robot.ino`, téléverser. Aucune bibliothèque à ajouter.
+4. Rejoindre le Wi-Fi `ROBOT_xxxxxx` (6 derniers caractères de la MAC). La page s'ouvre d'elle-même, sinon `http://192.168.4.1/`.
+5. Le premier écran affiche les deux codes. Ils sont aussi sur le port série, à 115200 bauds.
 
-- **Code élève** : 6 caractères, dérivés de la MAC. Il permet de commander, lancer un programme, activer le pilotage réseau et lire les mesures.
-- **Code professeur** : 6 caractères, dérivés de la MAC avec une autre graine. Il permet en plus de changer le profil, le Wi-Fi et de charger le réseau entraîné.
-- Alphabet sans ambiguïtés (pas de 0/O, 1/I). Les codes ne changent pas tant que la carte n'est pas remplacée.
-- La protection est le code : le point d'accès n'a pas de mot de passe.
+D3 relié à GND pendant 5 s : retour aux réglages d'usine, les codes s'affichent à nouveau.
 
-## Profils
+## Cerveaux
 
-| Profil | Moteurs | Commande manuelle | Programme / réseau |
-|---|---|---|---|
-| voiture | oui | libre (arrêt si pas rafraîchie après 1,5 s) | oui |
-| banc | oui | durée en ms obligatoire | oui |
-| acquisition | non | refusée | refusés |
+Le cycle dure 50 ms, comme dans RobotLab. La main passe toujours devant le cerveau, qui reprend quand elle lâche.
 
-Les mesures sont toujours enregistrées (environ 25 s à 20 Hz) quel que soit le profil.
+| Cerveau | Origine | Contenu |
+|---|---|---|
+| Manette | page | propulsion proportionnelle, direction à ressort |
+| Blocs | éditeur de la page, `robot-program-v3.json` ou `robot-blockly.json` | même calcul que `RobotBlocks.evaluate()` |
+| Séquence | texte, une instruction par ligne | mouvements minutés, `repeter`, appel des autres cerveaux ; syntaxe dans `sequence.h` |
+| Réseau PPO | livré, ou `robot-policy-v2.json` de RobotLab | PPO ou neuroévolution, jusqu'à 32 neurones cachés |
+| Voisins | exemples montrés à la manette | 9 plus proches voisins ; s'arrête devant une situation inconnue et attend qu'on la lui montre |
+| Appris ici | les mêmes exemples | réseau 4-8-9 (121 poids) entraîné sur l'ESP en 60 époques, courbe d'erreur en direct |
 
-## Pages et API (code en paramètre `c`)
+« Ralentir quand il hésite » réduit la propulsion, jusqu'à la moitié, quand la confiance passe sous 60 %.
+
+Un réseau RobotLab à trois capteurs demande la vitesse de roue : LDR de roue sur A0, à activer dans l'onglet Professeur.
+
+## Banc
+
+- A0 de 20 à 200 échantillons par seconde. Avec le Wi-Fi actif, l'ESP8266 ne renouvelle la mesure que toutes les 5 ms : les signaux au-delà de 100 Hz ne sont pas mesurables.
+- Moyenne, valeur efficace, crête à crête, fréquence, facteur de crête, sur des fenêtres de 128 échantillons.
+- Détecteur d'anomalie : apprend moyenne et écart-type du fonctionnement normal, puis affiche l'écart en σ et la grandeur en cause.
+- Reconnaissance de signaux : 9 au plus, montrés puis reconnus par voisins ou petit réseau.
+- Quatre sorties PWM minutées, 10 s au plus.
+
+## Acquisition
+
+Une ligne toutes les 50 ms à 10 min dans la mémoire flash, sans que la page reste ouverte. Colonnes : `t_ms,lum_gauche,lum_droite,commande_direction,commande_traction,a0_mv`. Les cinq premières sont celles de l'étape 1 ; les commandes sont en % (direction positive = droite).
+
+## Sécurité de conduite
+
+- STOP arrête tout, sans code, depuis n'importe quel appareil relié.
+- Un seul conducteur à la fois ; le professeur donne ou reprend le volant et peut bloquer les élèves.
+- Sans nouvelle commande, la manette s'arrête après 0,6 s ; sans contact avec la page, un cerveau s'arrête après 5 s.
+
+## API
+
+Paramètres communs : `c` (code), `i` (identifiant de l'appareil, hexadécimal), `nom`.
 
 | Route | Droit | Rôle |
 |---|---|---|
-| `GET /` | libre | page élève/professeur |
-| `GET /api/mesures` | libre | valeurs en direct, rôle reconnu |
-| `GET /api/cmd?a=avancer&ms=500` | élève | commande manuelle (avancer, reculer, gauche, droite, freiner, centrer, stop) |
-| `POST /api/programme` | élève | envoyer le texte codebloc |
-| `GET /api/programme/lancer`, `/arreter` | élève | lancer ou arrêter |
-| `POST /api/reseau` | professeur | charger un réseau entraîné (format `reseau.h`) |
-| `GET /api/reseau/auto?on=1` | élève | pilotage par le réseau |
-| `GET /api/profil?v=banc` | professeur | changer de profil |
-| `POST /api/wifi` | professeur | mode point d'accès ou client, redémarrage |
-| `GET /api/csv` | libre | CSV des mesures |
-| `GET /api/csv/effacer` | élève | vider le tampon |
+| `GET /api/etat` | libre | réglages, cerveaux, Wi-Fi |
+| `GET /api/flux?depuis=n&a=n` | libre | échantillons depuis le numéro n, décision, A0 |
+| `GET /api/reseau`, `/api/ia`, `/api/blocs`, `/api/sequence` | libre | contenu des cerveaux |
+| `GET /api/csv`, `/api/acquisition.csv` | libre | 12,8 dernières secondes ; série longue |
+| `POST /api/stop` | libre | arrêt |
+| `POST /api/commande?m1&m2` | volant | commande en %, à répéter |
+| `POST /api/cerveau?quoi=` | volant | manuel, blocs, sequence, reseau, voisins, appris |
+| `POST /api/charger?quoi=` | volant | reseau, blocs, sequence, livre ; texte dans le corps |
+| `POST /api/ia?faire=` | volant | montrer, entrainer, vider, normal |
+| `POST /api/etalonner?faire=`, `/api/sortie`, `/api/acquisition?faire=` | volant | étalonnage, banc, série |
+| `POST /api/volant` | élève | prendre, lâcher ; le professeur donne |
+| `POST /api/reglage?cle&v`, `GET /api/scan`, `POST /api/wifi` | professeur | réglages, Wi-Fi |
 
-## Codebloc
+## Fichiers
 
-Une instruction par ligne : `avancer`, `reculer`, `gauche`, `droite`, `freiner`, `centrer`, `stop`, `attendre`, `auto` (suivies d'une durée optionnelle en ms), `repeter N` ... `fin`. Le texte exact est décrit dans `codebloc.h`. Un mouvement garde son effet jusqu'à la prochaine instruction qui le change. Fin de programme = arrêt.
+`robot` (état et cycle), `materiel` (broches), `api` (HTTP), `liaison` (Wi-Fi), `stockage`. Modules sans Arduino : `politique`, `programme`, `sequence`, `ia`, `etalonnage`, `signal_a0`, `codes`. Produits par `outils/construire.mjs`, à ne pas modifier : `page.h` (depuis `page/`), `ppo_livre.h`.
 
-## Colonnes des commandes (CSV)
+## Ce qui est vérifié, ce qui ne l'est pas
 
-`commande_traction` et `commande_direction` valent -1, 0 ou 1 :
-- traction : 1 avant, -1 arrière, 0 freinage ;
-- direction : -1 gauche, 1 droite, 0 centre.
+Résultats obtenus avec le vrai sketch compilé en WebAssembly et la voiture simulée de RobotLab :
 
-Cela tranche le codage laissé ouvert dans le document de reprise.
+- réseau : 21 415 décisions identiques à RobotLab ; blocs : 29 620 évaluations identiques ;
+- réseau PPO livré : 18 tours sur 20 ;
+- petit réseau entraîné sur l'ESP après 4 tours montrés : 27 tours sur 30 ; voisins, avec une aide au plus par tour : 26 sur 30.
 
-## Câblage
+Le réseau PPO dépend d'une mesure fraîche : avec 50 ms de retard sur les capteurs, il ne finit aucun tour. Le firmware décide donc dès que les deux LDR ont répondu.
 
-Voir `car-esp8266/HANDOFF-ESP.md` et `conception/conception-breadboard.md`. Le sens gauche/droite dépend du branchement du pont : si le robot tourne du mauvais côté, inverser les deux fils de la direction dans `appliquerMoteurs()`.
-
-## Limites de cette version
-
-- Non compilé avec le cœur ESP8266 réel ni testé sur carte. La logique pure est testée (voir `car-esp8266/tests/nexus_robot/`).
-- La lecture des LDR bloque jusqu'à 100 ms par capteur : les intervalles de mesure ne sont pas parfaitement réguliers dans le noir.
-- Pas de PWM : vitesse fixe, les moteurs tournent en tout-ou-rien.
-- Le programme et le réseau sont en RAM : perdus au redémarrage. Seul le Wi-Fi et le profil sont en EEPROM.
-- Pas encore d'export du réseau depuis NEXUS : le format est défini et lu par le firmware, l'entraînement reste dans NEXUS.
+Pas encore fait : compilation avec le vrai cœur ESP8266 et essai sur une carte. Les durées de calcul affichées par la page sont mesurées par la carte elle-même ; aucune n'est annoncée ici. Mémoire statique du firmware, estimée hors bibliothèques : environ 20 ko.

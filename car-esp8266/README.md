@@ -11,9 +11,11 @@ car-esp8266/
   firmware/
     etape1_csv/
       etape1_csv.ino             lecture des 2 LDR, log CSV, moteurs à l'arrêt
-    nexus_robot/                 version 1 : Wi-Fi, page web, codes, profils, codebloc, réseau entraîné (voir son README)
+    nexus_robot/                 version 2 : page web visuelle, cerveaux IA, banc, acquisition (voir son README)
+  page/                          sources HTML, CSS et JS de la page servie par l'ESP
+  outils/                        construction, ESP virtuel
   tests/
-    nexus_robot/                 tests de la logique pure (sur ordinateur)
+    nexus_robot/                 essais du firmware et de la page
   donnees/                       sorties CSV des essais (une session = un fichier)
 ```
 
