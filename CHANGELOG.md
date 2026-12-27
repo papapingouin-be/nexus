@@ -1,3 +1,7 @@
+## 7.0.2 — Atelier Embedding texte
+
+- Nouveau parcours pédagogique texte → passages → encodeur local → vecteurs réels → projection ACP 2D et cosinus complet, sans indexation.
+
 # Changelog
 
 Les livrables se trouvent dans `dist/` et les anciennes versions dans `versions/html/`.

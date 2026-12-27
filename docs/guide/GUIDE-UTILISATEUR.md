@@ -85,3 +85,7 @@ Les fichiers de modèles restent dans votre dossier ; NEXUS ne les copie pas dan
 | Un circuit ne démarre pas | Lire la raison sous le circuit ; les composants grisés ne sont pas prêts. |
 | Index disparu | Les données du navigateur ont été effacées ; réimporter l'export JSON. |
 | Réponses incohérentes | Normal pour un modèle de 135 M de paramètres ; c'est le mécanisme qui est montré, pas une réponse fiable. |
+
+### Embedding texte (NEXUS 7.0.2)
+
+Dans **Connaissances → Embedding texte**, saisir un document, choisir le découpage par paragraphes (max. 24) et charger un encodeur local dans **Modèles et moteurs**. Le bouton Encoder calcule les vrais vecteurs, les tokens, la norme, les composantes, les temps de calcul et la similarité cosinus sur toutes les dimensions. L’ACP 2D ne représente qu’une partie de la variance et ne modifie aucun index ni document. Le laboratoire Vecteurs 3D reste séparé. Aucun résultat simulé.

@@ -1,8 +1,8 @@
 # NEXUS
 
-> **Démo en ligne** : [Ouvrir NEXUS 7.0.1](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> **Démo en ligne** : [Ouvrir NEXUS 7.0.2](https://papapingouin-be.github.io/nexus/) · [Démo Qwen3 (test de chargement)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 >
-> Online demo: [Open NEXUS 7.0.1](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
+> Online demo: [Open NEXUS 7.0.2](https://papapingouin-be.github.io/nexus/) · [Qwen3 demo (loading test)](https://papapingouin-be.github.io/nexus/demo-qwen3/)
 
 
 NEXUS est un laboratoire pédagogique local qui explique le fonctionnement d'un modèle de langage : tokens, transformer, attention, logits, échantillonnage, cache K/V, puis récupération de documents (RAG), outils et mémoires.
@@ -38,7 +38,7 @@ Captures prises à partir des fichiers publiés (Chromium, sans erreur de page).
 
 ## Utilisation
 
-**Ouvrir NEXUS** : [télécharger NEXUS 7.0.1 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v7.0.1-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
+**Ouvrir NEXUS** : [télécharger NEXUS 7.0.2 au format HTML](https://raw.githubusercontent.com/papapingouin-be/nexus/main/dist/nexus-v7.0.2-scenarios.html), enregistrer le fichier, puis l'ouvrir dans un navigateur récent (Chrome, Edge ou Firefox). Vous pouvez aussi utiliser la [démo en ligne](https://papapingouin-be.github.io/nexus/). Tout se passe dans la page : aucun serveur, aucun compte.
 
 **Modèles et moteurs** (groupe « Inférence ») : charger un modèle de texte. Le bouton **Bien choisir** ouvre une fenêtre de conseils : quel modèle, quel moteur, CPU ou GPU, et comment lire la RAM ou la VRAM.
 
@@ -50,16 +50,16 @@ Captures prises à partir des fichiers publiés (Chromium, sans erreur de page).
 **[Manuel de l’interface pour une IA](docs/guide/MANUEL-IA-INTERFACE.md)** — Navigation, commandes, prérequis, parcours et limites pour un assistant qui accompagne l’utilisateur.
 
 - **01 Inférence** regroupe Modèles et moteurs, Exécution, Historique et Téléchargement.
-- **02 Connaissances** regroupe Mes cours, Embedding, Vecteurs 3D, SQL et Mémoire IA.
+- **02 Connaissances** regroupe Mes cours, Embedding texte, Embedding, Vecteurs 3D, SQL et Mémoire IA.
 - **03 Agir** regroupe Outils, Avatar et Circuits.
 - **04 Vérifier** regroupe Exercices et Scénarios.
 
 ## Arborescence
 
 ```
-dist/        livrable généré : nexus-v7.0.1-scenarios.html (HTML unique, à ouvrir directement)
+dist/        livrable généré : nexus-v7.0.2-scenarios.html (HTML unique, à ouvrir directement)
 robot-lab/  Atelier robot 1.0 (source et build) ; son fichier autonome : dist/robot-lab-atelier-v1.0.html
-docs/        page GitHub Pages : index.html (NEXUS 7.0.1) et demo-qwen3/ (démo)
+docs/        page GitHub Pages : index.html (NEXUS 7.0.2) et demo-qwen3/ (démo)
 src/         sources de la version courante, découpées par domaine
   index.html gabarit du document (lignes « @@include » remplacées au build)
   css/       feuilles de style, dans l'ordre de cascade
@@ -119,3 +119,7 @@ La recherche et la génération ont été testées avec E5 et SmolLM2 sur CPU. L
 ## Licence
 
 MIT. Voir `LICENSE`. Créditez le projet d'origine `papapingouin-be/nexus`.
+
+### Embedding texte (NEXUS 7.0.2)
+
+Dans **Connaissances → Embedding texte**, saisir un document, choisir le découpage par paragraphes (max. 24) et charger un encodeur local dans **Modèles et moteurs**. Le bouton Encoder calcule les vrais vecteurs, les tokens, la norme, les composantes, les temps de calcul et la similarité cosinus sur toutes les dimensions. L’ACP 2D ne représente qu’une partie de la variance et ne modifie aucun index ni document. Le laboratoire Vecteurs 3D reste séparé. Aucun résultat simulé.

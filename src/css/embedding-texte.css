@@ -1,0 +1,24 @@
+/* Atelier d'embedding texte, isolation des styles. */
+#viewEmbText{padding:14px;overflow:auto;min-width:0}
+#viewEmbText .et-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;margin-bottom:12px}
+#viewEmbText h2{margin:8px 0;font-size:clamp(18px,2vw,26px)}
+#viewEmbText p{line-height:1.55}
+#viewEmbText .et-chip{display:block;color:var(--cyan);margin-bottom:8px}
+#viewEmbText .et-grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(240px,1fr);gap:12px}
+#viewEmbText .et-grid>.box{min-width:0;position:relative;padding:16px}
+#viewEmbText .et-map{grid-column:1/-1}
+#viewEmbText .et-doc label{display:block;margin:10px 0}
+#viewEmbText textarea{width:100%;resize:vertical;min-height:130px;box-sizing:border-box;font:inherit;line-height:1.5}
+#viewEmbText .et-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#viewEmbText .et-stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#viewEmbText .et-stat{background:#122733;border:1px solid #335361;border-radius:8px;padding:10px;flex:1;min-width:100px}
+#viewEmbText .et-stat b{display:block;font-size:18px;color:var(--cyan)}
+#viewEmbText .et-passages{display:grid;gap:6px;max-height:230px;overflow:auto;margin:8px 0 18px}
+#viewEmbText .et-passages button{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding:9px}
+#viewEmbText .et-passages button.on{border-color:var(--cyan);background:#173d49}
+#viewEmbText #etPlot{display:block;width:100%;max-height:410px;background:#0b1720;border:1px solid #314c5b;border-radius:10px}
+#viewEmbText #etPlot text{fill:#b9dbe5;font:13px system-ui}
+#viewEmbText #etPlot circle[data-i]{cursor:pointer}
+#viewEmbText .et-vector{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+#viewEmbText .et-ranking{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:750px){#viewEmbText .et-grid{grid-template-columns:minmax(0,1fr)}#viewEmbText .et-head{display:block}#viewEmbText .et-head>div:last-child{margin-top:12px}#viewEmbText{padding:8px}}
