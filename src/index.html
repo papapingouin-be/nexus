@@ -8,6 +8,7 @@
 <style>
 @@include css/01-socle-et-moteur.css
 @@include css/02-embedding-index-rag-outils-circuits.css
+@@include css/embedding-texte.css
 @@include css/03-exercices-gpu-et-retouches-2-3.css
 @@include css/04-versions-3-4-a-3-12.css
 @@include css/05-version-4-0.css
@@ -158,7 +159,7 @@
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <a id="robotLink" class="hd-link" href="robot-lab-atelier-v1.0.html" target="_blank" rel="noopener" title="Atelier de robotique : fichier autonome, ouvert dans un nouvel onglet">Atelier robot</a><button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embedtext" data-group="kno">Embedding texte</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <main id="viewAvatar" class="view" hidden>
@@ -484,6 +485,7 @@
 <input hidden id="dFileInput" type="file" multiple>
 @@include ateliers.html
 
+@@include embedding-texte.html
 <main id="viewEmb" class="view" hidden>
  <div class="top">
   <section class="box" id="eStorage" title="Ouvrir le gestionnaire de stockage">
@@ -898,6 +900,7 @@ La requête SQL filtre les lignes d'une table.</textarea>
 @@include js/51-avatar-gnm-6-5.js
 @@include js/52-avatar-voix-6-9.js
 @@include js/53-avatar-controle-tete.js
+@@include js/54-embedding-texte.js
 </script>
 </body>
 </html>

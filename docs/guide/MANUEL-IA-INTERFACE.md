@@ -176,3 +176,7 @@ Pour une demande de fiche à partir d’un cours, identifier d’abord le docume
 
 Les libellés et les sélecteurs proviennent de `src/index.html` et des vues dynamiques de `src/js/44-modeles-moteurs.js`, `src/js/46-ateliers.js` et `src/js/47-cours.js`. Les comportements d’inférence, de traitement documentaire et de sortie SVG se trouvent dans `src/js/04-worker-inference.js`, `src/js/13-documents.js`, `src/js/17-outils-documentaires.js` et `src/js/39-sortie-svg.js`. Les tests de parcours sont dans `tests/recettes/6.1/`. Mettre ce manuel à jour lorsque les commandes ou leurs prérequis changent.
 
+
+### Embedding texte (NEXUS 7.0.2)
+
+Dans **Connaissances → Embedding texte**, saisir un document, choisir le découpage par paragraphes (max. 24) et charger un encodeur local dans **Modèles et moteurs**. Le bouton Encoder calcule les vrais vecteurs, les tokens, la norme, les composantes, les temps de calcul et la similarité cosinus sur toutes les dimensions. L’ACP 2D ne représente qu’une partie de la variance et ne modifie aucun index ni document. Le laboratoire Vecteurs 3D reste séparé. Aucun résultat simulé.

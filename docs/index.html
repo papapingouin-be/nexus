@@ -331,6 +331,30 @@ details summary{cursor:pointer;color:#9fe9ff;font:11px var(--mono);margin:4px 0}
 .abH code{white-space:nowrap}
 .abNote{color:var(--dim);font-size:11px}
 button.danger{border-color:#ff5d6c;color:#ff8d97}
+/* Atelier d'embedding texte, isolation des styles. */
+#viewEmbText{padding:14px;overflow:auto;min-width:0}
+#viewEmbText .et-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;margin-bottom:12px}
+#viewEmbText h2{margin:8px 0;font-size:clamp(18px,2vw,26px)}
+#viewEmbText p{line-height:1.55}
+#viewEmbText .et-chip{display:block;color:var(--cyan);margin-bottom:8px}
+#viewEmbText .et-grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(240px,1fr);gap:12px}
+#viewEmbText .et-grid>.box{min-width:0;position:relative;padding:16px}
+#viewEmbText .et-map{grid-column:1/-1}
+#viewEmbText .et-doc label{display:block;margin:10px 0}
+#viewEmbText textarea{width:100%;resize:vertical;min-height:130px;box-sizing:border-box;font:inherit;line-height:1.5}
+#viewEmbText .et-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#viewEmbText .et-stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#viewEmbText .et-stat{background:#122733;border:1px solid #335361;border-radius:8px;padding:10px;flex:1;min-width:100px}
+#viewEmbText .et-stat b{display:block;font-size:18px;color:var(--cyan)}
+#viewEmbText .et-passages{display:grid;gap:6px;max-height:230px;overflow:auto;margin:8px 0 18px}
+#viewEmbText .et-passages button{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding:9px}
+#viewEmbText .et-passages button.on{border-color:var(--cyan);background:#173d49}
+#viewEmbText #etPlot{display:block;width:100%;max-height:410px;background:#0b1720;border:1px solid #314c5b;border-radius:10px}
+#viewEmbText #etPlot text{fill:#b9dbe5;font:13px system-ui}
+#viewEmbText #etPlot circle[data-i]{cursor:pointer}
+#viewEmbText .et-vector{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+#viewEmbText .et-ranking{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:750px){#viewEmbText .et-grid{grid-template-columns:minmax(0,1fr)}#viewEmbText .et-head{display:block}#viewEmbText .et-head>div:last-child{margin-top:12px}#viewEmbText{padding:8px}}
 /* 1.1 — exercices */
 #viewEx{grid-template-columns:minmax(200px,.72fr) minmax(0,1.15fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) auto}
 #viewEx>.bar{grid-column:1/-1}
@@ -2571,7 +2595,7 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
  <button id="btnLearn" title="Parcours pédagogique">? Comprendre</button>
  <button id="btnSettings" title="Paramètres de génération">⚙</button>
  <a id="robotLink" class="hd-link" href="robot-lab-atelier-v1.0.html" target="_blank" rel="noopener" title="Atelier de robotique : fichier autonome, ouvert dans un nouvel onglet">Atelier robot</a><button id="btnAbout" title="Guide, données et mémoire, traçabilité, limites connues">ⓘ</button>
- <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
+ <nav id="modes" aria-label="Vues de l'étape"><span class="hd-crumb" id="crGroup" aria-hidden="true">Inférence</span><button data-mode="models" data-group="inf" title="Entrée et sortie, modèle, moteur, CPU ou GPU, RAM ou VRAM">Modèles et moteurs</button><button data-mode="infer" data-group="inf" class="on" title="Demande, passage du transformer, sortie">Exécution</button><button data-mode="history" data-group="inf">Historique</button><button data-mode="acquire" data-group="inf" title="Fichiers des modèles, dossier, catalogue">Téléchargement</button><button data-mode="docs" data-group="kno">Mes documents</button><button data-mode="embedtext" data-group="kno">Embedding texte</button><button data-mode="embed" data-group="kno">Embedding</button><button data-mode="vectors" data-group="kno" title="Base vectorielle : projection, voisins, recherche par le sens">Vecteurs 3D</button><button data-mode="sql" data-group="kno" title="SQLite local : tables, requêtes, vecteurs en SQL">SQL</button><button data-mode="memory" data-group="kno" title="Mémoires épisodique, sémantique, procédurale et consolidation">Mémoire IA</button><button data-mode="tools" data-group="act">Outils</button><button data-mode="avatar" data-group="act" title="Chat avec le modèle chargé ; tête 3D, voix et synchronisation labiale">Avatar</button><button data-mode="circuits" data-group="act">Circuits</button><button data-mode="exercises" data-group="chk">Exercices</button><button data-mode="scenarios" data-group="chk">Scénarios</button></nav>
 </header>
 
 <main id="viewAvatar" class="view" hidden>
@@ -2919,6 +2943,15 @@ main#viewHistory,.nxSplit{display:grid;grid-template-columns:minmax(0,1.15fr) mi
  </div>
 </main>
 
+<main id="viewEmbText" class="view" hidden>
+ <section class="box et-head"><div><span class="ttl">LABORATOIRE · TEXTE → VECTEUR</span><h2>Comment un texte devient des nombres</h2><p>Chaque passage devient un vecteur numérique. Le modèle local rapproche les passages dont le sens est proche ; la projection 2D ne conserve qu’une partie de cette information.</p></div><div><span id="etModel" class="et-chip">Encodeur non chargé</span><button id="etConfig">Configurer l’encodeur</button></div></section>
+ <div class="et-grid">
+  <section class="box et-doc"><span class="ttl">01 · DOCUMENT</span><label for="etText">Texte libre, un paragraphe par passage</label><textarea id="etText" rows="11" maxlength="16000" aria-label="Document à encoder"></textarea><div class="et-actions"><button id="etExample">Exemple</button><label><input id="etSplit" type="checkbox" checked> Découper par paragraphe</label></div><p class="mini" id="etCount"></p><button id="etRun">Encoder le texte localement</button><p id="etStatus" role="status" aria-live="polite"></p></section>
+  <section class="box et-result"><span class="ttl">02 · PASSAGES → VECTEURS</span><div class="et-stats" id="etStats" aria-live="polite"></div><div id="etPassages" class="et-passages"></div><span class="ttl">03 · COMPOSANTES DU VECTEUR</span><div id="etDetails"></div></section>
+  <section class="box et-map"><span class="ttl">04 · CARTE VECTORIELLE 2D</span><p class="mini">ACP sur les vecteurs complets ; points cliquables. Les distances projetées ne sont pas les distances réelles.</p><svg id="etPlot" viewBox="0 0 640 360" role="img" aria-label="Projection 2D des embeddings"></svg><p id="etVariance" class="mini"></p><div id="etSimilar"></div><button data-nx-view="vectors">Ouvrir le laboratoire Vecteurs 3D existant</button></section>
+ </div>
+ <p class="mini">Aucun enregistrement ni indexation : ces données restent dans cette page ; les valeurs affichées proviennent de l’encodeur NEXUS chargé, jamais d’une simulation.</p>
+</main>
 <main id="viewEmb" class="view" hidden>
  <div class="top">
   <section class="box" id="eStorage" title="Ouvrir le gestionnaire de stockage">
@@ -3491,7 +3524,7 @@ else logBuildUi();
    Contrat de vérité : chaque valeur affichée est OBS (observée), EST (estimée),
    ILL (illustrative) ou N.D. (non disponible). Aucune valeur inventée.
    ===================================================================== */
-const VERSION = '7.0.1';   /* lu depuis le fichier VERSION par build.py */
+const VERSION = '7.0.2';   /* lu depuis le fichier VERSION par build.py */
 document.title = 'NEXUS · ' + VERSION;   /* onglet du navigateur : même version que l'en-tête */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5495,6 +5528,7 @@ function switchView(v) {
   if (v === 'infer' && S.view === 'models' && window.NXAteliers) outputForTask(mmTask().id);
   S.view = v; cancelFlow();
   if ($('viewAvatar')) $('viewAvatar').hidden = v !== 'avatar';
+  $('viewEmbText').hidden = v !== 'embedtext';
   $('viewHistory').hidden = v !== 'history';
   $('viewModels').hidden = v !== 'models'; $('viewInfer').hidden = v !== 'infer'; $('viewDoc').hidden = v !== 'docs'; $('viewAcq').hidden = v !== 'acquire'; $('viewMem').hidden = v !== 'memory'; $('viewScen').hidden = v !== 'scenarios'; $('viewEmb').hidden = v !== 'embed'; $('viewTools').hidden = v !== 'tools'; $('viewCir').hidden = v !== 'circuits'; $('viewEx').hidden = v !== 'exercises'; $('viewVec').hidden = v !== 'vectors'; $('viewSql').hidden = v !== 'sql';
   if (v === 'memory') setMemTab(document.querySelector('[data-memtab].on')?.dataset.memtab || 'epi');
@@ -11683,7 +11717,7 @@ function renderSqlLab() {
    ===================================================================== */
 (() => {
   'use strict';
-  const SCENARIOS_VERSION = '7.0.1';
+  const SCENARIOS_VERSION = '7.0.2';
   const PREFIX = 'nexusScenario';
   const CSS = `
     #${PREFIX}Open{position:fixed;right:12px;bottom:72px;z-index:10001;background:#10293b;color:#e8f4fa;border:1px solid #36708a;border-radius:6px;padding:8px 12px;font:12px system-ui;cursor:pointer;box-shadow:0 3px 14px #0008}
@@ -13421,6 +13455,7 @@ const NX_PAGES = {
   history: ['reset', 'Historique et contexte', 'Comparer les échanges conservés aux messages inclus dans la prochaine demande.', 'memory', 'infer'],
   acquire: ['upload', 'Ressources locales', 'Choisir les fichiers des modèles et activer les lecteurs de documents.', 'docs', 'models'],
   docs: ['book', 'Mes documents', 'Importer des fichiers de tout type, lire leur contenu et les rendre disponibles aux modèles.', 'history', 'embed'],
+  embedtext: ['vector', 'Embedding texte', 'Transformer un document en vecteurs mesurés, observer les dimensions et la proximité en 2D.', 'embed', 'vectors'],
   embed: ['vector', 'Découpage et indexation', 'Vérifier la source, la taille des passages et la collection de destination.', 'docs', 'vectors'],
   vectors: ['cube', 'Carte des vecteurs', 'Chaque point représente un passage. La recherche compare toutes les dimensions.', 'docs', 'sql'],
   sql: ['stack', 'Laboratoire SQL', 'Interroger une copie des données avec SQLite. Le RAG utilise son propre index.', 'vectors', 'docs'],
@@ -18764,6 +18799,51 @@ async function avtCheckHead(file) {
   avtShow(rows, blocking ? 'points à corriger avant export.' : 'fichier conforme aux points vérifiés.', blocking ? 'err' : 'ok');
   return true;
 }
+/* Atelier texte autonome : réutilise encEmbed, vecBars, vlPca, vlScore ; aucune écriture RAG. */
+(() => {
+ const example = ["Un relais électromagnétique commande l’ouverture et la fermeture d’un circuit électrique.", "La bobine d’un relais crée un champ magnétique qui actionne un contact.", "Un transformateur modifie la tension alternative par induction.", "La Terre tourne autour du Soleil en une année.", "Une planète orbite autour de son étoile sous l’effet de la gravité."].join("\n\n");
+ const state = {texts:[], results:[], selected:0, projection:null, model:'', running:false, stale:false};
+ const input=$('etText'), split=$('etSplit'), plot=$('etPlot'), run=$('etRun'), status=$('etStatus');
+ const chunks=()=> (split.checked?input.value.split(/\n\s*\n/):[input.value]).map(t=>t.trim()).filter(Boolean);
+ function updateControls(){
+  const n=chunks().length;
+  $('etCount').textContent=input.value.length+' caractères · '+n+' passage(s) · maximum 24';
+  $('etModel').textContent=E.loaded?(packById(E.loaded)?.name||E.loaded)+' · '+(E.dev?.used||'local')+' · '+(packById(E.loaded)?.lang||''):'Encodeur non chargé';
+  run.disabled=state.running||E.phase!=='ready'||!n||n>24;input.disabled=split.disabled=$('etExample').disabled=state.running;
+  $('etConfig').disabled=state.running||encBusy()||X.busy;
+  if(!E.loaded&&!state.results.length&&!state.running)status.textContent='Chargez MiniLM ou E5 dans Modèles et moteurs ; aucun résultat fictif.';
+ }
+ function invalidate(){state.stale=true; if(state.results.length)status.textContent='Document modifié : relancez l’encodage pour actualiser les résultats.';updateControls();}
+ function svg(tag,attrs={},text=''){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text)e.textContent=text;plot.append(e);return e}
+ function draw(){
+  plot.replaceChildren();for(let x=80;x<=560;x+=80)svg('line',{x1:x,x2:x,y1:30,y2:330,stroke:'#243844'});for(let y=60;y<=300;y+=60)svg('line',{x1:40,x2:600,y1:y,y2:y,stroke:'#243844'});
+  svg('line',{x1:40,x2:600,y1:180,y2:180,stroke:'#6f9aa8'});svg('line',{x1:320,x2:320,y1:30,y2:330,stroke:'#6f9aa8'});svg('text',{x:550,y:173},'ACP 1');svg('text',{x:328,y:42},'ACP 2');
+  const p=state.projection;
+  if(!p||state.results.length<2){svg('text',{x:320,y:155,'text-anchor':'middle'},'Au moins deux passages pour une carte 2D');$('etVariance').textContent='';return;}
+  p.coords.forEach((v,i)=>{const x=320+v[0]*245,y=180-v[1]*135;const c=svg('circle',{cx:x,cy:y,r:9,fill:i===state.selected?'#ffb347':'#39dcff',stroke:'#0b1720','stroke-width':2,'data-i':i});c.addEventListener('click',()=>select(i));svg('text',{x:x+12,y:y-9},'P'+(i+1));});
+  $('etVariance').textContent=p.variance2==null?'Variance non définie (vecteurs identiques).':'Variance expliquée par les deux axes : '+fmt(p.variance2,1)+' % (ACP, non mesurée en 3D).';
+ }
+ function select(i){state.selected=i;renderResult()}
+ function renderResult(){
+  const rows=state.results, r=rows[state.selected], stats=$('etStats'), passages=$('etPassages'), detail=$('etDetails'), sim=$('etSimilar');stats.replaceChildren();passages.replaceChildren();detail.replaceChildren();sim.replaceChildren();
+  if(!rows.length){detail.textContent='Aucun vecteur calculé.';draw();return;}
+  for(const [name,value] of [['Vecteurs',rows.length],['Dimensions',r.dim],['Mémoire',bytes(rows.reduce((n,x)=>n+x.vec.byteLength,0))],['Modèle',state.model]]){const el=document.createElement('div');el.className='et-stat';const b=document.createElement('b');b.textContent=value;el.append(b,name);stats.append(el)}
+  rows.forEach((row,i)=>{const b=document.createElement('button');b.textContent='P'+(i+1)+' · '+row.T+' tokens · '+state.texts[i];b.classList.toggle('on',i===state.selected);b.onclick=()=>select(i);passages.append(b);});
+  const m=document.createElement('p');m.textContent='P'+(state.selected+1)+' · '+r.T+'/'+r.Tfull+' tokens'+(r.T<r.Tfull?' (tronqué)':'')+' · L2 = '+fmt(norm2(r.vec),5)+' · tokenizer '+fmt(r.ms.tok,2)+' ms · calcul '+fmt(r.ms.fwd,2)+' ms · pooling '+fmt(r.ms.pool,2)+' ms';detail.append(m);
+  const bars=document.createElement('div');bars.className='vbars';bars.innerHTML=vecBars(r.vec);detail.append(bars);
+  const raw=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Voir les '+r.dim+' valeurs réelles';const pre=document.createElement('pre');pre.className='et-vector';pre.textContent=Array.from(r.vec,(x,i)=>(i+1)+': '+x.toFixed(7)).join('  ·  ');raw.append(summary,pre);detail.append(raw);
+  if(r.pieces){const tok=document.createElement('p');tok.className='mini';tok.textContent='Tokens : '+r.pieces.join(' | ');detail.append(tok)}
+  const rank=document.createElement('div');rank.className='et-ranking';rank.append('Cosinus (dimensions complètes) : ');rows.map((o,i)=>({i,score:vlScore(r.vec,o.vec,'cos')})).filter(o=>o.i!==state.selected&&o.score!==null).sort((a,b)=>b.score-a.score).slice(0,5).forEach(o=>{const b=document.createElement('button');b.textContent='P'+(o.i+1)+' · '+fmt(o.score,3);b.onclick=()=>select(o.i);rank.append(b)});sim.append(rank);draw();
+ }
+ async function encode(){
+  const texts=chunks();if(run.disabled||!texts.length||texts.length>24)return;state.running=true;state.stale=false;state.results=[];state.projection=null;renderResult();
+  try{const model=packById(E.loaded);state.model=model?.name||E.loaded;encSetPhase('busy','ENCODAGE TEXTE');renderAll();const out=await encEmbed(texts,{role:'passage',detail:true,onItem:(r,k,n)=>{status.textContent='Passage '+k+' / '+n+' encodé.'}});if(out.length!==texts.length||!out.length)throw Error('Résultat incomplet');state.texts=texts;state.results=out;state.selected=0;state.projection=vlPca(vlNormalize(out.map((r,i)=>({id:i,text:texts[i],embedding:r.vec}))));status.textContent=out.length+' vecteurs réels · aucune indexation.';renderResult();}
+  catch(e){status.textContent='Encodage impossible : '+e.message;state.results=[];state.projection=null;renderResult()}
+  finally{state.running=false;if(E.loaded&&E.phase==='busy')encSetPhase('ready','PRÊT');renderAll();}
+ }
+ input.value=example;input.addEventListener('input',invalidate);split.onchange=invalidate;$('etExample').onclick=()=>{input.value=example;invalidate()};$('etConfig').onclick=()=>mmOpen('enc');run.onclick=encode;
+ const baseRender=renderAll;renderAll=function(){baseRender();if(S.view==='embedtext')updateControls()};updateControls();renderResult();
+})();
 </script>
 </body>
 </html>

@@ -4,6 +4,7 @@ const NX_PAGES = {
   history: ['reset', 'Historique et contexte', 'Comparer les échanges conservés aux messages inclus dans la prochaine demande.', 'memory', 'infer'],
   acquire: ['upload', 'Ressources locales', 'Choisir les fichiers des modèles et activer les lecteurs de documents.', 'docs', 'models'],
   docs: ['book', 'Mes documents', 'Importer des fichiers de tout type, lire leur contenu et les rendre disponibles aux modèles.', 'history', 'embed'],
+  embedtext: ['vector', 'Embedding texte', 'Transformer un document en vecteurs mesurés, observer les dimensions et la proximité en 2D.', 'embed', 'vectors'],
   embed: ['vector', 'Découpage et indexation', 'Vérifier la source, la taille des passages et la collection de destination.', 'docs', 'vectors'],
   vectors: ['cube', 'Carte des vecteurs', 'Chaque point représente un passage. La recherche compare toutes les dimensions.', 'docs', 'sql'],
   sql: ['stack', 'Laboratoire SQL', 'Interroger une copie des données avec SQLite. Le RAG utilise son propre index.', 'vectors', 'docs'],
